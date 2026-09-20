@@ -1,0 +1,63 @@
+import type {CompletionDisplay, Task} from './types';
+
+export const DAY_MINUTES = 1440;
+export const SLOT_MINUTES = 15;
+export const MINUTE_HEIGHT = 1.4;
+export type TimeRange = {start: number; end: number};
+export type TimedItem = TimeRange & {id: string};
+export type PositionedItem<T extends TimedItem> = T & {column: number; columns: number};
+
+export function validTimeRange(start: unknown, end: unknown): boolean {
+  return Number.isInteger(start) && Number.isInteger(end) && Number(start) >= 0 && Number(start) < Number(end) && Number(end) <= DAY_MINUTES;
+}
+export function minuteLabel(minute: number): string {
+  const safe = Math.min(DAY_MINUTES, Math.max(0, Math.round(minute)));
+  return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
+}
+export function snapMinute(minute: number): number {
+  return Math.min(DAY_MINUTES, Math.max(0, Math.round(minute / SLOT_MINUTES) * SLOT_MINUTES));
+}
+export function moveTimeRange(start: number, duration = 60): TimeRange {
+  const length = Math.min(DAY_MINUTES, Math.max(1, Math.round(duration)));
+  const next = Math.min(DAY_MINUTES - length, snapMinute(start));
+  return {start: next, end: next + length};
+}
+export function createTimeRange(minute: number): TimeRange {
+  const start = Math.min(DAY_MINUTES - 1, snapMinute(minute));
+  return {start, end: Math.min(DAY_MINUTES, start + 60)};
+}
+export function resizeTimeRange(start: number, end: number): TimeRange {
+  return {start, end: Math.min(DAY_MINUTES, Math.max(start + 1, snapMinute(end)))};
+}
+export function tasksForTimeTable(tasks: Task[], date: string, display: CompletionDisplay = 'hide'): {placed: Task[]; unplaced: Task[]} {
+  const day = tasks.filter(task => !task.deletedAt && task.scheduledDate === date && (display === 'strike' || !task.completedAt));
+  return {
+    placed: day.filter(task => validTimeRange(task.scheduledStartMinute, task.scheduledEndMinute)),
+    unplaced: day.filter(task => !validTimeRange(task.scheduledStartMinute, task.scheduledEndMinute)),
+  };
+}
+
+/** Interval partitioning per connected overlap group; touching endpoints do not overlap. */
+export function positionOverlaps<T extends TimedItem>(items: T[]): PositionedItem<T>[] {
+  const sorted = items.filter(item => validTimeRange(item.start, item.end)).slice().sort((a, b) => a.start - b.start || a.end - b.end || a.id.localeCompare(b.id));
+  const output: PositionedItem<T>[] = [];
+  let cluster: T[] = [], clusterEnd = 0;
+  const finish = () => {
+    const ends: number[] = [], assigned: {item: T; column: number}[] = [];
+    for (const item of cluster) {
+      let column = ends.findIndex(end => end <= item.start);
+      if (column < 0) column = ends.length;
+      ends[column] = item.end;
+      assigned.push({item, column});
+    }
+    for (const {item, column} of assigned) output.push({...item, column, columns: ends.length});
+    cluster = [];
+  };
+  for (const item of sorted) {
+    if (cluster.length && item.start >= clusterEnd) finish();
+    cluster.push(item);
+    clusterEnd = cluster.length === 1 ? item.end : Math.max(clusterEnd, item.end);
+  }
+  if (cluster.length) finish();
+  return output;
+}

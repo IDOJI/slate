@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import {nativeHarness} from './native-ui-harness.mjs';
+process.env.SLATE_UI_RELEASE=process.env.SLATE_UI_RELEASE||'release';const h=await nativeHarness('task-drag');
+try{
+ let p=await h.boot();const now=new Date().toISOString(),base={createdAt:now,updatedAt:now,deletedAt:null,sortKey:'0000000010'};
+ const cat={...base,id:'drag-category',name:'목적지'};
+ const sections=['원본','대상'].map((name,i)=>({...base,id:`drag-section-${i}`,name,categoryId:'inbox',sortKey:String(i+1).padStart(30,'0')}));
+ const tasks=['A','B','C','D'].map((title,i)=>({...base,id:`drag-task-${i}`,title,categoryId:'inbox',sectionId:sections[0].id,sortKey:String(i+1).padStart(30,'0'),notes:'메모 유지',completedAt:null,scheduledDate:'2026-09-16',deadlineDate:'2026-09-20',ddayEnabled:true,scheduledStartMinute:600,scheduledEndMinute:630}));
+ await h.call('mutation',{changes:[{entity:'categories',value:cat},...sections.map(value=>({entity:'sections',value})),...tasks.map(value=>({entity:'tasks',value}))]});await h.close();p=await h.boot();await p.getByRole('navigation',{name:'주요 화면'}).getByRole('button',{name:/^수집함/}).click();
+ const row=i=>p.locator(`[data-task-id="drag-task-${i}"]`);
+ await row(0).click();await row(2).click({modifiers:['Shift']});assert.equal(await p.locator('.task-row[aria-selected=true]').count(),3);await row(1).click({modifiers:['Shift']});assert.equal(await p.locator('.task-row[aria-selected=true]').count(),2);h.check('Shift click selects range and contracts around original anchor');
+ await row(2).click({modifiers:['Shift']});await p.getByRole('button',{name:'대상 섹션 접기',exact:true}).click();await row(0).click();await row(2).click({modifiers:['Shift']});
+ await row(1).dragTo(p.locator('[data-section-id="drag-section-1"]'));const moved=await h.until(d=>d.tasks.filter(t=>['drag-task-0','drag-task-1','drag-task-2'].includes(t.id)).every(t=>t.sectionId==='drag-section-1'));
+ assert.equal(moved.tasks.find(t=>t.id==='drag-task-3').sectionId,'drag-section-0');
+ for(const before of tasks.slice(0,3)){const t=moved.tasks.find(t=>t.id===before.id);assert.deepEqual({...t,sectionId:before.sectionId,sortKey:before.sortKey,updatedAt:before.updatedAt},before);}assert.equal(await p.locator('#section-body-drag-section-1').isVisible(),true);h.check('Native multi-task drag moves to collapsed section and preserves fields');
+ await row(0).click();await row(2).click({modifiers:['Shift']});await row(1).dragTo(p.getByRole('navigation',{name:'카테고리'}).getByRole('button',{name:/목적지/}));const destination=await h.until(d=>d.tasks.filter(t=>['drag-task-0','drag-task-1','drag-task-2'].includes(t.id)).every(t=>t.categoryId===cat.id&&t.sectionId===null));assert(destination.tasks.find(t=>t.id==='drag-task-3').categoryId==='inbox');await p.getByRole('heading',{name:'목적지',exact:true}).waitFor();h.check('Multi-task drag to sidebar category clears section and opens destination');
+ await row(0).click();await row(2).click({modifiers:['Shift']});await row(1).click();assert.equal(await p.locator('.task-row[aria-selected=true]').count(),1);console.log('Starting single drag');await p.waitForTimeout(600);await row(1).dragTo(p.getByRole('navigation',{name:'주요 화면'}).getByRole('button',{name:/^수집함/}),{sourcePosition:{x:80,y:20},timeout:10000});console.log('Single drag dispatched');await h.until(d=>d.tasks.find(t=>t.id==='drag-task-1').categoryId==='inbox');h.check('Plain click selects one; single-task drag to inbox works');
+ await h.close();p=await h.boot();const saved=await h.snapshot();assert.equal(saved.tasks.find(t=>t.id==='drag-task-1').sectionId,null);assert.equal(saved.tasks.find(t=>t.id==='drag-task-0').categoryId,cat.id);h.check('Moves persist across restart');assert.deepEqual(h.errors,[]);await h.close();await h.report();
+}catch(e){await h.report(e);try{await h.close();}catch{}throw e;}

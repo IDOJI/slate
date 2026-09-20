@@ -1,0 +1,170 @@
+import {useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent} from 'react';
+import {CurrentTimeLine} from './CurrentTimeLine';
+import {addDays, dateKey} from './domain';
+import type {CompletionDisplay, Task} from './types';
+import {DAY_MINUTES, MINUTE_HEIGHT, SLOT_MINUTES, createTimeRange, minuteLabel, moveTimeRange, positionOverlaps, resizeTimeRange, tasksForTimeTable} from './timetable';
+import './timetable.css';
+
+export type TimeTableExternalEvent = {id: string; title: string; startMinute: number; endMinute: number; allDay?: boolean};
+export interface TimeTableProps {
+  tasks: Task[]; date: string; completionDisplay?: CompletionDisplay; selectedId?: string | null;
+  onDateChange: (date: string) => void;
+  onCreate: (start: number, end: number) => void;
+  onReschedule: (id: string, start: number, end: number) => void | Promise<void>;
+  onSelect: (id: string) => void; onEdit: (id: string) => void; onProperties: (id: string) => void;
+  externalEvents?: TimeTableExternalEvent[];
+  onImportExternal?: (event: TimeTableExternalEvent) => void | Promise<void>;
+  onSendExternal?: (task: Task) => void | Promise<void>;
+  googleToolbar?: React.ReactNode;
+}
+type TaskDrag={id:string;pointerId:number;element:HTMLElement;originX:number;originY:number;x:number;y:number;offset:number;duration:number;active:boolean};
+
+export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDateChange,onCreate,onReschedule,onSelect,onEdit,onProperties,externalEvents=[],onImportExternal,onSendExternal,googleToolbar}: TimeTableProps) {
+  const scrollRef = useRef<HTMLDivElement>(null), gridRef = useRef<HTMLDivElement>(null);
+  const [preview,setPreview] = useState<{id:string;start:number;end:number}|null>(null);
+  const [dropMinute,setDropMinute] = useState<number|null>(null), [error,setError] = useState('');
+  const [focusedSlot,setFocusedSlot] = useState(32);
+  const resize = useRef<{id:string;start:number;end:number;clientY:number}|null>(null);
+  const drag=useRef<TaskDrag|null>(null),dragFrame=useRef<number|null>(null),suppressClickUntil=useRef(0);
+  const [draggingId,setDraggingId]=useState<string|null>(null);
+  const [listFilter,setListFilter]=useState<'all'|'unplaced'>('all');
+  const {placed,unplaced} = useMemo(()=>tasksForTimeTable(tasks,date,completionDisplay),[tasks,date,completionDisplay]);
+  const listTasks=listFilter==='unplaced'?unplaced:[...unplaced,...placed];
+  const items = useMemo(()=>positionOverlaps([
+    ...placed.map(task=>({id:`task:${task.id}`,task,start:preview?.id===task.id?preview.start:task.scheduledStartMinute!,end:preview?.id===task.id?preview.end:task.scheduledEndMinute!,event:null as TimeTableExternalEvent|null})),
+    ...externalEvents.filter(event=>!event.allDay).map(event=>({id:`google:${event.id}`,task:null as Task|null,start:event.startMinute,end:event.endMinute,event})),
+  ]),[placed,externalEvents,preview]);
+  const allDay = externalEvents.filter(event=>event.allDay);
+  const selected = tasks.find(task=>task.id===selectedId);
+  useEffect(()=>{cancelDrag();setPreview(null);setDropMinute(null);setError('');if(scrollRef.current)scrollRef.current.scrollTop=7*60*MINUTE_HEIGHT;return()=>{if(dragFrame.current!==null)cancelAnimationFrame(dragFrame.current);};},[date]);
+
+  const commit = async(id:string,start:number,end:number) => {
+    setError('');
+    try { await onReschedule(id,start,end); }
+    catch(cause) { setError(cause instanceof Error?cause.message:String(cause)); }
+    finally { setPreview(null); }
+  };
+  const minuteAt = (clientY:number) => (clientY-(gridRef.current?.getBoundingClientRect().top??clientY))/MINUTE_HEIGHT;
+  const isOverGrid=(x:number,y:number)=>{
+    const grid=gridRef.current?.getBoundingClientRect(),scroll=scrollRef.current?.getBoundingClientRect();
+    return !!grid&&!!scroll&&x>=grid.left&&x<=grid.right&&y>=Math.max(grid.top,scroll.top)&&y<=Math.min(grid.bottom,scroll.bottom);
+  };
+  const updateDragPreview=(current:TaskDrag)=>{
+    if(!isOverGrid(current.x,current.y)){setPreview(null);setDropMinute(null);return;}
+    const next=moveTimeRange(minuteAt(current.y)-current.offset,current.duration);
+    setPreview({id:current.id,...next});setDropMinute(next.start);
+  };
+  function cancelDrag(){
+    const current=drag.current;drag.current=null;
+    if(dragFrame.current!==null){cancelAnimationFrame(dragFrame.current);dragFrame.current=null;}
+    if(current?.element.hasPointerCapture(current.pointerId))current.element.releasePointerCapture(current.pointerId);
+    setDraggingId(null);setPreview(null);setDropMinute(null);
+  }
+  const scrollDrag=()=>{
+    const current=drag.current,scroll=scrollRef.current;
+    if(!current?.active||!scroll){dragFrame.current=null;return;}
+    const bounds=scroll.getBoundingClientRect();
+    if(current.x>=bounds.left&&current.x<=bounds.right&&current.y>=bounds.top&&current.y<=bounds.bottom){
+      const edge=32,delta=current.y<bounds.top+edge?-Math.ceil((bounds.top+edge-current.y)/3):current.y>bounds.bottom-edge?Math.ceil((current.y-bounds.bottom+edge)/3):0;
+      if(delta){scroll.scrollTop+=delta;updateDragPreview(current);}
+    }
+    dragFrame.current=requestAnimationFrame(scrollDrag);
+  };
+  const startDrag=(event:PointerEvent<HTMLElement>,task:Task,placedBlock=false)=>{
+    if(event.button!==0||resize.current)return;
+    event.preventDefault();event.stopPropagation();
+    const duration=task.scheduledStartMinute!==null&&task.scheduledEndMinute!==null?task.scheduledEndMinute-task.scheduledStartMinute:60;
+    const offset=placedBlock?Math.max(0,Math.min(duration,(event.clientY-event.currentTarget.getBoundingClientRect().top)/MINUTE_HEIGHT)):0;
+    event.currentTarget.setPointerCapture(event.pointerId);event.currentTarget.focus({preventScroll:true});
+    drag.current={id:task.id,pointerId:event.pointerId,element:event.currentTarget,originX:event.clientX,originY:event.clientY,x:event.clientX,y:event.clientY,offset,duration,active:false};onSelect(task.id);
+  };
+  const moveDrag=(event:PointerEvent<HTMLElement>)=>{
+    const current=drag.current;if(!current||current.pointerId!==event.pointerId)return;
+    current.x=event.clientX;current.y=event.clientY;
+    if(!current.active){if(Math.hypot(current.x-current.originX,current.y-current.originY)<5)return;current.active=true;setDraggingId(current.id);dragFrame.current=requestAnimationFrame(scrollDrag);}
+    event.preventDefault();updateDragPreview(current);
+  };
+  const finishDrag=(event:PointerEvent<HTMLElement>)=>{
+    const current=drag.current;if(!current||current.pointerId!==event.pointerId)return;
+    const changed=current.active&&isOverGrid(event.clientX,event.clientY);
+    const next=moveTimeRange(minuteAt(event.clientY)-current.offset,current.duration);
+    if(current.active){event.preventDefault();event.stopPropagation();suppressClickUntil.current=Date.now()+350;}
+    cancelDrag();
+    if(changed)void commit(current.id,next.start,next.end);
+  };
+  const blockKey = (event:KeyboardEvent,task:Task) => {
+    if(event.target!==event.currentTarget)return;
+    if(event.key==='Enter'){if(event.ctrlKey||event.metaKey)return;event.preventDefault();event.stopPropagation();onEdit(task.id);return;}
+    if(!['ArrowUp','ArrowDown'].includes(event.key)||event.ctrlKey||event.metaKey||event.altKey)return;
+    event.preventDefault();event.stopPropagation();onSelect(task.id);
+    const amount=event.key==='ArrowUp'?-SLOT_MINUTES:SLOT_MINUTES;
+    const range=event.shiftKey?resizeTimeRange(task.scheduledStartMinute!,task.scheduledEndMinute!+amount):moveTimeRange(task.scheduledStartMinute!+amount,task.scheduledEndMinute!-task.scheduledStartMinute!);
+    void commit(task.id,range.start,range.end);
+  };
+  const startResize = (event:PointerEvent<HTMLButtonElement>,task:Task) => {
+    event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);
+    resize.current={id:task.id,start:task.scheduledStartMinute!,end:task.scheduledEndMinute!,clientY:event.clientY};onSelect(task.id);
+  };
+  const resizeMove = (event:PointerEvent<HTMLButtonElement>) => {
+    const current=resize.current;if(!current)return;
+    const next=resizeTimeRange(current.start,current.end+(event.clientY-current.clientY)/MINUTE_HEIGHT);
+    setPreview({id:current.id,...next});
+  };
+  const finishResize = (event:PointerEvent<HTMLButtonElement>) => {
+    const current=resize.current;if(!current)return;
+    resize.current=null;
+    const next=resizeTimeRange(current.start,current.end+(event.clientY-current.clientY)/MINUTE_HEIGHT);
+    if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);
+    void commit(current.id,next.start,next.end);
+  };
+  const runExternal = async(work:()=>void|Promise<void>)=>{try{setError('');await work();}catch(cause){setError(cause instanceof Error?cause.message:String(cause));}};
+
+  return <section className={`time-table ${draggingId?'is-dragging':''}`} aria-label="타임테이블" onClickCapture={event=>{if(Date.now()<suppressClickUntil.current){event.preventDefault();event.stopPropagation();}}} onKeyDownCapture={event=>{if(event.key==='Escape'&&drag.current){event.preventDefault();event.stopPropagation();suppressClickUntil.current=Date.now()+350;cancelDrag();}}}>
+    <div className="timetable-toolbar"><div className="timetable-date-controls">
+      <button type="button" className="secondary" aria-label="시간표 이전 날짜" onClick={()=>onDateChange(addDays(date,-1))}>‹</button>
+      <input type="date" aria-label="시간표 날짜" value={date} onChange={event=>{if(event.target.value)onDateChange(event.target.value);}}/>
+      <button type="button" className="secondary" aria-label="시간표 다음 날짜" onClick={()=>onDateChange(addDays(date,1))}>›</button>
+      <button type="button" className="secondary" onClick={()=>onDateChange(dateKey())}>오늘</button>
+    </div><span className="timetable-hours">00:00 — 24:00 · 15분 단위</span></div>
+    {googleToolbar}
+    {error&&<p className="inline-error" role="alert">{error}</p>}
+    <div className="timetable-layout"><aside className="timetable-unplaced" aria-label="시간 미배치 할 일">
+      <h3>{date===dateKey()?'오늘 예정된 할 일':`${date} 할 일`} <span>{placed.length+unplaced.length}</span></h3>
+      <p>미배치 {unplaced.length}개 · 배치 완료 {placed.length}개<br/>목록에서 시간표로 끌어 놓으세요.</p>
+      <div className="timetable-list-filter" role="group" aria-label="시간표 할 일 목록 필터"><button className="secondary" aria-pressed={listFilter==='all'} onClick={()=>setListFilter('all')}>전체</button><button className="secondary" aria-pressed={listFilter==='unplaced'} onClick={()=>setListFilter('unplaced')}>미배치만</button></div>
+      <div className="timetable-task-list">{listTasks.map(task=><button type="button" className={`timetable-task-chip ${task.completedAt?'is-complete':''} ${draggingId===task.id?'is-dragging':''}`} draggable={false} key={task.id} onPointerDown={event=>startDrag(event,task)} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={cancelDrag} onLostPointerCapture={()=>{if(drag.current?.id===task.id)cancelDrag();}} onClick={()=>onSelect(task.id)} onDoubleClick={()=>onEdit(task.id)} onContextMenu={event=>{event.preventDefault();event.stopPropagation();onProperties(task.id);}} aria-pressed={task.id===selectedId}><strong>{task.title}</strong><small>{placed.some(t=>t.id===task.id)?`${minuteLabel(task.scheduledStartMinute!)}–${minuteLabel(task.scheduledEndMinute!)}`:'미배치 · 시간표로 드래그'}</small></button>)}</div>
+      {!listTasks.length&&<p className="timetable-empty">{listFilter==='unplaced'?'미배치 할 일이 없습니다.':'이 날짜에 예정된 할 일이 없습니다.'}</p>}
+      <button type="button" className="secondary" onClick={()=>onCreate(9*60,10*60)}>새 할 일 · 09:00</button>
+      {selected&&selected.scheduledDate===date&&<div className="timetable-selection"><strong>{selected.title}</strong><button type="button" className="secondary" onClick={()=>onEdit(selected.id)}>시간·내용 편집</button>{onSendExternal&&selected.scheduledStartMinute!==null&&<button type="button" className="secondary" onClick={()=>void runExternal(()=>onSendExternal(selected))}>Google로 보내기</button>}</div>}
+      <p className="timetable-key-help">시간 블록 선택 후 ↑↓ 이동<br/>Shift ↑↓ 길이 변경 · Enter 수정<br/>빈 시간 클릭으로 바로 만들기<br/>오른쪽 빈 줄에서 겹치는 일정 추가<br/>Google 일정은 더블클릭 또는 Tab 선택 후 Enter로 가져오기</p>
+    </aside><div className="timetable-day">
+      {!!allDay.length&&<div className="timetable-all-day"><span>Google 종일</span>{allDay.map(event=><button type="button" key={event.id} disabled={!onImportExternal} onClick={()=>onImportExternal&&void runExternal(()=>onImportExternal(event))}>{event.title}{onImportExternal?' · 가져오기':''}</button>)}</div>}
+      <div className="timetable-scroll" ref={scrollRef}>
+        <div className="timetable-canvas" style={{height:DAY_MINUTES*MINUTE_HEIGHT+1}}>
+          <div className="timetable-hours-axis" aria-hidden="true">{Array.from({length:25},(_,hour)=><span key={hour} style={{top:hour*60*MINUTE_HEIGHT}}>{minuteLabel(hour*60)}</span>)}</div>
+          <div className="timetable-grid" ref={gridRef} role="group" aria-label={`${date} 시간 배치`} style={{height:DAY_MINUTES*MINUTE_HEIGHT,'--hour-height':`${60*MINUTE_HEIGHT}px`,'--quarter-height':`${SLOT_MINUTES*MINUTE_HEIGHT}px`} as CSSProperties}>
+            {Array.from({length:96},(_,slot)=><button key={slot} type="button" className="timetable-slot" aria-label={`${minuteLabel(slot*SLOT_MINUTES)}에 새 할 일`} tabIndex={focusedSlot===slot?0:-1}
+              style={{top:slot*SLOT_MINUTES*MINUTE_HEIGHT,height:SLOT_MINUTES*MINUTE_HEIGHT}}
+              onFocus={()=>setFocusedSlot(slot)} onClick={()=>{const next=createTimeRange(slot*SLOT_MINUTES);onCreate(next.start,next.end);}}
+              onKeyDown={event=>{if(['ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();event.stopPropagation();const next=Math.min(95,Math.max(0,slot+(event.key==='ArrowUp'?-1:1)));setFocusedSlot(next);(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('.timetable-slot')[next])?.focus();}}}/>)}
+            <CurrentTimeLine date={date}/>{dropMinute!==null&&<div className="timetable-drop-guide" style={{top:dropMinute*MINUTE_HEIGHT}}>{minuteLabel(dropMinute)}</div>}
+            {items.map(item=>{const task=item.task,event=item.event;return <div key={item.id} className={`timetable-block ${item.end-item.start<30?'short-block':''} ${event?'google-block':''} ${task?.completedAt?'is-complete':''} ${task?.id===selectedId?'is-selected':''}`}
+              role="group" tabIndex={task||(event&&onImportExternal)?0:undefined} aria-label={`${task?.title??event?.title} ${minuteLabel(item.start)}–${minuteLabel(item.end)}${event?' Google 일정':''}`}
+              title={event&&onImportExternal?`${event.title} · 더블클릭 또는 Tab 선택 후 Enter로 할 일에 가져오기`:undefined}
+              style={{top:item.start*MINUTE_HEIGHT,height:Math.max(2,(item.end-item.start)*MINUTE_HEIGHT-2),left:`calc(${item.column*92/item.columns}% + 2px)`,width:`calc(${92/item.columns}% - 5px)`}}
+              draggable={false} onPointerDown={event=>{if(task)startDrag(event,task,true);}} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={cancelDrag} onLostPointerCapture={()=>{if(drag.current?.id===task?.id)cancelDrag();}}
+              onContextMenu={mouseEvent=>{if(task){mouseEvent.preventDefault();mouseEvent.stopPropagation();onProperties(task.id);}}}
+              onFocus={()=>task&&onSelect(task.id)} onClick={()=>task&&onSelect(task.id)}
+              onDoubleClick={mouseEvent=>{if(task)onEdit(task.id);else if(event&&onImportExternal&&!(mouseEvent.target as HTMLElement).closest('button'))void runExternal(()=>onImportExternal(event));}}
+              onKeyDown={keyEvent=>{if(task)blockKey(keyEvent,task);else if(event&&onImportExternal&&keyEvent.target===keyEvent.currentTarget&&keyEvent.key==='Enter'){keyEvent.preventDefault();keyEvent.stopPropagation();void runExternal(()=>onImportExternal(event));}}}>
+              <strong>{task?.title??event?.title}</strong>{item.end-item.start>=30&&<span>{minuteLabel(item.start)} — {minuteLabel(item.end)}{event?' · Google':''}</span>}
+              {event&&onImportExternal&&item.end-item.start>=45&&<button type="button" className="timetable-import" onClick={()=>void runExternal(()=>onImportExternal(event))}>할 일로 가져오기</button>}
+              {task&&<button type="button" draggable={false} className="timetable-resize" aria-label={`${task.title} 종료 시간 조절`} onClick={e=>e.stopPropagation()} onPointerDown={e=>startResize(e,task)} onPointerMove={resizeMove} onPointerUp={finishResize} onPointerCancel={()=>{resize.current=null;setPreview(null);}}
+                onKeyDown={keyEvent=>{if(['ArrowUp','ArrowDown'].includes(keyEvent.key)){keyEvent.preventDefault();keyEvent.stopPropagation();const next=resizeTimeRange(task.scheduledStartMinute!,task.scheduledEndMinute!+(keyEvent.key==='ArrowUp'?-15:15));void commit(task.id,next.start,next.end);}}}><span/></button>}
+            </div>;})}
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>;
+}

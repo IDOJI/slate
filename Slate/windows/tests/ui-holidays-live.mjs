@@ -1,0 +1,4 @@
+import assert from 'node:assert/strict';
+import {nativeHarness} from './native-ui-harness.mjs';
+process.env.SLATE_UI_RELEASE=process.env.SLATE_UI_RELEASE||'release';const h=await nativeHarness('holidays-live');
+try{const p=await h.boot();await p.getByRole('navigation',{name:'주요 화면'}).getByRole('button',{name:/^캘린더/}).click();await p.waitForFunction(()=>{const s=document.querySelector('.holiday-status');return s&&s.textContent.includes('갱신')&&!s.textContent.includes('갱신 중');},{},{timeout:20000});const status=await p.locator('.holiday-status').innerText();assert(!status.includes('실패'),status);assert(await p.evaluate(()=>JSON.parse(localStorage.getItem('slate.kr-holidays.v1')).checkedAt>0));h.check('Actual public HTTPS feed fetched by Windows WebView and persisted');await h.close();await h.report();}catch(e){await h.report(e);try{await h.close();}catch{}throw e;}

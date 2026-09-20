@@ -1,0 +1,16 @@
+# Windows 0.6.11 feature baseline
+
+- Category → optional section → task; rename, soft delete and trash restore.
+- Section collapse/expand, Left/Right on selected heading, category section jump, Ctrl+Shift+N creation, section movement with tasks via Ctrl+Shift+M.
+- Task quick entry/edit: #category autocomplete/create, @date scheduled date, $days or $YYYYMMDD D-Day deadline.
+- Ctrl+N in current section; Enter inline edit, Ctrl+Enter properties; Ctrl+K complete/uncomplete; Ctrl+S today deadline; Ctrl+D D-Day.
+- Shift+arrows and Shift+click range selection; Ctrl+Backspace multi-trash; drag selected tasks into section or sidebar category/inbox.
+- Ctrl+Z reverses recent task deletion or completion during this session; batch deletion restores together; text input retains native undo.
+- Ctrl+arrows reorders within current grouping/date constraints, Ctrl+F category search with arrows/Enter.
+- Calendar scheduled/deadline labels, weekends/Korean public holidays shaded red, holiday names/refresh/cache, double-click date opens timetable and back returns.
+- Time Table 00:00–24:00, 15-minute placement/resizing, current-time contrasting line, right-click properties. Left list shows all scheduled tasks for that date, unplaced first, with unplaced-only filter. Drag to assign time. Sidebar opens today. Deadline-only tasks are not scheduled tasks.
+- Deadline badge: yesterday/today/tomorrow/2–7 days later; other dates ISO; overdue red.
+- D-Day list and timeline; daily/weekly routines; 25 mythology palettes; readable typography; Ctrl +/-/0 zoom.
+- Local SQLite, backups, optional Supabase account synchronization. Optional Google Calendar display/import/export with separate OAuth setup.
+
+Mac parity should be tested feature by feature. A Git pull updates source, not installed apps or private tasks. Rebuild and install each platform's artifact; use Supabase for task data.

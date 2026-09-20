@@ -1,0 +1,45 @@
+/* Paper and flat character colors; status colors stay semantic. */
+[data-theme] .page-header h1,[data-theme] .routine-card h2{color:var(--strong)}
+[data-theme] .theme-preview{background:var(--preview-bg)}
+[data-theme] .theme-emblem{background:var(--preview-surface)}
+[data-theme] .category-dot{box-shadow:0 0 0 2px var(--surface)}
+[data-theme] .dday-stat{border-color:var(--ornament)}
+[data-theme] .routine-card progress{accent-color:var(--accent)}
+
+/* Readable text at the user's native WebView zoom and Windows DPI. */
+[data-theme] .task-text>span{font-size:14px;font-weight:600;line-height:1.65;letter-spacing:0}
+[data-theme] .nav-item{font-size:14px;font-weight:600}
+[data-theme] .sidebar-bottom .nav-item{font-size:12px}
+[data-theme] .task-text small,[data-theme] .date-badge,[data-theme] .task-time-label{font-size:11px;font-weight:400}
+[data-theme] .page-header>p,[data-theme] .today-summary p,[data-theme] .hint,[data-theme] .detail-fields>label{font-size:12px;line-height:1.7}
+[data-theme] .search-button,[data-theme] .text-button,[data-theme] .section-empty,[data-theme] .section-add{font-size:12px}
+[data-theme] .category-label,[data-theme] .sync-indicator,[data-theme] .save-state,[data-theme] .workspace-footer{font-size:10px}
+[data-theme] .quick-composer .draft-row input,[data-theme] .search-field input{font-size:14px}
+[data-theme] .calendar-event-label,[data-theme] .calendar-count{font-size:10px}
+[data-theme] .nav-item small,[data-theme] .section-group>.group-heading .section-tools{opacity:1}
+[data-theme] .task-row.done .task-text,[data-theme] .task-row.done .task-badges{opacity:1}
+[data-theme] .task-row.done .task-text>span{font-weight:400;color:var(--muted);text-decoration-thickness:1px}
+
+[data-theme] .deadline-badge{display:inline-flex;white-space:nowrap;font-size:11px;font-weight:600;line-height:1.5;padding:3px 7px;border:1px solid var(--line);border-radius:5px;background:var(--field);color:var(--text-secondary)}
+[data-theme] .deadline-badge.overdue{color:var(--danger);background:var(--danger-bg);border-color:var(--danger)}
+.task-badges{flex-wrap:wrap;justify-content:flex-end;max-width:50%}
+
+[data-theme] .month-calendar .calendar-day.rest-day{background:var(--danger-bg);opacity:1}
+[data-theme] .month-calendar .calendar-day.rest-day>.calendar-date-number,[data-theme] .weekend-heading,[data-theme] .holiday-legend{color:var(--danger)}
+[data-theme] .month-calendar .calendar-day.rest-day.chosen{outline:2px solid var(--accent);outline-offset:-2px;background:var(--danger-bg)}
+[data-theme] .month-calendar .calendar-day.rest-day:hover{box-shadow:inset 0 0 0 1px var(--danger)}
+[data-theme] .month-calendar .calendar-day.rest-day.is-today>.calendar-date-number{background:var(--danger);color:var(--danger-bg)}
+.calendar-holiday-name{display:block;color:var(--danger);font-size:10px;line-height:1.5;text-align:left;overflow-wrap:anywhere;font-weight:600}
+.holiday-status{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 15px;font-size:10px;color:var(--muted);border-top:1px solid var(--line)}
+.task-row{user-select:none}
+.task-row[draggable=true]{cursor:grab}
+[data-theme] .task-drop-target{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--accent-soft)}
+.task-drop-hint{padding:18px;border:1px dashed var(--line);color:var(--text-secondary);font-size:12px;border-radius:6px}
+.timetable-list-filter{display:flex;gap:6px;margin-top:12px}
+.timetable-list-filter button{flex:1;padding:7px;font-size:11px}
+.timetable-list-filter button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.timetable-task-list{max-height:340px;overflow:auto;scrollbar-width:thin}
+.timetable-task-chip strong{display:block;font-size:13px;line-height:1.5}
+.timetable-task-chip small{display:block;font-size:10px;margin-top:5px;color:var(--text-secondary)}
+.timetable-unplaced{width:100%}
+@media(min-width:1001px){.timetable-layout{grid-template-columns:230px minmax(0,1fr)}}

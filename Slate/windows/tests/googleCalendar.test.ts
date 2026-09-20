@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {canWriteGoogleCalendar,googleDayBounds,googleEventForDay,googleImportFields,googleImportedTaskId,googlePushPayload,type GoogleCalendar,type GoogleEvent} from '../src/googleCalendar';
+import type {Task} from '../src/types';
+const day='2026-09-11';
+const local=(hour:number,minute=0)=>new Date(2026,8,11,hour,minute).toISOString();
+const event=(patch:Partial<GoogleEvent>={}):GoogleEvent=>({id:'evt',summary:'Google 공부',start:{dateTime:local(9)},end:{dateTime:local(10)},...patch});
+const calendar:GoogleCalendar={id:'calendar@example.com',summary:'개인',accessRole:'owner'};
+const task:Task={id:'task',title:'교재 공부',notes:'메모',categoryId:'inbox',sectionId:null,sortKey:'a',scheduledDate:day,scheduledStartMinute:1425,scheduledEndMinute:1440,deadlineDate:null,ddayEnabled:false,completedAt:null,deletedAt:null,createdAt:local(0),updatedAt:local(0)};
+
+test('day query bounds cover local midnight to the next local midnight',()=>{
+  const bounds=googleDayBounds(day);assert.equal(bounds.timeMin,local(0));assert.equal(bounds.timeMax,local(24));
+  assert.throws(()=>googleDayBounds('2026-02-30'));assert.throws(()=>googleDayBounds('not-a-date'));
+});
+test('timed Google events use local wall clock minutes and clip across midnight',()=>{
+  const normal=googleEventForDay(event(),calendar.id,day)!;assert.equal(normal.startMinute,540);assert.equal(normal.endMinute,600);
+  const crossing=googleEventForDay(event({start:{dateTime:local(-1)},end:{dateTime:local(2)}}),calendar.id,day)!;
+  assert.equal(crossing.startMinute,0);assert.equal(crossing.endMinute,120);
+  assert.equal(googleEventForDay(event({start:{dateTime:local(23,45)},end:{dateTime:local(25)}}),calendar.id,day)!.endMinute,1440);
+});
+test('all-day end dates are exclusive and imports stay without invented times',()=>{
+  const all=event({start:{date:'2026-09-10'},end:{date:'2026-09-12'}});
+  const shown=googleEventForDay(all,calendar.id,day)!;assert.equal(shown.allDay,true);
+  assert.equal(googleEventForDay(all,calendar.id,'2026-09-12'),null);
+  assert.equal(googleImportFields(shown).scheduledStartMinute,null);assert.equal(googleImportFields(shown).scheduledEndMinute,null);
+});
+test('cancelled, non-overlapping, reversed and malformed events are excluded',()=>{
+  for(const candidate of [event({status:'cancelled'}),event({start:{dateTime:local(24)},end:{dateTime:local(25)}}),event({start:{dateTime:'invalid'}}),event({start:{dateTime:local(11)},end:{dateTime:local(10)}})])assert.equal(googleEventForDay(candidate,calendar.id,day),null);
+});
+test('23:45 to 24:00 push uses next-day midnight and exposes no auth fields',()=>{
+  const payload=googlePushPayload(task,calendar);assert.equal(payload.start,local(23,45));assert.equal(payload.end,local(24));
+  assert.deepEqual(Object.keys(payload).sort(),['calendarId','taskId','title','notes','start','end'].sort());
+});
+test('read-only calendars and tasks without valid scheduled times cannot be sent',()=>{
+  assert.equal(canWriteGoogleCalendar({...calendar,accessRole:'reader'}),false);assert.equal(canWriteGoogleCalendar({...calendar,accessRole:'writer'}),true);
+  assert.throws(()=>googlePushPayload(task,{...calendar,accessRole:'reader'}),/읽기 전용/);
+  assert.throws(()=>googlePushPayload({...task,scheduledStartMinute:null},calendar));assert.throws(()=>googlePushPayload({...task,deletedAt:local(0)},calendar));
+});
+test('imports retain source notes and the selected date/time within local field limits',()=>{
+  const shown=googleEventForDay(event({description:'원본 메모',htmlLink:'https://calendar.google.com/calendar/event?eid=example'}),calendar.id,day)!;
+  const imported=googleImportFields(shown);assert.equal(imported.scheduledDate,day);assert.equal(imported.scheduledStartMinute,540);assert.match(imported.notes,/원본 메모/);assert.match(imported.notes,/Google Calendar:/);
+  assert.equal(googleImportFields({...shown,title:'x'.repeat(501),notes:'x'.repeat(50001)}).title.length,500);assert.equal(googleImportFields({...shown,notes:'x'.repeat(50001)}).notes.length,50000);
+});
+test('repeat imports have stable IDs while calendars, events and selected days are isolated',async()=>{
+  const shown=googleEventForDay(event(),calendar.id,day)!;
+  const first=await googleImportedTaskId(shown);assert.equal(await googleImportedTaskId(shown),first);assert.match(first,/^google-[a-f0-9]{32}$/);
+  for(const other of [{...shown,calendarId:'other'},{...shown,googleId:'other'},{...shown,scheduledDate:'2026-09-12'}])assert.notEqual(await googleImportedTaskId(other),first);
+});

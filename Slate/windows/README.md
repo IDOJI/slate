@@ -1,0 +1,41 @@
+# Slate Windows 0.6.11
+
+React 19 + TypeScript + Vite UI, .NET Framework C# Windows host, WebView2, Windows SQLite. Internet is optional for local tasks; Supabase and Google Calendar are optional connections.
+
+## Build on Windows
+
+Use a checkout on **C:**. Install Node.js 22.12+ (baseline tested with Node 24), pnpm 11.19.0, .NET Framework 4.7.2+, and Microsoft Edge WebView2 Evergreen Runtime.
+
+```powershell
+cd Slate/windows
+pnpm install --frozen-lockfile
+pnpm test
+pnpm run build
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/setup-webview2.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -OutputDirectory release
+Copy-Item THIRD-PARTY-NOTICES.txt, 시작하기.txt release
+.\release\Slate.exe
+```
+
+`build.ps1` uses the .NET Framework compiler at `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`. It embeds the Vite output and runs isolated native self-tests unless `-SkipTests` is supplied. The WebView2 SDK is downloaded from the official pinned NuGet URL; dependencies are not vendored.
+
+`pnpm dev` only serves the UI. The real app requires a native bridge; a browser alone does not provide a working SQLite backend.
+
+## Tests
+
+`pnpm test` runs the TypeScript domain tests. `tests/sql-runtime` contains separate PostgreSQL/PGlite schema tests. Windows UI tests launch an EXE in an isolated test profile. They need Playwright (`pnpm add -D playwright` if not already available; commit a deliberate dependency update if retaining it), or an existing module path via `SLATE_PLAYWRIGHT_MODULE`.
+
+```powershell
+$env:SLATE_UI_RELEASE='release'
+node tests/ui-timetable-list.mjs
+node tests/ui-delete-undo.mjs
+node tests/ui-task-drag.mjs
+```
+
+Run UI suites sequentially: they share port 19371. Some older standalone suites are historical and reference earlier release folders; the shared native harness and newer suites accept `SLATE_UI_RELEASE`. Test output is ignored by Git. Do not run tests against the real user data folder.
+
+## Packaging and storage
+
+`package-release.ps1 -SourceDirectory release -Name Slate-0.6.11-win-x64.zip` packs an explicit program-file allowlist. It rejects an existing ZIP rather than deleting it. The app's data/profile directory is separate from source; retain it when replacing program files. Credentials use Windows protection and should never be transferred as files to another computer.
+
+See [features](../docs/FEATURES.md), [architecture](../docs/ARCHITECTURE.md) and `supabase/schema.sql`. Apply server migrations deliberately to an existing project, not automatically on app startup.
