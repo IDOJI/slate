@@ -1,5 +1,11 @@
 # Architecture and data compatibility
 
+## Subtasks (Windows 0.6.12)
+
+Task detail (Ctrl+Enter) provides add, rename, complete/uncomplete and remove checklist actions. Parent completion is independent. Subtasks travel with the parent through moves, trash/restore and sync.
+
+Subtasks use the existing Task.notes field: unchanged memo text, then the exact delimiter `\n\n<!-- slate-subtasks:v1 -->\n`, then a JSON array of `{id:string,title:string,completed:boolean}`. See windows/src/subtasks.ts. Only decode a valid suffix; invalid suffixes remain memo text. No subtasks means memo text only. No server migration is required. Older clients display the suffix as text and must preserve it. Mac must implement this codec before editing checklist-containing notes. Updates follow existing whole-task notes conflict semantics, not per-subtask merging. The UI allows 100 entries per parent and 500 characters per title. These are checklist steps without independent dates/categories.
+
 - `windows/src/main.tsx`: views, task selection and commands.
 - `domain.ts`, `taskSelection.ts`, `quickTask.ts`: sorting, grouping, movement and quick-entry rules.
 - `TimeTable.tsx`, `timetable.ts`: date-specific placement and 15-minute interactions.

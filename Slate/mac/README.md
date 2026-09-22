@@ -1,8 +1,8 @@
 # Mac port — Codex handoff
 
-This folder is a starting specification, not a working Mac app. Windows 0.6.11 is the reference implementation.
+This folder is a starting specification, not a working Mac app. Windows 0.6.12 is the reference implementation. Implement the subtasks notes codec described in ../docs/ARCHITECTURE.md and windows/src/subtasks.ts to preserve checklist entries when editing memos.
 
-On the Mac, clone My_Apps, open its root in Codex, and use this prompt:
+On the Mac, clone IDOJI/slate, open its root in Codex, and use this prompt:
 
 > Read AGENTS.md, Slate/docs/FEATURES.md, Slate/docs/ARCHITECTURE.md and Slate/windows/src/bridge.ts. Implement a native macOS Slate application in Slate/mac, reusing the Windows React/TypeScript UI and domain logic wherever practical. First propose and implement a small host adapter with snapshot/mutation/settings, then add SQLite outbox and existing Supabase synchronization. Preserve IDs, sort keys, soft deletion and reserved routine records. Keep Windows working. Verify on this Mac, document remaining differences, and commit/push tested changes. Do not include user data or credentials. Do not claim iPhone support until built and tested separately.
 

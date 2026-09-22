@@ -1,4 +1,6 @@
-# Windows 0.6.11 feature baseline
+# Windows 0.6.12 feature baseline
+
+- Ctrl+Enter detail panel: subtask checklist with Enter/add, title editing, completion toggles, removal and completed/total count. Parent completion stays independent. Saved with parent notes using the existing sync schema.
 
 - Category → optional section → task; rename, soft delete and trash restore.
 - Section collapse/expand, Left/Right on selected heading, category section jump, Ctrl+Shift+N creation, section movement with tasks via Ctrl+Shift+M.
