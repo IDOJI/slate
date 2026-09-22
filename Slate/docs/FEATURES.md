@@ -1,4 +1,6 @@
-# Windows 0.6.12 feature baseline
+# Windows 0.6.13 feature baseline
+
+- Subtask keyboard navigation: Ctrl+Enter focuses the first existing subtask; Up/Down moves between entries (stops at boundaries); Ctrl+K toggles only the focused subtask. Focus is highlighted. Typing, IME composition and parent completion remain separate.
 
 - Ctrl+Enter detail panel: subtask checklist with Enter/add, title editing, completion toggles, removal and completed/total count. Parent completion stays independent. Saved with parent notes using the existing sync schema.
 
