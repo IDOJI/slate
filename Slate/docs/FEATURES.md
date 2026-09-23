@@ -1,4 +1,6 @@
-# Windows 0.6.14 feature baseline
+# Windows 0.6.15 feature baseline
+
+- Calendar visual distinction: holiday names use dark red text; deadline task labels use dark blue text on a pale blue badge, with a blue leading border. Semantic colors stay consistent across themes; weekend/holiday day shading is preserved.
 
 - Calendar date drag/drop: drag a scheduled label to change scheduledDate, or a deadline label to change deadlineDate. Preserve timetable minute ranges, D-Day and other task fields. Same-date scheduled/deadline entries are separate. All entries are accessible through scrolling within the day; adjacent-month visible cells accept drops. Date double-click remains unchanged.
 
