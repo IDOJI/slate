@@ -1,4 +1,6 @@
-# Windows 0.6.15 feature baseline
+# Windows 0.6.16 feature baseline
+
+- Category lists automatically sort within each section: completed first, deadline ascending (undated last within each completion group), then title using Korean locale alphabetical ordering, then stable manual key/ID for ties. Completion-hide preference still applies. Category task Ctrl+arrow manual ordering is disabled with an explanation; section movement and other views remain unchanged. Global search retains its existing order.
 
 - Calendar visual distinction: holiday names use dark red text; deadline task labels use dark blue text on a pale blue badge, with a blue leading border. Semantic colors stay consistent across themes; weekend/holiday day shading is preserved.
 

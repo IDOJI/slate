@@ -9,6 +9,14 @@ export function between(left:string|null,right:string|null):string|null{
   return ((a+b)/2n).toString().padStart(30,'0');
 }
 export function compare(a:Base,b:Base){return a.sortKey<b.sortKey?-1:a.sortKey>b.sortKey?1:a.id.localeCompare(b.id,'en');}
+const categoryTitleOrder=new Intl.Collator('ko',{sensitivity:'base'});
+export function compareCategoryTasks(a:Task,b:Task):number{
+  const completed=Number(!!b.completedAt)-Number(!!a.completedAt);
+  if(completed)return completed;
+  const aDate=a.deadlineDate??'9999-99-99',bDate=b.deadlineDate??'9999-99-99';
+  if(aDate!==bDate)return aDate<bDate?-1:1;
+  return categoryTitleOrder.compare(a.title,b.title)||compare(a,b);
+}
 export const active=<T extends Base>(rows:T[])=>rows.filter(row=>!row.deletedAt).sort(compare);
 export function dateKey(date=new Date()):string{return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;}
 export function addDays(day:string,count:number){const [y,m,d]=day.split('-').map(Number);return dateKey(new Date(y,m-1,d+count,12));}
@@ -45,6 +53,7 @@ export function visibleTasks(data:Snapshot,view:View,today=dateKey(),calendarDay
       if(view==='inbox'||view.startsWith('category:')){
         const group=(sectionOrder.get(a.sectionId)??0)-(sectionOrder.get(b.sectionId)??0);
         if(group)return group;
+        if(view.startsWith('category:'))return compareCategoryTasks(a,b);
       }
       if((view==='today'||view==='upcoming')&&a.scheduledDate!==b.scheduledDate)return a.scheduledDate!<b.scheduledDate!?-1:1;
       if(view==='calendar'){
@@ -90,6 +99,7 @@ export function moveTask(data:Snapshot,id:string,direction:-1|1,includeCompleted
   return [...order.changes,{entity:'tasks',value:{...task,sectionId,sortKey:order.key,updatedAt:now}}];
 }
 export function moveTaskInView(data:Snapshot,id:string,direction:-1|1,view:View,today=dateKey(),calendarDay=today,query='',completionDisplay:CompletionDisplay='hide'):Change[]{
+  if(!query&&view.startsWith('category:'))return [];
   if(view==='trash'||view==='timetable')return [];
   const shown=visibleTasks(data,view,today,calendarDay,query,completionDisplay),task=shown.find(t=>t.id===id);
   if(!task||(task.completedAt&&view!=='completed'))return [];

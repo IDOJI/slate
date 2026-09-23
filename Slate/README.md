@@ -1,6 +1,6 @@
 # Slate
 
-Windows baseline: **0.6.15**, imported 2026-09-20.
+Windows baseline: **0.6.16**, imported 2026-09-20.
 
 ```
 Slate/

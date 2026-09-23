@@ -437,7 +437,7 @@ test('strike mode retains completed tasks only when they match the original view
     data.tasks.find(t=>t.id==='b')!.completedAt=now;
     assert.deepEqual(visibleTasks(data,view,today,today).map(t=>t.id),['a','c'],view);
     assert.deepEqual(visibleTasks(data,view,today,today,'','hide').map(t=>t.id),['a','c'],view);
-    assert.deepEqual(visibleTasks(data,view,today,today,'','strike').map(t=>t.id),before,view);
+    assert.deepEqual(visibleTasks(data,view,today,today,'','strike').map(t=>t.id),view==='category:work'?['b','a','c']:before,view);
   }
 });
 
@@ -472,14 +472,14 @@ test('global search includes completed results in both modes while D-Day search 
   assert.deepEqual(visibleTasks(data,'dday',today,today,'needle','strike').map(t=>t.id),['live','done']);
 });
 
-test('category strike movement counts completed neighbors before crossing a section boundary',()=>{
+test('category automatic sorting prevents manual reordering across section boundaries',()=>{
   const data=snapshot([task('a',key(100),'alpha'),task('done',key(200),'alpha',{completedAt:now}),task('other',key(100),'beta')]);
   const moved=apply(data,moveTaskInView(data,'a',1,'category:work','2026-09-11','2026-09-11','','strike'));
   assert.equal(moved.tasks.find(t=>t.id==='a')!.sectionId,'alpha');
   assert.deepEqual(visibleTasks(moved,'category:work','2026-09-11','2026-09-11','','strike').map(t=>t.id),['done','a','other']);
   assertOnlyOrderingChanged(data,moved,['a','done']);
   const next=apply(moved,moveTaskInView(moved,'a',1,'category:work','2026-09-11','2026-09-11','','strike'));
-  assert.equal(next.tasks.find(t=>t.id==='a')!.sectionId,'empty');
+  assert.deepEqual(next,data);
   assert.deepEqual(moveTaskInView(data,'done',-1,'category:work','2026-09-11','2026-09-11','','strike'),[]);
   assert.deepEqual(moveTask(data,'done',-1,true),[]);
   assert.equal((moveTask(data,'a',1)[0].value as Task).sectionId,'empty');
@@ -588,10 +588,10 @@ test('global movement repairs tied and exhausted intervals only inside its visib
   }
 });
 
-test('category context retains cross-section behavior while invisible task IDs are no-ops',()=>{
+test('category automatic ordering makes manual moves and invisible task IDs no-ops',()=>{
   const data=snapshot([task('a',key(100),'alpha'),task('b',key(100),'beta'),task('foreign',key(100),null,{categoryId:'inbox'})]);
   const moved=apply(data,moveTaskInView(data,'a',1,'category:work'));
-  assert.equal(moved.tasks.find(t=>t.id==='a')!.sectionId,'empty');
+  assert.deepEqual(moved,data);
   assert.deepEqual(moveTaskInView(data,'foreign',1,'category:work'),[]);
   assert.deepEqual(moveTaskInView(data,'a',1,'inbox'),[]);
   assert.deepEqual(moveTaskInView(data,'missing',1,'category:work'),[]);
@@ -687,3 +687,22 @@ test('new task time fields default to null and retain explicit midnight or end-o
   assert.equal(timed.scheduledStartMinute,0);
   assert.equal(timed.scheduledEndMinute,1440);
 });
+
+ test('category sorts completed first, deadline ascending, undated last, then Korean and English names within sections',()=>{
+ const data=snapshot([
+ task('open-old',key(1),'alpha',{deadlineDate:'2026-01-01'}),
+ task('done-none',key(2),'alpha',{completedAt:now}),
+ task('done-z',key(3),'alpha',{completedAt:now,deadlineDate:'2026-09-23',title:'Zulu'}),
+ task('done-a',key(4),'alpha',{completedAt:now,deadlineDate:'2026-09-23',title:'alpha'}),
+ task('done-old',key(5),'alpha',{completedAt:now,deadlineDate:'2026-01-02'}),
+ task('open-none',key(6),'alpha'),
+ task('open-na',key(7),'alpha',{title:'나',deadlineDate:'2026-09-23'}),
+ task('open-ga',key(8),'alpha',{title:'가',deadlineDate:'2026-09-23'}),
+ task('beta-done',key(1),'beta',{completedAt:now,deadlineDate:'2020-01-01'})]);
+ const before=structuredClone(data);
+ assert.deepEqual(visibleTasks(data,'category:work',undefined,undefined,'','strike').map(t=>t.id),['done-old','done-a','done-z','done-none','open-old','open-ga','open-na','open-none','beta-done']);
+ assert.deepEqual(data,before);
+ assert.deepEqual(visibleTasks(data,'category:work').map(t=>t.id),['open-old','open-ga','open-na','open-none']);
+ data.tasks.find(t=>t.id==='open-old')!.completedAt=now;
+ assert.equal(visibleTasks(data,'category:work',undefined,undefined,'','strike')[0].id,'open-old');
+ });
