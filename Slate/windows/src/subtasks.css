@@ -9,3 +9,4 @@
 .subtasks .subtask-completed input:not([type=checkbox]){text-decoration:line-through;opacity:.65}
 .subtask-remove{font-size:22px;padding:3px 8px;background:transparent;color:inherit;border:0;cursor:pointer}
 .subtask-add{display:flex;gap:8px;margin-top:12px}.subtasks .hint{margin-bottom:0}
+.task-attachments{display:grid;gap:6px;margin:12px 0}.task-attachments>strong{font-size:12px;color:var(--muted)}.task-attachment{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:12px}.task-attachment img{width:28px;height:28px;object-fit:cover;border-radius:4px}.task-attachment span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.task-attachment button{border:0;background:none;color:var(--muted);cursor:pointer}

@@ -1,8 +1,9 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {formatTaskNotes,parseTaskNotes,type TaskNotes} from './subtasks';
 import './subtasks.css';
+import type {Attachment} from './attachments';
 
-export function TaskNotesEditor({value,disabled,onChange}:{value:string;disabled:boolean;onChange:(notes:string)=>void}){
+export function TaskNotesEditor({value,disabled,onChange,attachments=[],onAttachment,onDeleteAttachment}:{value:string;disabled:boolean;onChange:(notes:string)=>void;attachments?:Attachment[];onAttachment?:(file:File,data:string)=>void;onDeleteAttachment?:(id:string)=>void}){
   const [draft,setDraft]=useState(()=>parseTaskNotes(value)),[newTitle,setNewTitle]=useState('');
   const current=useRef(draft),panel=useRef<HTMLDivElement>(null);
   const rows=useRef(new Map<string,HTMLInputElement>());
@@ -21,8 +22,10 @@ export function TaskNotesEditor({value,disabled,onChange}:{value:string;disabled
   useEffect(()=>{if(!panel.current?.contains(document.activeElement)){const next=parseTaskNotes(value);current.current=next;setDraft(next);}},[value]);
   function save(next:TaskNotes){current.current=next;setDraft(next);onChange(formatTaskNotes(next));}
   function add(){const title=newTitle.trim();if(!title||disabled||current.current.subtasks.length>=100)return;save({...current.current,subtasks:[...current.current.subtasks,{id:crypto.randomUUID(),title,completed:false}]});setNewTitle('');}
+  function paste(e:React.ClipboardEvent){const file=Array.from(e.clipboardData.files)[0];if(!file||!onAttachment||disabled)return;if(file.size>10*1024*1024){e.preventDefault();return;}e.preventDefault();const reader=new FileReader();reader.onload=()=>onAttachment(file,String(reader.result));reader.readAsDataURL(file);}
   return <div ref={panel} className="task-notes-editor">
-    <label className="notes-label">메모<textarea aria-label="메모" disabled={disabled} value={draft.memo} maxLength={50000} placeholder="아이디어, 참고할 내용, 다음 단계…" onChange={e=>save({...current.current,memo:e.target.value})}/></label>
+    <label className="notes-label">메모<textarea aria-label="메모" disabled={disabled} value={draft.memo} maxLength={50000} placeholder="아이디어, 참고할 내용, 다음 단계… (Ctrl+V로 파일 붙여넣기)" onPaste={paste} onChange={e=>save({...current.current,memo:e.target.value})}/></label>
+    {attachments.length>0&&<div className="task-attachments"><strong>첨부파일</strong>{attachments.map(a=><div className="task-attachment" key={a.id}>{a.mime.startsWith('image/')&&<img src={a.data} alt=""/>}<span>{a.name}</span>{onDeleteAttachment&&<button type="button" aria-label={`${a.name} 삭제`} onClick={()=>onDeleteAttachment(a.id)}>×</button>}</div>)}</div>}
     <section className="subtasks" aria-label="하위 할 일">
       <div className="subtasks-heading"><strong>하위 할 일</strong><span aria-live="polite">{draft.subtasks.filter(x=>x.completed).length} / {draft.subtasks.length}</span></div>
       <ul>{draft.subtasks.map((item,index)=><li key={item.id} className={item.completed?'subtask-completed':''} onKeyDown={e=>navigate(e,index)}>
