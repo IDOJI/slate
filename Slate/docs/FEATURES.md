@@ -1,4 +1,6 @@
-# Windows 0.6.13 feature baseline
+# Windows 0.6.14 feature baseline
+
+- Calendar date drag/drop: drag a scheduled label to change scheduledDate, or a deadline label to change deadlineDate. Preserve timetable minute ranges, D-Day and other task fields. Same-date scheduled/deadline entries are separate. All entries are accessible through scrolling within the day; adjacent-month visible cells accept drops. Date double-click remains unchanged.
 
 - Subtask keyboard navigation: Ctrl+Enter focuses the first existing subtask; Up/Down moves between entries (stops at boundaries); Ctrl+K toggles only the focused subtask. Focus is highlighted. Typing, IME composition and parent completion remain separate.
 

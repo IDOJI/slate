@@ -42,3 +42,7 @@
 .task-row.done:hover .task-text,.task-row.done:hover .task-badges{opacity:.8}
 @media(max-width:1100px){.dday-task .task-badges{max-width:115px}.dday-date{width:100%;text-align:right}.quick-composer .draft-row{gap:7px}.quick-help{font-size:8px}.section-tools{gap:0}.section-tools .icon-button{width:24px}.section-tools .text-button{font-size:9px;padding:5px}}
 @media(max-height:650px){.sidebar .category-label{margin-top:10px}.sidebar .categories{min-height:54px}.sidebar .brand{margin-bottom:12px}.sidebar .nav-item{padding-top:6px;padding-bottom:6px;min-height:30px}.sidebar .search-button{margin-bottom:9px}}
+
+.calendar-preview{max-height:110px;overflow-y:auto}.calendar-event-label[data-task-id]{cursor:grab}.calendar-event-label[data-task-id]:active{cursor:grabbing}.calendar-day.calendar-drop-target{outline:3px solid var(--accent);outline-offset:-3px;background:var(--accent-soft)}
+
+.calendar-event-label[data-task-id]{touch-action:none;user-select:none;-webkit-user-drag:none}

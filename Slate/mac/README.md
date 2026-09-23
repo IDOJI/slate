@@ -1,6 +1,6 @@
 # Mac port — Codex handoff
 
-This folder is a starting specification, not a working Mac app. Windows 0.6.13 is the reference implementation. Implement the subtasks notes codec described in ../docs/ARCHITECTURE.md and windows/src/subtasks.ts to preserve checklist entries when editing memos.
+This folder is a starting specification, not a working Mac app. Windows 0.6.14 is the reference implementation. Implement the subtasks notes codec described in ../docs/ARCHITECTURE.md and windows/src/subtasks.ts to preserve checklist entries when editing memos.
 
 On the Mac, clone IDOJI/slate, open its root in Codex, and use this prompt:
 
@@ -8,7 +8,7 @@ On the Mac, clone IDOJI/slate, open its root in Codex, and use this prompt:
 
 ## Implementation order
 
-Subtask keyboard parity (Windows 0.6.13): opening detail focuses the first existing checklist entry; Up/Down navigates entries, Ctrl+K toggles the focused entry without changing the parent. Map Command equivalents on Mac and preserve IME/text input behavior.
+Subtask keyboard parity (Windows 0.6.14): opening detail focuses the first existing checklist entry; Up/Down navigates entries, Ctrl+K toggles the focused entry without changing the parent. Map Command equivalents on Mac and preserve IME/text input behavior.
 
 1. Inspect Windows bridge and repository methods; choose a Mac host (for example WKWebView + Swift) on the Mac after checking local toolchain availability. Do not pretend C# WebView2 can execute on macOS.
 2. Implement bridge transport with correlated request IDs and explicit errors. Reuse `windows/src` via build configuration, or extract shared source while updating both builds together.
