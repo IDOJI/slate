@@ -92,7 +92,9 @@ export function newTask(data:Snapshot,context:{categoryId:string;sectionId:strin
 }
 export function moveTask(data:Snapshot,id:string,direction:-1|1,includeCompleted=false):Change[]{
   const task=data.tasks.find(t=>t.id===id);if(!task||task.deletedAt||task.completedAt)return [];
-  const rows=groupTasks(data,task.categoryId,task.sectionId,includeCompleted),index=rows.findIndex(t=>t.id===id);
+  const rows=groupTasks(data,task.categoryId,task.sectionId,includeCompleted);
+  if(!isManualTaskGroup(task))rows.sort(compareCategoryTasks);
+  const index=rows.findIndex(t=>t.id===id);
   let sectionId=task.sectionId,targetRows=rows.filter(t=>t.id!==id),targetIndex=index+direction;
   if(targetIndex<0||targetIndex>=rows.length){
     const groups=orderedGroups(data,task.categoryId),next=groups.indexOf(task.sectionId)+direction;
@@ -106,7 +108,7 @@ export function moveTaskInView(data:Snapshot,id:string,direction:-1|1,view:View,
   if(view==='trash'||view==='timetable')return [];
   const shown=visibleTasks(data,view,today,calendarDay,query,completionDisplay),task=shown.find(t=>t.id===id);
   if(!task)return [];
-  if(!query&&(view==='inbox'||view.startsWith('category:'))){markManualTaskGroup(task);return moveTask(data,id,direction,true);}
+  if(!query&&(view==='inbox'||view.startsWith('category:'))){const changes=moveTask(data,id,direction,true);if(changes.length)markManualTaskGroup(task);return changes;}
   const rows=shown.filter(candidate=>{
     // D-Day keeps date groups even while searching; all other searches are flat.
     if(view==='dday')return candidate.deadlineDate===task.deadlineDate;
