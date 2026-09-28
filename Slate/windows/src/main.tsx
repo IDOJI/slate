@@ -280,7 +280,6 @@ function App(){
           else inform('이동할 섹션이나 할 일을 먼저 선택하세요.');
         }else if(e.shiftKey)inform('섹션 전체 이동은 수집함 또는 카테고리에서 사용하세요.');
         else if(view==='trash')inform('휴지통에서는 순서를 바꾸지 않습니다.');
-        else if(!query&&view.startsWith('category:'))inform('카테고리는 완료 여부 → 마감일 → 이름순으로 자동 정렬됩니다.');
         else if(selected)void mutate(current=>moveTaskInView(current,selected,e.key==='ArrowUp'?-1:1,view,today,calendarDay,query,completionDisplay)).catch(()=>{});
         else inform('이동할 할 일을 먼저 선택하세요.');return;
       }
