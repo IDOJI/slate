@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## Category manual ordering (Windows 0.6.23)
+
+Category sections normally use completed/deadline/title order. On the first Ctrl+Up/Down move, the Windows client assigns numeric `Task.sortKey` values to the section in the resulting visible order, in one atomic task mutation. Later moves swap neighboring keys, leaving task fields and other sections unchanged. The set of sections in manual mode is saved in WebView localStorage under `slate.manualTaskGroups.v1`; the flag is device-local, while task sort keys use the existing SQLite/Supabase synchronization path. A Mac port should store and honor the same per-section manual mode or introduce a synchronized section setting before claiming identical cross-device ordering. The mode key is `categoryId::sectionId` (`none` for tasks outside sections).
+
 ## Subtasks (Windows 0.6.12)
 
 Task detail (Ctrl+Enter) provides add, rename, complete/uncomplete and remove checklist actions. Parent completion is independent. Subtasks travel with the parent through moves, trash/restore and sync.

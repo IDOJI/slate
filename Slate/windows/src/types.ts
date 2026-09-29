@@ -3,7 +3,7 @@ export interface Base { id:string; sortKey:string; createdAt:string; updatedAt:s
 export interface Category extends Base { name:string }
 export interface Section extends Base { categoryId:string; name:string }
 export interface Task extends Base { categoryId:string; sectionId:string|null; title:string; notes:string; scheduledDate:string|null; scheduledStartMinute:number|null; scheduledEndMinute:number|null; deadlineDate:string|null; ddayEnabled:boolean; completedAt:string|null }
-export interface Snapshot { categories:Category[]; sections:Section[]; tasks:Task[] }
+export interface Snapshot { categories:Category[]; sections:Section[]; tasks:Task[]; manualTaskGroups?:string[] }
 export type Change = {entity:EntityName; value:Category|Section|Task};
 export type CompletionDisplay = 'hide'|'strike';
 export type View = 'inbox'|'today'|'upcoming'|'dday'|'calendar'|'timetable'|'routines'|'attachments'|'completed'|'trash'|`category:${string}`;

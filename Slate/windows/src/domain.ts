@@ -17,10 +17,8 @@ export function compareCategoryTasks(a:Task,b:Task):number{
   if(aDate!==bDate)return aDate<bDate?-1:1;
   return categoryTitleOrder.compare(a.title,b.title)||compare(a,b);
 }
-const manualTaskGroups=new Set<string>();
-const taskGroupKey=(t:Task)=>`${t.categoryId}::${t.sectionId??'none'}`;
-export function markManualTaskGroup(task:Task){manualTaskGroups.add(taskGroupKey(task));}
-export function isManualTaskGroup(task:Task){return manualTaskGroups.has(taskGroupKey(task));}
+export const taskGroupKey=(t:Task)=>`${t.categoryId}::${t.sectionId??'none'}`;
+export function isManualTaskGroup(data:Snapshot,task:Task){return !!data.manualTaskGroups?.includes(taskGroupKey(task));}
 export const active=<T extends Base>(rows:T[])=>rows.filter(row=>!row.deletedAt).sort(compare);
 export function dateKey(date=new Date()):string{return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;}
 export function addDays(day:string,count:number){const [y,m,d]=day.split('-').map(Number);return dateKey(new Date(y,m-1,d+count,12));}
@@ -57,7 +55,7 @@ export function visibleTasks(data:Snapshot,view:View,today=dateKey(),calendarDay
       if(view==='inbox'||view.startsWith('category:')){
         const group=(sectionOrder.get(a.sectionId)??0)-(sectionOrder.get(b.sectionId)??0);
         if(group)return group;
-        if(view.startsWith('category:'))return isManualTaskGroup(a)?compare(a,b):compareCategoryTasks(a,b);
+        if(view.startsWith('category:'))return isManualTaskGroup(data,a)?compare(a,b):compareCategoryTasks(a,b);
       }
       if((view==='today'||view==='upcoming')&&a.scheduledDate!==b.scheduledDate)return a.scheduledDate!<b.scheduledDate!?-1:1;
       if(view==='calendar'){
@@ -93,7 +91,6 @@ export function newTask(data:Snapshot,context:{categoryId:string;sectionId:strin
 export function moveTask(data:Snapshot,id:string,direction:-1|1,includeCompleted=false):Change[]{
   const task=data.tasks.find(t=>t.id===id);if(!task||task.deletedAt||task.completedAt)return [];
   const rows=groupTasks(data,task.categoryId,task.sectionId,includeCompleted);
-  if(!isManualTaskGroup(task))rows.sort(compareCategoryTasks);
   const index=rows.findIndex(t=>t.id===id);
   let sectionId=task.sectionId,targetRows=rows.filter(t=>t.id!==id),targetIndex=index+direction;
   if(targetIndex<0||targetIndex>=rows.length){
@@ -104,11 +101,31 @@ export function moveTask(data:Snapshot,id:string,direction:-1|1,includeCompleted
   const now=new Date().toISOString(),order=allocate(targetRows,targetIndex,now);
   return [...order.changes,{entity:'tasks',value:{...task,sectionId,sortKey:order.key,updatedAt:now}}];
 }
+function moveCategoryTask(data:Snapshot,task:Task,direction:-1|1,completionDisplay:CompletionDisplay):Change[]{
+  const rows=groupTasks(data,task.categoryId,task.sectionId,true);
+  if(!isManualTaskGroup(data,task))rows.sort(compareCategoryTasks);
+  const visible=completionDisplay==='strike'?rows:rows.filter(row=>!row.completedAt);
+  const index=visible.findIndex(row=>row.id===task.id),neighbor=visible[index+direction];
+  if(index<0||!neighbor)return [];
+  const from=rows.findIndex(row=>row.id===task.id),to=rows.findIndex(row=>row.id===neighbor.id);
+  rows.splice(from,1);rows.splice(to,0,task);
+  const now=new Date().toISOString(),gap=LIMIT/BigInt(rows.length+1);
+  // Normalize the whole section on the first manual move. The old sort keys
+  // may bear no relation to the automatic order displayed immediately before it.
+  if(!isManualTaskGroup(data,task)||new Set(rows.map(row=>row.sortKey)).size!==rows.length){
+    return rows.map((row,i)=>({entity:'tasks' as const,value:{...row,sortKey:(gap*BigInt(i+1)).toString().padStart(30,'0'),updatedAt:now}}));
+  }
+  return [
+    {entity:'tasks',value:{...task,sortKey:neighbor.sortKey,updatedAt:now}},
+    {entity:'tasks',value:{...neighbor,sortKey:task.sortKey,updatedAt:now}}
+  ];
+}
 export function moveTaskInView(data:Snapshot,id:string,direction:-1|1,view:View,today=dateKey(),calendarDay=today,query='',completionDisplay:CompletionDisplay='hide'):Change[]{
   if(view==='trash'||view==='timetable')return [];
   const shown=visibleTasks(data,view,today,calendarDay,query,completionDisplay),task=shown.find(t=>t.id===id);
-  if(!task)return [];
-  if(!query&&(view==='inbox'||view.startsWith('category:'))){const changes=moveTask(data,id,direction,true);if(changes.length)markManualTaskGroup(task);return changes;}
+  if(!task||(task.completedAt&&view!=='completed'&&(!!query||!view.startsWith('category:'))))return [];
+  if(!query&&view.startsWith('category:'))return moveCategoryTask(data,task,direction,completionDisplay);
+  if(!query&&view==='inbox')return moveTask(data,id,direction,completionDisplay==='strike');
   const rows=shown.filter(candidate=>{
     // D-Day keeps date groups even while searching; all other searches are flat.
     if(view==='dday')return candidate.deadlineDate===task.deadlineDate;
