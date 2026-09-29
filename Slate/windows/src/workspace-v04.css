@@ -1,7 +1,7 @@
 /* Semantic theme colors keep the hierarchy consistent in all fourteen palettes. */
-.section-group{margin:30px 0 22px;padding:0 0 8px 14px;border-left:2px solid var(--line)}
-.section-group>.group-heading{margin:0 0 10px -16px;padding:12px 13px;border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:7px;background:var(--field);min-height:49px;box-shadow:0 2px 3px var(--shadow)}
-.section-group>.group-heading h2{font-size:15px;letter-spacing:-.3px;color:var(--blue);font-weight:750;gap:10px}
+.section-group{margin:18px 0 12px;padding:0 0 4px 12px;border-left:2px solid var(--line)}
+.section-group>.group-heading{margin:0 0 6px -16px;padding:6px 10px;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:6px;background:var(--field);min-height:36px;box-shadow:0 1px 2px var(--shadow)}
+.section-group>.group-heading h2{font-size:13px;letter-spacing:-.3px;color:var(--blue);font-weight:750;gap:7px}
 .section-group>.group-heading h2>span{color:var(--text-secondary);background:var(--surface);border:1px solid var(--line);height:21px;line-height:19px;min-width:23px;font-size:10px;font-weight:600}
 .section-group>.group-heading .section-heading-symbol{display:inline-flex;font-size:20px;font-weight:500;color:var(--blue)}
 .section-group>.group-heading.section-selected{background:var(--accent-soft);border-color:var(--blue);box-shadow:0 0 0 2px var(--accent-soft)}

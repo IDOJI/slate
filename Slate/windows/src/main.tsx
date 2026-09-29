@@ -66,6 +66,7 @@ function App(){
   const lastCompletionTime=useRef(0);
   const [storedData,setData]=useState<Snapshot>(EMPTY),dataRef=useRef(storedData);
   const data=regularData(storedData);
+  useEffect(()=>{setCollapsedSections(current=>{const next=new Set(current);for(const section of data.sections.filter(s=>!s.deletedAt)){const rows=data.tasks.filter(t=>!t.deletedAt&&t.sectionId===section.id);if(rows.length>0&&rows.every(t=>!!t.completedAt))next.add(section.id);}return next;});},[data.sections,data.tasks]);
   const [loading,setLoading]=useState(true),[fatal,setFatal]=useState(''),[view,setView]=useState<View>('today');
   const [attachments,setAttachments]=useState<Attachment[]>(()=>loadAttachments());
   const [selected,setSelectedFocus]=useState<string|null>(null),[selectedSection,setSelectedSection]=useState<string|null>(null);
