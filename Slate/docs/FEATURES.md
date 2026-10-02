@@ -1,4 +1,6 @@
-# Windows 0.6.23 feature baseline
+# Windows 0.6.24 feature baseline
+
+- Main view omits empty-section task grouping, section jump text, promotional subtitles, and the new-task button. Settings are organized into General, Calendar, Sync, and Shortcuts tabs; the shortcuts tab lists keyboard controls.
 
 - Category lists initially sort within each section: completed first, deadline ascending (undated last within each completion group), then title using Korean locale alphabetical ordering. Ctrl+Up/Down moves the selected task exactly one visible position within its section; the first move saves the displayed order as manual sort keys, and later moves swap adjacent positions. A section's manual mode survives app restart on that Windows device. Completed rows can be moved when the strike-through display option shows them. Other sections keep their own ordering; Ctrl+Shift+Up/Down moves a section itself.
 
