@@ -28,7 +28,8 @@ export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDate
   const drag=useRef<TaskDrag|null>(null),dragFrame=useRef<number|null>(null),suppressClickUntil=useRef(0);
   const [draggingId,setDraggingId]=useState<string|null>(null);
   const [listFilter,setListFilter]=useState<'all'|'unplaced'>('all');
-  const {placed,unplaced} = useMemo(()=>tasksForTimeTable(tasks,date,completionDisplay),[tasks,date,completionDisplay]);
+  const today=dateKey();
+  const {placed,unplaced} = useMemo(()=>tasksForTimeTable(tasks,date,completionDisplay,today),[tasks,date,completionDisplay,today]);
   const listTasks=listFilter==='unplaced'?unplaced:[...unplaced,...placed];
   const items = useMemo(()=>positionOverlaps([
     ...placed.map(task=>({id:`task:${task.id}`,task,start:preview?.id===task.id?preview.start:task.scheduledStartMinute!,end:preview?.id===task.id?preview.end:task.scheduledEndMinute!,event:null as TimeTableExternalEvent|null})),
@@ -129,10 +130,10 @@ export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDate
     {googleToolbar}
     {error&&<p className="inline-error" role="alert">{error}</p>}
     <div className="timetable-layout"><aside className="timetable-unplaced" aria-label="시간 미배치 할 일">
-      <h3>{date===dateKey()?'오늘 예정된 할 일':`${date} 할 일`} <span>{placed.length+unplaced.length}</span></h3>
+      <h3>{date===dateKey()?'오늘 할 일':`${date} 할 일`} <span>{placed.length+unplaced.length}</span></h3>
       <p>미배치 {unplaced.length}개 · 배치 완료 {placed.length}개<br/>목록에서 시간표로 끌어 놓으세요.</p>
       <div className="timetable-list-filter" role="group" aria-label="시간표 할 일 목록 필터"><button className="secondary" aria-pressed={listFilter==='all'} onClick={()=>setListFilter('all')}>전체</button><button className="secondary" aria-pressed={listFilter==='unplaced'} onClick={()=>setListFilter('unplaced')}>미배치만</button></div>
-      <div className="timetable-task-list">{listTasks.map(task=><button type="button" className={`timetable-task-chip ${task.completedAt?'is-complete':''} ${draggingId===task.id?'is-dragging':''}`} draggable={false} key={task.id} onPointerDown={event=>startDrag(event,task)} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={cancelDrag} onLostPointerCapture={()=>{if(drag.current?.id===task.id)cancelDrag();}} onClick={()=>onSelect(task.id)} onDoubleClick={()=>onEdit(task.id)} onContextMenu={event=>{event.preventDefault();event.stopPropagation();onProperties(task.id);}} aria-pressed={task.id===selectedId}><strong>{task.title}</strong><small>{placed.some(t=>t.id===task.id)?`${minuteLabel(task.scheduledStartMinute!)}–${minuteLabel(task.scheduledEndMinute!)}`:'미배치 · 시간표로 드래그'}</small></button>)}</div>
+      <div className="timetable-task-list">{listTasks.map(task=><button type="button" className={`timetable-task-chip ${task.completedAt?'is-complete':''} ${draggingId===task.id?'is-dragging':''}`} draggable={false} key={task.id} onPointerDown={event=>startDrag(event,task)} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={cancelDrag} onLostPointerCapture={()=>{if(drag.current?.id===task.id)cancelDrag();}} onClick={()=>onSelect(task.id)} onDoubleClick={()=>onEdit(task.id)} onContextMenu={event=>{event.preventDefault();event.stopPropagation();onProperties(task.id);}} aria-pressed={task.id===selectedId}><strong>{task.title}</strong><small>{placed.some(t=>t.id===task.id)?`${minuteLabel(task.scheduledStartMinute!)}–${minuteLabel(task.scheduledEndMinute!)}`:task.scheduledDate&&task.scheduledDate<date?'미뤄진 일 · '+task.scheduledDate+' · 드래그':'미배치 · 시간표로 드래그'}</small></button>)}</div>
       {!listTasks.length&&<p className="timetable-empty">{listFilter==='unplaced'?'미배치 할 일이 없습니다.':'이 날짜에 예정된 할 일이 없습니다.'}</p>}
       <button type="button" className="secondary" onClick={()=>onCreate(9*60,10*60)}>새 할 일 · 09:00</button>
       {selected&&selected.scheduledDate===date&&<div className="timetable-selection"><strong>{selected.title}</strong><button type="button" className="secondary" onClick={()=>onEdit(selected.id)}>시간·내용 편집</button>{onSendExternal&&selected.scheduledStartMinute!==null&&<button type="button" className="secondary" onClick={()=>void runExternal(()=>onSendExternal(selected))}>Google로 보내기</button>}</div>}

@@ -45,7 +45,7 @@ export function visibleTasks(data:Snapshot,view:View,today=dateKey(),calendarDay
     if(view==='today')return !!t.scheduledDate&&t.scheduledDate<=today;
     if(view==='upcoming')return !!t.scheduledDate&&t.scheduledDate>today;
     if(view==='calendar')return t.scheduledDate===calendarDay||t.deadlineDate===calendarDay;
-    if(view==='timetable')return t.scheduledDate===calendarDay;
+    if(view==='timetable')return t.scheduledDate===calendarDay||(calendarDay===today&&!!t.scheduledDate&&t.scheduledDate<today);
     return t.categoryId===(view==='inbox'?'inbox':view.slice(9));
   }).sort((a,b)=>{
     if(view==='dday'&&a.deadlineDate!==b.deadlineDate)return a.deadlineDate!<b.deadlineDate!?-1:1;

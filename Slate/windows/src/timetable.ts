@@ -1,4 +1,5 @@
 import type {CompletionDisplay, Task} from './types';
+import {dateKey} from './domain';
 
 export const DAY_MINUTES = 1440;
 export const SLOT_MINUTES = 15;
@@ -29,11 +30,12 @@ export function createTimeRange(minute: number): TimeRange {
 export function resizeTimeRange(start: number, end: number): TimeRange {
   return {start, end: Math.min(DAY_MINUTES, Math.max(start + 1, snapMinute(end)))};
 }
-export function tasksForTimeTable(tasks: Task[], date: string, display: CompletionDisplay = 'hide'): {placed: Task[]; unplaced: Task[]} {
-  const day = tasks.filter(task => !task.deletedAt && task.scheduledDate === date && (display === 'strike' || !task.completedAt));
+export function tasksForTimeTable(tasks: Task[], date: string, display: CompletionDisplay = 'hide', today = dateKey()): {placed: Task[]; unplaced: Task[]} {
+  const day = tasks.filter(task => !task.deletedAt && (task.scheduledDate === date || (date === today && !!task.scheduledDate && task.scheduledDate < today)) && (display === 'strike' || !task.completedAt));
+  const isPlaced = (task: Task) => task.scheduledDate === date && validTimeRange(task.scheduledStartMinute, task.scheduledEndMinute);
   return {
-    placed: day.filter(task => validTimeRange(task.scheduledStartMinute, task.scheduledEndMinute)),
-    unplaced: day.filter(task => !validTimeRange(task.scheduledStartMinute, task.scheduledEndMinute)),
+    placed: day.filter(isPlaced),
+    unplaced: day.filter(task => !isPlaced(task)),
   };
 }
 

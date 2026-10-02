@@ -1,6 +1,6 @@
 # Mac port — Codex handoff
 
-This folder is a starting specification, not a working Mac app. Windows 0.6.24 is the reference implementation. Implement the subtasks notes codec described in ../docs/ARCHITECTURE.md and windows/src/subtasks.ts to preserve checklist entries when editing memos. Honor the per-section manual task order described in the same architecture document.
+This folder is a starting specification, not a working Mac app. Windows 0.6.25 is the reference implementation. Implement the subtasks notes codec described in ../docs/ARCHITECTURE.md and windows/src/subtasks.ts to preserve checklist entries when editing memos. Honor the per-section manual task order described in the same architecture document.
 
 On the Mac, clone IDOJI/slate, open its root in Codex, and use this prompt:
 

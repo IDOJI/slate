@@ -1,4 +1,6 @@
-# Windows 0.6.24 feature baseline
+# Windows 0.6.25 feature baseline
+
+- Today's timetable uses the same scheduled-date eligibility as Today, including overdue tasks. Prior-day time blocks appear as unplaced candidates, never as today's scheduled blocks. Dragging assigns the selected date and time; other dates still show their exact scheduled tasks. Local Git commits and `legacy/Save-Snapshot.ps1` preserve code versions; GitHub upload requires explicit user authorization.
 
 - Main view omits empty-section task grouping, section jump text, promotional subtitles, and the new-task button. Settings are organized into General, Calendar, Sync, and Shortcuts tabs; the shortcuts tab lists keyboard controls.
 
