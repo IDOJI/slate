@@ -20,6 +20,59 @@ const session = (userId = owner, expiresAt = Math.floor(Date.now() / 1000) + 360
   user: { id: userId, email: 'test@example.com' },
 });
 const response = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } });
+
+test('two devices exchange task notes/checklist, time, completion and tombstones; offline edits retry', async () => {
+  const rows = new Map<string, Map<string, Record<string, unknown>>>();
+  const receipts = new Map<string, unknown>();
+  let online = true;
+  const server = (request: RequestRecord) => {
+    if (!online) throw new TypeError('test server offline');
+    assert.equal((request.init.headers as Record<string, string>).Authorization, `Bearer access-${owner}`);
+    if (request.url.pathname.endsWith('slate_apply_change')) {
+      const { p_entity, p_mutation_id, p_value } = JSON.parse(String(request.init.body));
+      if (receipts.has(p_mutation_id)) return response({ applied: false, duplicate: true });
+      const table = rows.get(p_entity) ?? new Map<string, Record<string, unknown>>();
+      rows.set(p_entity, table);
+      table.set(p_value.id, { ...p_value, owner_id: owner });
+      const receipt = { applied: true, row: p_value };
+      receipts.set(p_mutation_id, receipt);
+      return response(receipt);
+    }
+    const entity = request.url.pathname.split('/').at(-1)!;
+    assert.equal(request.url.searchParams.get('owner_id'), `eq.${owner}`);
+    const after = request.url.searchParams.get('id')?.slice(3) ?? '';
+    return response([...rows.get(entity)?.values() ?? []].filter(row => String(row.id) > after).sort((a,b) => String(a.id).localeCompare(String(b.id))));
+  };
+  const windows = fixture({ fetch: server }), mac = fixture({ fetch: server });
+  windows.settings.set('sync.installation', JSON.stringify('windows-test'));
+  mac.settings.set('sync.installation', JSON.stringify('mac-test'));
+  const notes = 'memo\n\n<!-- slate-subtasks:v1 -->\n[{"id":"step1","title":"check","completed":false}]';
+  const original = { ...task, notes, scheduledStartMinute: 540, scheduledEndMinute: 600 };
+  windows.state.pending = [
+    { id: 1, entity: 'categories', entityId: category.id, payload: category },
+    { id: 2, entity: 'tasks', entityId: task.id, payload: original },
+  ];
+  await windows.engine.syncOnce();
+  await mac.engine.syncOnce();
+  const latest = (device: ReturnType<typeof fixture>) => (device.state.merges.filter((change: any) => change.entity === 'tasks').at(-1) as { value: Task }).value;
+  assert.deepEqual(latest(mac), original);
+  const completed = { ...original, completedAt: time, updatedAt: '2026-09-12T00:00:00.000Z' };
+  mac.state.pending = [{ id: 1, entity: 'tasks', entityId: task.id, payload: completed }];
+  online = false;
+  await assert.rejects(mac.engine.syncOnce(), /offline/);
+  assert.equal(mac.state.pending.length, 1);
+  online = true;
+  await mac.engine.syncOnce();
+  await windows.engine.syncOnce();
+  assert.deepEqual(latest(windows), completed);
+  const deleted = { ...completed, deletedAt: time, updatedAt: '2026-09-13T00:00:00.000Z' };
+  windows.state.pending = [{ id: 3, entity: 'tasks', entityId: task.id, payload: deleted }];
+  await windows.engine.syncOnce();
+  await mac.engine.syncOnce();
+  assert.deepEqual(latest(mac), deleted);
+  assert.equal((await mac.engine.getStatus()).pendingCount, 0);
+  assert.ok((await mac.engine.getStatus()).lastSyncedAt);
+});
 type Pending = { id: number; entity: 'categories' | 'tasks'; entityId: string; payload: Category | Task; legacyDdayMissing?: boolean; legacyScheduleTimeMissing?: boolean };
 type RequestRecord = { url: URL; init: RequestInit };
 

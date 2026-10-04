@@ -1,5 +1,11 @@
 # Architecture and data compatibility
 
+## Mac host (0.7.1)
+
+Mac reuses Windows 0.6.25 React/TypeScript, including the notes/checklist codec and existing Supabase engine. AppKit/WKWebView supplies the correlated reply bridge; SQLite preserves the transactional outbox; Keychain stores settings and sessions. Source lives in mac/native/SlateMac.m; mac/build-app.sh creates an ad-hoc signed app bundle. Command+Q waits for local UI writes before closing. Windows WebView2 transport remains intact.
+
+See [online sync setup and verification](SYNC.md). Live server/account connection is a separate deployment step, not implied by a source upload or passing mock tests. Themes, manual mode flags and local attachments are device-local; Google Calendar is Windows-only.
+
 ## Category manual ordering (Windows 0.6.23)
 
 Category sections normally use completed/deadline/title order. On the first Ctrl+Up/Down move, the Windows client assigns numeric `Task.sortKey` values to the section in the resulting visible order, in one atomic task mutation. Later moves swap neighboring keys, leaving task fields and other sections unchanged. The set of sections in manual mode is saved in WebView localStorage under `slate.manualTaskGroups.v1`; the flag is device-local, while task sort keys use the existing SQLite/Supabase synchronization path. A Mac port should store and honor the same per-section manual mode or introduce a synchronized section setting before claiming identical cross-device ordering. The mode key is `categoryId::sectionId` (`none` for tasks outside sections).

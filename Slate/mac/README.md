@@ -1,21 +1,47 @@
-# Mac port — Codex handoff
+# Slate Mac 0.7.1
 
-This folder is a starting specification, not a working Mac app. Windows 0.6.25 is the reference implementation. Implement the subtasks notes codec described in ../docs/ARCHITECTURE.md and windows/src/subtasks.ts to preserve checklist entries when editing memos. Honor the per-section manual task order described in the same architecture document.
+macOS 13 이상에서 실행되는 Slate 데스크톱 앱입니다. Windows 0.6.25의 React/TypeScript 화면과 도메인·Supabase 동기화 코드를 그대로 사용하고, Mac 전용 호스트만 Objective-C/AppKit/WKWebView/SQLite/Keychain으로 구현했습니다.
 
-On the Mac, clone IDOJI/slate, open its root in Codex, and use this prompt:
+## 빌드
 
-> Read AGENTS.md, Slate/docs/FEATURES.md, Slate/docs/ARCHITECTURE.md and Slate/windows/src/bridge.ts. Implement a native macOS Slate application in Slate/mac, reusing the Windows React/TypeScript UI and domain logic wherever practical. First propose and implement a small host adapter with snapshot/mutation/settings, then add SQLite outbox and existing Supabase synchronization. Preserve IDs, sort keys, soft deletion and reserved routine records. Keep Windows working. Verify on this Mac, document remaining differences, and commit/push tested changes. Do not include user data or credentials. Do not claim iPhone support until built and tested separately.
+필요 도구:
 
-## Implementation order
+- Xcode Command Line Tools의 clang
+- Node.js 22.12 이상
+- pnpm 11.19.0 이상
 
-Subtask keyboard parity (Windows 0.6.16): opening detail focuses the first existing checklist entry; Up/Down navigates entries, Ctrl+K toggles the focused entry without changing the parent. Map Command equivalents on Mac and preserve IME/text input behavior.
+```zsh
+cd Slate/mac
+chmod +x build-app.sh
+./build-app.sh
+open release/Slate.app
+```
 
-1. Inspect Windows bridge and repository methods; choose a Mac host (for example WKWebView + Swift) on the Mac after checking local toolchain availability. Do not pretend C# WebView2 can execute on macOS.
-2. Implement bridge transport with correlated request IDs and explicit errors. Reuse `windows/src` via build configuration, or extract shared source while updating both builds together.
-3. SQLite schema/migration/transactional outbox, atomic batch mutations, backup, device settings, native Keychain for auth tokens. Store under Application Support, outside the repository.
-4. Supabase pull/ack/merge compatibility and offline retry. Test with separate accounts/data first; validate Windows↔Mac edits, completed items, trash, sections and routines.
-5. Mac keyboard map: Command equivalents where appropriate, preserve text editing undo. Pointer drag, timetable resizing, D-Day, themes, holiday caching and date navigation.
-6. Google OAuth with a Mac-appropriate redirect and Keychain; Windows DPAPI token files are not portable. Existing Google integration is optional and must not block local functionality.
-7. App bundle build/signing instructions, regression checks and a platform parity checklist. iPhone needs a separate touch-oriented implementation and Apple build/signing workflow.
+스크립트는 Windows와 공유하는 TypeScript 테스트, 웹 빌드, 네이티브 릴리스 빌드, 임시 데이터베이스 자체 검사, 앱 번들 임시 서명을 순서대로 수행합니다. 결과는 `Slate/mac/release/Slate.app`입니다.
 
-Review `windows/native/Repository.cs`, `windows/native/Sqlite.cs`, `windows/src/types.ts`, `windows/src/sync.ts`, `windows/src/routines.ts`, and `windows/supabase/schema.sql` as executable contracts. Preserve date-only strings and 30-digit decimal sort keys without converting them to floating point.
+## 데이터와 Windows 동기화
+
+서버·계정 연결과 실제 양방향 검증은 [온라인 동기화 안내](../docs/SYNC.md)를 따릅니다. 소스 업로드나 모의 서버 테스트 통과는 실제 계정 연결 완료를 뜻하지 않습니다.
+
+- Mac 로컬 데이터: `~/Library/Application Support/Slate/slate.db`
+- Mac 수동 백업: `~/Library/Application Support/Slate/backups/`
+- 로그인 토큰과 설정: macOS Keychain의 `com.idoji.slate.settings`
+- Windows와 같은 Supabase 프로젝트 URL, publishable/anon key, 이메일 계정으로 로그인하면 기존 `categories`, `sections`, `tasks`와 동기화됩니다.
+- 로컬 변경과 outbox는 한 SQLite transaction에 저장됩니다. 서버 반영 확인 전에는 대기열을 지우지 않으며, ID·sort key·soft deletion·routine 예약 레코드를 Windows와 동일하게 보존합니다.
+
+처음에는 테스트 계정이나 백업된 데이터로 양방향 수정을 확인한 뒤 실제 계정에 연결하세요. Supabase에는 `windows/supabase/schema.sql`의 schema version 3이 적용되어 있어야 합니다.
+
+## 현재 차이
+
+- 일반 할 일, 섹션, 카테고리, 루틴, 시간표, D-Day, 테마, 휴지통, SQLite 백업, Supabase 동기화는 Mac에서 사용할 수 있습니다.
+- 키보드 단축키는 Control과 Command를 모두 인식합니다. 화면 도움말의 표시는 아직 Windows 기준 `Ctrl`입니다.
+- `Command + Q`는 진행 중인 로컬 저장을 마친 뒤 Slate를 정상 종료합니다.
+- Google Calendar OAuth는 Mac판에서 아직 지원하지 않습니다. 이 제한은 로컬 할 일과 Supabase 동기화를 막지 않습니다.
+- App Store 배포용 Developer ID 서명·공증은 포함하지 않았습니다. 로컬 빌드는 ad-hoc 서명됩니다.
+- ad-hoc 앱 업데이트 뒤 macOS가 기존 Keychain 항목 접근을 거부할 수 있습니다. 이 경우 키체인 접근 앱에서 `com.idoji.slate.settings` 항목의 접근 제어를 확인하고 `/Applications/Slate.app`을 허용한 뒤 다시 실행합니다. 항목 삭제, 토큰 평문 복사 또는 모든 앱 허용은 하지 않습니다. 지속적인 배포에는 안정적인 Developer ID 서명이 필요합니다.
+
+## 자체 검사
+
+`build-app.sh`가 앱 번들의 실행 파일에 `--self-test`를 전달해 자동 실행합니다.
+
+이 검사는 임시 폴더에서 schema 생성, task mutation, outbox 조회·ack, SQLite backup을 검증하며 실제 사용자 데이터에 접근하지 않습니다.

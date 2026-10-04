@@ -22,4 +22,5 @@
 **/release-verification*.json
 **/.DS_Store
 **/.cache/
+**/.build/
 
