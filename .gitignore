@@ -16,6 +16,7 @@
 **/*.nupkg
 **/.env
 **/.env.*
+**/google-oauth.desktop.json
 !**/.env.example
 **/*.pfx
 **/*.pem

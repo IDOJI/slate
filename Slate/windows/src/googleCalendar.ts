@@ -6,7 +6,7 @@ import {googleTaskId} from './googleImport';
 import type {Task} from './types';
 import type {TimeTableExternalEvent} from './TimeTable.tsx';
 
-export interface GoogleStatus {configured:boolean;clientId:string;hasClientSecret:boolean;connected:boolean;connecting:boolean;lastError:string}
+export interface GoogleStatus {configured:boolean;connected:boolean;connecting:boolean;lastError:string;accountEmail?:string;needsReconnect?:boolean}
 export interface GoogleCalendar {id:string;summary:string;primary?:boolean;accessRole:string;timeZone?:string}
 export interface GoogleEvent {id:string;summary?:string;description?:string;htmlLink?:string;status?:string;start:{date?:string;dateTime?:string};end:{date?:string;dateTime?:string};extendedProperties?:{private?:Record<string,string>}}
 export interface GoogleDayEvent extends TimeTableExternalEvent {calendarId:string;googleId:string;notes:string;htmlLink:string;scheduledDate:string}
@@ -74,6 +74,5 @@ export function useGoogleCalendar(date:string,call:GoogleBridge=bridge) {
   useEffect(()=>{mounted.current=true;if(selectionLoaded)void refresh();return()=>{mounted.current=false;revision.current++;};},[refresh,selectionLoaded]);
   useEffect(()=>{if(!status?.connecting)return;const timer=setInterval(()=>void loadStatus().then(next=>{if(!next.connecting)void refresh();}).catch(()=>{}),1500);return()=>clearInterval(timer);},[status?.connecting,loadStatus,refresh]);
   const setCalendarId=(id:string)=>{const request=++choiceRevision.current;revision.current++;setEvents([]);setCalendarIdState(id);setSelectionError('');selectionQueue=selectionQueue.then(async()=>{try{await call('settings.set',{key:'google.calendarId',value:id});committedChoice.current=id;}catch{if(mounted.current&&choiceRevision.current===request){setCalendarIdState(committedChoice.current);setSelectionError('Google 캘린더 선택을 저장하지 못해 이전 선택으로 돌아갔습니다.');}}});};
-  const pushTask=async(task:Task)=>{if(status?.connecting)throw new Error('Google 계정 연결이 끝난 뒤 다시 보내 주세요.');const current=await call<GoogleStatus>('google.status');if(current.connecting||!current.connected)throw new Error('Google 계정 연결이 끝난 뒤 다시 보내 주세요.');const calendar=calendars.find(item=>item.id===calendarId);if(!calendar)throw new Error('Google 캘린더를 선택해 주세요.');await call('google.push',googlePushPayload(task,calendar));if(mounted.current)await refresh();};
-  return {status,calendars,calendarId,setCalendarId,events,busy,error:error||selectionError,refresh,pushTask,canWrite:canWriteGoogleCalendar(calendars.find(item=>item.id===calendarId))};
+  return {status,calendars,calendarId,setCalendarId,events,busy,error:error||selectionError,refresh};
 }

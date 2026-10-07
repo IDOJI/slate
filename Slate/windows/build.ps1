@@ -1,4 +1,4 @@
-param([switch]$SkipTests,[string]$OutputDirectory='release')
+param([switch]$SkipTests,[string]$OutputDirectory='release',[string]$GoogleOAuthConfig='google-oauth.desktop.json')
 $ErrorActionPreference = 'Stop'
 $slateRoot = [System.IO.Path]::GetFullPath($PSScriptRoot)
 if (-not $slateRoot.StartsWith('C:\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Slate must be built in a normal folder on C:.' }
@@ -21,6 +21,13 @@ if (Test-Path -LiteralPath (Join-Path $slateRoot 'native\slate.ico')) {
     $arguments += "/resource:$slateRoot\native\slate.ico,Slate.Icon"
 }
 $arguments += (Get-ChildItem -LiteralPath (Join-Path $slateRoot 'native') -Filter '*.cs').FullName
+if ([IO.Path]::IsPathRooted($GoogleOAuthConfig)) { $googleConfigPath=[IO.Path]::GetFullPath($GoogleOAuthConfig) } else { $googleConfigPath=[IO.Path]::GetFullPath((Join-Path $slateRoot $GoogleOAuthConfig)) }
+if (-not $googleConfigPath.StartsWith('C:\', [StringComparison]::OrdinalIgnoreCase)) { throw 'OAuth config must be on C:.' }
+if (Test-Path -LiteralPath $googleConfigPath) {
+    $googleConfig=Get-Content -LiteralPath $googleConfigPath -Raw | ConvertFrom-Json
+    if (-not $googleConfig.installed.client_id -or $googleConfig.web -or $googleConfig.installed.client_id -notmatch '^[A-Za-z0-9.-]+\.apps\.googleusercontent\.com$') { throw 'Use Google Desktop app OAuth JSON with installed.client_id.' }
+    $arguments += "/resource:$googleConfigPath,Slate.GoogleOAuth"
+}
 & $compiler @arguments
 if ($LASTEXITCODE -ne 0) { throw "C# compiler failed with exit code $LASTEXITCODE" }
 Copy-Item -LiteralPath (Join-Path $sdk 'lib\net462\Microsoft.Web.WebView2.Core.dll') -Destination $release -Force

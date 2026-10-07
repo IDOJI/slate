@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -19,12 +20,13 @@ namespace Slate {
         private static bool Fails(Action operation,string expected="") {try{operation();return false;}catch(Exception error){return expected==""||error.Message.Contains(expected);}}
         private static Task<object> Reply(int code,Dictionary<string,object> body) {return Task.FromResult<object>(D("status",code,"body",body));}
         private static object Call(GoogleCalendarService service,string method,Dictionary<string,object> args=null) {return service.Handle(method,args??D()).GetAwaiter().GetResult();}
-        private static void Seed(Repository r,string expiry="2099-01-01T00:00:00+00:00") {r.Call("settings.set",D("key","google.tokens","value",r.Json.Serialize(D("access_token","TEST_ACCESS_NATIVE_ONLY","refresh_token","TEST_REFRESH_NATIVE_ONLY","expiresAt",expiry))));}
+        private static void Seed(Repository r,string expiry="2099-01-01T00:00:00+00:00") {r.Call("settings.set",D("key","google.tokens","value",r.Json.Serialize(D("access_token","TEST_ACCESS_NATIVE_ONLY","refresh_token","TEST_REFRESH_NATIVE_ONLY","permissionsVersion","readonly-v1","expiresAt",expiry))));}
         private static int Main(string[] args) {
             string output=args.Length>0?Path.GetFullPath(args[0]):Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"google-offline-"+Guid.NewGuid().ToString("N"));
             try {
                 Repository.CheckPath(output);Directory.CreateDirectory(output);
                 Assert(GoogleCalendarService.Challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")=="E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM","RFC7636 PKCE S256 challenge");
+                Assert(GoogleCalendarService.Scopes.Contains("openid email")&&GoogleCalendarService.Scopes.Contains("calendar.events.readonly")&&!GoogleCalendarService.Scopes.Split(' ').Contains("https://www.googleapis.com/auth/calendar.events"),"OAuth requests identity and read-only calendar scopes only");
                 string stable=GoogleCalendarService.EventId("test-task");
                 Assert(stable==GoogleCalendarService.EventId("test-task")&&stable!=GoogleCalendarService.EventId("other-task")&&System.Text.RegularExpressions.Regex.IsMatch(stable,"^[0-9a-v]{5,1024}$"),"deterministic Google-compatible event identity");
                 var listener=new TcpListener(IPAddress.Loopback,0);try{listener.Start();var endpoint=(IPEndPoint)listener.LocalEndpoint;Assert(endpoint.Address.Equals(IPAddress.Loopback)&&endpoint.Port>0,"non-admin random IPv4 loopback binding");}finally{listener.Stop();}
@@ -49,14 +51,13 @@ namespace Slate {
                         Assert(Fails(()=>Call(service,"google.configure",D("clientId","https://evil.example","clientSecret","ignored"))),"invalid OAuth client ID rejected before storage");
                         Call(service,"google.cancel");Call(service,"google.disconnect");Assert(requestCount==0,"cancel and disconnect before configuration make no network request");
                         Call(service,"google.configure",D("clientId","test.apps.googleusercontent.com","clientSecret","TEST_SECRET_NATIVE_ONLY"));
-                        string publicStatus=repo.Json.Serialize(Call(service,"google.status"));Assert(publicStatus.Contains("hasClientSecret")&&!publicStatus.Contains("TEST_SECRET_NATIVE_ONLY"),"configuration status never returns client secret");
+                        string publicStatus=repo.Json.Serialize(Call(service,"google.status"));Assert(!publicStatus.Contains("clientId")&&!publicStatus.Contains("TEST_SECRET_NATIVE_ONLY"),"configuration status never returns client secret");
                         Seed(repo);publicStatus=repo.Json.Serialize(Call(service,"google.status"));Assert(publicStatus.Contains("\"connected\":true")&&!publicStatus.Contains("TEST_ACCESS_NATIVE_ONLY")&&!publicStatus.Contains("TEST_REFRESH_NATIVE_ONLY"),"connection status never returns tokens");
+                        repo.Call("settings.set",D("key","google.tokens","value",repo.Json.Serialize(D("access_token","legacy","expiresAt","2099-01-01T00:00:00Z"))));var legacy=Normalize(repo,Call(service,"google.status"));Assert(!(bool)legacy["connected"]&&(bool)legacy["needsReconnect"],"legacy write grants require reconnection instead of being presented as read-only");Seed(repo);
                         using(var raw=new Sqlite(repo.DatabasePath)) {string ciphertext=(string)raw.Query("SELECT protected_value FROM sync_state WHERE key=?","google.tokens")[0]["protected_value"];Assert(!ciphertext.Contains("TEST_ACCESS_NATIVE_ONLY"),"native Google tokens use encrypted DPAPI storage");}
                         int before=requestCount;Assert(Fails(()=>Call(service,"google.events",D("calendarId","test-calendar","timeMin","bad","timeMax","2026-09-12")))&&requestCount==before,"invalid event dates rejected without a network call");
                         var payload=D("calendarId","test-calendar","taskId","test-task","title","Test","notes","memo","start","2026-09-11T23:45:00+09:00","end","2026-09-12T00:00:00+09:00");
-                        role="reader";Assert(Fails(()=>Call(service,"google.push",payload),"읽기 전용")&&postCount==0,"native API refuses read-only calendar writes before POST");
-                        role="writer";Call(service,"google.push",payload);var pushed=Repository.Obj(repo.Json.DeserializeObject(pushedBody));Assert(postCount==1&&(string)Repository.Obj(pushed["end"])["dateTime"]=="2026-09-12T00:00:00+09:00","23:45 schedule writes next-day midnight unchanged");
-                        mode="duplicate";Call(service,"google.push",payload);Assert(postCount==2&&patchCount==1,"duplicate event IDs update only a matching Slate-owned event");
+                        role="owner";Assert(Fails(()=>Call(service,"google.push",payload),"읽기 전용")&&postCount==0&&patchCount==0,"native API rejects calendar writes even for owner calendars without any request");
                         mode="pages";var pages=Normalize(repo,Call(service,"google.calendars"));Assert(((IList)pages["items"]).Count==2,"calendar pagination reads all pages");
                         mode="forbidden";string failure="";try{Call(service,"google.calendars");}catch(Exception error){failure=error.Message;}Assert(failure.Contains("권한")&&!failure.Contains("TEST_ACCESS_NATIVE_ONLY")&&!failure.Contains("TEST_SECRET_NATIVE_ONLY"),"provider error payloads do not leak account or credential strings");
                         mode="normal";Seed(repo,"2000-01-01T00:00:00+00:00");Call(service,"google.calendars");string saved=(string)repo.Call("settings.get",D("key","google.tokens"));Assert(saved.Contains("TEST_NEW_ACCESS_NATIVE_ONLY")&&saved.Contains("TEST_REFRESH_NATIVE_ONLY"),"expired access token refresh preserves the existing refresh token");

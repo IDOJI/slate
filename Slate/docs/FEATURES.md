@@ -1,4 +1,6 @@
-# Windows 0.6.29 feature baseline
+# Windows 0.6.30 feature baseline
+
+- Google Calendar settings use account connection, account email, calendar selection and disconnection, with no client credential inputs. Desktop OAuth configuration is embedded at build time (or an existing local developer configuration is retained). Google events are read-only, including native API enforcement; old write grants require reconnecting. See [setup and porting contract](GOOGLE_CALENDAR.md). Real account authorization still requires the developer's Google Cloud Desktop OAuth client.
 
 - The inline editor opened from timetable tasks has a working completion checkbox. Clicking saves title/quick-command edits and toggles completion in one mutation. Completed tasks can also be reopened; Ctrl+Z restores a completion without discarding the saved edits. Empty/invalid input and pending saves disable the checkbox.
 
@@ -35,6 +37,6 @@ Mac 0.7.1 reuses this shared UI/domain and Supabase contract with a native AppKi
 - Time Table 00:00–24:00, 15-minute placement/resizing, current-time contrasting line, right-click properties. Left list shows all scheduled tasks for that date, unplaced first, with unplaced-only filter. Drag to assign time. Sidebar opens today. Deadline-only tasks are not scheduled tasks.
 - Deadline badge: yesterday/today/tomorrow/2–7 days later; other dates ISO; overdue red.
 - D-Day list and timeline; daily/weekly routines; 25 mythology palettes; readable typography; Ctrl +/-/0 zoom.
-- Local SQLite, backups, optional Supabase account synchronization. Optional Google Calendar display/import/export with separate OAuth setup.
+- Local SQLite, backups, optional Supabase account synchronization. Optional read-only Google Calendar display/import with app-provided OAuth setup.
 
 Mac parity should be tested feature by feature. A Git pull updates source, not installed apps or private tasks. Rebuild and install each platform's artifact; use Supabase for task data.
