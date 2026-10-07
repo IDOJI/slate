@@ -1,4 +1,5 @@
 import type {Base, Category, Change, CompletionDisplay, Section, Snapshot, Task, View} from './types';
+import {earliestTaskDate,taskMatchesDay,taskListDate} from './taskDates';
 
 // Finite decimal fractions encoded as a shared 30-digit integer interval.
 // Midpoints touch one entity; an exhausted group is rebalanced transactionally.
@@ -42,10 +43,10 @@ export function visibleTasks(data:Snapshot,view:View,today=dateKey(),calendarDay
     if(query)return matchesQuery(t);
     if(view==='completed')return !!t.completedAt;
     if(t.completedAt&&completionDisplay!=='strike')return false;
-    if(view==='today')return !!t.scheduledDate&&t.scheduledDate<=today;
+    if(view==='today')return taskMatchesDay(t,today,today);
     if(view==='upcoming')return !!t.scheduledDate&&t.scheduledDate>today;
     if(view==='calendar')return t.scheduledDate===calendarDay||t.deadlineDate===calendarDay;
-    if(view==='timetable')return t.scheduledDate===calendarDay||(calendarDay===today&&!!t.scheduledDate&&t.scheduledDate<today);
+    if(view==='timetable')return taskMatchesDay(t,calendarDay,today);
     return t.categoryId===(view==='inbox'?'inbox':view.slice(9));
   }).sort((a,b)=>{
     if(view==='dday'&&a.deadlineDate!==b.deadlineDate)return a.deadlineDate!<b.deadlineDate!?-1:1;
@@ -57,7 +58,8 @@ export function visibleTasks(data:Snapshot,view:View,today=dateKey(),calendarDay
         if(group)return group;
         if(view.startsWith('category:'))return isManualTaskGroup(data,a)?compare(a,b):compareCategoryTasks(a,b);
       }
-      if((view==='today'||view==='upcoming')&&a.scheduledDate!==b.scheduledDate)return a.scheduledDate!<b.scheduledDate!?-1:1;
+      if(view==='today'&&earliestTaskDate(a)!==earliestTaskDate(b))return earliestTaskDate(a)!<earliestTaskDate(b)!?-1:1;
+      if(view==='upcoming'&&a.scheduledDate!==b.scheduledDate)return a.scheduledDate!<b.scheduledDate!?-1:1;
       if(view==='calendar'){
         const group=Number(b.scheduledDate===calendarDay)-Number(a.scheduledDate===calendarDay);
         if(group)return group;
@@ -130,7 +132,8 @@ export function moveTaskInView(data:Snapshot,id:string,direction:-1|1,view:View,
     // D-Day keeps date groups even while searching; all other searches are flat.
     if(view==='dday')return candidate.deadlineDate===task.deadlineDate;
     if(query)return true;
-    if(view==='today'||view==='upcoming')return candidate.scheduledDate===task.scheduledDate;
+    if(view==='today')return taskListDate(candidate,today)===taskListDate(task,today);
+    if(view==='upcoming')return candidate.scheduledDate===task.scheduledDate;
     if(view==='calendar')return (candidate.scheduledDate===calendarDay)===(task.scheduledDate===calendarDay);
     return true;
   });

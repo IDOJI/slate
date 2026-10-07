@@ -13,8 +13,18 @@ test('today timetable includes every active Today task and leaves overdue time r
   assert.deepEqual(new Set(candidates.map(t=>t.id)),new Set(visibleTasks(data,'today',today).map(t=>t.id)));
   const partition=tasksForTimeTable(candidates,today,'hide',today);
   assert.deepEqual(partition.placed.map(t=>t.id),['placed']);
-  assert.deepEqual(new Set(partition.unplaced.map(t=>t.id)),new Set(['overdue','today']));
+  assert.deepEqual(new Set(partition.unplaced.map(t=>t.id)),new Set(['overdue','today','undated']));
   assert.equal(data.tasks[0].scheduledDate,'2026-09-30');
+});
+
+test('deadlines without planned dates and deadlines before future plans are eligible without duplicates',()=>{
+ const tasks=[task('due-only',null,{deadlineDate:today}),task('past-due',null,{deadlineDate:'2026-10-01'}),task('future-plan','2026-10-03',{deadlineDate:today,scheduledStartMinute:600,scheduledEndMinute:630}),task('both',today,{deadlineDate:today}),task('future-due',null,{deadlineDate:'2026-10-03'}),task('no-date',null)];
+ const snapshot={...data,tasks};
+ const expected=new Set(['due-only','past-due','future-plan','both']);
+ assert.deepEqual(new Set(visibleTasks(snapshot,'today',today).map(t=>t.id)),expected);
+ assert.deepEqual(new Set(visibleTasks(snapshot,'timetable',today,today).map(t=>t.id)),expected);
+ const partition=tasksForTimeTable(tasks,today,'hide',today);assert.deepEqual(new Set(partition.unplaced.map(t=>t.id)),expected);assert.equal(partition.placed.length,0);
+ assert.deepEqual(new Set(tasksForTimeTable(tasks,'2026-10-03','hide',today).unplaced.map(t=>t.id)),new Set(['future-due']));
 });
 
 test('another date remains exact and completion preferences apply to both candidate groups',()=>{
