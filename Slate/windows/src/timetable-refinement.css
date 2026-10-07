@@ -24,6 +24,9 @@
 .time-table .timetable-list-filter button[aria-pressed=true]{color:var(--accent);border-bottom:2px solid var(--accent);background:transparent}
 .time-table .timetable-task-list{max-height:calc(100vh - 292px);overflow:auto;padding-right:2px}
 .time-table .timetable-unplaced{display:flex;flex-direction:column;min-height:0}
+.time-table .timetable-unplaced{position:relative}
+.time-table .timetable-unplaced.is-unplace-target{background:var(--accent-soft);outline:2px dashed var(--accent);outline-offset:-3px;border-radius:8px}
+.timetable-unplace-hint{position:absolute;left:8px;right:8px;top:4px;padding:7px 10px;background:var(--accent);color:var(--on-accent);border-radius:5px;font-size:12px;font-weight:600;z-index:4;pointer-events:none}
 .time-table .timetable-task-list{flex:1;min-height:0;max-height:none}
 .timetable-inbox-group h4{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;color:var(--text-secondary);margin:12px 0 6px;padding:5px 10px;border-bottom:1px solid var(--line)}
 .timetable-inbox-group h4>span{font-size:11px;color:var(--muted);font-weight:400}

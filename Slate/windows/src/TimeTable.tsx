@@ -11,16 +11,19 @@ export interface TimeTableProps {
   onDateChange: (date: string) => void;
   onCreate: (start: number, end: number) => void;
   onReschedule: (id: string, start: number, end: number) => void | Promise<void>;
+  onUnplace: (id: string) => void | Promise<void>;
   onSelect: (id: string) => void; onEdit: (id: string) => void; onProperties: (id: string) => void;
   externalEvents?: TimeTableExternalEvent[];
   onImportExternal?: (event: TimeTableExternalEvent) => void | Promise<void>;
   onSendExternal?: (task: Task) => void | Promise<void>;
   googleToolbar?: React.ReactNode;
 }
-type TaskDrag={id:string;pointerId:number;element:HTMLElement;originX:number;originY:number;x:number;y:number;offset:number;duration:number;active:boolean};
+type TaskDrag={id:string;pointerId:number;element:HTMLElement;originX:number;originY:number;x:number;y:number;offset:number;duration:number;active:boolean;canUnplace:boolean};
 
-export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDateChange,onCreate,onReschedule,onSelect,onEdit,onProperties,externalEvents=[],onImportExternal,onSendExternal,googleToolbar}: TimeTableProps) {
+export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDateChange,onCreate,onReschedule,onUnplace,onSelect,onEdit,onProperties,externalEvents=[],onImportExternal,onSendExternal,googleToolbar}: TimeTableProps) {
   const scrollRef = useRef<HTMLDivElement>(null), gridRef = useRef<HTMLDivElement>(null);
+  const inboxRef=useRef<HTMLElement>(null);
+  const [unplaceTarget,setUnplaceTarget]=useState(false);
   const [preview,setPreview] = useState<{id:string;start:number;end:number}|null>(null);
   const [dropMinute,setDropMinute] = useState<number|null>(null), [error,setError] = useState('');
   const [focusedSlot,setFocusedSlot] = useState(32);
@@ -51,6 +54,8 @@ export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDate
     return !!grid&&!!scroll&&x>=grid.left+grid.width/2&&x<=grid.right&&y>=Math.max(grid.top,scroll.top)&&y<=Math.min(grid.bottom,scroll.bottom);
   };
   const updateDragPreview=(current:TaskDrag)=>{
+    const inbox=inboxRef.current?.getBoundingClientRect();
+    setUnplaceTarget(!!current.canUnplace&&!!inbox&&current.x>=inbox.left&&current.x<=inbox.right&&current.y>=inbox.top&&current.y<=inbox.bottom);
     if(!isOverGrid(current.x,current.y)){setPreview(null);setDropMinute(null);return;}
     const next=moveTimeRange(minuteAt(current.y)-current.offset,current.duration);
     setPreview({id:current.id,...next});setDropMinute(next.start);
@@ -59,7 +64,7 @@ export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDate
     const current=drag.current;drag.current=null;
     if(dragFrame.current!==null){cancelAnimationFrame(dragFrame.current);dragFrame.current=null;}
     if(current?.element.hasPointerCapture(current.pointerId))current.element.releasePointerCapture(current.pointerId);
-    setDraggingId(null);setPreview(null);setDropMinute(null);
+    setDraggingId(null);setPreview(null);setDropMinute(null);setUnplaceTarget(false);
   }
   const scrollDrag=()=>{
     const current=drag.current,scroll=scrollRef.current;
@@ -77,7 +82,7 @@ export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDate
     const duration=task.scheduledDate===date&&validTimeRange(task.scheduledStartMinute,task.scheduledEndMinute)?task.scheduledEndMinute!-task.scheduledStartMinute!:30;
     const offset=placedBlock?Math.max(0,Math.min(duration,(event.clientY-event.currentTarget.getBoundingClientRect().top)/MINUTE_HEIGHT)):0;
     event.currentTarget.setPointerCapture(event.pointerId);event.currentTarget.focus({preventScroll:true});
-    drag.current={id:task.id,pointerId:event.pointerId,element:event.currentTarget,originX:event.clientX,originY:event.clientY,x:event.clientX,y:event.clientY,offset,duration,active:false};onSelect(task.id);
+    drag.current={id:task.id,pointerId:event.pointerId,element:event.currentTarget,originX:event.clientX,originY:event.clientY,x:event.clientX,y:event.clientY,offset,duration,active:false,canUnplace:task.scheduledDate===date&&validTimeRange(task.scheduledStartMinute,task.scheduledEndMinute)};onSelect(task.id);
   };
   const moveDrag=(event:PointerEvent<HTMLElement>)=>{
     const current=drag.current;if(!current||current.pointerId!==event.pointerId)return;
@@ -88,10 +93,13 @@ export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDate
   const finishDrag=(event:PointerEvent<HTMLElement>)=>{
     const current=drag.current;if(!current||current.pointerId!==event.pointerId)return;
     const changed=current.active&&isOverGrid(event.clientX,event.clientY);
+    const inbox=inboxRef.current?.getBoundingClientRect();
+    const unplace=current.active&&current.canUnplace&&!!inbox&&event.clientX>=inbox.left&&event.clientX<=inbox.right&&event.clientY>=inbox.top&&event.clientY<=inbox.bottom;
     const next=moveTimeRange(minuteAt(event.clientY)-current.offset,current.duration);
     if(current.active){event.preventDefault();event.stopPropagation();suppressClickUntil.current=Date.now()+350;}
     cancelDrag();
-    if(changed)void commit(current.id,next.start,next.end);
+    if(unplace)void runExternal(()=>onUnplace(current.id));
+    else if(changed)void commit(current.id,next.start,next.end);
   };
   const blockKey = (event:KeyboardEvent,task:Task) => {
     if(event.target!==event.currentTarget)return;
@@ -134,7 +142,8 @@ export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDate
     </div></div>
     <div className="timetable-connections">{googleToolbar}</div>
     {error&&<p className="inline-error" role="alert">{error}</p>}
-    <div className="timetable-layout"><aside className="timetable-unplaced" aria-label="시간 미배치 할 일">
+    <div className="timetable-layout"><aside ref={inboxRef} className={`timetable-unplaced ${unplaceTarget?'is-unplace-target':''}`} aria-label="시간 미배치 할 일">
+      {unplaceTarget&&<div className="timetable-unplace-hint" role="status">놓으면 시간 배치 해제</div>}
       <h3>할 일 <span>{placed.length+unplaced.length}</span></h3>
       <div className="timetable-list-filter" role="group" aria-label="시간표 할 일 목록 필터"><button className="secondary" aria-pressed={listFilter==='all'} onClick={()=>setListFilter('all')}>전체</button><button className="secondary" aria-pressed={listFilter==='unplaced'} onClick={()=>setListFilter('unplaced')}>미배치만</button></div>
       <div className="timetable-task-list">{taskGroups.filter(group=>group.rows.length).map(group=><section className="timetable-inbox-group" key={group.label}><h4>{group.label}<span>{group.rows.length}</span></h4>{group.rows.map(taskRow)}</section>)}</div>

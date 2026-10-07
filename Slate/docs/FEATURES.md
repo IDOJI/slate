@@ -1,4 +1,6 @@
-# Windows 0.6.27 feature baseline
+# Windows 0.6.28 feature baseline
+
+- Drag a placed task back onto the left timetable task list to clear only its start/end minutes. The task, scheduled date and other fields remain intact and it reappears in the unplaced filter. The inbox highlights the drop target; drops outside the inbox and task lane leave scheduling unchanged. Native UI regression verifies persistence across restart.
 
 - New/unplaced task drops use a 30-minute duration. Moving an already placed task preserves its duration; prior-day ranges do not become the default for a new day. Half-hour blocks reserve two readable text lines and resize-handle space. The current-time badge sits on the time axis with a thin horizontal line, avoiding task-title obstruction.
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {nativeHarness} from './native-ui-harness.mjs';
-process.env.SLATE_UI_RELEASE??='release-v0.6.27';
+process.env.SLATE_UI_RELEASE??='release-v0.6.28';
 const h=await nativeHarness('timetable-design');
 try{
  let p=await h.boot();
@@ -36,5 +36,19 @@ try{
  await h.screenshot('compact-two-lane-workspace');
  await taskBlock.click({button:'right'});await p.getByLabel('할 일 제목 수정',{exact:true}).waitFor();h.check('Right-click properties and compact filters remain functional');
  await p.getByLabel('상세 패널 닫기',{exact:true}).click();
+ await p.waitForTimeout(400);
+ await taskBlock.dragTo(p.locator('.brand'),{sourcePosition:{x:15,y:4},targetPosition:{x:20,y:20}});
+ assert.equal((await h.snapshot()).tasks.find(t=>t.id==='design-today').scheduledStartMinute,510);
+ await p.waitForTimeout(400);
+ const beforeUnplace=(await h.snapshot()).tasks.find(t=>t.id==='design-today');
+ await taskBlock.dragTo(p.locator('.timetable-unplaced'),{sourcePosition:{x:15,y:4},targetPosition:{x:20,y:140}});
+ const cleared=await h.until(d=>d.tasks.find(t=>t.id==='design-today').scheduledStartMinute===null);
+ const unplaced=cleared.tasks.find(t=>t.id==='design-today');
+ assert.equal(unplaced.scheduledEndMinute,null);assert.equal(unplaced.scheduledDate,today);
+ for(const field of ['id','title','notes','categoryId','sectionId','deadlineDate','ddayEnabled','completedAt','deletedAt','sortKey'])assert.deepEqual(unplaced[field],beforeUnplace[field]);
+ assert.equal(await taskBlock.count(),0);assert.equal(await p.locator('.timetable-task-chip').count(),3);
+ await p.waitForTimeout(400);await p.getByRole('button',{name:'미배치만',exact:true}).click();assert.equal(await p.locator('.timetable-task-chip').count(),2);
+ h.check('Dropping outside the inbox leaves scheduling unchanged; dropping onto the inbox clears only time fields and returns the same task to the unplaced list');
+ await h.screenshot('drag-back-unplaced');
  const saved=await h.snapshot();await h.close();p=await h.boot();assert.deepEqual(await h.snapshot(),saved);assert.deepEqual(h.errors,[]);await h.close();await h.report();
 }catch(error){try{await h.screenshot('failure');await h.close();}catch{}await h.report(error);throw error;}
