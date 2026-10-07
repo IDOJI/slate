@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent} from 'react';
-import {CurrentTimeLine} from './CurrentTimeLine';
+import {CurrentTimeLine,useCurrentTimeColors} from './CurrentTimeLine';
 import {addDays, dateKey} from './domain';
 import type {CompletionDisplay, Task} from './types';
 import {DAY_MINUTES, MINUTE_HEIGHT, SLOT_MINUTES, createTimeRange, minuteLabel, moveTimeRange, positionOverlaps, resizeTimeRange, tasksForTimeTable, validTimeRange} from './timetable';
@@ -22,6 +22,9 @@ type TaskDrag={id:string;pointerId:number;element:HTMLElement;originX:number;ori
 
 export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDateChange,onCreate,onReschedule,onUnplace,onSelect,onEdit,onProperties,externalEvents=[],onImportExternal,onSendExternal,googleToolbar}: TimeTableProps) {
   const scrollRef = useRef<HTMLDivElement>(null), gridRef = useRef<HTMLDivElement>(null);
+  const pendingNow=useRef<string|null>(null),nowColors=useCurrentTimeColors();
+  const scrollToNow=()=>{const scroll=scrollRef.current;if(!scroll)return;const now=new Date(),minute=now.getHours()*60+now.getMinutes();scroll.scrollTo({top:Math.max(0,minute*MINUTE_HEIGHT-scroll.clientHeight/3),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
+  const jumpToNow=()=>{const day=dateKey();if(date===day)scrollToNow();else{pendingNow.current=day;onDateChange(day);}};
   const inboxRef=useRef<HTMLElement>(null);
   const [unplaceTarget,setUnplaceTarget]=useState(false);
   const [preview,setPreview] = useState<{id:string;start:number;end:number}|null>(null);
@@ -40,7 +43,7 @@ export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDate
   ],[placed,externalEvents,preview]);
   const allDay = externalEvents.filter(event=>event.allDay);
   const selected = tasks.find(task=>task.id===selectedId);
-  useEffect(()=>{cancelDrag();setPreview(null);setDropMinute(null);setError('');if(scrollRef.current)scrollRef.current.scrollTop=7*60*MINUTE_HEIGHT;return()=>{if(dragFrame.current!==null)cancelAnimationFrame(dragFrame.current);};},[date]);
+  useEffect(()=>{cancelDrag();setPreview(null);setDropMinute(null);setError('');if(pendingNow.current===date){pendingNow.current=null;scrollToNow();}else{pendingNow.current=null;if(scrollRef.current)scrollRef.current.scrollTop=7*60*MINUTE_HEIGHT;}return()=>{if(dragFrame.current!==null)cancelAnimationFrame(dragFrame.current);};},[date]);
 
   const commit = async(id:string,start:number,end:number) => {
     setError('');
@@ -139,13 +142,13 @@ export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDate
       <button type="button" className="secondary" aria-label="시간표 다음 날짜" onClick={()=>onDateChange(addDays(date,1))}>›</button>
       <button type="button" className="secondary" onClick={()=>onDateChange(dateKey())}>오늘</button>
       <span className="timetable-weekday">{new Date(`${date}T12:00:00`).toLocaleDateString('ko-KR',{weekday:'long'})}</span>
-    </div></div>
+    </div><button type="button" className="timetable-jump-now" onClick={jumpToNow} style={{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}} title="오늘의 현재 시간대로 이동">◷ 현재 시간</button></div>
     <div className="timetable-connections">{googleToolbar}</div>
     {error&&<p className="inline-error" role="alert">{error}</p>}
     <div className="timetable-layout"><aside ref={inboxRef} className={`timetable-unplaced ${unplaceTarget?'is-unplace-target':''}`} aria-label="시간 미배치 할 일">
       {unplaceTarget&&<div className="timetable-unplace-hint" role="status">놓으면 시간 배치 해제</div>}
       <h3>할 일 <span>{placed.length+unplaced.length}</span></h3>
-      <div className="timetable-list-filter" role="group" aria-label="시간표 할 일 목록 필터"><button className="secondary" aria-pressed={listFilter==='all'} onClick={()=>setListFilter('all')}>전체</button><button className="secondary" aria-pressed={listFilter==='unplaced'} onClick={()=>setListFilter('unplaced')}>미배치만</button></div>
+      <div className="timetable-list-filter" role="group" aria-label="시간표 할 일 목록 필터"><button className="secondary" aria-pressed={listFilter==='all'} style={listFilter==='all'?{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}:undefined} onClick={()=>setListFilter('all')}>전체</button><button className="secondary" aria-pressed={listFilter==='unplaced'} style={listFilter==='unplaced'?{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}:undefined} onClick={()=>setListFilter('unplaced')}>미배치만</button></div>
       <div className="timetable-task-list">{taskGroups.filter(group=>group.rows.length).map(group=><section className="timetable-inbox-group" key={group.label}><h4>{group.label}<span>{group.rows.length}</span></h4>{group.rows.map(taskRow)}</section>)}</div>
       {!listTasks.length&&<p className="timetable-empty">{listFilter==='unplaced'?'미배치 할 일이 없습니다.':'이 날짜에 예정된 할 일이 없습니다.'}</p>}
       <button type="button" className="timetable-add-task" onClick={()=>onCreate(9*60,10*60)}>＋ 할 일</button>

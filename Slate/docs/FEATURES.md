@@ -1,4 +1,6 @@
-# Windows 0.6.30 feature baseline
+# Windows 0.6.31 feature baseline
+
+- The timetable toolbar has a prominent Current time button. It switches to today if necessary, then scrolls the current hour into the upper third of the day viewport. It shares the current-time line's theme-adaptive contrast color and honors reduced-motion preferences; calendar/date navigation keeps its existing behavior. The left list's All/Unplaced filters use the same solid contrast fill for the selected option, with a clear border and readable text for the unselected option.
 
 - Google Calendar settings use account connection, account email, calendar selection and disconnection, with no client credential inputs. Desktop OAuth configuration is embedded at build time (or an existing local developer configuration is retained). Google events are read-only, including native API enforcement; old write grants require reconnecting. See [setup and porting contract](GOOGLE_CALENDAR.md). Real account authorization still requires the developer's Google Cloud Desktop OAuth client.
 

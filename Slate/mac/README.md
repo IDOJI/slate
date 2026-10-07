@@ -1,6 +1,6 @@
 # Slate Mac 0.7.1
 
-Windows 0.6.30의 공유 UI에서는 Google Calendar 설정을 계정 연결·캘린더 선택 중심으로 단순화하고 Google 일정 쓰기 UI를 제거했습니다. Mac native Google 인증은 아직 지원하지 않으며 [포팅 계약](../docs/GOOGLE_CALENDAR.md)을 참고하세요. 바로 수정 창의 완료 체크박스와 시간 블록의 왼쪽 드래그 배치 해제도 공유됩니다. Mac 재빌드 시 공유 UI 변경이 적용됩니다.
+Windows 0.6.31의 공유 UI에는 오늘 현재 시간대로 이동하는 대비색 버튼이 추가되었습니다. Google Calendar 설정은 계정 연결·캘린더 선택 중심이며 Google 일정 쓰기 UI는 없습니다. Mac native Google 인증은 아직 지원하지 않으며 [포팅 계약](../docs/GOOGLE_CALENDAR.md)을 참고하세요. 바로 수정 창의 완료 체크박스와 시간 블록의 왼쪽 드래그 배치 해제도 공유됩니다. Mac 재빌드 시 공유 UI 변경이 적용됩니다.
 
 공유 화면 소스의 Windows 0.6.27 변경도 포함됩니다. 새 드래그 배치는 30분이며, 짧은 블록의 제목·시간과 현재 시각 표시 가독성을 개선했습니다. Mac 재빌드 시 적용됩니다.
 

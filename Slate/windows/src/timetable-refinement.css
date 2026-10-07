@@ -8,6 +8,9 @@
 .time-table .timetable-connections>.text-button{padding:3px 6px;font-size:11px}
 .timetable-workspace .time-table{margin-top:0}
 .time-table .timetable-toolbar{margin-bottom:8px}
+.time-table .timetable-jump-now{display:flex;align-items:center;gap:6px;padding:8px 14px;min-height:34px;border:1px solid;border-radius:7px;font-size:13px;font-weight:700;box-shadow:0 2px 5px #0002;white-space:nowrap}
+.time-table .timetable-jump-now:hover{filter:brightness(.92)}
+.time-table .timetable-jump-now:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 .time-table .timetable-date-controls{gap:6px;min-height:36px}
 .time-table .timetable-date-controls .secondary{padding:6px 10px;font-size:13px;border-radius:6px}
 .time-table .timetable-date-controls input{padding:5px 8px;font-size:14px;font-weight:600;border-color:transparent;background:transparent}
@@ -19,9 +22,10 @@
 .time-table .timetable-unplaced{padding:12px 14px 12px 0;border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;align-self:stretch}
 .time-table .timetable-unplaced h3{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin:0 0 8px}
 .time-table .timetable-unplaced h3>span{font-size:12px;font-weight:500;color:var(--muted)}
-.time-table .timetable-list-filter{display:flex;gap:12px;margin:0 0 10px}
-.time-table .timetable-list-filter button{flex:0 0 auto;border:0;border-radius:0;padding:3px 0;font-size:11px;background:transparent;color:var(--muted)}
-.time-table .timetable-list-filter button[aria-pressed=true]{color:var(--accent);border-bottom:2px solid var(--accent);background:transparent}
+.time-table .timetable-list-filter{display:flex;gap:8px;margin:0 0 10px}
+.time-table .timetable-list-filter button{flex:0 0 auto;border:1px solid var(--text-secondary);border-radius:6px;padding:5px 11px;min-height:30px;font-size:12px;font-weight:600;background:var(--surface);color:var(--text)}
+.time-table .timetable-list-filter button[aria-pressed=true]{font-weight:700;box-shadow:0 1px 3px #0002}
+.time-table .timetable-list-filter button:hover{filter:brightness(.94)}
 .time-table .timetable-task-list{max-height:calc(100vh - 292px);overflow:auto;padding-right:2px}
 .time-table .timetable-unplaced{display:flex;flex-direction:column;min-height:0}
 .time-table .timetable-unplaced{position:relative}
