@@ -1,4 +1,6 @@
-# Windows 0.6.26 feature baseline
+# Windows 0.6.27 feature baseline
+
+- New/unplaced task drops use a 30-minute duration. Moving an already placed task preserves its duration; prior-day ranges do not become the default for a new day. Half-hour blocks reserve two readable text lines and resize-handle space. The current-time badge sits on the time axis with a thin horizontal line, avoiding task-title obstruction.
 
 - Shared timetable redesign: compact 48px inbox rows grouped by selected day and overdue tasks; quiet date badges and filters; no large page heading or repeated drag instructions. One 55px time axis serves two equal lanes (neutral Google Calendar, burgundy task blocks). Overlaps are positioned independently within each lane; task drops/creation target the right lane, with 15-minute snapping, keyboard movement, resizing and properties retained. The lane headings remain above the scrollable day. This UI is also used by the Mac host when rebuilt.
 

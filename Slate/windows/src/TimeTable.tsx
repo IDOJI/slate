@@ -2,7 +2,7 @@ import {useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardE
 import {CurrentTimeLine} from './CurrentTimeLine';
 import {addDays, dateKey} from './domain';
 import type {CompletionDisplay, Task} from './types';
-import {DAY_MINUTES, MINUTE_HEIGHT, SLOT_MINUTES, createTimeRange, minuteLabel, moveTimeRange, positionOverlaps, resizeTimeRange, tasksForTimeTable} from './timetable';
+import {DAY_MINUTES, MINUTE_HEIGHT, SLOT_MINUTES, createTimeRange, minuteLabel, moveTimeRange, positionOverlaps, resizeTimeRange, tasksForTimeTable, validTimeRange} from './timetable';
 import './timetable.css';
 
 export type TimeTableExternalEvent = {id: string; title: string; startMinute: number; endMinute: number; allDay?: boolean};
@@ -74,7 +74,7 @@ export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDate
   const startDrag=(event:PointerEvent<HTMLElement>,task:Task,placedBlock=false)=>{
     if(event.button!==0||resize.current)return;
     event.preventDefault();event.stopPropagation();
-    const duration=task.scheduledStartMinute!==null&&task.scheduledEndMinute!==null?task.scheduledEndMinute-task.scheduledStartMinute:60;
+    const duration=task.scheduledDate===date&&validTimeRange(task.scheduledStartMinute,task.scheduledEndMinute)?task.scheduledEndMinute!-task.scheduledStartMinute!:30;
     const offset=placedBlock?Math.max(0,Math.min(duration,(event.clientY-event.currentTarget.getBoundingClientRect().top)/MINUTE_HEIGHT)):0;
     event.currentTarget.setPointerCapture(event.pointerId);event.currentTarget.focus({preventScroll:true});
     drag.current={id:task.id,pointerId:event.pointerId,element:event.currentTarget,originX:event.clientX,originY:event.clientY,x:event.clientX,y:event.clientY,offset,duration,active:false};onSelect(task.id);
@@ -153,7 +153,7 @@ export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDate
               onFocus={()=>setFocusedSlot(slot)} onClick={()=>{const next=createTimeRange(slot*SLOT_MINUTES);onCreate(next.start,next.end);}}
               onKeyDown={event=>{if(['ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();event.stopPropagation();const next=Math.min(95,Math.max(0,slot+(event.key==='ArrowUp'?-1:1)));setFocusedSlot(next);(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('.timetable-slot')[next])?.focus();}}}/>)}
             <CurrentTimeLine date={date}/>{dropMinute!==null&&<div className="timetable-drop-guide" style={{top:dropMinute*MINUTE_HEIGHT}}>{minuteLabel(dropMinute)}</div>}
-            {items.map(item=>{const task=item.task,event=item.event;return <div key={item.id} className={`timetable-block ${item.end-item.start<30?'short-block':''} ${event?'google-block':''} ${task?.completedAt?'is-complete':''} ${task?.id===selectedId?'is-selected':''}`}
+            {items.map(item=>{const task=item.task,event=item.event;return <div key={item.id} className={`timetable-block ${item.end-item.start<=30?'compact-block':''} ${item.end-item.start<30?'short-block':''} ${event?'google-block':''} ${task?.completedAt?'is-complete':''} ${task?.id===selectedId?'is-selected':''}`}
               role="group" tabIndex={task||(event&&onImportExternal)?0:undefined} aria-label={`${task?.title??event?.title} ${minuteLabel(item.start)}–${minuteLabel(item.end)}${event?' Google 일정':''}`}
               title={event&&onImportExternal?`${event.title} · 더블클릭 또는 Tab 선택 후 Enter로 할 일에 가져오기`:undefined}
               style={{top:item.start*MINUTE_HEIGHT,height:Math.max(2,(item.end-item.start)*MINUTE_HEIGHT-2),left:`calc(${(event?0:50)+item.column*50/item.columns}% + 4px)`,width:`calc(${50/item.columns}% - 8px)`}}

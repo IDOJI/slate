@@ -1,5 +1,7 @@
 # Slate Mac 0.7.1
 
+공유 화면 소스의 Windows 0.6.27 변경도 포함됩니다. 새 드래그 배치는 30분이며, 짧은 블록의 제목·시간과 현재 시각 표시 가독성을 개선했습니다. Mac 재빌드 시 적용됩니다.
+
 공유 화면 소스에는 Windows 0.6.26의 타임테이블 디자인(간결한 할 일 행, 오늘·이전 항목 그룹, Google Calendar·할 일 두 열)이 반영되었습니다. Mac에서도 저장소 갱신 후 `build-app.sh`로 다시 빌드하면 적용됩니다. Mac 실행 파일은 Windows에서 빌드하거나 검증하지 않았습니다.
 
 macOS 13 이상에서 실행되는 Slate 데스크톱 앱입니다. Windows 0.6.25의 React/TypeScript 화면과 도메인·Supabase 동기화 코드를 그대로 사용하고, Mac 전용 호스트만 Objective-C/AppKit/WKWebView/SQLite/Keychain으로 구현했습니다.
