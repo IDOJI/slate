@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {nativeHarness} from './native-ui-harness.mjs';
-process.env.SLATE_UI_RELEASE??='release-v0.6.30';
+process.env.SLATE_UI_RELEASE??='release-v0.6.33';
 const h=await nativeHarness('google-calendar');let page;
 // Deterministic Google transport fixtures; all Slate mutations use the real native database.
 try {
@@ -9,7 +9,7 @@ try {
     window.googleFixture={connecting:false,fail:false,pushes:[],eventCalls:[]};
     window.__SLATE_TEST_BRIDGE__=async(method,args={})=>{
       const f=window.googleFixture;
-      if(method==='google.status')return {configured:!f.unconfigured,accountEmail:'fixture@example.test',connected:!f.unconfigured,connecting:f.connecting,lastError:''};
+      if(method==='google.status')return {configured:!f.unconfigured,calendarName:'내 일정',lastSyncedAt:new Date().toISOString(),connected:!f.unconfigured,connecting:f.connecting,lastError:''};
       if(method==='google.calendars')return {items:[{id:'writer',summary:'내 일정',primary:true,accessRole:'owner'},{id:'reader',summary:'공유 일정',accessRole:'reader'}]};
       if(method==='google.events'){
         f.eventCalls.push(args);if(f.fail)throw new Error('테스트 연결 오류');
@@ -41,16 +41,9 @@ try {
   await page.evaluate(()=>{window.googleFixture.fail=false;window.googleFixture.connecting=true;});await page.getByRole('button',{name:'새로고침',exact:true}).click();await page.waitForFunction(()=>document.querySelector('[aria-label="시간표 Google 캘린더"]')?.disabled||!document.querySelector('[aria-label="시간표 Google 캘린더"]'));assert.equal(await page.locator('.google-block').count(),0);assert.equal(await page.getByRole('button',{name:'Google로 보내기',exact:true}).count(),0);h.check('Reconnecting an account suspends old-account overlays and outgoing event actions');
   await page.evaluate(()=>window.googleFixture.connecting=false);
   await page.getByRole('button',{name:'테마 설정',exact:true}).click();await page.getByRole('tab',{name:'캘린더',exact:true}).click();
-  const settings=page.locator('.google-calendar-settings');await settings.getByText('fixture@example.test · 연결됨 ✓',{exact:true}).waitFor();
-  assert.equal(await settings.locator('input').count(),0);await settings.getByRole('combobox',{name:'Google 캘린더 선택'}).selectOption('writer');
-  await page.waitForFunction(async()=>await window.testBridge('settings.get',{key:'google.calendarId'})==='writer');
-  assert.equal(await h.call('settings.get',{key:'google.calendarId'}),'writer');
-  await h.screenshot('simple-readonly-google-settings');h.check('Settings show account and calendar selection without client ID or secret inputs');
-  await page.getByRole('button',{name:'설정 닫기'}).click();await page.evaluate(()=>window.googleFixture.unconfigured=true);
-  await page.getByRole('button',{name:'테마 설정',exact:true}).click();await page.getByRole('tab',{name:'캘린더',exact:true}).click();
-  assert.equal(await settings.getByRole('button',{name:'G · Google 계정 연결',exact:true}).isDisabled(),true);
-  await settings.getByText(/이 버전에는 Google 계정 연결 설정이 아직 준비되지/).waitFor();h.check('An unconfigured build gives a clear explanation instead of requesting credentials');
-  await page.getByRole('button',{name:'설정 닫기'}).click();
-  await h.close();page=await h.boot();assert.equal(await h.call('settings.get',{key:'google.calendarId'}),'writer');assert.equal((await h.snapshot()).tasks.length,3);h.check('Imported tasks and the selected calendar survive an actual EXE restart');
+  const settings=page.locator('.google-calendar-settings');await settings.getByText('✓ 내 일정 연결됨',{exact:true}).waitFor();
+  assert.equal(await settings.getByLabel('비공개 iCal 주소').getAttribute('type'),'password');assert.equal(await settings.getByLabel(/OAuth/).count(),0);
+  h.check('Current settings expose a masked iCal address rather than OAuth client credentials');await page.getByRole('button',{name:'설정 닫기'}).click();
+  await h.close();page=await h.boot();assert.equal(await h.call('settings.get',{key:'google.calendarId'}),'reader');assert.equal((await h.snapshot()).tasks.length,3);h.check('Imported tasks and the selected calendar survive an actual EXE restart');
   await h.close();assert.deepEqual(h.errors,[]);h.check('No React or JavaScript runtime errors');await h.report();
 }catch(error){try{await h.screenshot('failure');}catch{}await h.report(error);process.stderr.write(`${error.stack}\n`);try{await h.close();}catch{}process.exitCode=1;}

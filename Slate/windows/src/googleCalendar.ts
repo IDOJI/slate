@@ -5,8 +5,9 @@ import {validTimeRange} from './timetable';
 import {googleTaskId} from './googleImport';
 import type {Task} from './types';
 import type {TimeTableExternalEvent} from './TimeTable.tsx';
+import {icalEventsForDay} from './icalCalendar';
 
-export interface GoogleStatus {configured:boolean;connected:boolean;connecting:boolean;lastError:string;accountEmail?:string;needsReconnect?:boolean}
+export interface GoogleStatus {configured:boolean;connected:boolean;connecting:boolean;lastError:string;calendarName?:string;lastSyncedAt?:string;mode?:string}
 export interface GoogleCalendar {id:string;summary:string;primary?:boolean;accessRole:string;timeZone?:string}
 export interface GoogleEvent {id:string;summary?:string;description?:string;htmlLink?:string;status?:string;start:{date?:string;dateTime?:string};end:{date?:string;dateTime?:string};extendedProperties?:{private?:Record<string,string>}}
 export interface GoogleDayEvent extends TimeTableExternalEvent {calendarId:string;googleId:string;notes:string;htmlLink:string;scheduledDate:string}
@@ -56,7 +57,7 @@ export function useGoogleCalendar(date:string,call:GoogleBridge=bridge) {
   const revision=useRef(0),mounted=useRef(true),choiceRevision=useRef(0),committedChoice=useRef('');
   useEffect(()=>{let alive=true;void call<string|null>('settings.get',{key:'google.calendarId'}).then(saved=>{if(!alive)return;committedChoice.current=typeof saved==='string'?saved:'';setCalendarIdState(committedChoice.current);}).catch(()=>{if(alive)setSelectionError('저장된 Google 캘린더 선택을 불러오지 못했습니다.');}).finally(()=>{if(alive)setSelectionLoaded(true);});return()=>{alive=false;};},[call]);
   const loadStatus=useCallback(async()=>{const next=await call<GoogleStatus>('google.status');if(mounted.current)setStatus(next);return next;},[call]);
-  const refresh=useCallback(async()=>{
+  const refresh=useCallback(async(force=false)=>{
     const version=++revision.current;setBusy(true);setError('');
     try {
       const state=await loadStatus();
@@ -66,13 +67,15 @@ export function useGoogleCalendar(date:string,call:GoogleBridge=bridge) {
       const list=result.items.filter(item=>item.id&&item.accessRole!=='freeBusyReader');setCalendars(list);
       const chosen=list.find(item=>item.id===calendarId)??list.find(item=>item.primary)??list[0];
       if(!chosen){setEvents([]);return;}setCalendarIdState(chosen.id);
-      const resultEvents=await call<{items:GoogleEvent[]}>('google.events',{calendarId:chosen.id,...googleDayBounds(date)});
-      if(version===revision.current&&mounted.current)setEvents(resultEvents.items.map(item=>googleEventForDay(item,chosen.id,date)).filter((item):item is GoogleDayEvent=>!!item));
+      const resultEvents=await call<{items?:GoogleEvent[];ics?:string;lastSyncedAt?:string}>('google.events',{calendarId:chosen.id,...googleDayBounds(date),force});
+      const dayEvents=typeof resultEvents.ics==='string'?icalEventsForDay(resultEvents.ics,date):resultEvents.items??[];
+      if(version===revision.current&&mounted.current){setEvents(dayEvents.map(item=>googleEventForDay(item,chosen.id,date)).filter((item):item is GoogleDayEvent=>!!item));if(resultEvents.lastSyncedAt)setStatus(previous=>previous?{...previous,lastSyncedAt:resultEvents.lastSyncedAt}:previous);}
     } catch(cause) {if(version===revision.current&&mounted.current){setError(cause instanceof Error?cause.message:String(cause));setEvents([]);}}
     finally {if(version===revision.current&&mounted.current)setBusy(false);}
   },[call,calendarId,date,loadStatus]);
   useEffect(()=>{mounted.current=true;if(selectionLoaded)void refresh();return()=>{mounted.current=false;revision.current++;};},[refresh,selectionLoaded]);
   useEffect(()=>{if(!status?.connecting)return;const timer=setInterval(()=>void loadStatus().then(next=>{if(!next.connecting)void refresh();}).catch(()=>{}),1500);return()=>clearInterval(timer);},[status?.connecting,loadStatus,refresh]);
+  useEffect(()=>{if(!status?.connected)return;const timer=setInterval(()=>void refresh(),5*60*1000);const focus=()=>void refresh();window.addEventListener('focus',focus);return()=>{clearInterval(timer);window.removeEventListener('focus',focus);};},[status?.connected,refresh]);
   const setCalendarId=(id:string)=>{const request=++choiceRevision.current;revision.current++;setEvents([]);setCalendarIdState(id);setSelectionError('');selectionQueue=selectionQueue.then(async()=>{try{await call('settings.set',{key:'google.calendarId',value:id});committedChoice.current=id;}catch{if(mounted.current&&choiceRevision.current===request){setCalendarIdState(committedChoice.current);setSelectionError('Google 캘린더 선택을 저장하지 못해 이전 선택으로 돌아갔습니다.');}}});};
   return {status,calendars,calendarId,setCalendarId,events,busy,error:error||selectionError,refresh};
 }

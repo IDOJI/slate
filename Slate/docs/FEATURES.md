@@ -1,10 +1,12 @@
-# Windows 0.6.32 feature baseline
+# Windows 0.6.33 feature baseline
+
+- Google Calendar now uses a private iCal URL, without OAuth/login or Cloud setup. Windows validates and downloads the feed, keeps URL/cache encrypted locally, displays calendar name and fetch time, and refreshes every five minutes or on demand. Shared ICS parsing expands recurring events and handles exclusions, moved/cancelled occurrences, all-day events and timezone definitions. Disconnect preserves imported tasks. See [setup and porting contract](GOOGLE_CALENDAR.md). Live verification still requires the user's private feed URL entered directly in app settings.
 
 - Today and timetable lists include active tasks whose planned date or deadline matches the day. Today's list also includes overdue planned dates/deadlines. Deadline-only tasks in any active category/section are unplaced candidates; future/past scheduled time ranges do not appear as today's placed blocks. Matching both dates never duplicates the task. Drag placement preserves the deadline and category/section ownership. Today grouping and keyboard order use the same effective date.
 
 - The timetable toolbar has a prominent Current time button. It switches to today if necessary, then scrolls the current hour into the upper third of the day viewport. It shares the current-time line's theme-adaptive contrast color and honors reduced-motion preferences; calendar/date navigation keeps its existing behavior. The left list's All/Unplaced filters use the same solid contrast fill for the selected option, with a clear border and readable text for the unselected option.
 
-- Google Calendar settings use account connection, account email, calendar selection and disconnection, with no client credential inputs. Desktop OAuth configuration is embedded at build time (or an existing local developer configuration is retained). Google events are read-only, including native API enforcement; old write grants require reconnecting. See [setup and porting contract](GOOGLE_CALENDAR.md). Real account authorization still requires the developer's Google Cloud Desktop OAuth client.
+- Historical 0.6.30 OAuth setup was replaced by private iCal in 0.6.33. Google events remain read-only with native write rejection; no OAuth client is needed for the current Windows connection.
 
 - The inline editor opened from timetable tasks has a working completion checkbox. Clicking saves title/quick-command edits and toggles completion in one mutation. Completed tasks can also be reopened; Ctrl+Z restores a completion without discarding the saved edits. Empty/invalid input and pending saves disable the checkbox.
 

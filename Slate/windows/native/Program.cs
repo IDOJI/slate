@@ -49,7 +49,7 @@ namespace Slate {
     internal sealed class MainWindow : Form {
         private const string AppOrigin="https://slate.local";
         private readonly Repository repo;
-        private readonly GoogleCalendarService google;
+        private readonly IcalCalendarService google;
         private readonly WebView2 browser;
         private readonly Label loading;
         private readonly string smokeDirectory;
@@ -62,7 +62,7 @@ namespace Slate {
         private bool closePending;
         private bool closeApproved;
         internal MainWindow(Repository repository,string smokeOutput,bool uiTesting) {
-            repo=repository; google=new GoogleCalendarService(repo); smokeDirectory=smokeOutput; uiTest=uiTesting; Text="Slate · 생각을 가볍게, 하루를 선명하게"; Width=1360; Height=900;
+            repo=repository; google=new IcalCalendarService(repo); smokeDirectory=smokeOutput; uiTest=uiTesting; Text="Slate · 생각을 가볍게, 하루를 선명하게"; Width=1360; Height=900;
             MinimumSize=new Size(900,620); StartPosition=FormStartPosition.CenterScreen; BackColor=Color.FromArgb(246,247,251);
             using(Stream icon=Assembly.GetExecutingAssembly().GetManifestResourceStream("Slate.Icon")) { if(icon!=null) Icon=new Icon(icon); }
             loading=new Label { Text="Slate를 여는 중…",Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleCenter,Font=new Font("Malgun Gothic",13) };

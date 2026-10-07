@@ -1,8 +1,8 @@
-# Slate Windows 0.6.32
+# Slate Windows 0.6.33
 
 React 19 + TypeScript + Vite UI, .NET Framework C# Windows host, WebView2, Windows SQLite. Internet is optional for local tasks; Supabase and Google Calendar are optional connections.
 
-Google Calendar is read-only. Account connection requires the app developer's Desktop OAuth JSON at build time; users do not enter a Client ID or Secret. See [Google setup and platform contract](../docs/GOOGLE_CALENDAR.md).
+Google Calendar is read-only and connects with a private iCal URL entered in Settings. Google Cloud, OAuth credentials and account login are not required. The URL and cache stay encrypted on this device. See [Google setup and platform contract](../docs/GOOGLE_CALENDAR.md).
 
 ## Build on Windows
 
@@ -38,6 +38,6 @@ Run UI suites sequentially: they share port 19371. Some older standalone suites 
 
 ## Packaging and storage
 
-`package-release.ps1 -SourceDirectory release -Name Slate-0.6.32-win-x64.zip` packs an explicit program-file allowlist. It rejects an existing ZIP rather than deleting it. The app's data/profile directory is separate from source; retain it when replacing program files. Credentials use Windows protection and should never be transferred as files to another computer.
+`package-release.ps1 -SourceDirectory release -Name Slate-0.6.33-win-x64.zip` packs an explicit program-file allowlist. It rejects an existing ZIP rather than deleting it. The app's data/profile directory is separate from source; retain it when replacing program files. Credentials use Windows protection and should never be transferred as files to another computer.
 
 See [features](../docs/FEATURES.md), [architecture](../docs/ARCHITECTURE.md) and `supabase/schema.sql`. Apply server migrations deliberately to an existing project, not automatically on app startup.
