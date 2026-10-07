@@ -166,7 +166,7 @@ export function TimeTable({tasks,date,categories,sections,completionDisplay='hid
       <div className="timetable-list-filter" role="group" aria-label="시간표 할 일 목록 필터"><button className="secondary" aria-pressed={listFilter==='all'} style={listFilter==='all'?{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}:undefined} onClick={()=>setListFilter('all')}>전체</button><button className="secondary" aria-pressed={listFilter==='unplaced'} style={listFilter==='unplaced'?{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}:undefined} onClick={()=>setListFilter('unplaced')}>미배치만</button></div>
       <div className="timetable-task-list">{taskGroups.filter(group=>group.rows.length).map(group=><section className="timetable-inbox-group" key={group.label}><h4>{group.label}<span>{group.rows.length}</span></h4>{group.rows.map(taskRow)}</section>)}</div>
       {!listTasks.length&&<p className="timetable-empty">{listFilter==='unplaced'?'미배치 할 일이 없습니다.':'이 날짜에 예정된 할 일이 없습니다.'}</p>}
-      <button type="button" className="timetable-add-task" onClick={()=>onCreate(9*60,10*60)}>＋ 할 일</button>
+      <button type="button" className="timetable-add-task" onClick={()=>{const range=createTimeRange(9*60);onCreate(range.start,range.end);}}>＋ 할 일</button>
       {selected&&selected.scheduledDate===date&&onSendExternal&&selected.scheduledStartMinute!==null&&<div className="timetable-selection"><button type="button" className="secondary" onClick={()=>void runExternal(()=>onSendExternal(selected))}>Google로 보내기</button></div>}
     </aside><div className="timetable-day">
       <div className="timetable-column-headings"><span>Google Calendar</span><span>오늘 할 일</span></div>

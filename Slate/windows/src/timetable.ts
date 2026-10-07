@@ -26,7 +26,7 @@ export function moveTimeRange(start: number, duration = 60): TimeRange {
 }
 export function createTimeRange(minute: number): TimeRange {
   const start = Math.min(DAY_MINUTES - 1, snapMinute(minute));
-  return {start, end: Math.min(DAY_MINUTES, start + 60)};
+  return {start, end: Math.min(DAY_MINUTES, start + 30)};
 }
 export function resizeTimeRange(start: number, end: number): TimeRange {
   return {start, end: Math.min(DAY_MINUTES, Math.max(start + 1, snapMinute(end)))};

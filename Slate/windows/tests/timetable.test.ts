@@ -15,6 +15,7 @@ test('drop snapping preserves duration and clamps both ends inside the selected 
   assert.deepEqual(moveTimeRange(1438,60),{start:1380,end:1440});
   assert.deepEqual(moveTimeRange(1000,1440),{start:0,end:1440});
   assert.deepEqual(createTimeRange(1425),{start:1425,end:1440});
+  assert.deepEqual(createTimeRange(1155),{start:1155,end:1185});
 });
 test('resize keeps the start and produces valid times at both limits',()=>{
   assert.deepEqual(resizeTimeRange(540,632),{start:540,end:630});
