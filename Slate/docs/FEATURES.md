@@ -1,4 +1,6 @@
-# Windows 0.6.28 feature baseline
+# Windows 0.6.29 feature baseline
+
+- The inline editor opened from timetable tasks has a working completion checkbox. Clicking saves title/quick-command edits and toggles completion in one mutation. Completed tasks can also be reopened; Ctrl+Z restores a completion without discarding the saved edits. Empty/invalid input and pending saves disable the checkbox.
 
 - Drag a placed task back onto the left timetable task list to clear only its start/end minutes. The task, scheduled date and other fields remain intact and it reappears in the unplaced filter. The inbox highlights the drop target; drops outside the inbox and task lane leave scheduling unchanged. Native UI regression verifies persistence across restart.
 

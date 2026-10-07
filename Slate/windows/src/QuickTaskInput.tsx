@@ -3,8 +3,8 @@ import type {Category} from './types';
 import {active,addDays} from './domain';
 import {categoryInputToken,parseQuickInput,quickInputTokenAtCaret} from './quickInput';
 
-type Props={value:string;onChange:(value:string)=>void;onSubmit:()=>void;onCancel:()=>void;categories:Category[];today:string;saving:boolean;mode?:'create'|'edit';context:{categoryId:string;scheduledDate?:string|null;deadlineDate?:string|null;ddayEnabled?:boolean}};
-export function QuickTaskInput({value,onChange,onSubmit,onCancel,categories,today,saving,context,mode='create'}:Props){
+type Props={value:string;onChange:(value:string)=>void;onSubmit:()=>void;onCancel:()=>void;onToggleComplete?:()=>void;categories:Category[];today:string;saving:boolean;mode?:'create'|'edit';context:{categoryId:string;scheduledDate?:string|null;deadlineDate?:string|null;ddayEnabled?:boolean;completedAt?:string|null}};
+export function QuickTaskInput({value,onChange,onSubmit,onCancel,onToggleComplete,categories,today,saving,context,mode='create'}:Props){
   const input=useRef<HTMLInputElement>(null),[caret,setCaret]=useState(value.length),[index,setIndex]=useState(0),[dismissed,setDismissed]=useState(false);
   const token=quickInputTokenAtCaret(value,caret),parsed=parseQuickInput(value,categories,today);
   const live=active(categories);
@@ -27,7 +27,7 @@ export function QuickTaskInput({value,onChange,onSubmit,onCancel,categories,toda
   const planned=parsed.scheduledDate??context.scheduledDate,deadline=parsed.deadlineDate??context.deadlineDate;
   return <div className={`quick-composer ${mode==='edit'?'inline-task-editor':''}`}>
     <form className="draft-row" onSubmit={submit}>
-      <span className="check-circle"/>
+      {mode==='edit'&&onToggleComplete?<button type="button" role="checkbox" aria-checked={!!context.completedAt} aria-label={context.completedAt?'할 일 완료 해제':'할 일 완료'} className={`check-circle ${context.completedAt?'checked':''}`} disabled={saving||!parsed.title.trim()||parsed.errors.length>0} onClick={onToggleComplete}>{context.completedAt&&<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m5 12 4 4L19 6"/></svg>}</button>:<span className="check-circle" aria-hidden="true"/>}
       <input ref={input} autoFocus disabled={saving} role="combobox" aria-label={mode==='edit'?'할 일 바로 수정':'새 할 일 제목'} aria-expanded={open} aria-controls={open?'quick-input-options':undefined} aria-autocomplete="list" aria-activedescendant={open?`quick-choice-${Math.min(index,choices.length-1)}`:undefined} placeholder="할 일 #카테고리 @오늘 $30" value={value} maxLength={2000}
         onChange={e=>{onChange(e.target.value);setCaret(e.target.selectionStart??e.target.value.length);}}
         onClick={e=>setCaret(e.currentTarget.selectionStart??value.length)}
