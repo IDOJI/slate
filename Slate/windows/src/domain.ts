@@ -1,5 +1,5 @@
 import type {Base, Category, Change, CompletionDisplay, Section, Snapshot, Task, View} from './types';
-import {earliestTaskDate,taskMatchesDay,taskListDate} from './taskDates';
+import {taskMatchesDay,taskListDate} from './taskDates';
 
 // Finite decimal fractions encoded as a shared 30-digit integer interval.
 // Midpoints touch one entity; an exhausted group is rebalanced transactionally.
@@ -58,7 +58,7 @@ export function visibleTasks(data:Snapshot,view:View,today=dateKey(),calendarDay
         if(group)return group;
         if(view.startsWith('category:'))return isManualTaskGroup(data,a)?compare(a,b):compareCategoryTasks(a,b);
       }
-      if(view==='today'&&earliestTaskDate(a)!==earliestTaskDate(b))return earliestTaskDate(a)!<earliestTaskDate(b)!?-1:1;
+      if(view==='today'&&taskListDate(a,today)!==taskListDate(b,today))return taskListDate(a,today)!<taskListDate(b,today)!?-1:1;
       if(view==='upcoming'&&a.scheduledDate!==b.scheduledDate)return a.scheduledDate!<b.scheduledDate!?-1:1;
       if(view==='calendar'){
         const group=Number(b.scheduledDate===calendarDay)-Number(a.scheduledDate===calendarDay);

@@ -1,4 +1,6 @@
-# Windows 0.6.31 feature baseline
+# Windows 0.6.32 feature baseline
+
+- Today and timetable lists include active tasks whose planned date or deadline matches the day. Today's list also includes overdue planned dates/deadlines. Deadline-only tasks in any active category/section are unplaced candidates; future/past scheduled time ranges do not appear as today's placed blocks. Matching both dates never duplicates the task. Drag placement preserves the deadline and category/section ownership. Today grouping and keyboard order use the same effective date.
 
 - The timetable toolbar has a prominent Current time button. It switches to today if necessary, then scrolls the current hour into the upper third of the day viewport. It shares the current-time line's theme-adaptive contrast color and honors reduced-motion preferences; calendar/date navigation keeps its existing behavior. The left list's All/Unplaced filters use the same solid contrast fill for the selected option, with a clear border and readable text for the unselected option.
 
@@ -14,7 +16,7 @@
 
 Mac 0.7.1 reuses this shared UI/domain and Supabase contract with a native AppKit/WKWebView/SQLite/Keychain host. Command+Q saves locally and exits. See [Mac build](../mac/README.md) and [online sync verification](SYNC.md). Google Calendar is not implemented on Mac. Local attachments and device preferences are not synchronized.
 
-- Today's timetable uses the same scheduled-date eligibility as Today, including overdue tasks. Prior-day time blocks appear as unplaced candidates, never as today's scheduled blocks. Dragging assigns the selected date and time; other dates still show their exact scheduled tasks. Local Git commits and `legacy/Save-Snapshot.ps1` preserve code versions; GitHub upload requires explicit user authorization.
+- Today's timetable uses the same planned/deadline-date eligibility as Today, including overdue tasks. Other-day time blocks appear as unplaced candidates, never as today's scheduled blocks. Dragging assigns the selected planned date and time while preserving the deadline; other dates show exact planned/deadline matches. Local Git commits and `legacy/Save-Snapshot.ps1` preserve code versions; GitHub upload requires explicit user authorization.
 
 - Main view omits empty-section task grouping, section jump text, promotional subtitles, and the new-task button. Settings are organized into General, Calendar, Sync, and Shortcuts tabs; the shortcuts tab lists keyboard controls.
 

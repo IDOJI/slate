@@ -121,7 +121,7 @@ test('category keyboard ordering follows visual section groups, then each fracti
   assert.deepEqual(tied.map(item => item.id), ['a', 'b']);
 });
 
-test('Today uses scheduled date only, Upcoming groups by date, and Calendar keeps deadline-only tasks', () => {
+test('Today includes planned and deadline dates, Upcoming groups plans, and Calendar keeps deadline-only tasks', () => {
   const data = snapshot([
     task('today', key(1), null, { scheduledDate: '2026-09-11' }),
     task('overdue', key(900), null, { scheduledDate: '2026-09-10' }),
@@ -130,7 +130,7 @@ test('Today uses scheduled date only, Upcoming groups by date, and Calendar keep
     task('deadline-only', key(1), null, { deadlineDate: '2026-09-11' }),
     task('complete', key(500), null, { scheduledDate: '2026-09-11', completedAt: now }),
   ]);
-  assert.deepEqual(visibleTasks(data, 'today', '2026-09-11').map(item => item.id), ['overdue', 'today']);
+  assert.deepEqual(visibleTasks(data, 'today', '2026-09-11').map(item => item.id), ['overdue', 'deadline-only', 'today']);
   assert.deepEqual(visibleTasks(data, 'upcoming', '2026-09-11').map(item => item.id), ['future-near', 'future-late']);
   assert.deepEqual(visibleTasks(data, 'calendar', '2026-09-11', '2026-09-11').map(item => item.id), ['today', 'deadline-only']);
   assert.deepEqual(visibleTasks(data, 'completed').map(item => item.id), ['complete']);
@@ -425,7 +425,7 @@ test('strike mode retains completed tasks only when they match the original view
     const categoryId=view==='inbox'?'inbox':'work',day=view==='upcoming'?'2026-09-12':today;
     const matching={categoryId,scheduledDate:day,deadlineDate:day,ddayEnabled:true};
     const outside:Partial<Task>=view==='category:work'?{categoryId:'inbox'}:view==='inbox'?{categoryId:'work'}:
-      view==='today'?{scheduledDate:'2026-09-12'}:view==='upcoming'?{scheduledDate:today}:
+      view==='today'?{scheduledDate:'2026-09-12',deadlineDate:'2026-09-12'}:view==='upcoming'?{scheduledDate:today}:
       view==='calendar'?{scheduledDate:'2026-09-12',deadlineDate:'2026-09-12'}:{ddayEnabled:false};
     const data=snapshot([
       task('a',key(100),null,matching),
@@ -660,7 +660,7 @@ test('a newly cascaded category can be restored without changing child identity 
   assert.deepEqual(restoreGroup(restored,'sections','missing'),[]);
 });
 
-test('timetable includes only the selected scheduled date and orders timed blocks before unplaced tasks',()=>{
+test('timetable includes the selected planned or deadline date and orders timed blocks before unplaced tasks',()=>{
   const today='2026-09-11',selected='2026-09-15',data=snapshot([
     task('unplaced-b',key(900),null,{scheduledDate:selected}),
     task('late',key(1),'alpha',{scheduledDate:selected,scheduledStartMinute:600,scheduledEndMinute:660}),
@@ -672,8 +672,8 @@ test('timetable includes only the selected scheduled date and orders timed block
     task('other-date',key(1),null,{scheduledDate:today,scheduledStartMinute:0,scheduledEndMinute:60}),
     task('orphan',key(1),'missing',{scheduledDate:selected,scheduledStartMinute:0,scheduledEndMinute:60}),
   ]);
-  assert.deepEqual(visibleTasks(data,'timetable',today,selected).map(t=>t.id),['early-a','early-b','late','unplaced-a','unplaced-b']);
-  assert.deepEqual(visibleTasks(data,'timetable',today,selected,'','strike').map(t=>t.id),['early-a','early-b','done','late','unplaced-a','unplaced-b']);
+  assert.deepEqual(visibleTasks(data,'timetable',today,selected).map(t=>t.id),['early-a','early-b','late','deadline-only','unplaced-a','unplaced-b']);
+  assert.deepEqual(visibleTasks(data,'timetable',today,selected,'','strike').map(t=>t.id),['early-a','early-b','done','late','deadline-only','unplaced-a','unplaced-b']);
   for(const id of ['early-a','late','unplaced-a','done'])assert.deepEqual(moveTaskInView(data,id,1,'timetable',today,selected,'','strike'),[]);
 });
 
