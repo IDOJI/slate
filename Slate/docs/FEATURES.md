@@ -1,4 +1,6 @@
-# Windows 0.6.25 feature baseline
+# Windows 0.6.26 feature baseline
+
+- Shared timetable redesign: compact 48px inbox rows grouped by selected day and overdue tasks; quiet date badges and filters; no large page heading or repeated drag instructions. One 55px time axis serves two equal lanes (neutral Google Calendar, burgundy task blocks). Overlaps are positioned independently within each lane; task drops/creation target the right lane, with 15-minute snapping, keyboard movement, resizing and properties retained. The lane headings remain above the scrollable day. This UI is also used by the Mac host when rebuilt.
 
 Mac 0.7.1 reuses this shared UI/domain and Supabase contract with a native AppKit/WKWebView/SQLite/Keychain host. Command+Q saves locally and exits. See [Mac build](../mac/README.md) and [online sync verification](SYNC.md). Google Calendar is not implemented on Mac. Local attachments and device preferences are not synchronized.
 
