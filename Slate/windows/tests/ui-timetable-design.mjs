@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {nativeHarness} from './native-ui-harness.mjs';
-process.env.SLATE_UI_RELEASE??='release-v0.6.34';
+process.env.SLATE_UI_RELEASE??='release-v0.6.35';
 const h=await nativeHarness('timetable-design');
 try{
  let p=await h.boot();
@@ -38,6 +38,12 @@ try{
  await p.waitForTimeout(400);await taskBlock.dragTo(p.getByRole('button',{name:'08:30에 새 할 일',exact:true}),{sourcePosition:{x:15,y:4},targetPosition:{x:20,y:2}});
  await h.until(d=>d.tasks.find(t=>t.id==='design-today').scheduledStartMinute===510);
  assert.equal((await h.snapshot()).tasks.find(t=>t.id==='design-today').scheduledEndMinute,540);h.check('Moving a placed half-hour block preserves its duration');
+ await p.waitForTimeout(400);await taskBlock.dragTo(p.getByRole('button',{name:'10:00에 새 할 일',exact:true}),{sourcePosition:{x:15,y:4},targetPosition:{x:20,y:2}});
+ await h.until(d=>d.tasks.find(t=>t.id==='design-today').scheduledStartMinute===600);
+ assert.equal((await h.snapshot()).tasks.find(t=>t.id==='design-today').scheduledEndMinute,630);
+ await p.waitForTimeout(400);await taskBlock.dragTo(p.getByRole('button',{name:'08:30에 새 할 일',exact:true}),{sourcePosition:{x:15,y:4},targetPosition:{x:20,y:2}});
+ await h.until(d=>d.tasks.find(t=>t.id==='design-today').scheduledStartMinute===510);
+ h.check('Dragging past another scheduled block in both directions preserves pointer capture and duration');
  h.check('Google lane rejects task drops; task lane snaps to 08:00 and occupies only the right half');
  await p.waitForTimeout(400);await p.getByRole('button',{name:'미배치만',exact:true}).click();assert.equal(await p.locator('.timetable-task-chip').count(),1);await p.getByRole('button',{name:'전체',exact:true}).click();
  await h.screenshot('compact-two-lane-workspace');
@@ -57,5 +63,16 @@ try{
  await p.waitForTimeout(400);await p.getByRole('button',{name:'미배치만',exact:true}).click();assert.equal(await p.locator('.timetable-task-chip').count(),2);
  h.check('Dropping outside the inbox leaves scheduling unchanged; dropping onto the inbox clears only time fields and returns the same task to the unplaced list');
  await h.screenshot('drag-back-unplaced');
+ const afternoon=(await h.snapshot()).tasks;
+ await h.call('mutation',{changes:[{entity:'tasks',value:{...afternoon.find(t=>t.id==='design-placed'),scheduledStartMinute:945,scheduledEndMinute:1020}},{entity:'tasks',value:{...afternoon.find(t=>t.id==='design-today'),scheduledStartMinute:960,scheduledEndMinute:1020}}]});
+ await h.close();p=await h.boot();await p.getByRole('navigation',{name:'주요 화면'}).getByRole('button',{name:/^Time Table/}).click();
+ await p.locator('.timetable-scroll').evaluate(e=>{e.scrollTop=14*60*1.4;});
+ const afternoonBlock=p.locator('.timetable-block').filter({hasText:'논문 읽기'});
+ await afternoonBlock.dragTo(p.getByRole('button',{name:'17:15에 새 할 일',exact:true}),{sourcePosition:{x:20,y:4},targetPosition:{x:20,y:2}});
+ await h.until(d=>d.tasks.find(t=>t.id==='design-placed').scheduledStartMinute===1035);
+ assert.equal((await h.snapshot()).tasks.find(t=>t.id==='design-placed').scheduledEndMinute,1110);
+ await p.waitForTimeout(400);await afternoonBlock.getByRole('button',{name:'논문 읽기 종료 시간 조절'}).focus();await p.keyboard.press('ArrowDown');
+ await h.until(d=>d.tasks.find(t=>t.id==='design-placed').scheduledEndMinute===1125);
+ h.check('Overlapping 15:45–17:00 block moves beyond 17:00 with all 75 minutes preserved; resize still works');
  const saved=await h.snapshot();await h.close();p=await h.boot();assert.deepEqual(await h.snapshot(),saved);assert.deepEqual(h.errors,[]);await h.close();await h.report();
 }catch(error){try{await h.screenshot('failure');await h.close();}catch{}await h.report(error);throw error;}

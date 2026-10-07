@@ -1,4 +1,6 @@
-# Windows 0.6.34 feature baseline
+# Windows 0.6.35 feature baseline
+
+- Timetable block dragging keeps pointer capture on the stable table while overlap columns and DOM order change; moving past another event preserves duration in either direction.
 
 - The timetable left task area has a tinted background and distinct border. Compact task cards display category/section names beneath the title, a deterministic section color stripe and matching light fill. Placed task blocks share the group color and show full ownership in tooltips; sectionless tasks use their category color. Text and backgrounds adapt to the active theme. No task data or schema changes are required.
 
@@ -8,7 +10,7 @@
 
 - The timetable toolbar has a prominent Current time button. It switches to today if necessary, then scrolls the current hour into the upper third of the day viewport. It shares the current-time line's theme-adaptive contrast color and honors reduced-motion preferences; calendar/date navigation keeps its existing behavior. The left list's All/Unplaced filters use the same solid contrast fill for the selected option, with a clear border and readable text for the unselected option.
 
-- Historical 0.6.30 OAuth setup was replaced by private iCal in 0.6.34. Google events remain read-only with native write rejection; no OAuth client is needed for the current Windows connection.
+- Historical 0.6.30 OAuth setup was replaced by private iCal in 0.6.35. Google events remain read-only with native write rejection; no OAuth client is needed for the current Windows connection.
 
 - The inline editor opened from timetable tasks has a working completion checkbox. Clicking saves title/quick-command edits and toggles completion in one mutation. Completed tasks can also be reopened; Ctrl+Z restores a completion without discarding the saved edits. Empty/invalid input and pending saves disable the checkbox.
 
