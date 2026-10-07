@@ -19,7 +19,7 @@
 .time-table .timetable-layout{grid-template-columns:clamp(220px,25vw,300px) minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
 .time-table .timetable-layout{flex:1;min-height:0}
 .time-table .timetable-day{display:flex;flex-direction:column;min-height:0}
-.time-table .timetable-unplaced{padding:12px 14px 12px 0;border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;align-self:stretch}
+.time-table .timetable-unplaced{padding:12px;border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--surface) 80%,var(--accent) 20%);align-self:stretch;box-shadow:0 2px 8px #0001;margin-right:10px}
 .time-table .timetable-unplaced h3{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin:0 0 8px}
 .time-table .timetable-unplaced h3>span{font-size:12px;font-weight:500;color:var(--muted)}
 .time-table .timetable-list-filter{display:flex;gap:8px;margin:0 0 10px}
@@ -34,9 +34,14 @@
 .time-table .timetable-task-list{flex:1;min-height:0;max-height:none}
 .timetable-inbox-group h4{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;color:var(--text-secondary);margin:12px 0 6px;padding:5px 10px;border-bottom:1px solid var(--line)}
 .timetable-inbox-group h4>span{font-size:11px;color:var(--muted);font-weight:400}
-.time-table .timetable-task-chip{display:flex;align-items:center;gap:8px;height:48px;min-height:48px;width:100%;padding:0 12px;margin:4px 0;border:0;border-radius:8px;background:transparent;text-align:left}
-.time-table .timetable-task-chip:hover{background:var(--hover)}
-.time-table .timetable-task-chip[aria-pressed=true]{background:var(--accent-soft);box-shadow:inset 2px 0 var(--accent)}
+.time-table .timetable-task-chip{display:flex;align-items:center;gap:8px;height:48px;min-height:48px;width:100%;padding:4px 8px;margin:5px 0;border:1px solid color-mix(in srgb,var(--task-group-color) 35%,var(--line));border-left:4px solid var(--task-group-color);border-radius:7px;background:color-mix(in srgb,var(--surface) 90%,var(--task-group-color) 10%);text-align:left}
+.time-table .timetable-task-chip:hover{background:color-mix(in srgb,var(--surface) 82%,var(--task-group-color) 18%)}
+.time-table .timetable-task-chip[aria-pressed=true]{background:color-mix(in srgb,var(--surface) 76%,var(--task-group-color) 24%);box-shadow:inset 0 0 0 1px var(--task-group-color)}
+.time-table .timetable-block:not(.google-block){background:color-mix(in srgb,var(--surface) 86%,var(--task-group-color) 14%);border-color:var(--task-group-color);color:var(--text)}
+.time-table .timetable-block:not(.google-block)>span{color:var(--text-secondary)}
+.time-table .timetable-block:not(.google-block) .timetable-resize>span{background:var(--task-group-color)}
+.timetable-task-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.timetable-task-origin{font-size:10px;line-height:1.2;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .time-table .timetable-task-chip strong{display:block;flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .time-table .timetable-task-chip small{flex-shrink:0;margin:0;font-size:11px;line-height:1;color:var(--text-secondary);font-variant-numeric:tabular-nums}
 .timetable-row-dot{color:var(--muted);font-size:17px;flex-shrink:0}

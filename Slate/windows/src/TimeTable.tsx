@@ -2,13 +2,14 @@ import {useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardE
 import {CurrentTimeLine,useCurrentTimeColors} from './CurrentTimeLine';
 import {addDays, dateKey} from './domain';
 import {taskListDate} from './taskDates';
-import type {CompletionDisplay, Task} from './types';
+import type {Category,CompletionDisplay,Section,Task} from './types';
 import {DAY_MINUTES, MINUTE_HEIGHT, SLOT_MINUTES, createTimeRange, minuteLabel, moveTimeRange, positionOverlaps, resizeTimeRange, tasksForTimeTable, validTimeRange} from './timetable';
 import './timetable.css';
 
 export type TimeTableExternalEvent = {id: string; title: string; startMinute: number; endMinute: number; allDay?: boolean};
 export interface TimeTableProps {
   tasks: Task[]; date: string; completionDisplay?: CompletionDisplay; selectedId?: string | null;
+  categories:Category[];sections:Section[];
   onDateChange: (date: string) => void;
   onCreate: (start: number, end: number) => void;
   onReschedule: (id: string, start: number, end: number) => void | Promise<void>;
@@ -20,8 +21,13 @@ export interface TimeTableProps {
   googleToolbar?: React.ReactNode;
 }
 type TaskDrag={id:string;pointerId:number;element:HTMLElement;originX:number;originY:number;x:number;y:number;offset:number;duration:number;active:boolean;canUnplace:boolean};
+const taskGroupColor=(task:Task)=>{
+  const palette=['#2471d6','#00897b','#8655cf','#bc6516','#bc3f83','#438526','#158396','#bb4854'];
+  const key=task.sectionId?`section:${task.sectionId}`:`category:${task.categoryId}`;
+  const hash=[...key].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,0);return palette[hash%palette.length];
+};
 
-export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDateChange,onCreate,onReschedule,onUnplace,onSelect,onEdit,onProperties,externalEvents=[],onImportExternal,onSendExternal,googleToolbar}: TimeTableProps) {
+export function TimeTable({tasks,date,categories,sections,completionDisplay='hide',selectedId,onDateChange,onCreate,onReschedule,onUnplace,onSelect,onEdit,onProperties,externalEvents=[],onImportExternal,onSendExternal,googleToolbar}: TimeTableProps) {
   const scrollRef = useRef<HTMLDivElement>(null), gridRef = useRef<HTMLDivElement>(null);
   const pendingNow=useRef<string|null>(null),nowColors=useCurrentTimeColors();
   const scrollToNow=()=>{const scroll=scrollRef.current;if(!scroll)return;const now=new Date(),minute=now.getHours()*60+now.getMinutes();scroll.scrollTo({top:Math.max(0,minute*MINUTE_HEIGHT-scroll.clientHeight/3),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
@@ -132,9 +138,13 @@ export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDate
   };
   const runExternal = async(work:()=>void|Promise<void>)=>{try{setError('');await work();}catch(cause){setError(cause instanceof Error?cause.message:String(cause));}};
   const taskGroups=[{label:date===today?'오늘':'이 날짜의 할 일',rows:listTasks.filter(task=>taskListDate(task,date)===date)},{label:'이전에 못 한 일',rows:listTasks.filter(task=>!!taskListDate(task,date)&&taskListDate(task,date)!<date)}];
-  const taskRow=(task:Task)=><button type="button" className={`timetable-task-chip ${task.completedAt?'is-complete':''} ${draggingId===task.id?'is-dragging':''}`} draggable={false} key={task.id} onPointerDown={event=>startDrag(event,task)} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={cancelDrag} onLostPointerCapture={()=>{if(drag.current?.id===task.id)cancelDrag();}} onClick={()=>onSelect(task.id)} onDoubleClick={()=>onEdit(task.id)} onContextMenu={event=>{event.preventDefault();event.stopPropagation();onProperties(task.id);}} aria-pressed={task.id===selectedId} title={task.title}>
-    <span className="timetable-row-dot" aria-hidden="true">{task.completedAt?'✓':'○'}</span><strong>{task.title}</strong><small>{placed.some(t=>t.id===task.id)?minuteLabel(task.scheduledStartMinute!):task.deadlineDate===date?(date===today?'오늘 마감':'마감'):taskListDate(task,date)&&taskListDate(task,date)!<date?`${Number(taskListDate(task,date)!.slice(5,7))}/${Number(taskListDate(task,date)!.slice(8))}`:''}</small><span className="timetable-row-drag" aria-hidden="true">⠿</span>
-  </button>;
+  const taskRow=(task:Task)=>{
+    const category=categories.find(c=>c.id===task.categoryId)?.name??'수집함',section=sections.find(s=>s.id===task.sectionId)?.name;
+    const origin=section?`${category} / ${section}`:category;
+    const color=taskGroupColor(task);
+    return <button type="button" className={`timetable-task-chip ${task.completedAt?'is-complete':''} ${draggingId===task.id?'is-dragging':''}`} style={{'--task-group-color':color} as CSSProperties} draggable={false} key={task.id} onPointerDown={event=>startDrag(event,task)} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={cancelDrag} onLostPointerCapture={()=>{if(drag.current?.id===task.id)cancelDrag();}} onClick={()=>onSelect(task.id)} onDoubleClick={()=>onEdit(task.id)} onContextMenu={event=>{event.preventDefault();event.stopPropagation();onProperties(task.id);}} aria-pressed={task.id===selectedId} title={`${task.title}\n${origin}`}>
+    <span className="timetable-row-dot" aria-hidden="true">{task.completedAt?'✓':'○'}</span><span className="timetable-task-copy"><strong>{task.title}</strong><span className="timetable-task-origin" title={origin}>{origin}</span></span><small>{placed.some(t=>t.id===task.id)?minuteLabel(task.scheduledStartMinute!):task.deadlineDate===date?(date===today?'오늘 마감':'마감'):taskListDate(task,date)&&taskListDate(task,date)!<date?`${Number(taskListDate(task,date)!.slice(5,7))}/${Number(taskListDate(task,date)!.slice(8))}`:''}</small><span className="timetable-row-drag" aria-hidden="true">⠿</span>
+  </button>;};
 
   return <section className={`time-table ${draggingId?'is-dragging':''}`} aria-label="타임테이블" onClickCapture={event=>{if(Date.now()<suppressClickUntil.current){event.preventDefault();event.stopPropagation();}}} onKeyDownCapture={event=>{if(event.key==='Escape'&&drag.current){event.preventDefault();event.stopPropagation();suppressClickUntil.current=Date.now()+350;cancelDrag();}}}>
     <div className="timetable-toolbar"><div className="timetable-date-controls">
@@ -168,8 +178,8 @@ export function TimeTable({tasks,date,completionDisplay='hide',selectedId,onDate
             <CurrentTimeLine date={date}/>{dropMinute!==null&&<div className="timetable-drop-guide" style={{top:dropMinute*MINUTE_HEIGHT}}>{minuteLabel(dropMinute)}</div>}
             {items.map(item=>{const task=item.task,event=item.event;return <div key={item.id} className={`timetable-block ${item.end-item.start<=30?'compact-block':''} ${item.end-item.start<30?'short-block':''} ${event?'google-block':''} ${task?.completedAt?'is-complete':''} ${task?.id===selectedId?'is-selected':''}`}
               role="group" tabIndex={task||(event&&onImportExternal)?0:undefined} aria-label={`${task?.title??event?.title} ${minuteLabel(item.start)}–${minuteLabel(item.end)}${event?' Google 일정':''}`}
-              title={event&&onImportExternal?`${event.title} · 더블클릭 또는 Tab 선택 후 Enter로 할 일에 가져오기`:undefined}
-              style={{top:item.start*MINUTE_HEIGHT,height:Math.max(2,(item.end-item.start)*MINUTE_HEIGHT-2),left:`calc(${(event?0:50)+item.column*50/item.columns}% + 4px)`,width:`calc(${50/item.columns}% - 8px)`}}
+              title={task?`${task.title}\n${categories.find(c=>c.id===task.categoryId)?.name??'수집함'}${task.sectionId?' / '+(sections.find(s=>s.id===task.sectionId)?.name??''):''}`:event&&onImportExternal?`${event.title} · 더블클릭 또는 Tab 선택 후 Enter로 할 일에 가져오기`:undefined}
+              style={{'--task-group-color':task?taskGroupColor(task):undefined,top:item.start*MINUTE_HEIGHT,height:Math.max(2,(item.end-item.start)*MINUTE_HEIGHT-2),left:`calc(${(event?0:50)+item.column*50/item.columns}% + 4px)`,width:`calc(${50/item.columns}% - 8px)`} as CSSProperties}
               draggable={false} onPointerDown={event=>{if(task)startDrag(event,task,true);}} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={cancelDrag} onLostPointerCapture={()=>{if(drag.current?.id===task?.id)cancelDrag();}}
               onContextMenu={mouseEvent=>{if(task){mouseEvent.preventDefault();mouseEvent.stopPropagation();onProperties(task.id);}}}
               onFocus={()=>task&&onSelect(task.id)} onClick={()=>task&&onSelect(task.id)}
