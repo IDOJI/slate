@@ -1,4 +1,6 @@
-# Windows 0.6.48 feature baseline
+# Windows 0.6.49 feature baseline
+
+- Sidebar Time Table navigation switches to today and scrolls to the current hour using the Today/Current time handler, including repeated clicks while already in the timetable. A one-shot request is consumed after the grid mounts, so later calendar date double-clicks and Back/Forward visits retain their chosen dates. Reduced-motion preferences are honored.
 
 - Google Calendar Settings uses a compact read-only service card, a masked URL/connect row with private Google URL validation, expandable instructions and a one-line privacy note. Connected state replaces URL entry with calendar name, last sync, manual sync, change address and disconnect; it shares the timetable hook status so sync/error updates stay live. Automatic five-minute refresh remains unchanged. No cosmetic-only interval/startup/cache toggles are shown.
 

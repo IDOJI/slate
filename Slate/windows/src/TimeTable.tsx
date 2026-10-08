@@ -10,6 +10,7 @@ export type TimeTableExternalEvent = {id: string; title: string; startMinute: nu
 export interface TimeTableProps {
   tasks: Task[]; date: string; completionDisplay?: CompletionDisplay; selectedId?: string | null;
   categories:Category[];sections:Section[];
+  nowRequest?:boolean; onNowRequestHandled?:()=>void;
   onDateChange: (date: string) => void;
   onCreate: (start: number, end: number) => void;
   onReschedule: (id: string, start: number, end: number) => void | Promise<void>;
@@ -32,7 +33,7 @@ const taskGroupColor=(task:Task)=>{
   const hash=[...key].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,0);return palette[hash%palette.length];
 };
 
-export function TimeTable({tasks,date,categories,sections,completionDisplay='hide',selectedId,onDateChange,onCreate,onReschedule,onUnplace,onSelect,onEdit,onProperties,externalEvents=[],onImportExternal,onSendExternal,googleToolbar}: TimeTableProps) {
+export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNowRequestHandled,completionDisplay='hide',selectedId,onDateChange,onCreate,onReschedule,onUnplace,onSelect,onEdit,onProperties,externalEvents=[],onImportExternal,onSendExternal,googleToolbar}: TimeTableProps) {
   const tableRef=useRef<HTMLElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null), gridRef = useRef<HTMLDivElement>(null);
   const pendingNow=useRef<string|null>(null),nowColors=useCurrentTimeColors();
@@ -59,6 +60,8 @@ export function TimeTable({tasks,date,categories,sections,completionDisplay='hid
   const allDay = externalEvents.filter(event=>event.allDay);
   const selected = tasks.find(task=>task.id===selectedId);
   useEffect(()=>{cancelResize();cancelDrag();setPreview(null);setDropMinute(null);setError('');if(pendingNow.current===date){pendingNow.current=null;scrollToNow();}else{pendingNow.current=null;if(scrollRef.current)scrollRef.current.scrollTop=7*60*MINUTE_HEIGHT;}return()=>{if(dragFrame.current!==null)cancelAnimationFrame(dragFrame.current);};},[date]);
+  // Consume the sidebar request after the grid mounts; later calendar visits keep their selected date.
+  useEffect(()=>{if(nowRequest){jumpToNow();onNowRequestHandled?.();}},[nowRequest]);
 
   const commit = async(id:string,start:number,end:number) => {
     setError('');
