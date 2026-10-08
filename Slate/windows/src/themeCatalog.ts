@@ -1,281 +1,60 @@
-/** Palettes from user supplied design documents. UI text variants are contrast adjusted. */
+/** Myth-inspired palettes, with unique surfaces and contrast-adjusted text roles. */
 const specifications = [
-  [
-    "zeus",
-    "제우스",
-    "Thunder · 로열 블루와 번개 금색",
-    "#3E5F9F",
-    "#D6AD45",
-    "#829AC7",
-    "#EAF0FA",
-    "#243B68",
-    "light"
-  ],
-  [
-    "hera",
-    "헤라",
-    "Peacock · 진홍과 공작 청록",
-    "#8F4058",
-    "#2F7770",
-    "#C78A9E",
-    "#F7E9EE",
-    "#5D2738",
-    "light"
-  ],
-  [
-    "poseidon",
-    "포세이돈",
-    "Aegean · 에게해와 바다 거품",
-    "#236C83",
-    "#4A9B9D",
-    "#76B9BA",
-    "#E4F1F3",
-    "#154957",
-    "light"
-  ],
-  [
-    "athena",
-    "아테나",
-    "Wisdom · 인디고와 청동",
-    "#4A4F83",
-    "#A47A3A",
-    "#7379A3",
-    "#ECECF5",
-    "#2E3157",
-    "light"
-  ],
-  [
-    "apollo",
-    "아폴론",
-    "Laurel · 황토 금빛과 월계수",
-    "#9A6A13",
-    "#7C893B",
-    "#D7AA42",
-    "#FBF2D3",
-    "#5E400B",
-    "light"
-  ],
-  [
-    "artemis",
-    "아르테미스",
-    "Moon · 남색과 은빛 달",
-    "#485A88",
-    "#A9B1C6",
-    "#6F7FA6",
-    "#EDF0F7",
-    "#2D3859",
-    "light"
-  ],
-  [
-    "aphrodite",
-    "아프로디테",
-    "Rose · 말린 장미와 샴페인",
-    "#A84F6D",
-    "#D49AAA",
-    "#C9A05E",
-    "#F9EAF0",
-    "#6A2F46",
-    "light"
-  ],
-  [
-    "ares",
-    "아레스",
-    "War · 진홍과 철색",
-    "#982F3B",
-    "#696A70",
-    "#BE5960",
-    "#F7E7E7",
-    "#5B1820",
-    "light"
-  ],
-  [
-    "hephaestus",
-    "헤파이스토스",
-    "Forge · 구리와 불씨",
-    "#9A472F",
-    "#D1773D",
-    "#756058",
-    "#F6E8DF",
-    "#5B2A20",
-    "light"
-  ],
-  [
-    "demeter",
-    "데메테르",
-    "Harvest · 올리브와 밀",
-    "#64743A",
-    "#C29445",
-    "#90995E",
-    "#F2F0DC",
-    "#414C26",
-    "light"
-  ],
-  [
-    "hermes",
-    "헤르메스",
-    "Swift · 청록과 전령의 금빛",
-    "#2A6F76",
-    "#C8A14A",
-    "#68A5A7",
-    "#E5F1F0",
-    "#17474D",
-    "light"
-  ],
-  [
-    "dionysus",
-    "디오니소스",
-    "Wine · 포도와 담쟁이",
-    "#6E3A72",
-    "#914259",
-    "#707A43",
-    "#F2E8F3",
-    "#432247",
-    "light"
-  ],
-  [
-    "heracles",
-    "헤라클레스",
-    "Twelve Labors · 보라와 사자 금색",
-    "#5C4A7C",
-    "#567A53",
-    "#B38A43",
-    "#EEEAF4",
-    "#382B4D",
-    "light"
-  ],
-  [
-    "theseus",
-    "테세우스",
-    "Labyrinth · 에게해와 금빛 실",
-    "#3F5F78",
-    "#BE934D",
-    "#A66D51",
-    "#E8EFF4",
-    "#273D4E",
-    "light"
-  ],
-  [
-    "orpheus",
-    "오르페우스",
-    "Lyre · 은빛과 황금 리라",
-    "#6E6887",
-    "#B79A59",
-    "#C8CBD2",
-    "#F1EFF6",
-    "#433F56",
-    "light"
-  ],
-  [
-    "hestia",
-    "헤스티아",
-    "Hearth · 벽난로와 따뜻한 집",
-    "#A85D45",
-    "#D6A45D",
-    "#C98262",
-    "#FAEEE5",
-    "#67382E",
-    "light"
-  ],
-  [
-    "hades",
-    "하데스",
-    "Underworld · 먹색과 자줏빛",
-    "#AAA4C5",
-    "#C191B9",
-    "#B69A62",
-    "#302C3B",
-    "#F0EDF3",
-    "dark"
-  ],
-  [
-    "persephone",
-    "페르세포네",
-    "Pomegranate · 석류와 봄",
-    "#80576F",
-    "#A7A65B",
-    "#B97A83",
-    "#F5EAF0",
-    "#513747",
-    "light"
-  ],
-  [
-    "psyche",
-    "프시케",
-    "Butterfly · 라벤더와 진주",
-    "#7776A7",
-    "#B8A7CF",
-    "#92A6BC",
-    "#F0EEF8",
-    "#4B496F",
-    "light"
-  ],
-  [
-    "medusa",
-    "메두사",
-    "Serpent · 회녹색과 돌",
-    "#526A5B",
-    "#A39065",
-    "#788879",
-    "#E9EFEA",
-    "#34443A",
-    "light"
-  ],
-  [
-    "prometheus",
-    "프로메테우스",
-    "Firebringer · 불꽃과 지식",
-    "#A34E36",
-    "#D9903F",
-    "#BD7051",
-    "#F7EAE1",
-    "#663023",
-    "light"
-  ],
-  [
-    "nike",
-    "니케",
-    "Victory · 승리와 날개",
-    "#457A87",
-    "#D2B567",
-    "#75A0A6",
-    "#E8F1F3",
-    "#294B53",
-    "light"
-  ],
-  [
-    "nyx",
-    "닉스",
-    "Night · 깊은 밤과 별",
-    "#777CA7",
-    "#C1A7CE",
-    "#545A82",
-    "#292C44",
-    "#D5D8EA",
-    "dark"
-  ],
-  [
-    "moirai",
-    "모이라이",
-    "Fate · 운명과 세 가닥 실",
-    "#665C72",
-    "#B49872",
-    "#91869A",
-    "#EFECEF",
-    "#403946",
-    "light"
-  ],
-  [
-    "eros",
-    "에로스",
-    "Love · 장미와 살구",
-    "#B8586C",
-    "#D6A07D",
-    "#D6A07D",
-    "#FAE9ED",
-    "#733544",
-    "light"
-  ]
+  ["zeus","제우스","올림포스 · 청금석 하늘과 황금 번개","#1746A2","#C69612","#607FC7","#DDE7FA","#14265B","light"],
+  ["hera","헤라","공작의 여왕 · 에메랄드와 왕관 자주색","#14654D","#8F2C70","#B99326","#DDEEE3","#173E31","light"],
+  ["poseidon","포세이돈","삼지창 · 깊은 바다와 산호, 바다 거품","#006C87","#CE6038","#238C78","#D6F1F0","#004052","light"],
+  ["athena","아테나","청동 방패 · 올리브와 대리석, 남빛 지혜","#566127","#8B6234","#344D7F","#E8ECD2","#313B1C","light"],
+  ["apollo","아폴론","태양의 리라 · 황금빛과 월계수","#986006","#277546","#BE5B24","#FFF0BF","#533608","light"],
+  ["artemis","아르테미스","달의 사냥꾼 · 은빛 달과 밤의 숲","#A4D6C5","#D5D9EC","#9AABE3","#233C37","#DDEFE9","dark"],
+  ["aphrodite","아프로디테","진주 조개 · 산호 장미와 바다 청옥","#B42F65","#238D91","#B18740","#FFE0EA","#642343","light"],
+  ["ares","아레스","전쟁의 투구 · 피의 진홍과 검은 철","#FF827A","#C9A45D","#93A0B2","#44252B","#FFE0DC","dark"],
+  ["hephaestus","헤파이스토스","대장간 · 숯빛 바탕과 구리, 용광로 불꽃","#FFA45F","#F4D17E","#7FC0CE","#422C20","#FFDFB8","dark"],
+  ["demeter","데메테르","황금 밀밭 · 짙은 잎과 수확의 금색","#327343","#B38312","#AA5C2E","#E4EECF","#244B2D","light"],
+  ["hermes","헤르메스","날개 달린 전령 · 청록과 주홍, 황금 날개","#007E7B","#C9512D","#967207","#D6F1E8","#004842","light"],
+  ["dionysus","디오니소스","포도와 담쟁이 · 와인 자주색과 잎의 초록","#80216C","#47763C","#B28217","#EED8EC","#47133E","light"],
+  ["heracles","헤라클레스","사자 가죽 · 황토 금빛과 붉은 대지","#906019","#A74228","#365A8C","#F3E2BD","#513D18","light"],
+  ["theseus","테세우스","미궁의 영웅 · 테라코타와 에게해 남색","#A4472A","#22548B","#9F8227","#F2DECC","#612E20","light"],
+  ["orpheus","오르페우스","황금 리라 · 깊은 청록과 음악의 금빛","#265C65","#A87D16","#754471","#DCECEF","#173C46","light"],
+  ["hestia","헤스티아","신성한 화로 · 따뜻한 벽돌과 불꽃 호박색","#A34837","#9A7320","#556E50","#F6DDD0","#5D2C23","light"],
+  ["hades","하데스","명계의 왕 · 흑요석과 지하의 황금, 보라","#C6A7ED","#E0BD63","#94BBB3","#34283F","#F0DEF9","dark"],
+  ["persephone","페르세포네","석류와 봄 · 석류 진홍과 새싹 초록","#A91E43","#508B43","#957124","#F8DFE0","#61192E","light"],
+  ["psyche","프시케","나비의 날개 · 보랏빛과 민트, 진주","#6551AB","#27877B","#AE517D","#EAE0F8","#3F326B","light"],
+  ["medusa","메두사","뱀과 석상 · 말라카이트와 검은 돌","#1D735B","#A5822E","#586678","#D7E7DE","#173D32","light"],
+  ["prometheus","프로메테우스","훔친 불 · 불꽃 주황과 코발트 하늘","#B34B16","#2D60AA","#877416","#F8E0C8","#6B310F","light"],
+  ["nike","니케","승리의 날개 · 흰 대리석과 황금, 푸른 하늘","#856413","#346B9B","#6B7586","#F0E8CB","#51451B","light"],
+  ["nyx","닉스","태초의 밤 · 심연의 남색과 별빛 은색","#B8C9FF","#D6B2F1","#84D4D6","#252948","#E4E9FF","dark"],
+  ["moirai","모이라이","운명의 세 실 · 자주색과 붉은 실, 청동","#603D68","#A83D40","#8D762F","#EADFE8","#39243F","light"],
+  ["eros","에로스","사랑의 화살 · 선명한 장미와 살구, 하늘빛","#BC2557","#AB631B","#357AAD","#FFDDE6","#711B38","light"],
 ] as const;
+
+// canvas, surface, sidebar: deliberately distinct for each myth.
+const skins:Record<ThemeId,readonly [string,string,string]> = {
+  zeus: ["#EFF4FF","#FFFFFF","#DDE7FB"],
+  hera: ["#EFF7EE","#FDFFFA","#D2E9DB"],
+  poseidon: ["#E9F7F7","#F9FFFF","#CBE6E9"],
+  athena: ["#F1F2E5","#FEFEF6","#E0E3C8"],
+  apollo: ["#FFF7DD","#FFFEF6","#F5E4AC"],
+  artemis: ["#101F20","#192D2E","#132925"],
+  aphrodite: ["#FFF0F4","#FFFAFD","#F6D4E2"],
+  ares: ["#231619","#332126","#2E1A20"],
+  hephaestus: ["#201915","#30251D","#2A1F17"],
+  demeter: ["#F0F5E1","#FCFFF4","#DDE9BF"],
+  hermes: ["#EBF9F1","#FAFFFD","#CBEADF"],
+  dionysus: ["#F7EAF7","#FFF9FE","#EACDE6"],
+  heracles: ["#F5EBD7","#FFFBF1","#E9D3A6"],
+  theseus: ["#FAEDE2","#FFFAF5","#EDCEB7"],
+  orpheus: ["#EAF3F6","#FAFEFF","#CDDFE5"],
+  hestia: ["#FFF1E7","#FFFBF7","#F0D4C0"],
+  hades: ["#1C1724","#2B2235","#251C30"],
+  persephone: ["#FFF0EE","#FFFAF8","#F3D5D4"],
+  psyche: ["#F2EEFC","#FCFAFF","#DED6F3"],
+  medusa: ["#EBF1EA","#FAFDF8","#CDDDD0"],
+  prometheus: ["#FFF0DE","#FFFCF6","#F1D3AA"],
+  nike: ["#F4F4ED","#FFFFFF","#E2E4D7"],
+  nyx: ["#11162B","#1C2440","#171D35"],
+  moirai: ["#F3EBF1","#FFFAFD","#E0CADB"],
+  eros: ["#FFF1F6","#FFFDFE","#F9CEDF"],
+};
 
 export type ThemeId = typeof specifications[number][0];
 export const DEFAULT_THEME: ThemeId = 'zeus';
@@ -307,10 +86,9 @@ function readable(color: string, backgrounds: string[], dark: boolean, minimum =
   return dark ? '#ffffff' : '#000000';
 }
 
-function palette(seed: string, ornament: string, secondaryColor:string, specifiedSoft:string, strong:string, dark: boolean, id:string) {
-  const tone = (amount: number) => mix(seed, dark ? '#090c13' : '#ffffff', amount);
-  const canvas = dark?(id==='nyx'?'#151622':'#17161D'):'#FBF8F2', surface = dark?(id==='nyx'?'#202238':'#211F29'):'#FFFFFF';
-  const sidebar = dark?canvas:'#F3EEE6', field = dark?surface:'#F3EEE6';
+function palette(seed: string, ornament: string, secondaryColor:string, specifiedSoft:string, strong:string, dark: boolean, id:ThemeId) {
+  const [canvas,surface,sidebar]=skins[id];
+  const field=mix(surface,sidebar,.35);
   const hover = specifiedSoft, soft = specifiedSoft;
   const backgrounds = [canvas, surface, sidebar, field, hover, soft];
   const accent = readable(seed, backgrounds, dark);
@@ -327,14 +105,14 @@ function palette(seed: string, ornament: string, secondaryColor:string, specifie
   const toast = dark ? mix(seed, '#ffffff', .84) : mix(seed, '#101722', .45);
   return {
     '--canvas': canvas, '--surface': surface, '--surface-raised': surface, '--sidebar': sidebar, '--field': field,
-    '--text': text, '--text-secondary': secondary, '--muted': muted, '--line': dark?'#514B60':'#DED5C9',
+    '--text': text, '--text-secondary': secondary, '--muted': muted, '--line':mix(seed,canvas,dark?.68:.73),
     '--blue': accent, '--accent': accent, '--accent-hover': mix(accent, dark ? '#ffffff' : '#000000', .12),
     '--accent-soft': soft, '--on-accent': dark ? '#11151c' : '#ffffff', '--hover': hover, '--focus': accent,
     '--success': success.color, '--success-bg': success.bg, '--warning': warning.color, '--warning-bg': warning.bg,
     '--danger': danger.color, '--danger-bg': danger.bg, '--shadow': dark ? '#00000050' : '#20304a20',
     '--overlay': dark ? '#03060dbc' : '#17243770', '--toast': toast, '--on-toast': dark ? '#151a23' : '#ffffff',
     '--category-1': readable(ornament, backgrounds, dark, 3),
-    '--category-2': readable(secondaryColor,backgrounds,dark,3), '--category-3': readable(ornament,backgrounds,dark,3),
+    '--category-2': readable(secondaryColor,backgrounds,dark,3), '--category-3': readable(seed,backgrounds,dark,3),
     '--myth-primary':seed, '--ornament':ornament, '--myth-secondary':secondaryColor, '--strong':strong,
   };
 }

@@ -1,4 +1,6 @@
-# Windows 0.6.45 feature baseline
+# Windows 0.6.46 feature baseline
+
+- All 25 myth themes now have distinct canvases, sidebars and three-color stories, with a persistent original SVG crest beside the theme name. Zeus uses lapis/gold, Hera emerald/purple, Poseidon sea/coral, Athena olive/bronze, Apollo sun gold/laurel and Orpheus teal/lyre gold. Artemis, Ares, Hephaestus, Hades and Nyx use distinct dark surfaces. Semantic text contrast remains at least 4.5:1. Timetable section colors derive from the selected palette while retaining consistent ownership colors within that theme. Theme IDs/preferences and task data are unchanged.
 
 - Previous incomplete includes overdue planned dates or deadlines, even without a prior time block. Already placed today, completed and deleted tasks are excluded. A deadline-only task is placed as a new 30-minute block; its deadline and identity remain unchanged.
 

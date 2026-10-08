@@ -125,7 +125,7 @@ export function ThemePicker({ themeId, onSelect }: {
   return <div className="theme-picker" role="group" aria-label="색상 테마 선택">
     {THEMES.map(theme => <button key={theme.id} type="button"
       className={`theme-option ${themeId === theme.id ? 'chosen' : ''}`}
-      style={{'--preview-bg': theme.palette['--sidebar'], '--preview-surface': theme.palette['--canvas'], '--preview-ink': theme.palette['--blue']} as CSSProperties}
+      style={{'--preview-bg': theme.palette['--sidebar'], '--preview-surface': theme.palette['--canvas'], '--preview-ink': theme.palette['--blue'], '--preview-ornament': theme.palette['--ornament']} as CSSProperties}
       aria-label={`${theme.name} 테마`} aria-pressed={themeId === theme.id}
       title={theme.description} onClick={() => { void onSelect(theme.id); }}>
       <span className="theme-preview" aria-hidden="true">
@@ -137,5 +137,13 @@ export function ThemePicker({ themeId, onSelect }: {
       <span className="theme-description">{theme.description}</span>
       <span className="theme-swatches" aria-hidden="true">{theme.colors.map((color, index) => <span key={index} style={{backgroundColor: color}}/>)}</span>
     </button>)}
+  </div>;
+}
+
+export function MythThemeIdentity({id}: {id: ThemeId}) {
+  const theme = themeById(id);
+  return <div className="myth-identity" aria-label={theme.name+' 테마 상징'} title={theme.description}>
+    <span className="myth-identity-emblem"><MythEmblem id={id}/></span>
+    <span className="myth-identity-caption"><strong>{theme.name}</strong><small>{theme.description.split(' · ')[0]}</small></span>
   </div>;
 }

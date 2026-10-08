@@ -23,7 +23,11 @@ export interface TimeTableProps {
 type GesturePointer=Pick<globalThis.PointerEvent,'pointerId'|'clientX'|'clientY'|'preventDefault'|'stopPropagation'>;
 type TaskDrag={id:string;pointerId:number;element:HTMLElement;originX:number;originY:number;x:number;y:number;offset:number;duration:number;active:boolean;canUnplace:boolean};
 const taskGroupColor=(task:Task)=>{
-  const palette=['#2471d6','#00897b','#8655cf','#bc6516','#bc3f83','#438526','#158396','#bb4854'];
+  const palette=['var(--blue)','var(--category-1)','var(--category-2)','var(--category-3)',
+    'color-mix(in srgb,var(--category-1) 65%,var(--blue))',
+    'color-mix(in srgb,var(--category-2) 65%,var(--category-1))',
+    'color-mix(in srgb,var(--blue) 55%,var(--category-2))',
+    'color-mix(in srgb,var(--category-3) 55%,var(--category-1))'];
   const key=task.sectionId?`section:${task.sectionId}`:`category:${task.categoryId}`;
   const hash=[...key].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,0);return palette[hash%palette.length];
 };

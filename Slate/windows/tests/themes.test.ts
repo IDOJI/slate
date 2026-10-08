@@ -3,7 +3,7 @@ import test from 'node:test';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {THEMES, LEGACY_THEMES, contrastRatio, resolveThemeId, type ThemeId} from '../src/themeCatalog';
-import {createThemeSettings, ThemePicker} from '../src/themes';
+import {createThemeSettings, ThemePicker, MythThemeIdentity} from '../src/themes';
 
 const deferred = <T>() => {
   let resolve!: (value: T) => void, reject!: (reason: Error) => void;
@@ -16,7 +16,7 @@ const expected = ["zeus","hera","poseidon","athena","apollo","artemis","aphrodit
 test('only the twenty-five requested myth themes are offered in the requested order', () => {
   assert.deepEqual(THEMES.map(theme => theme.id), expected);
   assert.equal(new Set(THEMES.map(theme => theme.name)).size, 25);
-  assert.deepEqual(THEMES.filter(theme => theme.scheme === 'dark').map(theme => theme.id), ['hades','nyx']);
+  assert.deepEqual(THEMES.filter(theme => theme.scheme === 'dark').map(theme => theme.id), ['artemis','ares','hephaestus','hades','nyx']);
   for (const legacy of Object.keys(LEGACY_THEMES)) assert.equal(THEMES.some(theme => String(theme.id) === legacy), false);
 });
 
@@ -163,4 +163,16 @@ test('migration failure keeps the mapped appearance and reports that it was not 
   await settings.flush();
   assert.equal(settings.getState().themeId, 'dionysus');
   assert.match(settings.getState().error, /migration failed/);
+});
+
+test('each deity has its own canvas, sidebar, color story and visible identity', () => {
+  assert.equal(new Set(THEMES.map(t=>t.palette['--canvas'])).size,25);
+  assert.equal(new Set(THEMES.map(t=>t.palette['--sidebar'])).size,25);
+  assert.equal(new Set(THEMES.map(t=>t.colors.slice(0,3).join(','))).size,25);
+  for (const theme of THEMES) {
+    assert.notEqual(theme.palette['--category-1'],theme.palette['--category-2'],theme.id);
+    const html=renderToStaticMarkup(createElement(MythThemeIdentity,{id:theme.id}));
+    assert.ok(html.includes(theme.name));assert.ok(html.includes('<svg '));
+    assert.ok(html.includes(theme.description.split(' · ')[0]));
+  }
 });

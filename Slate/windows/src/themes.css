@@ -1,4 +1,4 @@
-/* Zeus bootstrap. The complete 14 semantic palettes live in themeCatalog.ts
+/* Zeus bootstrap. The complete 25 semantic palettes live in themeCatalog.ts
    and are applied together by themes.tsx, preventing CSS/catalogue drift. */
 :root {
   color-scheme:light;
@@ -132,3 +132,14 @@ html[data-theme] { --accent:var(--blue); --surface-raised:var(--surface); color:
 .theme-check { min-width:14px; color:var(--blue); font-size:13px; }
 .theme-description { color:var(--muted); font-size:10px; line-height:1.6; margin-top:4px; margin-bottom:9px; word-break:keep-all; }
 @media(max-width:500px) { .theme-picker { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* A small myth crest stays visible outside Settings, without ornament behind text. */
+[data-theme] .brand { margin-bottom:8px; }
+.myth-identity { display:flex; align-items:center; gap:9px; min-height:38px; margin:0 0 12px; padding:3px 9px; border-left:3px solid var(--ornament); color:var(--blue); background:var(--accent-soft); border-radius:0 8px 8px 0; }
+.myth-identity-emblem { display:flex; flex-shrink:0; align-items:center; justify-content:center; width:30px; }
+.myth-identity-emblem svg { width:29px; height:29px; }
+.myth-identity-caption { display:flex; min-width:0; flex-direction:column; gap:1px; }
+.myth-identity-caption strong { font-size:12px; line-height:1.4; }
+.myth-identity-caption small { color:var(--text-secondary); font-size:10px; line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.theme-preview { border-bottom:3px solid var(--preview-ornament); }
+@media(max-width:640px) { .myth-identity-caption { display:none; } .myth-identity { justify-content:center; padding:3px; } }
