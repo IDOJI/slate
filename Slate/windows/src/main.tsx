@@ -66,7 +66,7 @@ const SHORTCUTS:[string,string][]=[
   ['Ctrl + N','새 할 일 만들기'],['Ctrl + Shift + N','새 섹션 만들기'],['Enter','선택한 할 일 바로 수정'],['Ctrl + Enter','할 일 상세 정보 열기'],
   ['Ctrl + S','마감일을 오늘로 설정'],['Ctrl + D','D-Day 등록 / 해제'],['Ctrl + Shift + M','선택한 할 일 또는 섹션 이동'],
   ['Ctrl + Backspace','선택한 할 일 휴지통으로 이동'],['Delete','선택한 할 일 휴지통으로 이동'],
-  ['Ctrl + F','카테고리·할 일 검색'],['Alt + ←','타임테이블에서 이전 캘린더로 돌아가기'],['Ctrl + − / +','화면 축소 / 확대'],['Ctrl + 0','화면 배율 100%'],['Esc','입력 취소 또는 창 닫기']
+  ['Ctrl + F','카테고리·할 일 검색'],['Alt + ← / 마우스 뒤로','타임테이블에서 이전 캘린더로 돌아가기'],['Alt + → / 마우스 앞으로','캘린더에서 이전 타임테이블로 다시 이동'],['Ctrl + − / +','화면 축소 / 확대'],['Ctrl + 0','화면 배율 100%'],['Esc','입력 취소 또는 창 닫기']
 ];
 const NAV:{id:View;label:string;icon:string}[]=[{id:'inbox',label:'수집함',icon:'inbox'},{id:'today',label:'오늘',icon:'today'},{id:'upcoming',label:'예정',icon:'upcoming'},{id:'dday',label:'D-Day',icon:'flag'},{id:'calendar',label:'캘린더',icon:'calendar'},{id:'timetable',label:'Time Table',icon:'timetable'},{id:'routines',label:'루틴',icon:'completed'},{id:'attachments',label:'첨부파일',icon:'notes'}];
 type Draft={categoryId:string;sectionId:string|null;afterId?:string|null;scheduledDate?:string|null;deadlineDate?:string|null;ddayEnabled?:boolean;scheduledStartMinute?:number|null;scheduledEndMinute?:number|null;title:string};
@@ -101,6 +101,8 @@ function App(){
   const [categoryMenu,setCategoryMenu]=useState<{id:string;x:number;y:number}|null>(null),[deleteCategoryId,setDeleteCategoryId]=useState<string|null>(null);
   const [ddayView,setDdayView]=useState<'list'|'timeline'>('list');
   const [calendarReturn,setCalendarReturn]=useState<{month:string;day:string}|null>(null);
+  const [calendarForward,setCalendarForward]=useState<{month:string;day:string;timeDay:string}|null>(null);
+  const historyPending=useRef(false);
   const [timeTableDay,setTimeTableDay]=useState(dateKey());
   const googleCalendar=useGoogleCalendar(timeTableDay);
   const inlineSubmission=useRef(false),closeInline=useRef<()=>Promise<boolean>>(async()=>true);
@@ -172,7 +174,7 @@ function App(){
   useEffect(()=>{if(saving||syncStatus?.busy||!syncStatus?.authenticated||!syncStatus.pendingCount||syncStatus.lastError)return;const timer=setTimeout(()=>void sync(),900);return()=>clearTimeout(timer);},[saving,syncStatus?.busy,syncStatus?.authenticated,syncStatus?.pendingCount,syncStatus?.lastError,sync]);
   useEffect(()=>{if(searchOpen)searchRef.current?.focus();},[searchOpen]);
   useEffect(()=>{document.querySelector('.content-scroll')?.scrollTo({top:0});},[view]);
-  const navigate=(next:View)=>{setCalendarReturn(null);setView(next);setSelected(null);setSelectedSection(null);setDetailId(null);setDraft(null);setInlineEdit(null);setTimeDraft(false);setCategoryMenu(null);setQuery('');setSearchOpen(false);};
+  const navigate=(next:View)=>{setCalendarReturn(null);setCalendarForward(null);setView(next);setSelected(null);setSelectedSection(null);setDetailId(null);setDraft(null);setInlineEdit(null);setTimeDraft(false);setCategoryMenu(null);setQuery('');setSearchOpen(false);};
   const dropTarget=(targetCategory:string,targetSection:string|null)=>({
     onDragOver:(e:React.DragEvent<HTMLElement>)=>{if(!draggingTasks.current.length)return;e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='move';e.currentTarget.classList.add('task-drop-target');},
     onDragLeave:(e:React.DragEvent<HTMLElement>)=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))e.currentTarget.classList.remove('task-drop-target');},
@@ -260,7 +262,24 @@ function App(){
       const row=named.kind==='category'?createCategory(current,named.name):createSection(current,categoryId,named.name);targetId=row.id;return [{entity:named.kind==='category'?'categories':'sections',value:row}];
     });setNamed(null);if(named.kind==='category')navigate(`category:${targetId}`);else {setSelected(null);setSelectedSection(targetId??null);}}catch{}
   };
-  const returnToCalendar=()=>{const target=calendarReturn;if(view!=='timetable'||!target)return;void saveInline().then(saved=>{if(saved){navigate('calendar');setMonth(target.month);setCalendarDay(target.day);}});};
+  const historyBlocked=!!(settings||named||categorySearch||movingSection||moveIds||deleteCategoryId||categoryMenu||timeDraft||draft);
+  const navigateCalendarHistory=(direction:'back'|'forward')=>{
+    if(historyBlocked||historyPending.current)return;
+    const back=direction==='back'&&view==='timetable'?calendarReturn:null;
+    const forward=direction==='forward'&&view==='calendar'?calendarForward:null;
+    if(!back&&!forward)return;
+    historyPending.current=true;
+    void saveInline().then(saved=>{if(!saved)return;
+      if(back){navigate('calendar');setMonth(back.month);setCalendarDay(back.day);setCalendarForward({...back,timeDay:timeTableDay});}
+      else if(forward){navigate('timetable');setTimeTableDay(forward.timeDay);setCalendarReturn({month:forward.month,day:forward.day});}
+    }).finally(()=>{historyPending.current=false;});
+  };
+  const returnToCalendar=()=>navigateCalendarHistory('back');
+  useEffect(()=>{
+    const side=(e:MouseEvent)=>{if(e.button!==3&&e.button!==4)return;e.preventDefault();e.stopPropagation();if(e.type==='mouseup')navigateCalendarHistory(e.button===3?'back':'forward');};
+    window.addEventListener('mousedown',side,true);window.addEventListener('mouseup',side,true);window.addEventListener('auxclick',side,true);
+    return()=>{window.removeEventListener('mousedown',side,true);window.removeEventListener('mouseup',side,true);window.removeEventListener('auxclick',side,true);};
+  });
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{
       if(e.defaultPrevented||e.isComposing||e.keyCode===229)return;
@@ -270,7 +289,7 @@ function App(){
       }
       const input=e.target instanceof HTMLElement&&!!e.target.closest('input,textarea,select,[contenteditable=true]');
       if(settings||named||categorySearch||movingSection||moveIds||deleteCategoryId||categoryMenu||timeDraft){if(e.key==='Escape'){e.preventDefault();setSettings(false);setNamed(null);setCategorySearch(false);setMovingSection(null);setMoveIds(null);setCategoryMenu(null);setDeleteCategoryId(null);if(timeDraft){setTimeDraft(false);setDraft(null);}}return;}
-      if(e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.key==='ArrowLeft'&&view==='timetable'&&calendarReturn&&!draft){e.preventDefault();if(!e.repeat)returnToCalendar();return;}
+      if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&((e.altKey&&['ArrowLeft','ArrowRight'].includes(e.key))||['BrowserBack','BrowserForward'].includes(e.key))){e.preventDefault();if(!e.repeat)navigateCalendarHistory(e.key==='ArrowLeft'||e.key==='BrowserBack'?'back':'forward');return;}
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();setSearchOpen(true);searchRef.current?.focus();return;}
       if(e.key==='Escape'){setDraft(null);setInlineEdit(null);setDetailId(null);setSearchOpen(false);setQuery('');(document.activeElement as HTMLElement)?.blur();return;}
       if(input||draft||inlineEdit||view==='routines')return;
@@ -471,7 +490,7 @@ function Settings({tab,onTab,themeId,onTheme,themeError,completionDisplay,onComp
         <div className="local-card"><Icon name="completed" size={23}/><div><strong>인터넷 없이도 언제든</strong><p>모든 할 일은 이 기기의 SQLite에 먼저 저장됩니다.</p></div><span>LOCAL</span></div>
         <section className="settings-section"><h3>완료한 할 일 표시</h3><CompletionDisplayPicker value={completionDisplay} onChange={onCompletionDisplay}/>{completionDisplayError&&<p className="inline-error" role="alert">{completionDisplayError}</p>}<p className="hint">Ctrl+Z로 이번 실행의 완료·삭제 작업을 최근 순서대로 되돌립니다.<br/>글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.</p></section>
         <section className="settings-section"><h3>신화 테마</h3><ThemePicker themeId={themeId} onSelect={onTheme}/>{themeError&&<p className="inline-error" role="alert">{themeError}</p>}</section>
-        <div className="settings-section"><h3>데이터와 백업</h3><p className="data-path">{metadata?.dataDirectory??'경로 확인 중…'}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(`백업 저장: ${backup.path}`);})}>SQLite 백업 만들기</button><p className="hint">백업은 새 파일로 저장됩니다. 원본은 유지됩니다.<br/>Slate {isMacHost?'0.7.1 · Mac':'0.6.38 · Windows'}</p></div>
+        <div className="settings-section"><h3>데이터와 백업</h3><p className="data-path">{metadata?.dataDirectory??'경로 확인 중…'}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(`백업 저장: ${backup.path}`);})}>SQLite 백업 만들기</button><p className="hint">백업은 새 파일로 저장됩니다. 원본은 유지됩니다.<br/>Slate {isMacHost?'0.7.1 · Mac':'0.6.39 · Windows'}</p></div>
       </>}
       {tab==='calendar'&&<GoogleCalendarSettings onChanged={onGoogleChanged}/>}
       {tab==='sync'&&<div className="settings-section"><h3>온라인 저장 · 기기 간 동기화</h3>{status?.authenticated?<><p className="signed-in">{status.email} 계정으로 연결됨</p><p className="hint">변경 사항을 자동으로 보내고 다른 기기의 변경을 주기적으로 가져옵니다.<br/>대기 중인 변경 {status.pendingCount}개<br/>최근 동기화: {status.lastSyncedAt?new Date(status.lastSyncedAt).toLocaleString('ko-KR'):'아직 없음'}</p><div className="button-row"><button disabled={busy} className="primary" onClick={()=>void action(onSync)}>지금 동기화</button><button disabled={busy} className="secondary" onClick={()=>void action(()=>syncEngine.signOut())}>로그아웃</button></div></>:<><p className="hint">같은 서버와 계정으로 연결하면 Windows와 Mac에서 할 일과 시간표를 공유할 수 있습니다.<br/>Windows에서 사용하는 프로젝트 URL과 공개 키를 입력하고 같은 계정으로 로그인하세요. 서버 준비와 연결 검증은 저장소의 Slate/docs/SYNC.md를 참고하세요. 연결 전에는 이 기기에 저장됩니다.</p><label>프로젝트 URL<input aria-label="Supabase URL" value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://your-project.supabase.co"/></label><label>공개용 publishable / anon key<input aria-label="Supabase 공개 키" value={key} onChange={e=>setKey(e.target.value)} placeholder="sb_publishable_…" autoComplete="off"/></label><label>이메일<input aria-label="이메일" type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username"/></label><label>비밀번호<input aria-label="비밀번호" type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password"/></label><div className="button-row"><button disabled={busy||!url||!key||!email||!password} className="primary" onClick={()=>void action(async()=>{await configure();await syncEngine.signIn(email,password);setPassword('');await onSync();})}>{busy?'연결 중…':'로그인'}</button><button disabled={busy||!url||!key||!email||!password} className="secondary" onClick={()=>void action(async()=>{await configure();const result=await syncEngine.signUp(email,password);setPassword('');inform(result.needsEmailConfirmation?'이메일의 가입 확인 링크를 열어 주세요.':'가입했습니다.');})}>회원가입</button></div></>}{(error||status?.lastError)&&<p className="inline-error" role="alert">{error||status?.lastError}</p>}</div>}
