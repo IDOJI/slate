@@ -1,6 +1,8 @@
 # Slate
 
-Windows baseline: **0.6.57**, Mac release: **0.7.1**.
+Developer: **Ido**.
+
+Windows baseline: **0.6.58**, Mac release: **0.7.1**.
 
 ```
 Slate/

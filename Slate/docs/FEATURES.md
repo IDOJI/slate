@@ -1,4 +1,8 @@
-# Windows 0.6.57 feature baseline
+# Windows 0.6.58 feature baseline
+
+- D-Day timeline uses compact rows with task/category at left, aligned distance bars in the middle and a single D-Day/date pair at right. Category group tabs filter the visible/keyboard task list, with stable per-category colors and counts; the explanatory sentence is removed. All groups retain the same linear day scale, task selection/editing and full-title hover text; the itemized view is unchanged.
+
+- Developer attribution names Ido beside the app version in General settings, in Windows executable company metadata, package author metadata and the repository README. The developer label follows the selected UI language; the name stays Ido.
 
 - Local save/saving status appears below sync connection status in the sidebar footer. The empty topbar is removed; both statuses retain their translations and the footer still opens sync settings.
 

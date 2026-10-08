@@ -58,5 +58,8 @@
   "날짜와 시작·종료 시간이 있는 할 일을 선택해 주세요.": ["Choose a task with a date and start/end times.", "日付と開始・終了時刻があるタスクを選択してください。", "请选择具有日期及开始和结束时间的任务。"],
   "이전 일정 수정을 저장 중입니다.": ["The previous event edit is still being saved.", "前の予定の変更を保存中です。", "正在保存上一次日程修改。"],
   "Google 캘린더 선택을 저장하지 못해 이전 선택으로 돌아갔습니다.": ["Could not save the calendar selection. Restored the previous choice.", "カレンダーの選択を保存できず、前の選択に戻りました。", "无法保存日历选择，已恢复上一次选择。"],
-  "공휴일 갱신 실패 · 저장된 자료 표시": ["Holiday refresh failed · Showing saved data", "祝日の更新に失敗 · 保存済みデータを表示", "节假日更新失败 · 显示已保存数据"]
+  "공휴일 갱신 실패 · 저장된 자료 표시": ["Holiday refresh failed · Showing saved data", "祝日の更新に失敗 · 保存済みデータを表示", "节假日更新失败 · 显示已保存数据"],
+  "개발자: {0}": ["Developer: {0}", "開発者: {0}", "开发者：{0}"],
+  "타임라인 그룹": ["Timeline groups", "タイムラインのグループ", "时间轴分组"],
+  "타임라인 항목": ["Timeline items", "タイムラインの項目", "时间轴项目"]
 }
