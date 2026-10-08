@@ -2,7 +2,7 @@
 
 Developer: **Ido**.
 
-Windows baseline: **0.6.58**, Mac release: **0.7.1**.
+Windows baseline: **0.6.59**, Mac release: **0.7.1**.
 
 ```
 Slate/

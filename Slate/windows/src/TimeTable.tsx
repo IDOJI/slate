@@ -54,6 +54,8 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
   const drag=useRef<TaskDrag|null>(null),dragFrame=useRef<number|null>(null),suppressClickUntil=useRef(0);
   const [draggingId,setDraggingId]=useState<string|null>(null);
   const [listFilter,setListFilter]=useState<'unplaced'|'carry'>('unplaced');
+  const [listCollapsed,setListCollapsed]=useState(()=>{try{return localStorage.getItem('slate.timetable.listCollapsed')==='true';}catch{return false;}});
+  useEffect(()=>{try{localStorage.setItem('slate.timetable.listCollapsed',String(listCollapsed));}catch{}},[listCollapsed]);
   const [editingExternal,setEditingExternal]=useState<TimeTableExternalEvent|null>(null);
   const today=dateKey();
   const {placed} = useMemo(()=>tasksForTimeTable(tasks,date,completionDisplay,today),[tasks,date,completionDisplay,today]);
@@ -209,10 +211,10 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
       <button type="button" className="secondary" aria-label={tr("시간표 다음 날짜")} onClick={()=>onDateChange(addDays(date,1))}>›</button>
       <button type="button" className="secondary" onClick={jumpToToday} title={tr("오늘 날짜와 현재 시간으로 이동")}>{tr("오늘")}</button>
       <span className="timetable-weekday">{new Date(`${date}T12:00:00`).toLocaleDateString(localeTag(),{weekday:'long'})}</span>
-    </div><button type="button" className="timetable-jump-now" onClick={scrollToNow} style={{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}} title={tr("보고 있는 날짜의 현재 시각 위치로 이동")}>{tr("◷ 현재 시간")}</button></div>
+    </div><div className="timetable-toolbar-actions"><button type="button" className="secondary timetable-toggle-list" aria-expanded={!listCollapsed} aria-controls="timetable-task-panel" onClick={()=>{cancelResize();cancelDrag();setListCollapsed(value=>!value);}}><span aria-hidden="true">{listCollapsed?'›':'‹'}</span>{listCollapsed?tr("할 일 펼치기"):tr("할 일 접기")}</button><button type="button" className="timetable-jump-now" onClick={scrollToNow} style={{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}} title={tr("보고 있는 날짜의 현재 시각 위치로 이동")}>{tr("◷ 현재 시간")}</button></div></div>
     <div className="timetable-connections">{googleToolbar}</div>
     {error&&<p className="inline-error" role="alert">{tr(error)}</p>}
-    <div className="timetable-layout"><aside ref={inboxRef} className={`timetable-unplaced ${unplaceTarget?'is-unplace-target':''}`} aria-label={tr("시간 미배치 할 일")}>
+    <div className={`timetable-layout ${listCollapsed?'is-list-collapsed':''}`}><aside id="timetable-task-panel" hidden={listCollapsed} ref={inboxRef} className={`timetable-unplaced ${unplaceTarget?'is-unplace-target':''}`} aria-label={tr("시간 미배치 할 일")}>
       {unplaceTarget&&<div className="timetable-unplace-hint" role="status">{tr("놓으면 시간 배치 해제")}</div>}
       <h3>{tr("할 일 ")}<span>{listTasks.length}</span></h3>
       <div className="timetable-list-filter" role="group" aria-label={tr("시간표 할 일 목록 필터")}><button className="secondary" aria-pressed={listFilter==='unplaced'} style={listFilter==='unplaced'?{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}:undefined} onClick={()=>setListFilter('unplaced')}>{date===today?tr("오늘 미배치"):tr("이 날짜 미배치")}</button><button className="secondary" aria-pressed={listFilter==='carry'} style={listFilter==='carry'?{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}:undefined} onClick={()=>{setListFilter('carry');if(date!==today)onDateChange(today);}}>{tr("이전 미완료")}</button></div>

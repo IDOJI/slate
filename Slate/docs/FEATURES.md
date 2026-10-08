@@ -1,4 +1,6 @@
-# Windows 0.6.58 feature baseline
+# Windows 0.6.59 feature baseline
+
+- The timetable toolbar offers Hide tasks / Show tasks to collapse its left planning panel. The calendar/task lanes expand into the freed space; date, grid scroll, task-list scroll and active list filter are preserved while toggling. The collapsed preference is device-local and survives screen changes and restarts. The shared React UI also applies when used by the Mac host.
 
 - D-Day timeline uses compact rows with task/category at left, aligned distance bars in the middle and a single D-Day/date pair at right. Category group tabs filter the visible/keyboard task list, with stable per-category colors and counts; the explanatory sentence is removed. All groups retain the same linear day scale, task selection/editing and full-title hover text; the itemized view is unchanged.
 

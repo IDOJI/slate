@@ -100,3 +100,10 @@
 [data-theme="artemis"] .time-table .timetable-task-chip{background:color-mix(in srgb,var(--surface) 82%,var(--task-group-color) 18%);border-color:var(--task-group-color)}
 [data-theme="artemis"] .time-table .timetable-task-chip:hover{background:color-mix(in srgb,var(--surface) 76%,var(--task-group-color) 24%)}
 [data-theme="artemis"] .time-table .timetable-task-chip[aria-pressed=true]{background:color-mix(in srgb,var(--surface) 72%,var(--task-group-color) 28%)}
+
+.timetable-toolbar-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.time-table .timetable-toggle-list{display:flex;align-items:center;gap:7px;min-height:34px;padding:7px 12px;border:1px solid var(--accent);border-radius:7px;background:var(--accent-soft);color:var(--text);font-size:12px;font-weight:600;white-space:nowrap}
+.time-table .timetable-toggle-list>span{font-size:20px;line-height:16px;color:var(--accent)}
+.time-table .timetable-toggle-list:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.time-table .timetable-layout.is-list-collapsed{grid-template-columns:minmax(0,1fr)}
+.time-table .timetable-unplaced[hidden]{display:none}
