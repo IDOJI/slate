@@ -40,6 +40,11 @@ export function tasksForTimeTable(tasks: Task[], date: string, display: Completi
   };
 }
 
+export function tasksForCarryOver(tasks:Task[],today=dateKey()):Task[]{
+  return tasks.filter(task=>!task.deletedAt&&!task.completedAt&&!!task.scheduledDate&&task.scheduledDate<today&&validTimeRange(task.scheduledStartMinute,task.scheduledEndMinute))
+    .sort((a,b)=>a.scheduledDate!.localeCompare(b.scheduledDate!)||a.scheduledStartMinute!-b.scheduledStartMinute!||a.title.localeCompare(b.title,'ko'));
+}
+
 /** Interval partitioning per connected overlap group; touching endpoints do not overlap. */
 export function positionOverlaps<T extends TimedItem>(items: T[]): PositionedItem<T>[] {
   const sorted = items.filter(item => validTimeRange(item.start, item.end)).slice().sort((a, b) => a.start - b.start || a.end - b.end || a.id.localeCompare(b.id));

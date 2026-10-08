@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createTimeRange,minuteLabel,moveTimeRange,positionOverlaps,resizeTimeRange,tasksForTimeTable,validTimeRange} from '../src/timetable';
+import {createTimeRange,minuteLabel,moveTimeRange,positionOverlaps,resizeTimeRange,tasksForTimeTable,tasksForCarryOver,validTimeRange} from '../src/timetable';
 import type {Task} from '../src/types';
 const task=(id:string,patch:Partial<Task>={}):Task=>({id,title:id,notes:'',categoryId:'inbox',sectionId:null,sortKey:id,scheduledDate:'2026-09-11',scheduledStartMinute:null,scheduledEndMinute:null,deadlineDate:null,ddayEnabled:false,completedAt:null,deletedAt:null,createdAt:'2026-09-11T00:00:00Z',updatedAt:'2026-09-11T00:00:00Z',...patch});
 
@@ -42,3 +42,8 @@ test('layout is deterministic, skips invalid entries and retains original input 
   const input=[{id:'z',start:60,end:90},{id:'a',start:60,end:90},{id:'bad',start:90,end:70}];
   assert.deepEqual(positionOverlaps(input).map(x=>x.id),['a','z']);assert.deepEqual(input.map(x=>x.id),['z','a','bad']);
 });
+
+ test('carry-over includes only past incomplete placed tasks, ordered by their original date and time',()=>{
+ const day='2026-09-12';const rows=[task('late',{scheduledStartMinute:600,scheduledEndMinute:675}),task('early',{scheduledStartMinute:480,scheduledEndMinute:510}),task('unplaced'),task('done',{scheduledStartMinute:480,scheduledEndMinute:510,completedAt:day}),task('deleted',{scheduledStartMinute:480,scheduledEndMinute:510,deletedAt:day}),task('today',{scheduledDate:day,scheduledStartMinute:480,scheduledEndMinute:510}),task('future',{scheduledDate:'2026-09-13',scheduledStartMinute:480,scheduledEndMinute:510}),task('invalid',{scheduledStartMinute:600,scheduledEndMinute:500})];
+ const before=JSON.stringify(rows);assert.deepEqual(tasksForCarryOver(rows,day).map(t=>t.id),['early','late']);assert.equal(JSON.stringify(rows),before);
+ });
