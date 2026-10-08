@@ -19,7 +19,7 @@ test('drop snapping preserves duration and clamps both ends inside the selected 
 });
 test('resize keeps the start and produces valid times at both limits',()=>{
   assert.deepEqual(resizeTimeRange(540,632),{start:540,end:630});
-  assert.deepEqual(resizeTimeRange(540,500),{start:540,end:541});
+  assert.deepEqual(resizeTimeRange(540,500),{start:540,end:555});
   assert.deepEqual(resizeTimeRange(1439,1600),{start:1439,end:1440});
 });
 test('daily task partition respects hidden completion and does not mutate input',()=>{

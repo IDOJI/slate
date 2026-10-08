@@ -83,3 +83,9 @@
 @media(max-width:760px){.timetable-workspace .content-scroll{display:block;overflow:auto}.time-table .timetable-layout{display:block}.time-table .timetable-day{height:500px}.time-table .timetable-task-list{flex:none}}
 
 .timetable-carry-hint{margin:0 0 8px;font-size:11px;line-height:1.5;color:var(--text-secondary)}
+
+.time-table.is-resizing,.time-table.is-resizing *{cursor:ns-resize!important}
+.time-table .timetable-resize{height:12px}
+.time-table .timetable-block.compact-block .timetable-resize{height:8px}
+.time-table .timetable-block.short-block .timetable-resize{height:6px}
+.time-table .timetable-resize>span{width:36px;height:3px}

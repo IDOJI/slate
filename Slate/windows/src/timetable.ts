@@ -29,7 +29,7 @@ export function createTimeRange(minute: number): TimeRange {
   return {start, end: Math.min(DAY_MINUTES, start + 30)};
 }
 export function resizeTimeRange(start: number, end: number): TimeRange {
-  return {start, end: Math.min(DAY_MINUTES, Math.max(start + 1, snapMinute(end)))};
+  return {start, end: Math.min(DAY_MINUTES, Math.max(Math.min(DAY_MINUTES,start + SLOT_MINUTES), snapMinute(end)))};
 }
 export function tasksForTimeTable(tasks: Task[], date: string, display: CompletionDisplay = 'hide', today = dateKey()): {placed: Task[]; unplaced: Task[]} {
   const day = tasks.filter(task => !task.deletedAt && taskMatchesDay(task,date,today) && (display === 'strike' || !task.completedAt));

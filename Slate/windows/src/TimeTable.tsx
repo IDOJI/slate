@@ -38,7 +38,8 @@ export function TimeTable({tasks,date,categories,sections,completionDisplay='hid
   const [preview,setPreview] = useState<{id:string;start:number;end:number}|null>(null);
   const [dropMinute,setDropMinute] = useState<number|null>(null), [error,setError] = useState('');
   const [focusedSlot,setFocusedSlot] = useState(32);
-  const resize = useRef<{id:string;start:number;end:number;clientY:number}|null>(null);
+  const resize = useRef<{id:string;start:number;end:number;originMinute:number;x:number;y:number;pointerId:number;element:HTMLElement}|null>(null);
+  const [resizingId,setResizingId]=useState<string|null>(null);
   const drag=useRef<TaskDrag|null>(null),dragFrame=useRef<number|null>(null),suppressClickUntil=useRef(0);
   const [draggingId,setDraggingId]=useState<string|null>(null);
   const [listFilter,setListFilter]=useState<'all'|'unplaced'|'carry'>('all');
@@ -52,7 +53,7 @@ export function TimeTable({tasks,date,categories,sections,completionDisplay='hid
   ],[placed,externalEvents,preview]);
   const allDay = externalEvents.filter(event=>event.allDay);
   const selected = tasks.find(task=>task.id===selectedId);
-  useEffect(()=>{cancelDrag();setPreview(null);setDropMinute(null);setError('');if(pendingNow.current===date){pendingNow.current=null;scrollToNow();}else{pendingNow.current=null;if(scrollRef.current)scrollRef.current.scrollTop=7*60*MINUTE_HEIGHT;}return()=>{if(dragFrame.current!==null)cancelAnimationFrame(dragFrame.current);};},[date]);
+  useEffect(()=>{cancelResize();cancelDrag();setPreview(null);setDropMinute(null);setError('');if(pendingNow.current===date){pendingNow.current=null;scrollToNow();}else{pendingNow.current=null;if(scrollRef.current)scrollRef.current.scrollTop=7*60*MINUTE_HEIGHT;}return()=>{if(dragFrame.current!==null)cancelAnimationFrame(dragFrame.current);};},[date]);
 
   const commit = async(id:string,start:number,end:number) => {
     setError('');
@@ -79,12 +80,12 @@ export function TimeTable({tasks,date,categories,sections,completionDisplay='hid
     setDraggingId(null);setPreview(null);setDropMinute(null);setUnplaceTarget(false);
   }
   const scrollDrag=()=>{
-    const current=drag.current,scroll=scrollRef.current;
-    if(!current?.active||!scroll){dragFrame.current=null;return;}
+    const sizing=resize.current,current=sizing??drag.current,scroll=scrollRef.current;
+    if((!sizing&&!drag.current?.active)||!current||!scroll){dragFrame.current=null;return;}
     const bounds=scroll.getBoundingClientRect();
-    if(current.x>=bounds.left&&current.x<=bounds.right&&current.y>=bounds.top&&current.y<=bounds.bottom){
+    if(current.x>=bounds.left&&current.x<=bounds.right&&current.y>=bounds.top-64&&current.y<=bounds.bottom+64){
       const edge=32,delta=current.y<bounds.top+edge?-Math.ceil((bounds.top+edge-current.y)/3):current.y>bounds.bottom-edge?Math.ceil((current.y-bounds.bottom+edge)/3):0;
-      if(delta){scroll.scrollTop+=delta;updateDragPreview(current);}
+      if(delta){scroll.scrollTop+=Math.max(-12,Math.min(12,delta));if(sizing)updateResizePreview(sizing);else if(drag.current)updateDragPreview(drag.current);}
     }
     dragFrame.current=requestAnimationFrame(scrollDrag);
   };
@@ -125,21 +126,32 @@ export function TimeTable({tasks,date,categories,sections,completionDisplay='hid
     const range=event.shiftKey?resizeTimeRange(task.scheduledStartMinute!,task.scheduledEndMinute!+amount):moveTimeRange(task.scheduledStartMinute!+amount,task.scheduledEndMinute!-task.scheduledStartMinute!);
     void commit(task.id,range.start,range.end);
   };
-  const startResize = (event:PointerEvent<HTMLButtonElement>,task:Task) => {
-    event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);
-    resize.current={id:task.id,start:task.scheduledStartMinute!,end:task.scheduledEndMinute!,clientY:event.clientY};onSelect(task.id);
-  };
-  const resizeMove = (event:PointerEvent<HTMLButtonElement>) => {
-    const current=resize.current;if(!current)return;
-    const next=resizeTimeRange(current.start,current.end+(event.clientY-current.clientY)/MINUTE_HEIGHT);
+  const updateResizePreview=(current:NonNullable<typeof resize.current>)=>{
+    const next=resizeTimeRange(current.start,current.end+minuteAt(current.y)-current.originMinute);
     setPreview({id:current.id,...next});
   };
-  const finishResize = (event:PointerEvent<HTMLButtonElement>) => {
-    const current=resize.current;if(!current)return;
-    resize.current=null;
-    const next=resizeTimeRange(current.start,current.end+(event.clientY-current.clientY)/MINUTE_HEIGHT);
-    if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);
-    void commit(current.id,next.start,next.end);
+  function cancelResize(){
+    const current=resize.current;resize.current=null;
+    if(dragFrame.current!==null){cancelAnimationFrame(dragFrame.current);dragFrame.current=null;}
+    if(current?.element.hasPointerCapture(current.pointerId))current.element.releasePointerCapture(current.pointerId);
+    setResizingId(null);setPreview(null);
+  }
+  const startResize = (event:PointerEvent<HTMLButtonElement>,task:Task) => {
+    if(event.button!==0||!tableRef.current)return;
+    event.preventDefault();event.stopPropagation();cancelDrag();
+    event.currentTarget.focus({preventScroll:true});const element=tableRef.current;element.setPointerCapture(event.pointerId);
+    resize.current={id:task.id,start:task.scheduledStartMinute!,end:task.scheduledEndMinute!,originMinute:minuteAt(event.clientY),x:event.clientX,y:event.clientY,pointerId:event.pointerId,element};
+    setResizingId(task.id);onSelect(task.id);dragFrame.current=requestAnimationFrame(scrollDrag);
+  };
+  const resizeMove = (event:PointerEvent<HTMLElement>) => {
+    const current=resize.current;if(!current||current.pointerId!==event.pointerId)return;
+    event.preventDefault();current.x=event.clientX;current.y=event.clientY;updateResizePreview(current);
+  };
+  const finishResize = (event:PointerEvent<HTMLElement>) => {
+    const current=resize.current;if(!current||current.pointerId!==event.pointerId)return;
+    event.preventDefault();event.stopPropagation();
+    const next=resizeTimeRange(current.start,current.end+minuteAt(event.clientY)-current.originMinute);
+    suppressClickUntil.current=Date.now()+350;cancelResize();void commit(current.id,next.start,next.end);
   };
   const runExternal = async(work:()=>void|Promise<void>)=>{try{setError('');await work();}catch(cause){setError(cause instanceof Error?cause.message:String(cause));}};
   const taskGroups=listFilter==='carry'?[{label:'이전 시간표 미완료',rows:listTasks}]:[{label:date===today?'오늘':'이 날짜의 할 일',rows:listTasks.filter(task=>taskListDate(task,date)===date)},{label:'이전에 못 한 일',rows:listTasks.filter(task=>!!taskListDate(task,date)&&taskListDate(task,date)!<date)}];
@@ -152,7 +164,7 @@ export function TimeTable({tasks,date,categories,sections,completionDisplay='hid
     <span className="timetable-row-dot" aria-hidden="true">{task.completedAt?'✓':'○'}</span><span className="timetable-task-copy"><strong>{task.title}</strong><span className="timetable-task-origin" title={previousTime?`${origin} · ${previousTime}`:origin}>{origin}{previousTime?` · ${previousTime}`:''}</span></span><small>{placed.some(t=>t.id===task.id)?minuteLabel(task.scheduledStartMinute!):task.deadlineDate===date?(date===today?'오늘 마감':'마감'):taskListDate(task,date)&&taskListDate(task,date)!<date?`${Number(taskListDate(task,date)!.slice(5,7))}/${Number(taskListDate(task,date)!.slice(8))}`:''}</small><span className="timetable-row-drag" aria-hidden="true">⠿</span>
   </button>;};
 
-  return <section ref={tableRef} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={event=>{if(drag.current?.pointerId===event.pointerId)cancelDrag();}} onLostPointerCapture={event=>{if(drag.current?.pointerId===event.pointerId)cancelDrag();}} className={`time-table ${draggingId?'is-dragging':''}`} aria-label="타임테이블" onClickCapture={event=>{if(Date.now()<suppressClickUntil.current){event.preventDefault();event.stopPropagation();}}} onKeyDownCapture={event=>{if(event.key==='Escape'&&drag.current){event.preventDefault();event.stopPropagation();suppressClickUntil.current=Date.now()+350;cancelDrag();}}}>
+  return <section ref={tableRef} onPointerMove={event=>{if(resize.current)resizeMove(event);else moveDrag(event);}} onPointerUp={event=>{if(resize.current)finishResize(event);else finishDrag(event);}} onPointerCancel={event=>{if(resize.current?.pointerId===event.pointerId)cancelResize();else if(drag.current?.pointerId===event.pointerId)cancelDrag();}} onLostPointerCapture={event=>{if(resize.current?.pointerId===event.pointerId)cancelResize();else if(drag.current?.pointerId===event.pointerId)cancelDrag();}} className={`time-table ${draggingId?'is-dragging':''} ${resizingId?'is-resizing':''}`} aria-label="타임테이블" onClickCapture={event=>{if(Date.now()<suppressClickUntil.current){event.preventDefault();event.stopPropagation();}}} onKeyDownCapture={event=>{if(event.key==='Escape'&&(drag.current||resize.current)){event.preventDefault();event.stopPropagation();suppressClickUntil.current=Date.now()+350;cancelResize();cancelDrag();}}}>
     <div className="timetable-toolbar"><div className="timetable-date-controls">
       <button type="button" className="secondary" aria-label="시간표 이전 날짜" onClick={()=>onDateChange(addDays(date,-1))}>‹</button>
       <input type="date" aria-label="시간표 날짜" value={date} onChange={event=>{if(event.target.value)onDateChange(event.target.value);}}/>
@@ -194,7 +206,7 @@ export function TimeTable({tasks,date,categories,sections,completionDisplay='hid
               onKeyDown={keyEvent=>{if(task)blockKey(keyEvent,task);else if(event&&onImportExternal&&keyEvent.target===keyEvent.currentTarget&&keyEvent.key==='Enter'){keyEvent.preventDefault();keyEvent.stopPropagation();void runExternal(()=>onImportExternal(event));}}}>
               <strong>{task?.title??event?.title}</strong>{item.end-item.start>=30&&<span>{minuteLabel(item.start)} — {minuteLabel(item.end)}{event?' · Google':''}</span>}
               {event&&onImportExternal&&item.end-item.start>=45&&<button type="button" className="timetable-import" onClick={()=>void runExternal(()=>onImportExternal(event))}>할 일로 가져오기</button>}
-              {task&&<button type="button" draggable={false} className="timetable-resize" aria-label={`${task.title} 종료 시간 조절`} onClick={e=>e.stopPropagation()} onPointerDown={e=>startResize(e,task)} onPointerMove={resizeMove} onPointerUp={finishResize} onPointerCancel={()=>{resize.current=null;setPreview(null);}}
+              {task&&<button type="button" draggable={false} className="timetable-resize" aria-label={`${task.title} 종료 시간 조절`} onClick={e=>e.stopPropagation()} onPointerDown={e=>startResize(e,task)}
                 onKeyDown={keyEvent=>{if(['ArrowUp','ArrowDown'].includes(keyEvent.key)){keyEvent.preventDefault();keyEvent.stopPropagation();const next=resizeTimeRange(task.scheduledStartMinute!,task.scheduledEndMinute!+(keyEvent.key==='ArrowUp'?-15:15));void commit(task.id,next.start,next.end);}}}><span/></button>}
             </div>;})}
           </div>
