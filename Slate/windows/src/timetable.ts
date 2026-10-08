@@ -1,6 +1,6 @@
 import type {CompletionDisplay, Task} from './types';
 import {dateKey} from './domain';
-import {taskMatchesDay} from './taskDates';
+import {earliestTaskDate,taskMatchesDay} from './taskDates';
 
 export const DAY_MINUTES = 1440;
 export const SLOT_MINUTES = 15;
@@ -41,8 +41,8 @@ export function tasksForTimeTable(tasks: Task[], date: string, display: Completi
 }
 
 export function tasksForCarryOver(tasks:Task[],today=dateKey()):Task[]{
-  return tasks.filter(task=>!task.deletedAt&&!task.completedAt&&!!task.scheduledDate&&task.scheduledDate<today&&validTimeRange(task.scheduledStartMinute,task.scheduledEndMinute))
-    .sort((a,b)=>a.scheduledDate!.localeCompare(b.scheduledDate!)||a.scheduledStartMinute!-b.scheduledStartMinute!||a.title.localeCompare(b.title,'ko'));
+  return tasks.filter(task=>!task.deletedAt&&!task.completedAt&&!!earliestTaskDate(task)&&earliestTaskDate(task)!<today&&!(task.scheduledDate===today&&validTimeRange(task.scheduledStartMinute,task.scheduledEndMinute)))
+    .sort((a,b)=>earliestTaskDate(a)!.localeCompare(earliestTaskDate(b)!)||(validTimeRange(a.scheduledStartMinute,a.scheduledEndMinute)?a.scheduledStartMinute!:DAY_MINUTES)-(validTimeRange(b.scheduledStartMinute,b.scheduledEndMinute)?b.scheduledStartMinute!:DAY_MINUTES)||a.title.localeCompare(b.title,'ko'));
 }
 
 /** Interval partitioning per connected overlap group; touching endpoints do not overlap. */
