@@ -40,6 +40,11 @@ export function tasksForTimeTable(tasks: Task[], date: string, display: Completi
   };
 }
 
+/** Planning list: exact planned/deadline day, unfinished, and not placed on that day. */
+export function tasksForUnplacedDay(tasks:Task[],date:string):Task[]{
+  return tasks.filter(task=>!task.deletedAt&&!task.completedAt&&(task.scheduledDate===date||task.deadlineDate===date)&&!(task.scheduledDate===date&&validTimeRange(task.scheduledStartMinute,task.scheduledEndMinute)));
+}
+
 export function tasksForCarryOver(tasks:Task[],today=dateKey()):Task[]{
   return tasks.filter(task=>!task.deletedAt&&!task.completedAt&&!!earliestTaskDate(task)&&earliestTaskDate(task)!<today&&!(task.scheduledDate===today&&validTimeRange(task.scheduledStartMinute,task.scheduledEndMinute)))
     .sort((a,b)=>earliestTaskDate(a)!.localeCompare(earliestTaskDate(b)!)||(validTimeRange(a.scheduledStartMinute,a.scheduledEndMinute)?a.scheduledStartMinute!:DAY_MINUTES)-(validTimeRange(b.scheduledStartMinute,b.scheduledEndMinute)?b.scheduledStartMinute!:DAY_MINUTES)||a.title.localeCompare(b.title,'ko'));

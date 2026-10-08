@@ -1,4 +1,4 @@
-# Slate Windows 0.6.49
+# Slate Windows 0.6.50
 
 React 19 + TypeScript + Vite UI, .NET Framework C# Windows host, WebView2, Windows SQLite. Internet is optional for local tasks; Supabase and Google Calendar are optional connections.
 
@@ -38,6 +38,6 @@ Run UI suites sequentially: they share port 19371. Some older standalone suites 
 
 ## Packaging and storage
 
-`package-release.ps1 -SourceDirectory release -Name Slate-0.6.49-win-x64.zip` packs an explicit program-file allowlist. It rejects an existing ZIP rather than deleting it. The app's data/profile directory is separate from source; retain it when replacing program files. Credentials use Windows protection and should never be transferred as files to another computer.
+`package-release.ps1 -SourceDirectory release -Name Slate-0.6.50-win-x64.zip` packs an explicit program-file allowlist. It rejects an existing ZIP rather than deleting it. The app's data/profile directory is separate from source; retain it when replacing program files. Credentials use Windows protection and should never be transferred as files to another computer.
 
 See [features](../docs/FEATURES.md), [architecture](../docs/ARCHITECTURE.md) and `supabase/schema.sql`. Apply server migrations deliberately to an existing project, not automatically on app startup.

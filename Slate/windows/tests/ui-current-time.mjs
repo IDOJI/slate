@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {nativeHarness} from './native-ui-harness.mjs';
-process.env.SLATE_UI_RELEASE=process.env.SLATE_UI_RELEASE||'release-v0.6.49';
+process.env.SLATE_UI_RELEASE=process.env.SLATE_UI_RELEASE||'release-v0.6.50';
 const h=await nativeHarness('current-time');
 try{
  const page=await h.boot();await page.addStyleTag({content:'button{transition:none!important}'});await page.clock.install({time:new Date('2026-09-14T10:00:00+09:00')});
@@ -27,9 +27,9 @@ try{
  h.check('Today button scrolls to current time both from today and from another date');
  const contrast=await jump.evaluate(e=>{const rgb=c=>c.trim().startsWith('#')?[1,3,5].map(i=>parseInt(c.trim().slice(i,i+2),16)):c.match(/\d+/g).slice(0,3).map(Number),lum=c=>rgb(c).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0),ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05),style=getComputedStyle(e),background=lum(style.backgroundColor);return {surface:ratio(background,lum(getComputedStyle(document.documentElement).getPropertyValue('--surface'))),text:ratio(background,lum(style.color))};});
  assert.ok(contrast.surface>=3&&contrast.text>=4.5);h.check('Button adapts to dark themes with visible background and readable text contrast');
- const all=page.getByRole('button',{name:'전체',exact:true}),unplaced=page.getByRole('button',{name:'미배치만',exact:true});
- assert.equal(await all.evaluate(e=>getComputedStyle(e).backgroundColor),await jump.evaluate(e=>getComputedStyle(e).backgroundColor));
- await unplaced.click();assert.equal(await all.getAttribute('aria-pressed'),'false');assert.equal(await unplaced.getAttribute('aria-pressed'),'true');
- assert.equal(await unplaced.evaluate(e=>getComputedStyle(e).backgroundColor),await jump.evaluate(e=>getComputedStyle(e).backgroundColor));h.check('List filters use a solid contrasting active color and transfer it when selection changes');
+ const carry=page.getByRole('button',{name:'이전 미완료',exact:true}),unplaced=page.getByRole('button',{name:'오늘 미배치',exact:true});
+ assert.equal(await unplaced.getAttribute('aria-pressed'),'true');assert.equal(await unplaced.evaluate(e=>getComputedStyle(e).backgroundColor),await jump.evaluate(e=>getComputedStyle(e).backgroundColor));
+ await carry.click();assert.equal(await unplaced.getAttribute('aria-pressed'),'false');assert.equal(await carry.getAttribute('aria-pressed'),'true');assert.equal(await carry.evaluate(e=>getComputedStyle(e).backgroundColor),await jump.evaluate(e=>getComputedStyle(e).backgroundColor));
+ await sidebarTable.click();await page.clock.fastForward(1000);assert.equal(await unplaced.getAttribute('aria-pressed'),'true');assert.equal(await visible(),true);h.check('Filters keep contrasting active colors and sidebar entry restores Today unplaced at the current time');
  await h.screenshot('current-time-button');await page.clock.resume();assert.deepEqual(h.errors,[]);await h.close();await h.report();
 }catch(e){await h.report(e);try{await h.close();}catch{}throw e;}

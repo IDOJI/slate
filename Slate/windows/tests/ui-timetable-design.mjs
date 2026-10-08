@@ -1,28 +1,29 @@
 import assert from 'node:assert/strict';
 import {nativeHarness} from './native-ui-harness.mjs';
-process.env.SLATE_UI_RELEASE??='release-v0.6.41';
+process.env.SLATE_UI_RELEASE??='release-v0.6.50';
 const h=await nativeHarness('timetable-design');
 try{
  let p=await h.boot();
  const today=await p.evaluate(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;});
  const yesterday=await p.evaluate(()=>{const d=new Date();d.setDate(d.getDate()-1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;});
  const base={categoryId:'inbox',sectionId:null,notes:'preserve notes',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),deletedAt:null,completedAt:null,scheduledDate:today,deadlineDate:null,ddayEnabled:false,scheduledStartMinute:null,scheduledEndMinute:null};
- const tasks=[{...base,id:'design-today',title:'발표 자료 수정',sectionId:'section-a',sortKey:'001'},{...base,id:'design-overdue',title:'데이터 정리',sectionId:'section-b',sortKey:'002',scheduledDate:yesterday},{...base,id:'design-placed',title:'논문 읽기',sectionId:'section-a',sortKey:'003',scheduledStartMinute:540,scheduledEndMinute:600}];
+ const tasks=[{...base,id:'design-today',title:'발표 자료 수정',sectionId:'section-a',sortKey:'001'},{...base,id:'design-overdue',title:'데이터 정리',sectionId:'section-b',sortKey:'002'},{...base,id:'design-placed',title:'논문 읽기',sectionId:'section-a',sortKey:'003',scheduledStartMinute:540,scheduledEndMinute:600}];
  const sections=[{id:'section-a',name:'연구',categoryId:'inbox',sortKey:'001',createdAt:base.createdAt,updatedAt:base.updatedAt,deletedAt:null},{id:'section-b',name:'개인',categoryId:'inbox',sortKey:'002',createdAt:base.createdAt,updatedAt:base.updatedAt,deletedAt:null}];
  await h.call('mutation',{changes:[...sections.map(value=>({entity:'sections',value})),...tasks.map(value=>({entity:'tasks',value}))]});await h.close();p=await h.boot();
  await p.getByRole('navigation',{name:'주요 화면'}).getByRole('button',{name:/^Time Table/}).click();
  assert.equal(await p.getByRole('heading',{name:'Time Table',exact:true}).count(),0);
  assert.equal(await p.locator('.timetable-column-headings').innerText(),'Google Calendar\n오늘 할 일');
- assert.equal(await p.locator('.timetable-inbox-group').count(),2);
- assert.equal(await p.locator('.timetable-task-chip').count(),3);
+ assert.equal(await p.locator('.timetable-inbox-group').count(),1);
+ assert.equal(await p.locator('.timetable-task-chip').count(),2);
  for(const row of await p.locator('.timetable-task-chip').all()){const box=await row.boundingBox();assert.ok(box.height>=44&&box.height<=52,`Compact height ${box.height}`);}
- const study=p.locator('.timetable-task-chip').filter({hasText:'발표 자료 수정'}),personal=p.locator('.timetable-task-chip').filter({hasText:'데이터 정리'}),placed=p.locator('.timetable-task-chip').filter({hasText:'논문 읽기'});
+ const study=p.locator('.timetable-task-chip').filter({hasText:'발표 자료 수정'}),personal=p.locator('.timetable-task-chip').filter({hasText:'데이터 정리'}),placed=p.locator('.timetable-block').filter({hasText:'논문 읽기'});
  assert.equal(await study.locator('.timetable-task-origin').innerText(),'수집함 / 연구');assert.equal(await personal.locator('.timetable-task-origin').innerText(),'수집함 / 개인');
  const color=row=>row.evaluate(e=>getComputedStyle(e).getPropertyValue('--task-group-color'));
  assert.equal(await color(study),await color(placed));assert.notEqual(await color(study),await color(personal));
  assert.equal(await p.locator('.timetable-block').evaluate(e=>getComputedStyle(e).getPropertyValue('--task-group-color')),await color(placed));
  await h.screenshot('section-colors-and-ownership');h.check('Section ownership is readable on compact cards; section colors match placed blocks and differ across groups');
- h.check('Compact 48px rows, date groups and two lane headings replace the oversized header/cards');
+ h.check('Compact 48px planning rows and two lane headings do not duplicate placed blocks');
+ await p.locator('.timetable-scroll').evaluate(e=>e.scrollTop=7*60*1.4);
  const chip=p.locator('.timetable-task-chip').filter({hasText:'발표 자료 수정'}),grid=await p.locator('.timetable-grid').boundingBox(),slot=await p.getByRole('button',{name:'08:00에 새 할 일',exact:true}).boundingBox();
  const src=await chip.boundingBox();await p.mouse.move(src.x+30,src.y+20);await p.mouse.down();await p.mouse.move(grid.x+grid.width/4,slot.y+2,{steps:15});await p.mouse.up();
  assert.equal((await h.snapshot()).tasks.find(t=>t.id==='design-today').scheduledStartMinute,null);
@@ -45,7 +46,7 @@ try{
  await h.until(d=>d.tasks.find(t=>t.id==='design-today').scheduledStartMinute===510);
  h.check('Dragging past another scheduled block in both directions preserves pointer capture and duration');
  h.check('Google lane rejects task drops; task lane snaps to 08:00 and occupies only the right half');
- await p.waitForTimeout(400);await p.getByRole('button',{name:'미배치만',exact:true}).click();assert.equal(await p.locator('.timetable-task-chip').count(),1);await p.getByRole('button',{name:'전체',exact:true}).click();
+ await p.waitForTimeout(400);assert.equal(await p.getByRole('button',{name:'오늘 미배치',exact:true}).getAttribute('aria-pressed'),'true');assert.equal(await p.locator('.timetable-task-chip').count(),1);
  await h.screenshot('compact-two-lane-workspace');
  await taskBlock.click({button:'right'});await p.getByLabel('할 일 제목 수정',{exact:true}).waitFor();h.check('Right-click properties and compact filters remain functional');
  await p.getByLabel('상세 패널 닫기',{exact:true}).click();
@@ -59,8 +60,7 @@ try{
  const unplaced=cleared.tasks.find(t=>t.id==='design-today');
  assert.equal(unplaced.scheduledEndMinute,null);assert.equal(unplaced.scheduledDate,today);
  for(const field of ['id','title','notes','categoryId','sectionId','deadlineDate','ddayEnabled','completedAt','deletedAt','sortKey'])assert.deepEqual(unplaced[field],beforeUnplace[field]);
- assert.equal(await taskBlock.count(),0);assert.equal(await p.locator('.timetable-task-chip').count(),3);
- await p.waitForTimeout(400);await p.getByRole('button',{name:'미배치만',exact:true}).click();assert.equal(await p.locator('.timetable-task-chip').count(),2);
+ assert.equal(await taskBlock.count(),0);assert.equal(await p.locator('.timetable-task-chip').count(),2);
  h.check('Dropping outside the inbox leaves scheduling unchanged; dropping onto the inbox clears only time fields and returns the same task to the unplaced list');
  await h.screenshot('drag-back-unplaced');
  const afternoon=(await h.snapshot()).tasks;

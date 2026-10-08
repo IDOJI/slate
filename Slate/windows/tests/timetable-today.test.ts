@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {visibleTasks} from '../src/domain';
-import {tasksForTimeTable} from '../src/timetable';
+import {tasksForTimeTable,tasksForUnplacedDay} from '../src/timetable';
 import type {Snapshot,Task} from '../src/types';
 
 const today='2026-10-02';
@@ -38,4 +38,11 @@ test('placing an overdue task assigns it to the chosen day without a duplicate',
   const partition=tasksForTimeTable(moved,today,'hide',today);
   assert.equal(partition.placed.filter(t=>t.id==='overdue').length,1);
   assert.equal(partition.unplaced.some(t=>t.id==='overdue'),false);
+});
+
+test('unplaced planning list uses the exact day, hides finished tasks, and preserves input order/data',()=>{
+ const rows=[task('planned',today),task('due-only',null,{deadlineDate:today}),task('overdue','2026-10-01'),task('placed',today,{scheduledStartMinute:600,scheduledEndMinute:630}),task('done',today,{completedAt:today}),task('deleted',today,{deletedAt:today}),task('future-block','2026-10-03',{deadlineDate:today,scheduledStartMinute:600,scheduledEndMinute:630}),task('both',today,{deadlineDate:today}),task('invalid',today,{scheduledStartMinute:600,scheduledEndMinute:500}),task('no-date',null),task('future','2026-10-03')];
+ const original=JSON.stringify(rows);assert.deepEqual(tasksForUnplacedDay(rows,today).map(t=>t.id),['planned','due-only','future-block','both','invalid']);assert.deepEqual(tasksForUnplacedDay(rows,'2026-10-03').map(t=>t.id),['future']);assert.equal(JSON.stringify(rows),original);
+ const placed=rows.map(t=>t.id==='planned'?{...t,scheduledStartMinute:480,scheduledEndMinute:510}:t);assert.equal(tasksForUnplacedDay(placed,today).some(t=>t.id==='planned'),false);
+ const unplaced=placed.map(t=>t.id==='planned'?{...t,scheduledStartMinute:null,scheduledEndMinute:null}:t);assert.equal(tasksForUnplacedDay(unplaced,today).some(t=>t.id==='planned'),true);
 });

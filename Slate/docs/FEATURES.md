@@ -1,4 +1,6 @@
-# Windows 0.6.49 feature baseline
+# Windows 0.6.50 feature baseline
+
+- The timetable planning panel defaults to Today unplaced and removes the redundant All tab. It includes unfinished tasks with a planned date or deadline matching the selected date and no valid block on that day; overdue-only tasks stay in Previous incomplete. Placing a task removes its card, unplacing returns it, and the counter matches visible cards. Other dates label the tab This date unplaced. Sidebar entry resets this default; completed block visibility on the grid still follows the user preference.
 
 - Sidebar Time Table navigation switches to today and scrolls to the current hour using the Today/Current time handler, including repeated clicks while already in the timetable. A one-shot request is consumed after the grid mounts, so later calendar date double-clicks and Back/Forward visits retain their chosen dates. Reduced-motion preferences are honored.
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {nativeHarness} from './native-ui-harness.mjs';
-process.env.SLATE_UI_RELEASE??='release-v0.6.45';
+process.env.SLATE_UI_RELEASE??='release-v0.6.50';
 const h=await nativeHarness('timetable-carry');
 try{
  let p=await h.boot();
@@ -24,12 +24,12 @@ try{
  h.check('Dragging carries the same task into today, preserves 75-minute duration and metadata, and removes it from the old-task tab');
  await p.waitForTimeout(400);const mail=chips.filter({hasText:'지난 마감일 메일 테스트'});assert.match(await mail.getAttribute('title'),/시간 미배치/);await mail.dragTo(p.getByRole('button',{name:'11:30에 새 할 일',exact:true}),{sourcePosition:{x:25,y:20},targetPosition:{x:20,y:2}});
  const mailSaved=await h.until(d=>d.tasks.find(t=>t.id==='deadline-only').scheduledDate===today);const mailTask=mailSaved.tasks.find(t=>t.id==='deadline-only');assert.equal(mailTask.scheduledStartMinute,690);assert.equal(mailTask.scheduledEndMinute,720);assert.equal(mailTask.deadlineDate,yesterday);assert.equal(await chips.filter({hasText:'지난 마감일 메일 테스트'}).count(),0);h.check('Overdue deadline-only item appears, places as 30 minutes today, keeps its deadline and leaves previous incomplete');
- await p.waitForTimeout(400);await p.getByRole('button',{name:'전체',exact:true}).click();
- const overdue=p.locator('.timetable-inbox-group').filter({has:p.getByRole('heading',{name:/이전에 못 한 일/})}).locator('.timetable-task-chip').filter({hasText:'배치 안 한 일'});
+ await p.waitForTimeout(400);
+ const overdue=chips.filter({hasText:'배치 안 한 일'});
  await overdue.scrollIntoViewIfNeeded();await p.getByRole('button',{name:'09:30에 새 할 일',exact:true}).scrollIntoViewIfNeeded();const source=await overdue.boundingBox(),target=await p.getByRole('button',{name:'09:30에 새 할 일',exact:true}).boundingBox();
  await p.mouse.move(source.x+source.width-15,source.y+20);await p.mouse.down();await p.mouse.move(target.x+20,target.y+2,{steps:2});await p.locator('.timetable-block.is-drag-preview').waitFor();await p.mouse.up();
  await h.until(d=>d.tasks.find(t=>t.id==='never').scheduledDate===today&&d.tasks.find(t=>t.id==='never').scheduledStartMinute===570);
  assert.equal((await h.snapshot()).tasks.find(t=>t.id==='never').scheduledEndMinute,600);
- h.check('Fast dragging from Previously unfinished in the All tab places an overdue unscheduled task into today');
+ h.check('Fast dragging from Previous incomplete places an overdue unscheduled task into today');
  await h.screenshot('carried-into-today');await h.close();p=await h.boot();assert.equal((await h.snapshot()).tasks.find(t=>t.id==='never').scheduledStartMinute,570);assert.deepEqual(h.errors,[]);await h.close();await h.report();
 }catch(error){try{await h.screenshot('failure');await h.close();}catch{}await h.report(error);throw error;}
