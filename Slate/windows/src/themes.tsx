@@ -30,7 +30,7 @@ export function createThemeSettings(storage: ThemeStorage) {
       let saved: unknown;
       try { saved = await storage.read(); }
       catch (cause) {
-        if (revision === atStart) publish({...state, error: `저장된 테마를 불러오지 못해 제우스 테마를 표시합니다. ${errorText(cause)}`});
+        if (revision === atStart) publish({...state, error: `저장된 테마를 불러오지 못해 Zeus 테마를 표시합니다. ${errorText(cause)}`});
         return;
       }
       committed = resolveThemeId(saved);
@@ -136,7 +136,7 @@ export function ThemePicker({ themeId, onSelect }: {
         <span className="theme-preview-lines"><span/><span/><span/></span>
         <span className="theme-scheme">{theme.scheme === 'dark' ? '밤' : '낮'}</span>
       </span>
-      <span className="theme-name">{theme.name}<span className="theme-check" aria-hidden="true">{themeId === theme.id ? '✓' : ''}</span></span>
+      <span className="theme-name" lang="en">{theme.name}<span className="theme-check" aria-hidden="true">{themeId === theme.id ? '✓' : ''}</span></span>
       <span className="theme-description">{theme.description}</span>
       <span className="theme-swatches" aria-hidden="true">{theme.colors.map((color, index) => <span key={index} style={{backgroundColor: color}}/>)}</span>
     </button>)}
@@ -147,6 +147,6 @@ export function MythThemeIdentity({id,onOpen}: {id: ThemeId;onOpen:()=>void}) {
   const theme = themeById(id);
   return <button type="button" className="myth-identity" aria-label="테마 설정" title={theme.name+' · 클릭하여 테마 변경'} onClick={onOpen}>
     <span className="myth-identity-emblem"><MythEmblem id={id}/></span>
-    <span className="myth-identity-caption"><strong>{theme.name}</strong><small lang="en">{THEME_IDENTITY_CAPTIONS[id]}</small></span>
+    <span className="myth-identity-caption"><strong lang="en">{theme.name}</strong><small lang="en">{THEME_IDENTITY_CAPTIONS[id]}</small></span>
   </button>;
 }

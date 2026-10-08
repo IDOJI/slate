@@ -1,4 +1,8 @@
-# Windows 0.6.53 feature baseline
+# Windows 0.6.54 feature baseline
+
+- Settings keeps a consistent viewport-aware dialog size and position across tabs. Only the tab content scrolls; the heading, close button and tab strip remain fixed. Changing tabs resets the content scroll without moving the dialog. Shared Windows/Mac UI.
+
+- All 25 deity and hero names use English in sidebar identities and the theme picker, including tooltips and accessible names. Saved theme IDs, palettes and preferences remain unchanged. The shared UI applies this to future Mac builds.
 
 - The current time line appears on every timetable date and continues to track the device clock. Current time scrolls within the selected date; Today and sidebar entry still return to today at the current hour. Theme contrast and pointer transparency remain unchanged. This applies to the shared Mac UI as well.
 
