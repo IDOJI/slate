@@ -1,6 +1,6 @@
 # Slate
 
-Windows baseline: **0.6.55**, Mac release: **0.7.1**.
+Windows baseline: **0.6.56**, Mac release: **0.7.1**.
 
 ```
 Slate/
@@ -9,7 +9,7 @@ Slate/
   docs/     Shared features, data contract and workflow
 ```
 
-Start with [Windows build instructions](windows/README.md), [Mac build and sync instructions](mac/README.md), and [feature contract](docs/FEATURES.md).
+Start with [Windows build instructions](windows/README.md), [Mac build and sync instructions](mac/README.md), [interface languages](docs/LANGUAGES.md), and [feature contract](docs/FEATURES.md).
 
 The shared React UI/domain/sync code currently lives in `windows/src`. The Mac build reuses it and supplies platform adapters for WKWebView, SQLite and Keychain. Keep both bridge transports working when editing shared source.
 

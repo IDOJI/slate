@@ -1,4 +1,8 @@
-# Windows 0.6.55 feature baseline
+# Windows 0.6.56 feature baseline
+
+- General settings offers Korean, English, Japanese and Simplified Chinese interface languages. Authored UI strings and date/weekdays use the selected locale; user task/category/section names and notes are unchanged. The device-local ui.language setting writes serially and restores the durable choice on failure. English/Japanese/Chinese relative @date tokens work alongside Korean tokens. Theme names and sidebar myth captions remain English as requested.
+
+- Artemis timetable uses eight brighter section colors, stronger block fills and a five-pixel ownership stripe. Its moonlit forest canvas and other themes retain their palettes.
 
 - Achilles joins the theme picker with a crimson cloak, bronze shield and sea-blue palette, distinct marble/bronze surfaces, an original shield-and-spear emblem and English identity. Theme ID achilles uses the existing device-local persistence contract; no current theme is changed automatically.
 

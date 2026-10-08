@@ -56,6 +56,8 @@
 .settings-dialog>.dialog-heading,.settings-dialog>.settings-tabs{flex-shrink:0}
 .settings-dialog>.settings-tab-content{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
 .settings-dialog .shortcut-list{max-height:none;overflow:visible}
+.language-settings>label{font-size:12px;font-weight:600;color:var(--text);margin:0 0 8px}
+.language-settings>select{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--text)}
 .settings-tab-content>.settings-section:first-child{padding-top:10px}
 .shortcut-list{max-height:min(56vh,520px);overflow-y:auto;padding-right:4px}
 .settings-tab-content .shortcut-line{gap:12px;padding:9px 2px;font-size:11px}

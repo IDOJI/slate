@@ -18,7 +18,7 @@ export async function nativeHarness(label){
     assert(endpoint,'Native endpoint must start');browser=await chromium.connectOverCDP(endpoint.webSocketDebuggerUrl);
     for(let i=0;i<100;i++){page=browser.contexts()[0]?.pages().find(p=>p.url().includes('slate.local'));if(page)break;await wait(200);}
     assert(page);page.setDefaultTimeout(10000);page.on('pageerror',error=>errors.push(error.message));
-    await page.getByRole('heading',{name:'오늘',exact:true}).waitFor();await page.waitForFunction(()=>!document.body.innerText.includes('하루를 불러오고'));
+    await page.locator('.sidebar').waitFor();await page.waitForFunction(()=>!!window.chrome?.webview);
     await page.evaluate(()=>{window.testBridge=(method,args={})=>new Promise((resolve,reject)=>{const id=`ui-${crypto.randomUUID()}`;const handler=event=>{if(event.data.id!==id)return;window.chrome.webview.removeEventListener('message',handler);event.data.error?reject(new Error(event.data.error)):resolve(event.data.result);};window.chrome.webview.addEventListener('message',handler);window.chrome.webview.postMessage({id,method,args});});});
     return page;
   }

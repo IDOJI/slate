@@ -1,3 +1,4 @@
+import {t as tr,localeTag} from './i18n';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { bridge } from './bridge';
 import { DEFAULT_THEME, LEGACY_THEMES, THEMES, isThemeId, resolveThemeId, themeById, type ThemeId } from './themeCatalog';
@@ -31,7 +32,7 @@ export function createThemeSettings(storage: ThemeStorage) {
       let saved: unknown;
       try { saved = await storage.read(); }
       catch (cause) {
-        if (revision === atStart) publish({...state, error: `저장된 테마를 불러오지 못해 Zeus 테마를 표시합니다. ${errorText(cause)}`});
+        if (revision === atStart) publish({...state, error: tr("저장된 테마를 불러오지 못해 Zeus 테마를 표시합니다. {0}", errorText(cause))});
         return;
       }
       committed = resolveThemeId(saved);
@@ -39,7 +40,7 @@ export function createThemeSettings(storage: ThemeStorage) {
       if (typeof saved === 'string' && Object.hasOwn(LEGACY_THEMES, saved)) {
         try { await storage.write(committed); }
         catch (cause) {
-          if (revision === atStart) publish({...state, error: `이전 테마를 연결했지만 새 설정을 저장하지 못했습니다. ${errorText(cause)}`});
+          if (revision === atStart) publish({...state, error: tr("이전 테마를 연결했지만 새 설정을 저장하지 못했습니다. {0}", errorText(cause))});
         }
       }
     });
@@ -53,7 +54,7 @@ export function createThemeSettings(storage: ThemeStorage) {
     queue = queue.then(async () => {
       try { await storage.write(id); committed = id; }
       catch (cause) {
-        if (revision === request) publish({themeId: committed, error: `테마를 저장하지 못해 이전 테마로 돌아갔습니다. ${errorText(cause)}`});
+        if (revision === request) publish({themeId: committed, error: tr("테마를 저장하지 못해 이전 테마로 돌아갔습니다. {0}", errorText(cause))});
       }
     });
     return queue;
@@ -127,19 +128,19 @@ export function ThemePicker({ themeId, onSelect }: {
   themeId: ThemeId;
   onSelect: (id: ThemeId) => void | Promise<void>;
 }) {
-  return <div className="theme-picker" role="group" aria-label="색상 테마 선택">
+  return <div className="theme-picker" role="group" aria-label={tr("색상 테마 선택")}>
     {THEMES.map(theme => <button key={theme.id} type="button"
       className={`theme-option ${themeId === theme.id ? 'chosen' : ''}`}
       style={{'--preview-bg': theme.palette['--sidebar'], '--preview-surface': theme.palette['--canvas'], '--preview-ink': theme.palette['--blue'], '--preview-ornament': theme.palette['--ornament']} as CSSProperties}
-      aria-label={`${theme.name} 테마`} aria-pressed={themeId === theme.id}
-      title={theme.description} onClick={() => { void onSelect(theme.id); }}>
+      aria-label={tr("{0} 테마", theme.name)} aria-pressed={themeId === theme.id}
+      title={tr(theme.description)} onClick={() => { void onSelect(theme.id); }}>
       <span className="theme-preview" aria-hidden="true">
         <span className="theme-emblem"><MythEmblem id={theme.id}/></span>
         <span className="theme-preview-lines"><span/><span/><span/></span>
-        <span className="theme-scheme">{theme.scheme === 'dark' ? '밤' : '낮'}</span>
+        <span className="theme-scheme">{theme.scheme === 'dark' ? tr("밤") : tr("낮")}</span>
       </span>
       <span className="theme-name" lang="en">{theme.name}<span className="theme-check" aria-hidden="true">{themeId === theme.id ? '✓' : ''}</span></span>
-      <span className="theme-description">{theme.description}</span>
+      <span className="theme-description">{tr(theme.description)}</span>
       <span className="theme-swatches" aria-hidden="true">{theme.colors.map((color, index) => <span key={index} style={{backgroundColor: color}}/>)}</span>
     </button>)}
   </div>;
@@ -147,7 +148,7 @@ export function ThemePicker({ themeId, onSelect }: {
 
 export function MythThemeIdentity({id,onOpen}: {id: ThemeId;onOpen:()=>void}) {
   const theme = themeById(id);
-  return <button type="button" className="myth-identity" aria-label="테마 설정" title={theme.name+' · 클릭하여 테마 변경'} onClick={onOpen}>
+  return <button type="button" className="myth-identity" aria-label={tr("테마 설정")} title={theme.name+tr(" · 클릭하여 테마 변경")} onClick={onOpen}>
     <span className="myth-identity-emblem"><MythEmblem id={id}/></span>
     <span className="myth-identity-caption"><strong lang="en">{theme.name}</strong><small lang="en">{THEME_IDENTITY_CAPTIONS[id]}</small></span>
   </button>;

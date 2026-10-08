@@ -93,3 +93,10 @@
 .time-table .timetable-resize>span{width:36px;height:3px}
 
 .time-table .timetable-block.is-drag-preview{pointer-events:none;opacity:.8;outline:2px dashed var(--task-group-color);outline-offset:1px}
+
+/* Moonlit forest: section colors must remain distinct against dark surfaces. */
+[data-theme="artemis"]{--timetable-group-0:#63dfb5;--timetable-group-1:#69bdff;--timetable-group-2:#d2dee8;--timetable-group-3:#bca0ff;--timetable-group-4:#ffd06a;--timetable-group-5:#ff91b0;--timetable-group-6:#6de1e4;--timetable-group-7:#a9d978}
+[data-theme="artemis"] .time-table .timetable-block:not(.google-block){background:color-mix(in srgb,var(--surface) 76%,var(--task-group-color) 24%);border-left-width:5px}
+[data-theme="artemis"] .time-table .timetable-task-chip{background:color-mix(in srgb,var(--surface) 82%,var(--task-group-color) 18%);border-color:var(--task-group-color)}
+[data-theme="artemis"] .time-table .timetable-task-chip:hover{background:color-mix(in srgb,var(--surface) 76%,var(--task-group-color) 24%)}
+[data-theme="artemis"] .time-table .timetable-task-chip[aria-pressed=true]{background:color-mix(in srgb,var(--surface) 72%,var(--task-group-color) 28%)}

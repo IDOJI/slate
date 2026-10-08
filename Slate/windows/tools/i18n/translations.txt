@@ -1,0 +1,483 @@
+0|Attachments|添付ファイル|附件
+1| items|件|项
+2|Storage used|使用容量|已用容量
+3|Local attachment storage. Server capacity appears after connecting Supabase Storage.|ローカル添付の容量です。Supabase Storage接続後にサーバー容量を表示します。|显示本地附件容量。连接 Supabase Storage 后显示服务器容量。
+4|Delete|削除|删除
+5|No attachments.|添付ファイルはありません。|暂无附件。
+6|{0} category menu|{0}のカテゴリメニュー|{0} 分类菜单
+7|Rename|名前を変更|重命名
+8|Move to Trash|ゴミ箱へ移動|移至回收站
+9|Delete this category?|カテゴリを削除しますか？|删除此分类？
+10|Sections|セクション|分区
+11| and tasks|とタスク|和任务
+12| will be moved to Trash together.|をまとめてゴミ箱へ移動します。|将一起移至回收站。
+13|You can restore the whole category from Trash.|ゴミ箱からカテゴリ全体を復元できます。|可从回收站恢复整个分类。
+14|Cancel|キャンセル|取消
+15|Categories and sections in Trash|ゴミ箱のカテゴリとセクション|回收站中的分类和分区
+16|Restore categories and their tasks together|分類とタスクをまとめて復元|一起恢复分类和任务
+17|Deleted categories and sections are kept here, with their names and order.|削除したカテゴリとセクションを、名前と順序を保って復元できます。|删除的分类和分区保存在此，恢复时保留名称和顺序。
+18|Category|カテゴリ|分类
+19| items · Tasks|件 · タスク|项 · 任务
+20|Restore {0} category|{0}のカテゴリを復元|恢复分类 {0}
+21|Restore category|カテゴリを復元|恢复分类
+22|· Tasks|· タスク|· 任务
+23|Restore {0} section|{0}のセクションを復元|恢复分区 {0}
+24|Restore section|セクションを復元|恢复分区
+25|Go to category|カテゴリへ移動|转到分类
+26|Close category search|カテゴリ検索を閉じる|关闭分类搜索
+27|Search categories|カテゴリを検索|搜索分类
+28|Enter a category name…|カテゴリ名を入力…|输入分类名称…
+29|Category search results|カテゴリの検索結果|分类搜索结果
+30|Go ↵|移動 ↵|转到 ↵
+31|No matching categories.|一致するカテゴリはありません。|没有匹配的分类。
+32|↑ ↓ Select · Enter Go · Esc Close|↑ ↓ 選択 · Enter 移動 · Esc 閉じる|↑ ↓ 选择 · Enter 转到 · Esc 关闭
+33|Could not load completion display preferences. Using defaults.|完了表示の設定を読み込めないため、既定値を使用します。|无法读取完成项显示设置，使用默认值。
+34|Could not save completion display preferences. Restored the previous setting. {0}|完了表示の設定を保存できず、以前の設定に戻しました。{0}|无法保存完成项显示设置，已恢复之前的设置。{0}
+35|Current time {0}|現在時刻 {0}|当前时间 {0}
+36|D-Day timeline|D-Dayタイムライン|D-Day 时间线
+37|Distance from today to each target date, on a shared date scale.|今日から目標日までを同じ日付目盛で表示します。|使用统一日期刻度显示今天到目标日期的距离。
+38|Today ·|今日 ·|今天 ·
+39|Today|今日|今天
+40|+{0} days|+{0}日|+{0}天
+41|{0} days|{0}日|{0}天
+42|D-Day today|今日がD-Day|今天是 D-Day
+43|{0} days left|あと{0}日|剩余 {0} 天
+44|{0} days ago|{0}日前|已过 {0} 天
+45|Yesterday|昨日|昨天
+46|Tomorrow|明日|明天
+47|In {0} days|{0}日後|{0} 天后
+48|Deadline: {0}|締切: {0}|截止日期：{0}
+49|Deadline {0} ({1})|締切 {0}（{1}）|截止日期 {0}（{1}）
+50|Not yet|未実施|暂无
+51|Awaiting authorization|承認待ち|等待授权
+52|Checking connection|接続を確認中|正在检查连接
+53|Checking|確認中|正在检查
+54|Syncing|同期中|正在同步
+55|Check sync status|同期の確認が必要|需要检查同步
+56|Connected|接続済み|已连接
+57|Not connected|未接続|未连接
+58|Edits in Google and Slate sync in both directions.|GoogleとSlateの変更を双方向に同期します。|Google 与 Slate 的修改会双向同步。
+59|Show fixed and recurring Google Calendar events in the timetable (read-only).|Google Calendarの固定・繰り返し予定を時間割に表示します（閲覧専用）。|在时间表中显示 Google Calendar 的固定和重复日程（只读）。
+60|Google Calendar connection status|Google Calendar接続状態|Google Calendar 连接状态
+61|Last sync ·|最終同期 ·|上次同步 ·
+62|Save edits immediately · Refresh every minute|変更は即時保存 · 毎分取得|修改立即保存 · 每分钟刷新
+63|Sync automatically every 5 minutes|5分ごとに自動同期|每 5 分钟自动同步
+64|Change address|アドレスを変更|更改地址
+65|Syncing…|同期中…|正在同步…
+66|Sync now|今すぐ同期|立即同步
+67|Disconnect|接続を解除|断开连接
+68|Secret iCal URL|非公開iCal URL|私密 iCal 地址
+69|Connecting…|接続中…|正在连接…
+70|Change|変更|更改
+71|Connect|接続|连接
+72|Enter Google Calendar's secret iCal URL.|Google Calendarの非公開iCal URLを入力してください。|请输入 Google Calendar 的私密 iCal 地址。
+73|Where can I find the secret iCal URL? ↗|非公開iCal URLはどこにありますか？ ↗|在哪里找到私密 iCal 地址？↗
+74|Open Settings in Google Calendar on the web.|Google Calendarのウェブ版で設定を開きます。|在 Google Calendar 网页版中打开设置。
+75|Under Settings for my calendars, select a calendar.|「マイカレンダーの設定」でカレンダーを選びます。|在“我的日历设置”中选择日历。
+76|Under Integrate calendar, copy the Secret address in iCal format.|「カレンダーの統合」で「iCal形式の非公開URL」をコピーします。|在“整合日历”中复制“iCal 格式的私密地址”。
+77|Google help ↗|Google公式ヘルプ ↗|Google 官方帮助 ↗
+78|Two-way editing · Connect Google account|双方向編集 · Googleアカウント接続|双向编辑 · 连接 Google 账号
+79|Editing Google event times, durations and details requires event edit permission.|Google予定の時刻・長さ・内容の編集には、アカウントの編集権限が必要です。|修改 Google 日程的时间、时长和内容需要日程编辑权限。
+80|Create a Google Cloud project and enable Google Calendar API.|Google Cloudでプロジェクトを作り、Google Calendar APIを有効にします。|创建 Google Cloud 项目并启用 Google Calendar API。
+81|Configure Google Auth Platform; add your account as a test user during testing.|Google Auth Platformを設定し、テスト中は自分のアカウントをテストユーザーに追加します。|配置 Google Auth Platform；测试期间将自己的账号添加为测试用户。
+82|Create a Desktop app OAuth client and download its JSON to a folder on C:.|デスクトップアプリのOAuthクライアントを作り、JSONをC:のフォルダに保存します。|创建“桌面应用”OAuth 客户端，将 JSON 下载至 C: 文件夹。
+83|Change app connection settings|アプリ接続設定を変更|更改应用连接设置
+84|Import Desktop OAuth JSON|Desktop OAuth JSONを読み込む|导入桌面 OAuth JSON
+85|Reconnect Google account|Googleアカウントを再接続|重新连接 Google 账号
+86|Connect Google account|Googleアカウントを接続|连接 Google 账号
+87|Cancel connection|接続をキャンセル|取消连接
+88|Return to existing iCal connection|既存のiCal接続に戻る|返回已有 iCal 连接
+89|Google setup guide ↗|Google公式設定ガイド ↗|Google 官方设置指南 ↗
+90|Private URLs and Google credentials are encrypted on this device and excluded from GitHub.|非公開URLとGoogle接続情報はこの端末に暗号化保存し、GitHubにはアップロードしません。|私密地址和 Google 凭据在本机加密保存，不会上传至 GitHub。
+91|Timetable Google calendar|時間割のGoogleカレンダー|时间表中的 Google 日历
+92|· Read-only|· 閲覧専用|· 只读
+93|Loading…|読み込み中…|正在加载…
+94|Refresh|更新|刷新
+95|Waiting for Google connection…|Google接続を待機中…|正在等待 Google 连接…
+96|Connect a secret iCal URL in Settings.|設定で非公開iCal URLを接続してください。|请在设置中连接私密 iCal 地址。
+97|Enter an event title.|予定のタイトルを入力してください。|请输入日程标题。
+98|Use HH:MM and set the end time after the start time.|HH:MM形式で、終了を開始より後にしてください。|使用 HH:MM 格式，结束时间必须晚于开始时间。
+99|Edit Google event|Google予定を編集|编辑 Google 日程
+100|Close Google event editor|Google予定編集を閉じる|关闭 Google 日程编辑器
+101|Recurring event · Only this occurrence will change.|繰り返し予定 · この日だけ変更します。|重复日程 · 仅修改此日期的日程。
+102|Title|タイトル|标题
+103|Google event title|Google予定のタイトル|Google 日程标题
+104|Start|開始|开始
+105|Google event start time|Google予定の開始時刻|Google 日程开始时间
+106|End|終了|结束
+107|Google event end time|Google予定の終了時刻|Google 日程结束时间
+108|For all-day or overnight events, edit the title and details here.|終日・日付をまたぐ予定は、ここでタイトルと内容を編集できます。|全天或跨日的日程可在此修改标题和内容。
+109|Details|内容|内容
+110|Google event details|Google予定の内容|Google 日程内容
+111|Saving also updates Google Calendar.|保存するとGoogle Calendarにも反映します。|保存后也会更新 Google Calendar。
+112|Saving to Google…|Googleに保存中…|正在保存到 Google…
+113|Save to Google|Googleに保存|保存到 Google
+114|Select a task|タスクを選択|选择任务
+115|Select a range of tasks|複数タスクを範囲選択|选择多个任务
+116|Move selected task one position|選択タスクを1つ移動|将所选任务移动一位
+117|Move selected section|選択セクションを移動|移动所选分区
+118|Collapse / expand selected section|選択セクションを折りたたむ / 展開|折叠／展开所选分区
+119|Complete / undo completion|完了 / 完了を取り消す|完成／取消完成
+120|Undo recent completion or deletion|直前の完了・削除を取り消す|撤销最近的完成或删除操作
+121|Create a task|タスクを作成|新建任务
+122|Create a section|セクションを作成|新建分区
+123|Edit selected task inline|選択タスクをその場で編集|直接编辑所选任务
+124|Open task details|タスク詳細を開く|打开任务详情
+125|Set deadline to today|締切を今日に設定|将截止日期设为今天
+126|Add / remove D-Day|D-Dayを登録 / 解除|添加／移除 D-Day
+127|Move selected task or section|選択タスク・セクションを移動|移动所选任务或分区
+128|Move selected tasks to Trash|選択タスクをゴミ箱へ移動|将所选任务移至回收站
+129|Search categories and tasks|カテゴリ・タスクを検索|搜索分类和任务
+130|Alt + ← / Mouse Back|Alt + ← / マウスの戻る|Alt + ←／鼠标后退
+131|Return from timetable to previous calendar|時間割から前のカレンダーに戻る|从时间表返回之前的日历
+132|Alt + → / Mouse Forward|Alt + → / マウスの進む|Alt + →／鼠标前进
+133|Return from calendar to previous timetable|カレンダーから前の時間割に進む|从日历返回之前的时间表
+134|Zoom out / in|縮小 / 拡大|缩小／放大
+135|Reset zoom to 100%|表示倍率を100%に戻す|恢复 100% 缩放
+136|Cancel input or close dialog|入力をキャンセル・画面を閉じる|取消输入或关闭窗口
+137|Inbox|受信箱|收集箱
+138|Upcoming|今後の予定|即将到来
+139|Calendar|カレンダー|日历
+140|Routines|ルーティン|例行事项
+141|Reopened {0} tasks.|{0}件の完了を取り消しました。|已取消 {0} 个任务的完成状态。
+142|Completed {0} tasks. Press Ctrl+K again to reopen.|{0}件完了しました。Ctrl+Kで取り消せます。|已完成 {0} 个任务。再次按 Ctrl+K 取消完成。
+143|Moved the selected tasks.|選択したタスクを移動しました。|已移动所选任务。
+144|Pasted file|貼り付けたファイル|粘贴的文件
+145|Attachment added.|添付ファイルを追加しました。|已添加附件。
+146|Attachment deleted.|添付ファイルを削除しました。|已删除附件。
+147|Moved the section and its tasks together.|セクションとタスクを一緒に移動しました。|已一起移动分区及其任务。
+148|Completed. Press Ctrl+Z to undo.|完了しました。Ctrl+Zで取り消せます。|已完成。按 Ctrl+Z 撤销。
+149|Completion undone.|完了を取り消しました。|已取消完成。
+150|Category moved to Trash. You can restore it together.|カテゴリをゴミ箱に保管しました。まとめて復元できます。|分类已移至回收站，可以整体恢复。
+151|Restored original category and order.|元の分類と順序に復元しました。|已恢复原分类和顺序。
+152|Removed from D-Day.|D-Day登録を解除しました。|已从 D-Day 移除。
+153|Added to D-Day. Change the date with $30 or $YYYYMMDD.|D-Dayに登録しました。$30や$YYYYMMDDで日付を変更できます。|已添加到 D-Day。用 $30 或 $YYYYMMDD 更改日期。
+154|Google event imported as a task.|Google予定をタスクに取り込みました。|已将 Google 日程导入为任务。
+155|This imported task is in Trash. Restore it there.|取り込んだタスクはゴミ箱にあります。そこで復元できます。|已导入的任务在回收站中，请从那里恢复。
+156|Already imported. Your existing edits were kept.|取り込み済みです。既存の変更を維持しました。|已经导入，已保留现有修改。
+157|Nothing to undo from this session.|今回の起動で取り消す完了・削除はありません。|本次会话没有可撤销的完成或删除操作。
+158|Deleted task restored.|削除したタスクを復元しました。|已恢复删除的任务。
+159|Recent completion undone.|直前の完了を取り消しました。|已撤销最近的完成操作。
+160|Moved to Trash. Ctrl+Z restores it.|ゴミ箱へ移動しました。Ctrl+Zで復元できます。|已移至回收站。按 Ctrl+Z 恢复。
+161|Zoom {0}%|表示倍率 {0}%|缩放 {0}%
+162|Selected task deadline set to today.|選択タスクの締切を今日にしました。|已将所选任务的截止日期设为今天。
+163|Create sections in Inbox or a category.|セクションは受信箱かカテゴリで作成できます。|请在收集箱或分类中创建分区。
+164|Drag a block, or select it and use ↑ ↓ to move by 15 minutes.|ブロックをドラッグ、または選択して↑ ↓で15分ずつ移動します。|拖动时间块，或选中后按 ↑ ↓ 以 15 分钟移动。
+165|Select a section or task first.|まずセクションかタスクを選択してください。|请先选择分区或任务。
+166|Move whole sections from Inbox or a category.|セクション全体の移動は受信箱かカテゴリで行います。|请在收集箱或分类中移动整个分区。
+167|Items in Trash cannot be reordered.|ゴミ箱では順序を変更しません。|回收站中不能调整顺序。
+168|Select a task to move first.|移動するタスクを選択してください。|请先选择要移动的任务。
+169|Search results|検索結果|搜索结果
+170|Completed|完了したタスク|已完成
+171|Trash|ゴミ箱|回收站
+172|Restore task|タスクを復元|恢复任务
+173|Restore {0}|{0}を復元|恢复 {0}
+174|Restored.|復元しました。|已恢复。
+175|Undo completion|完了を取り消す|取消完成
+176|Complete|完了|完成
+177|Notes|メモ|备注
+178|Remove|解除|移除
+179|Add|登録|添加
+180|Show in D-Day list|D-Day一覧に表示|显示在 D-Day 列表
+181|Details for {0}|{0}の詳細|{0} 详情
+182|Details · Ctrl Enter|詳細 · Ctrl Enter|详情 · Ctrl Enter
+183|Section {0}|セクション {0}|分区 {0}
+184|Section {0} {1}|セクション {0} {1}|分区 {0} {1}
+185|Expand|展開|展开
+186|Collapse|折りたたむ|折叠
+187|Finish editing before collapsing.|編集を終えてから折りたたんでください。|请先完成编辑再折叠。
+188|Expand section|セクションを展開|展开分区
+189|Collapse section|セクションを折りたたむ|折叠分区
+190|Move to another category · Ctrl Shift M|別カテゴリへ移動 · Ctrl Shift M|移至其他分类 · Ctrl Shift M
+191|Move section {0}|セクション{0}を移動|移动分区 {0}
+192|Move|移動|移动
+193|Move section {0} up|セクション{0}を上へ|上移分区 {0}
+194|Move section {0} down|セクション{0}を下へ|下移分区 {0}
+195|Rename section|セクション名を変更|重命名分区
+196|Rename {0}|{0}の名前を変更|重命名 {0}
+197|Move {0} to Trash|{0}をゴミ箱へ|将 {0} 移至回收站
+198|Section and tasks moved to Trash.|セクションとタスクをゴミ箱に保管しました。|已将分区和任务移至回收站。
+199|Tasks|タスク|任务
+200|+ Add task to this section|+ このセクションにタスクを追加|+ 在此分区添加任务
+201|Matching tasks|一致するタスク|匹配的任务
+202|Overdue · {0}|持ち越し · {0}|逾期 · {0}
+203|Today's tasks|今日のタスク|今天的任务
+204|Past target dates|基準日を過ぎた項目|目标日期已过的事项
+205|D-Day is today|今日がD-Day|今天是 D-Day
+206|Coming soon|近づく日|即将到来
+207|Scheduled|予定済み|已安排
+208|Deadline|締切|截止日期
+209|Quick search|クイック検索|快速搜索
+210|Main navigation|メイン画面|主导航
+211|My categories|マイカテゴリ|我的分类
+212|Find category|カテゴリを探す|查找分类
+213|Create category|カテゴリを作成|创建分类
+214|Add category|カテゴリを追加|添加分类
+215|Sync connected|同期接続済み|同步已连接
+216|Saved safely on this device|この端末に安全に保存|安全保存在此设备
+217|Saving…|保存中…|正在保存…
+218|Saved locally|ローカル保存|本地已保存
+219|Click to rename category|クリックでカテゴリ名を変更|点击重命名分类
+220|Search tasks|タスクを検索|搜索任务
+221|Search categories, titles and notes|カテゴリ・タイトル・メモを検索|搜索分类、标题和备注
+222|Close search|検索を閉じる|关闭搜索
+223|Go directly to category|カテゴリへ直接移動|直接转到分类
+224|↑ ↓ Select · Enter Go|↑ ↓ 選択 · Enter 移動|↑ ↓ 选择 · Enter 转到
+225|Go to category {0}|カテゴリ{0}へ移動|转到分类 {0}
+226|Add section|セクションを追加|添加分区
+227|Delete category|カテゴリを削除|删除分类
+228|Loading your day…|一日を読み込んでいます…|正在加载今天…
+229|Cannot open database|データベースを開けません|无法打开数据库
+230|Retry|再試行|重试
+231|{0} tasks, one at a time.|{0}件のタスクを、一つずつ。|{0} 个任务，一次完成一个。
+232|What will your day look like?|今日はどんな一日にしますか？|今天想怎样度过？
+233|Start with what matters most.|大切なタスクから始めましょう。|从最重要的事开始。
+234|Add a task to begin your day.|タスクを追加して一日を始めましょう。|添加任务，开始新的一天。
+235| important dates|件の大切な日|个重要日期
+236|Use a task's flag button or $30 to add a target date.|タスクの旗ボタンや$30で登録できます。|点击任务的旗帜按钮或输入 $30 添加目标日期。
+237|Date changed.|日付を変更しました。|已更改日期。
+238|Back to Calendar|カレンダーに戻る|返回日历
+239|Back to Calendar · Alt + ←|カレンダーに戻る · Alt + ←|返回日历 · Alt + ←
+240|← Back to Calendar|← カレンダーに戻る|← 返回日历
+241|Google Calendar connection settings|Google Calendar接続設定|Google Calendar 连接设置
+242|D-Day view|D-Day表示|D-Day 视图
+243|List|一覧|列表
+244|Timeline|タイムライン|时间线
+245|No matching tasks|一致するタスクはありません|没有匹配的任务
+246|Choose a date to remember|覚えておきたい日を指定|选择值得记住的日期
+247|Trash is empty|ゴミ箱は空です|回收站为空
+248|Small wins add up|小さな達成を積み重ねる場所|积累小小的成就
+249|A fresh day awaits|まだ空いている一日|今天还没有安排
+250|Make room for upcoming plans|これからの予定を入れましょう|为未来做好计划
+251|A place to clear your mind|考えを置いておく場所|整理思绪的地方
+252|Try a different search.|別の言葉で検索してください。|试试其他关键词。
+253|Enable D-Day in task details to show it here.|タスク詳細でD-Dayを有効にすると、ここに表示します。|在任务详情中启用 D-Day，即可显示在这里。
+254|Restore stored items here.|保管した項目はここで復元できます。|可在此恢复已存放的事项。
+255|Completed tasks are recorded here.|完了したタスクをここに記録します。|已完成的任务将记录在这里。
+256|Set a planned date to see tasks by day.|予定日を指定すると日付別に表示します。|设置计划日期后可按日期查看任务。
+257|Press Ctrl + N to add your first task.|Ctrl + Nで最初のタスクを追加してください。|按 Ctrl + N 添加第一个任务。
+258|New section|新しいセクション|新建分区
+259|Select|選択|选择
+260|Complete / reopen|完了 / 取り消す|完成／取消完成
+261|Undo completion|完了を取り消す|撤销完成
+262|Edit inline|その場で編集|直接编辑
+263|Details|詳細|详情
+264|Steady, one step at a time.|ゆっくり、着実に。|慢慢来，稳步向前。
+265|Create time block|時間ブロックを作成|创建时间块
+266|Cancel time block|時間ブロックをキャンセル|取消时间块
+267|New category|新しいカテゴリ|新建分类
+268|Close|閉じる|关闭
+269|Name|名前|名称
+270|Category name|カテゴリ名|分类名称
+271|Section name|セクション名|分区名称
+272|e.g. PhD, Personal, Shopping|例: 博士課程、個人、買い物|例如：博士、个人、购物
+273|e.g. Thesis, Statistics|例: 論文、統計の勉強|例如：论文、统计学习
+274|Save|保存|保存
+275|Move whole section|セクション全体を移動|移动整个分区
+276|Move {0} tasks|{0}件のタスクを移動|移动 {0} 个任务
+277|Dismiss notification|通知を閉じる|关闭通知
+278|Use as D-Day|D-Dayとして使用|用作 D-Day
+279|Shown in D-Day, calculated from the deadline.|D-Dayに表示中です。締切を基準に計算します。|已显示在 D-Day，按截止日期计算。
+280|Enable to show in D-Day. Without a target date, today is used.|有効にするとD-Dayに表示します。基準日がなければ今日を指定します。|启用后显示在 D-Day。未设置目标日期时使用今天。
+281|Task details|タスクの詳細|任务详情
+282|Close details panel|詳細パネルを閉じる|关闭详情面板
+283|Complete task in details|詳細のタスクを完了|在详情中完成任务
+284|Edit task title|タスクのタイトルを編集|编辑任务标题
+285|Planned date|予定日|计划日期
+286|Until deadline|締切まで|距离截止日期
+287|Select category|カテゴリを選択|选择分类
+288|Section / destination|セクション / 移動先|分区／移动位置
+289|Select section|セクションを選択|选择分区
+290|Current category · No section|現在のカテゴリ · セクションなし|当前分类 · 无分区
+291|· No section|· セクションなし|· 不设分区
+292|Changes are saved automatically.|変更は自動保存されます。|更改会自动保存。
+293|Selecting another category's section also moves the task there.|別カテゴリのセクションを選ぶと、所属も一緒に変更します。|选择其他分类的分区时，任务所属分类也会改变。
+294|Clear a date field to remove that date.|日付欄を空にすると予定日・締切を解除します。|清空日期输入框即可取消相应日期。
+295| created|に作成|创建
+296|Restore|復元|恢复
+297|Completed task display|完了タスクの表示|已完成任务的显示方式
+298|Hide immediately when completed|完了したらすぐ非表示|完成后立即隐藏
+299|Hide immediately|すぐ非表示|立即隐藏
+300|Find them again in Completed.|完了したタスク一覧で再確認できます。|可在已完成任务列表中再次查看。
+301|Keep completed tasks with strikethrough|完了したら取り消し線で残す|完成后保留并添加删除线
+302|Keep with strikethrough|取り消し線で残す|保留并显示删除线
+303|Completed tasks|完了したタスク|已完成的任务
+304| appear faded in their original position.|を薄く表示し、元の位置に残します。|会淡化显示并保留在原位。
+305|General|一般|常规
+306|Sync|同期|同步
+307|Shortcuts|ショートカット|快捷键
+308|Settings|設定|设置
+309|Close settings|設定を閉じる|关闭设置
+310|Settings tabs|設定メニュー|设置选项卡
+311|Available offline|オフラインでも利用可能|离线也能使用
+312|Tasks are saved to SQLite on this device first.|タスクはまずこの端末のSQLiteに保存します。|所有任务先保存在此设备的 SQLite 中。
+313|Ctrl+Z undoes completion and deletion from this session, most recent first.|Ctrl+Zで今回の完了・削除を新しい順に取り消します。|Ctrl+Z 按最近操作顺序撤销本次会话的完成和删除。
+314|While typing, normal text undo still works.|入力中は通常のテキスト取り消しが使えます。|输入文字时保留正常的文本撤销操作。
+315|Myth themes|神話のテーマ|神话主题
+316|Data and backups|データとバックアップ|数据与备份
+317|Checking path…|保存先を確認中…|正在检查路径…
+318|Backup saved: {0}|バックアップ保存: {0}|备份已保存：{0}
+319|Create SQLite backup|SQLiteバックアップを作成|创建 SQLite 备份
+320|A new backup file is saved; the original is kept.|バックアップは新しいファイルに保存し、元データは保持します。|备份会保存为新文件，原文件保留。
+321|Online storage · Device sync|オンライン保存 · 端末間同期|在线存储 · 设备间同步
+322| account connected|のアカウントで接続中|账号已连接
+323|Changes upload automatically; other device changes are fetched regularly.|変更を自動送信し、他の端末の変更を定期取得します。|自动上传更改，并定期获取其他设备的更改。
+324|Pending changes|未送信の変更|待同步更改
+325|Last sync:|最終同期:|上次同步：
+326|Sign out|ログアウト|退出登录
+327|Use the same server and account to share tasks and timetables across Windows and Mac.|同じサーバーとアカウントでWindowsとMacのタスク・時間割を共有できます。|使用相同服务器和账号可在 Windows 与 Mac 间共享任务和时间表。
+328|Enter your Windows project URL and public key, then sign in with the same account. See Slate/docs/SYNC.md for setup. Data stays local before connection.|Windowsで使うプロジェクトURLと公開キーを入力し、同じアカウントでログインします。設定はSlate/docs/SYNC.mdを参照。接続前は端末に保存します。|输入 Windows 使用的项目地址和公开密钥，并登录同一账号。设置说明见 Slate/docs/SYNC.md。连接前数据保存在本机。
+329|Project URL|プロジェクトURL|项目地址
+330|Public publishable / anon key|公開用publishable / anon key|公开 publishable／anon 密钥
+331|Supabase public key|Supabase公開キー|Supabase 公开密钥
+332|Email|メールアドレス|电子邮箱
+333|Password|パスワード|密码
+334|Sign in|ログイン|登录
+335|Open the confirmation link in your signup email.|登録メールの確認リンクを開いてください。|请打开注册邮件中的确认链接。
+336|Signed up.|登録しました。|注册成功。
+337|Sign up|アカウント登録|注册
+338|List shortcuts work outside text fields. For quick input, append #category, @today, $30 or $20260908 to a task title.|一覧ショートカットは入力欄の外で使えます。タイトルに#カテゴリ、@今日、$30、$20260908を追加して素早く入力できます。|列表快捷键在输入框外使用。快速输入时，在任务标题后添加 #分类、@今天、$30 或 $20260908。
+339|year|年|年
+340|month|月|月
+341|Previous month|前の月|上个月
+342|Next month|次の月|下个月
+343|Tue|火|二
+344|Wed|水|三
+345|Thu|木|四
+346|Fri|金|五
+347|Sat|土|六
+348|Sun|日|日
+349|{0} {1}: {2} planned, {3} due|{0} {1}: 予定{2}件、締切{3}件|{0} {1}：{2} 项计划，{3} 项截止
+350|Double-click to open this date's timetable|ダブルクリックでこの日の時間割を開く|双击打开此日期的时间表
+351|Planned · {0}|予定 · {0}|计划 · {0}
+352|Due · {0}|締切 · {0}|截止 · {0}
+353|Due|締切|截止
+354|Move {0} · {1}|{0}を移動 · {1}|移动 {0} · {1}
+355|Due ·|締切 ·|截止 ·
+356|Planned ·|予定 ·|计划 ·
+357|No Korean holiday data for {0}; weekends only|{0}年の韓国祝日データは未提供 · 週末のみ表示|暂无 {0} 年韩国节假日数据，仅显示周末
+358|Updating holidays…|祝日を更新中…|正在更新节假日…
+359|Korean holidays · Updated {0}|韓国の祝日 · {0}更新|韩国节假日 · 更新于 {0}
+360|Korean holidays · Bundled data|韓国の祝日 · 基本データ|韩国节假日 · 内置数据
+361|Refresh holidays|祝日を更新|刷新节假日
+362|▰ Weekends / Korean holidays|▰ 土日 / 韓国の祝日|▰ 周末／韩国节假日
+363|▰ Planned date · When you plan to work|▰ 予定日 · 作業する予定の日|▰ 计划日期 · 打算处理任务的日期
+364|⚑ Deadline · When it must be finished|⚑ 締切 · 終えるべき日|⚑ 截止日期 · 必须完成的日期
+365|Preview {0}|プレビュー {0}|预览 {0}
+366|Category · {0}|カテゴリ · {0}|分类 · {0}
+367|Create new category|新しいカテゴリを作成|创建新分类
+368|@today|@今日|@今天
+369|@tomorrow|@明日|@明天
+370|Day after tomorrow|明後日|后天
+371|@aftertomorrow|@明後日|@后天
+372|Reopen task|タスクの完了を取り消す|取消任务完成
+373|Complete task|タスクを完了|完成任务
+374|Edit task inline|タスクをその場で編集|直接编辑任务
+375|New task title|新しいタスクのタイトル|新任务标题
+376|Task #category @today $30|タスク #カテゴリ @今日 $30|任务 #分类 @今天 $30
+377|Save ↵|保存 ↵|保存 ↵
+378|Add ↵|追加 ↵|添加 ↵
+379|Cancel task edit|タスク編集をキャンセル|取消任务编辑
+380|Cancel new task|新規タスクをキャンセル|取消新任务
+381|Category suggestions|カテゴリ候補|分类建议
+382|Planned date suggestions|予定日の候補|计划日期建议
+383|D-Day suggestions|D-Day候補|D-Day 建议
+384|↑ ↓ Select · Enter / Tab Apply · Ctrl Enter|↑ ↓ 選択 · Enter / Tab 適用 · Ctrl Enter|↑ ↓ 选择 · Enter／Tab 应用 · Ctrl Enter
+385|Save edits|変更を保存|保存修改
+386|Add directly|すぐ追加|直接添加
+387|· Create new|· 新規作成|· 新建
+388|Title:|タイトル:|标题：
+389|# Choose/create category · @today planned date · $30 D-Day|# カテゴリ選択/作成 · @今日 予定日 · $30 D-Day|# 选择／创建分类 · @今天 计划日期 · $30 D-Day
+390|Enter Save · Esc Cancel · Edit #category / @date / $D-Day too.|Enter 保存 · Esc キャンセル · #カテゴリ / @予定日 / $D-Dayも編集できます。|Enter 保存 · Esc 取消 · 也可编辑 #分类／@日期／$D-Day。
+391|Manage routines|ルーティン管理|管理例行事项
+392|Previous routine date|ルーティンの前の日|例行事项前一天
+393|Routine date|ルーティンの日付|例行事项日期
+394|Next routine date|ルーティンの次の日|例行事项后一天
+395|+ New routine|+ 新しいルーティン|+ 新建例行事项
+396|Routines for this date|この日のルーティン|此日期的例行事项
+397|All routines|すべてのルーティン|全部例行事项
+398|Archive|アーカイブ|归档
+399|No archived routines|保管したルーティンはありません|暂无归档的例行事项
+400|Build your day with small habits|小さな習慣で一日を整えましょう|用小习惯充实每一天
+401|Create steps for exercise, study or a weekly review.|運動・勉強・週の振り返りなどの手順を作れます。|为运动、学习或每周回顾创建步骤。
+402|Routine {0}|ルーティン {0}|例行事项 {0}
+403|Daily|毎日|每天
+404|Weekly {0}|毎週 {0}|每周 {0}
+405|Progress for {0}|{0}の進捗|{0} 的进度
+406|This routine is not scheduled for the selected date.|選択した日はこのルーティンの実施日ではありません。|此例行事项未安排在所选日期。
+407|Edit routine|ルーティンを編集|编辑例行事项
+408|Restore routine|ルーティンを復元|恢复例行事项
+409|Archive|保管する|归档
+410|Routine editor|ルーティン編集|例行事项编辑器
+411|New routine|新しいルーティン|新建例行事项
+412|Close routine editor|ルーティン編集を閉じる|关闭例行事项编辑器
+413|Routine name|ルーティン名|例行事项名称
+414|e.g. Exercise|例: 運動|例如：运动
+415|Repeat|繰り返し|重复
+416|Routine repetition|ルーティンの繰り返し|例行事项重复方式
+417|Weekly · Choose weekdays|毎週 · 曜日を選択|每周 · 选择星期
+418|Repeat on {0}|{0}に繰り返す|在 {0} 重复
+419|Steps · One per line|手順 · 1行に1つ|步骤 · 每行一个
+420|Routine steps|ルーティンの手順|例行事项步骤
+421|Warm up\nRun\nStretch|準備運動\nランニング\nストレッチ|热身\n跑步\n拉伸
+422|Steps appear in order. Checkmarks are saved separately for each date.|手順は上から順に表示し、チェックは日付ごとに保存します。|步骤从上到下显示，完成状态按日期保存。
+423|Save routine|ルーティンを保存|保存例行事项
+424|Ideas, references, next steps… (Ctrl+V to paste files)|アイデア、参考資料、次の手順…（Ctrl+Vでファイル貼り付け）|想法、参考资料、下一步…（Ctrl+V 粘贴文件）
+425|Delete {0}|{0}を削除|删除 {0}
+426|Subtasks|サブタスク|子任务
+427|Complete {0}|{0}を完了|完成 {0}
+428|Subtask {0} title|サブタスク{0}のタイトル|子任务 {0} 标题
+429|Remove subtask {0}|サブタスク{0}を削除|移除子任务 {0}
+430|New subtask|新しいサブタスク|新建子任务
+431|Add a subtask…|サブタスクを追加…|添加子任务…
+432|Add|追加|添加
+433|↑ ↓ Navigate · Ctrl+K Complete / reopen|↑ ↓ 移動 · Ctrl+K 完了 / 取り消す|↑ ↓ 移动 · Ctrl+K 完成／取消完成
+434|Enter Add · Changes save automatically|Enter 追加 · 変更は自動保存|Enter 添加 · 修改自动保存
+435|Parent task completion is managed separately.|親タスクの完了状態は別に管理します。|父任务的完成状态单独管理。
+436|Could not load theme. Showing Zeus. {0}|テーマを読み込めないためZeusを表示します。{0}|无法读取主题，显示 Zeus。{0}
+437|Previous theme restored, but the new setting could not be saved. {0}|以前のテーマを表示しましたが、新しい設定を保存できません。{0}|已恢复之前的主题，但无法保存新设置。{0}
+438|Could not save theme. Restored the previous choice. {0}|テーマを保存できず、以前の設定に戻しました。{0}|无法保存主题，已恢复之前的选择。{0}
+439|Choose color theme|色のテーマを選択|选择颜色主题
+440|{0} theme|{0}テーマ|{0} 主题
+441|Night|夜|夜间
+442|Day|昼|日间
+443|Theme settings|テーマ設定|主题设置
+444|· Click to change theme|· クリックでテーマ変更|· 点击更改主题
+445|Refresh Google events first.|Google予定を再読み込みしてください。|请先刷新 Google 日程。
+446|Drop into the Google Calendar column.|Google Calendar列にドロップしてください。|请放入 Google Calendar 栏。
+447|Drop into the task column on the right.|右側のタスク列にドロップしてください。|请放入右侧的任务栏。
+448|Previously unfinished|以前の未完了|之前未完成
+449|Tasks for this date|この日のタスク|此日期的任务
+450|Not scheduled|時間未配置|未安排时间
+451|Due today|今日が締切|今天截止
+452|Timetable|時間割|时间表
+453|Previous timetable date|時間割の前の日|时间表前一天
+454|Timetable date|時間割の日付|时间表日期
+455|Next timetable date|時間割の次の日|时间表后一天
+456|Go to today and the current time|今日の現在時刻へ移動|转到今天的当前时间
+457|Go to the current time on the selected date|選択した日の現在時刻位置へ移動|转到所选日期的当前时间位置
+458|◷ Current time|◷ 現在時刻|◷ 当前时间
+459|Tasks without time blocks|時間未配置のタスク|未安排时间块的任务
+460|Drop to remove time block|ドロップで時間配置を解除|放下以移除时间块
+461|Timetable task filters|時間割のタスクフィルター|时间表任务筛选
+462|Today unplaced|今日の未配置|今天未安排
+463|This date unplaced|この日の未配置|此日期未安排
+464|Previously unfinished|以前の未完了|之前未完成
+465|Tasks with past planned dates or deadlines. Drag them into today's timetable.|予定日や締切を過ぎた未完了タスクです。今日の時間割へドラッグしてください。|计划日期或截止日期已过的未完成任务，可拖入今天的时间表。
+466|No previously unfinished tasks.|以前の未完了タスクはありません。|没有之前未完成的任务。
+467|No unplaced tasks for today.|今日の未配置タスクはありません。|今天没有未安排的任务。
+468|No unplaced tasks for this date.|この日の未配置タスクはありません。|此日期没有未安排的任务。
+469|＋ Task|＋ タスク|＋ 任务
+470|Send to Google|Googleへ送信|发送至 Google
+471|Google all-day|Google終日|Google 全天
+472|· Edit|· 編集|· 编辑
+473|· Import|· 取り込む|· 导入
+474|{0} time placement|{0}の時間配置|{0} 时间安排
+475|New task at {0}|{0}に新しいタスク|在 {0} 新建任务
+476|Google event|Google予定|Google 日程
+477|{0} · Double-click to edit Google event{1}|{0} · ダブルクリックでGoogle予定を編集{1}|{0} · 双击编辑 Google 日程{1}
+478|· Only this occurrence|· この日だけ変更|· 仅此日期
+479|{0} · Double-click or Tab then Enter to import as a task|{0} · ダブルクリック、またはTab選択後Enterでタスクに取り込む|{0} · 双击或按 Tab 选中后按 Enter 导入为任务
+480|Import as task|タスクとして取り込む|导入为任务
+481|Adjust Google end time for {0}|{0}のGoogle終了時刻を調整|调整 {0} 的 Google 结束时间
+482|Adjust end time for {0}|{0}の終了時刻を調整|调整 {0} 的结束时间

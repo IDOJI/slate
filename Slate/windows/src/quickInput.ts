@@ -74,7 +74,8 @@ function offsetDate(today:string,count:string):string|null{
   return validDate(addDays(today,days));
 }
 function scheduledDate(value:string,today:string):string|null{
-  const relative:Record<string,number>={'오늘':0,'내일':1,'모레':2};
+  const relative:Record<string,number>={'오늘':0,'내일':1,'모레':2,today:0,tomorrow:1,aftertomorrow:2,'今日':0,'明日':1,'明後日':2,'今天':0,'明天':1,'后天':2,'後天':2};
+  value=value.toLocaleLowerCase();
   if(value in relative)return offsetDate(today,String(relative[value]));
   if(/^\+\d+$/.test(value))return offsetDate(today,value.slice(1));
   return validDate(value);

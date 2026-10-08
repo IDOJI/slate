@@ -1,3 +1,4 @@
+import {t as tr,localeTag} from './i18n';
 import {useEffect,useState,useSyncExternalStore} from 'react';
 import {bridge} from './bridge';
 import type {CompletionDisplay} from './types';
@@ -38,7 +39,7 @@ export function createCompletionDisplayPreferences(call:SettingsBridge=bridge){
       // A delayed read establishes the rollback value without replacing a newer choice.
       if(revision===atStart)publish({completionDisplay:value,error:''});
     }).catch(()=>{
-      if(revision===atStart)publish({...state,error:'저장된 완료 표시 설정을 불러오지 못해 기본 설정을 사용합니다.'});
+      if(revision===atStart)publish({...state,error:tr("저장된 완료 표시 설정을 불러오지 못해 기본 설정을 사용합니다.")});
     }));
     queue=initialRead;
     return initialRead;
@@ -56,7 +57,7 @@ export function createCompletionDisplayPreferences(call:SettingsBridge=bridge){
       }catch(cause){
         if(revision===request){
           const message=cause instanceof Error?cause.message:String(cause);
-          publish({completionDisplay:committed,error:`완료 표시 설정을 저장하지 못해 이전 설정으로 돌아갔습니다. ${message}`});
+          publish({completionDisplay:committed,error:tr("완료 표시 설정을 저장하지 못해 이전 설정으로 돌아갔습니다. {0}", message)});
         }
       }
     });

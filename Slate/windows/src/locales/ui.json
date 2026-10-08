@@ -1,0 +1,2717 @@
+{
+  "첨부파일": [
+    "Attachments",
+    "添付ファイル",
+    "附件"
+  ],
+  "개": [
+    " items",
+    "件",
+    "项"
+  ],
+  "현재 사용량": [
+    "Storage used",
+    "使用容量",
+    "已用容量"
+  ],
+  "로컬 첨부 저장소 기준 · 서버 용량은 Supabase Storage 연결 후 표시됩니다": [
+    "Local attachment storage. Server capacity appears after connecting Supabase Storage.",
+    "ローカル添付の容量です。Supabase Storage接続後にサーバー容量を表示します。",
+    "显示本地附件容量。连接 Supabase Storage 后显示服务器容量。"
+  ],
+  "삭제": [
+    "Delete",
+    "削除",
+    "删除"
+  ],
+  "첨부파일이 없습니다.": [
+    "No attachments.",
+    "添付ファイルはありません。",
+    "暂无附件。"
+  ],
+  "{0} 카테고리 메뉴": [
+    "{0} category menu",
+    "{0}のカテゴリメニュー",
+    "{0} 分类菜单"
+  ],
+  "이름 변경": [
+    "Rename",
+    "名前を変更",
+    "重命名"
+  ],
+  "휴지통으로 이동": [
+    "Move to Trash",
+    "ゴミ箱へ移動",
+    "移至回收站"
+  ],
+  "카테고리를 삭제할까요?": [
+    "Delete this category?",
+    "カテゴリを削除しますか？",
+    "删除此分类？"
+  ],
+  "섹션": [
+    "Sections",
+    "セクション",
+    "分区"
+  ],
+  "와 할 일": [
+    " and tasks",
+    "とタスク",
+    "和任务"
+  ],
+  "를 함께 휴지통으로 옮깁니다.": [
+    " will be moved to Trash together.",
+    "をまとめてゴミ箱へ移動します。",
+    "将一起移至回收站。"
+  ],
+  "휴지통에서 카테고리 전체를 복원할 수 있습니다.": [
+    "You can restore the whole category from Trash.",
+    "ゴミ箱からカテゴリ全体を復元できます。",
+    "可从回收站恢复整个分类。"
+  ],
+  "취소": [
+    "Cancel",
+    "キャンセル",
+    "取消"
+  ],
+  "휴지통의 카테고리와 섹션": [
+    "Categories and sections in Trash",
+    "ゴミ箱のカテゴリとセクション",
+    "回收站中的分类和分区"
+  ],
+  "분류와 할 일을 함께 복원하세요": [
+    "Restore categories and their tasks together",
+    "分類とタスクをまとめて復元",
+    "一起恢复分类和任务"
+  ],
+  "삭제한 카테고리·섹션은 이곳에 보관됩니다. 원래 이름과 순서를 유지해 복원합니다.": [
+    "Deleted categories and sections are kept here, with their names and order.",
+    "削除したカテゴリとセクションを、名前と順序を保って復元できます。",
+    "删除的分类和分区保存在此，恢复时保留名称和顺序。"
+  ],
+  "카테고리": [
+    "Category",
+    "カテゴリ",
+    "分类"
+  ],
+  "개 · 할 일": [
+    " items · Tasks",
+    "件 · タスク",
+    "项 · 任务"
+  ],
+  "{0} 카테고리 복원": [
+    "Restore {0} category",
+    "{0}のカテゴリを復元",
+    "恢复分类 {0}"
+  ],
+  "카테고리 복원": [
+    "Restore category",
+    "カテゴリを復元",
+    "恢复分类"
+  ],
+  "· 할 일": [
+    "· Tasks",
+    "· タスク",
+    "· 任务"
+  ],
+  "{0} 섹션 복원": [
+    "Restore {0} section",
+    "{0}のセクションを復元",
+    "恢复分区 {0}"
+  ],
+  "섹션 복원": [
+    "Restore section",
+    "セクションを復元",
+    "恢复分区"
+  ],
+  "카테고리로 이동": [
+    "Go to category",
+    "カテゴリへ移動",
+    "转到分类"
+  ],
+  "카테고리 검색 닫기": [
+    "Close category search",
+    "カテゴリ検索を閉じる",
+    "关闭分类搜索"
+  ],
+  "카테고리 검색": [
+    "Search categories",
+    "カテゴリを検索",
+    "搜索分类"
+  ],
+  "카테고리 이름 입력…": [
+    "Enter a category name…",
+    "カテゴリ名を入力…",
+    "输入分类名称…"
+  ],
+  "카테고리 검색 결과": [
+    "Category search results",
+    "カテゴリの検索結果",
+    "分类搜索结果"
+  ],
+  "이동 ↵": [
+    "Go ↵",
+    "移動 ↵",
+    "转到 ↵"
+  ],
+  "일치하는 카테고리가 없습니다.": [
+    "No matching categories.",
+    "一致するカテゴリはありません。",
+    "没有匹配的分类。"
+  ],
+  "↑ ↓ 선택 · Enter 이동 · Esc 닫기": [
+    "↑ ↓ Select · Enter Go · Esc Close",
+    "↑ ↓ 選択 · Enter 移動 · Esc 閉じる",
+    "↑ ↓ 选择 · Enter 转到 · Esc 关闭"
+  ],
+  "저장된 완료 표시 설정을 불러오지 못해 기본 설정을 사용합니다.": [
+    "Could not load completion display preferences. Using defaults.",
+    "完了表示の設定を読み込めないため、既定値を使用します。",
+    "无法读取完成项显示设置，使用默认值。"
+  ],
+  "완료 표시 설정을 저장하지 못해 이전 설정으로 돌아갔습니다. {0}": [
+    "Could not save completion display preferences. Restored the previous setting. {0}",
+    "完了表示の設定を保存できず、以前の設定に戻しました。{0}",
+    "无法保存完成项显示设置，已恢复之前的设置。{0}"
+  ],
+  "현재 시간 {0}": [
+    "Current time {0}",
+    "現在時刻 {0}",
+    "当前时间 {0}"
+  ],
+  "D-Day 타임라인": [
+    "D-Day timeline",
+    "D-Dayタイムライン",
+    "D-Day 时间线"
+  ],
+  "오늘부터 목표일까지의 거리입니다. 모든 항목은 같은 날짜 눈금을 사용합니다.": [
+    "Distance from today to each target date, on a shared date scale.",
+    "今日から目標日までを同じ日付目盛で表示します。",
+    "使用统一日期刻度显示今天到目标日期的距离。"
+  ],
+  "오늘 ·": [
+    "Today ·",
+    "今日 ·",
+    "今天 ·"
+  ],
+  "오늘": [
+    "Today",
+    "今日",
+    "今天"
+  ],
+  "+{0}일": [
+    "+{0} days",
+    "+{0}日",
+    "+{0}天"
+  ],
+  "{0}일": [
+    "{0} days",
+    "{0}日",
+    "{0}天"
+  ],
+  "오늘 D-Day": [
+    "D-Day today",
+    "今日がD-Day",
+    "今天是 D-Day"
+  ],
+  "{0}일 남음": [
+    "{0} days left",
+    "あと{0}日",
+    "剩余 {0} 天"
+  ],
+  "{0}일 지남": [
+    "{0} days ago",
+    "{0}日前",
+    "已过 {0} 天"
+  ],
+  "어제": [
+    "Yesterday",
+    "昨日",
+    "昨天"
+  ],
+  "내일": [
+    "Tomorrow",
+    "明日",
+    "明天"
+  ],
+  "{0}일 후": [
+    "In {0} days",
+    "{0}日後",
+    "{0} 天后"
+  ],
+  "마감일: {0}": [
+    "Deadline: {0}",
+    "締切: {0}",
+    "截止日期：{0}"
+  ],
+  "마감일 {0} ({1})": [
+    "Deadline {0} ({1})",
+    "締切 {0}（{1}）",
+    "截止日期 {0}（{1}）"
+  ],
+  "아직 없음": [
+    "Not yet",
+    "未実施",
+    "暂无"
+  ],
+  "승인 대기 중": [
+    "Awaiting authorization",
+    "承認待ち",
+    "等待授权"
+  ],
+  "연결 확인 중": [
+    "Checking connection",
+    "接続を確認中",
+    "正在检查连接"
+  ],
+  "확인 중": [
+    "Checking",
+    "確認中",
+    "正在检查"
+  ],
+  "동기화 중": [
+    "Syncing",
+    "同期中",
+    "正在同步"
+  ],
+  "동기화 확인 필요": [
+    "Check sync status",
+    "同期の確認が必要",
+    "需要检查同步"
+  ],
+  "연결됨": [
+    "Connected",
+    "接続済み",
+    "已连接"
+  ],
+  "연결 안 됨": [
+    "Not connected",
+    "未接続",
+    "未连接"
+  ],
+  "Google과 Slate에서 수정한 일정을 양방향으로 반영합니다.": [
+    "Edits in Google and Slate sync in both directions.",
+    "GoogleとSlateの変更を双方向に同期します。",
+    "Google 与 Slate 的修改会双向同步。"
+  ],
+  "Google Calendar의 고정 일정과 반복 일정을 시간표에 표시합니다. (읽기 전용)": [
+    "Show fixed and recurring Google Calendar events in the timetable (read-only).",
+    "Google Calendarの固定・繰り返し予定を時間割に表示します（閲覧専用）。",
+    "在时间表中显示 Google Calendar 的固定和重复日程（只读）。"
+  ],
+  "Google Calendar 연결 상태": [
+    "Google Calendar connection status",
+    "Google Calendar接続状態",
+    "Google Calendar 连接状态"
+  ],
+  "마지막 동기화 ·": [
+    "Last sync ·",
+    "最終同期 ·",
+    "上次同步 ·"
+  ],
+  "수정 즉시 저장 · 1분마다 가져오기": [
+    "Save edits immediately · Refresh every minute",
+    "変更は即時保存 · 毎分取得",
+    "修改立即保存 · 每分钟刷新"
+  ],
+  "5분마다 자동 동기화": [
+    "Sync automatically every 5 minutes",
+    "5分ごとに自動同期",
+    "每 5 分钟自动同步"
+  ],
+  "주소 변경": [
+    "Change address",
+    "アドレスを変更",
+    "更改地址"
+  ],
+  "동기화 중…": [
+    "Syncing…",
+    "同期中…",
+    "正在同步…"
+  ],
+  "지금 동기화": [
+    "Sync now",
+    "今すぐ同期",
+    "立即同步"
+  ],
+  "연결 해제": [
+    "Disconnect",
+    "接続を解除",
+    "断开连接"
+  ],
+  "비공개 iCal 주소": [
+    "Secret iCal URL",
+    "非公開iCal URL",
+    "私密 iCal 地址"
+  ],
+  "연결 중…": [
+    "Connecting…",
+    "接続中…",
+    "正在连接…"
+  ],
+  "변경": [
+    "Change",
+    "変更",
+    "更改"
+  ],
+  "연결": [
+    "Connect",
+    "接続",
+    "连接"
+  ],
+  "Google Calendar의 ‘iCal 형식의 비공개 주소’를 입력하세요.": [
+    "Enter Google Calendar's secret iCal URL.",
+    "Google Calendarの非公開iCal URLを入力してください。",
+    "请输入 Google Calendar 的私密 iCal 地址。"
+  ],
+  "비공개 iCal 주소는 어디서 찾나요? ↗": [
+    "Where can I find the secret iCal URL? ↗",
+    "非公開iCal URLはどこにありますか？ ↗",
+    "在哪里找到私密 iCal 地址？↗"
+  ],
+  "Google Calendar 웹에서 설정을 엽니다.": [
+    "Open Settings in Google Calendar on the web.",
+    "Google Calendarのウェブ版で設定を開きます。",
+    "在 Google Calendar 网页版中打开设置。"
+  ],
+  "‘내 캘린더의 설정’에서 사용할 캘린더를 선택합니다.": [
+    "Under Settings for my calendars, select a calendar.",
+    "「マイカレンダーの設定」でカレンダーを選びます。",
+    "在“我的日历设置”中选择日历。"
+  ],
+  "‘캘린더 통합’에서 ‘iCal 형식의 비공개 주소’를 복사합니다.": [
+    "Under Integrate calendar, copy the Secret address in iCal format.",
+    "「カレンダーの統合」で「iCal形式の非公開URL」をコピーします。",
+    "在“整合日历”中复制“iCal 格式的私密地址”。"
+  ],
+  "Google 공식 안내 ↗": [
+    "Google help ↗",
+    "Google公式ヘルプ ↗",
+    "Google 官方帮助 ↗"
+  ],
+  "양방향 수정 · Google 계정 연결": [
+    "Two-way editing · Connect Google account",
+    "双方向編集 · Googleアカウント接続",
+    "双向编辑 · 连接 Google 账号"
+  ],
+  "시간표에서 Google 일정의 시간·길이·내용을 바꾸려면 계정의 일정 수정 권한이 필요합니다.": [
+    "Editing Google event times, durations and details requires event edit permission.",
+    "Google予定の時刻・長さ・内容の編集には、アカウントの編集権限が必要です。",
+    "修改 Google 日程的时间、时长和内容需要日程编辑权限。"
+  ],
+  "Google Cloud에서 프로젝트를 만들고 Google Calendar API를 사용 설정합니다.": [
+    "Create a Google Cloud project and enable Google Calendar API.",
+    "Google Cloudでプロジェクトを作り、Google Calendar APIを有効にします。",
+    "创建 Google Cloud 项目并启用 Google Calendar API。"
+  ],
+  "Google Auth Platform에서 앱을 설정하고, 테스트 단계라면 본인 Google 계정을 테스트 사용자로 추가합니다.": [
+    "Configure Google Auth Platform; add your account as a test user during testing.",
+    "Google Auth Platformを設定し、テスト中は自分のアカウントをテストユーザーに追加します。",
+    "配置 Google Auth Platform；测试期间将自己的账号添加为测试用户。"
+  ],
+  "OAuth 클라이언트 유형을 ‘데스크톱 앱’으로 만들고 JSON을 C:의 폴더에 다운로드합니다.": [
+    "Create a Desktop app OAuth client and download its JSON to a folder on C:.",
+    "デスクトップアプリのOAuthクライアントを作り、JSONをC:のフォルダに保存します。",
+    "创建“桌面应用”OAuth 客户端，将 JSON 下载至 C: 文件夹。"
+  ],
+  "앱 연결 설정 변경": [
+    "Change app connection settings",
+    "アプリ接続設定を変更",
+    "更改应用连接设置"
+  ],
+  "Desktop OAuth JSON 가져오기": [
+    "Import Desktop OAuth JSON",
+    "Desktop OAuth JSONを読み込む",
+    "导入桌面 OAuth JSON"
+  ],
+  "Google 계정 다시 연결": [
+    "Reconnect Google account",
+    "Googleアカウントを再接続",
+    "重新连接 Google 账号"
+  ],
+  "Google 계정 연결": [
+    "Connect Google account",
+    "Googleアカウントを接続",
+    "连接 Google 账号"
+  ],
+  "연결 취소": [
+    "Cancel connection",
+    "接続をキャンセル",
+    "取消连接"
+  ],
+  "기존 iCal 연결로 돌아가기": [
+    "Return to existing iCal connection",
+    "既存のiCal接続に戻る",
+    "返回已有 iCal 连接"
+  ],
+  "Google 공식 설정 안내 ↗": [
+    "Google setup guide ↗",
+    "Google公式設定ガイド ↗",
+    "Google 官方设置指南 ↗"
+  ],
+  "비공개 주소와 Google 연결 정보는 이 기기에 암호화 저장되며 GitHub에 업로드되지 않습니다.": [
+    "Private URLs and Google credentials are encrypted on this device and excluded from GitHub.",
+    "非公開URLとGoogle接続情報はこの端末に暗号化保存し、GitHubにはアップロードしません。",
+    "私密地址和 Google 凭据在本机加密保存，不会上传至 GitHub。"
+  ],
+  "시간표 Google 캘린더": [
+    "Timetable Google calendar",
+    "時間割のGoogleカレンダー",
+    "时间表中的 Google 日历"
+  ],
+  "· 읽기 전용": [
+    "· Read-only",
+    "· 閲覧専用",
+    "· 只读"
+  ],
+  "불러오는 중…": [
+    "Loading…",
+    "読み込み中…",
+    "正在加载…"
+  ],
+  "새로고침": [
+    "Refresh",
+    "更新",
+    "刷新"
+  ],
+  "Google 연결을 기다리는 중…": [
+    "Waiting for Google connection…",
+    "Google接続を待機中…",
+    "正在等待 Google 连接…"
+  ],
+  "설정에서 비공개 iCal 주소를 연결하세요.": [
+    "Connect a secret iCal URL in Settings.",
+    "設定で非公開iCal URLを接続してください。",
+    "请在设置中连接私密 iCal 地址。"
+  ],
+  "일정 제목을 입력해 주세요.": [
+    "Enter an event title.",
+    "予定のタイトルを入力してください。",
+    "请输入日程标题。"
+  ],
+  "시간을 HH:MM 형식으로 입력하고 종료 시간을 시작 시간 뒤로 지정해 주세요.": [
+    "Use HH:MM and set the end time after the start time.",
+    "HH:MM形式で、終了を開始より後にしてください。",
+    "使用 HH:MM 格式，结束时间必须晚于开始时间。"
+  ],
+  "Google 일정 수정": [
+    "Edit Google event",
+    "Google予定を編集",
+    "编辑 Google 日程"
+  ],
+  "Google 일정 수정 닫기": [
+    "Close Google event editor",
+    "Google予定編集を閉じる",
+    "关闭 Google 日程编辑器"
+  ],
+  "반복 일정 · 선택한 날짜의 일정만 변경합니다.": [
+    "Recurring event · Only this occurrence will change.",
+    "繰り返し予定 · この日だけ変更します。",
+    "重复日程 · 仅修改此日期的日程。"
+  ],
+  "제목": [
+    "Title",
+    "タイトル",
+    "标题"
+  ],
+  "Google 일정 제목": [
+    "Google event title",
+    "Google予定のタイトル",
+    "Google 日程标题"
+  ],
+  "시작": [
+    "Start",
+    "開始",
+    "开始"
+  ],
+  "Google 일정 시작 시간": [
+    "Google event start time",
+    "Google予定の開始時刻",
+    "Google 日程开始时间"
+  ],
+  "종료": [
+    "End",
+    "終了",
+    "结束"
+  ],
+  "Google 일정 종료 시간": [
+    "Google event end time",
+    "Google予定の終了時刻",
+    "Google 日程结束时间"
+  ],
+  "종일 또는 날짜를 넘는 일정은 여기서 제목·내용을 수정할 수 있습니다.": [
+    "For all-day or overnight events, edit the title and details here.",
+    "終日・日付をまたぐ予定は、ここでタイトルと内容を編集できます。",
+    "全天或跨日的日程可在此修改标题和内容。"
+  ],
+  "내용": [
+    "Details",
+    "内容",
+    "内容"
+  ],
+  "Google 일정 내용": [
+    "Google event details",
+    "Google予定の内容",
+    "Google 日程内容"
+  ],
+  "저장하면 Google Calendar에도 반영됩니다.": [
+    "Saving also updates Google Calendar.",
+    "保存するとGoogle Calendarにも反映します。",
+    "保存后也会更新 Google Calendar。"
+  ],
+  "Google에 저장 중…": [
+    "Saving to Google…",
+    "Googleに保存中…",
+    "正在保存到 Google…"
+  ],
+  "Google에 저장": [
+    "Save to Google",
+    "Googleに保存",
+    "保存到 Google"
+  ],
+  "목록에서 할 일 선택": [
+    "Select a task",
+    "タスクを選択",
+    "选择任务"
+  ],
+  "할 일 여러 개 범위 선택": [
+    "Select a range of tasks",
+    "複数タスクを範囲選択",
+    "选择多个任务"
+  ],
+  "선택한 할 일 한 칸 이동": [
+    "Move selected task one position",
+    "選択タスクを1つ移動",
+    "将所选任务移动一位"
+  ],
+  "선택한 섹션 이동": [
+    "Move selected section",
+    "選択セクションを移動",
+    "移动所选分区"
+  ],
+  "선택한 섹션 접기 / 펼치기": [
+    "Collapse / expand selected section",
+    "選択セクションを折りたたむ / 展開",
+    "折叠／展开所选分区"
+  ],
+  "완료 / 완료 해제": [
+    "Complete / undo completion",
+    "完了 / 完了を取り消す",
+    "完成／取消完成"
+  ],
+  "최근 완료 또는 삭제 되돌리기": [
+    "Undo recent completion or deletion",
+    "直前の完了・削除を取り消す",
+    "撤销最近的完成或删除操作"
+  ],
+  "새 할 일 만들기": [
+    "Create a task",
+    "タスクを作成",
+    "新建任务"
+  ],
+  "새 섹션 만들기": [
+    "Create a section",
+    "セクションを作成",
+    "新建分区"
+  ],
+  "선택한 할 일 바로 수정": [
+    "Edit selected task inline",
+    "選択タスクをその場で編集",
+    "直接编辑所选任务"
+  ],
+  "할 일 상세 정보 열기": [
+    "Open task details",
+    "タスク詳細を開く",
+    "打开任务详情"
+  ],
+  "마감일을 오늘로 설정": [
+    "Set deadline to today",
+    "締切を今日に設定",
+    "将截止日期设为今天"
+  ],
+  "D-Day 등록 / 해제": [
+    "Add / remove D-Day",
+    "D-Dayを登録 / 解除",
+    "添加／移除 D-Day"
+  ],
+  "선택한 할 일 또는 섹션 이동": [
+    "Move selected task or section",
+    "選択タスク・セクションを移動",
+    "移动所选任务或分区"
+  ],
+  "선택한 할 일 휴지통으로 이동": [
+    "Move selected tasks to Trash",
+    "選択タスクをゴミ箱へ移動",
+    "将所选任务移至回收站"
+  ],
+  "카테고리·할 일 검색": [
+    "Search categories and tasks",
+    "カテゴリ・タスクを検索",
+    "搜索分类和任务"
+  ],
+  "Alt + ← / 마우스 뒤로": [
+    "Alt + ← / Mouse Back",
+    "Alt + ← / マウスの戻る",
+    "Alt + ←／鼠标后退"
+  ],
+  "타임테이블에서 이전 캘린더로 돌아가기": [
+    "Return from timetable to previous calendar",
+    "時間割から前のカレンダーに戻る",
+    "从时间表返回之前的日历"
+  ],
+  "Alt + → / 마우스 앞으로": [
+    "Alt + → / Mouse Forward",
+    "Alt + → / マウスの進む",
+    "Alt + →／鼠标前进"
+  ],
+  "캘린더에서 이전 타임테이블로 다시 이동": [
+    "Return from calendar to previous timetable",
+    "カレンダーから前の時間割に進む",
+    "从日历返回之前的时间表"
+  ],
+  "화면 축소 / 확대": [
+    "Zoom out / in",
+    "縮小 / 拡大",
+    "缩小／放大"
+  ],
+  "화면 배율 100%": [
+    "Reset zoom to 100%",
+    "表示倍率を100%に戻す",
+    "恢复 100% 缩放"
+  ],
+  "입력 취소 또는 창 닫기": [
+    "Cancel input or close dialog",
+    "入力をキャンセル・画面を閉じる",
+    "取消输入或关闭窗口"
+  ],
+  "수집함": [
+    "Inbox",
+    "受信箱",
+    "收集箱"
+  ],
+  "예정": [
+    "Upcoming",
+    "今後の予定",
+    "即将到来"
+  ],
+  "캘린더": [
+    "Calendar",
+    "カレンダー",
+    "日历"
+  ],
+  "루틴": [
+    "Routines",
+    "ルーティン",
+    "例行事项"
+  ],
+  "{0}개의 완료를 해제했습니다.": [
+    "Reopened {0} tasks.",
+    "{0}件の完了を取り消しました。",
+    "已取消 {0} 个任务的完成状态。"
+  ],
+  "{0}개를 완료했습니다. Ctrl+K를 다시 누르면 완료를 해제합니다.": [
+    "Completed {0} tasks. Press Ctrl+K again to reopen.",
+    "{0}件完了しました。Ctrl+Kで取り消せます。",
+    "已完成 {0} 个任务。再次按 Ctrl+K 取消完成。"
+  ],
+  "선택한 할 일을 이동했습니다.": [
+    "Moved the selected tasks.",
+    "選択したタスクを移動しました。",
+    "已移动所选任务。"
+  ],
+  "붙여넣은 파일": [
+    "Pasted file",
+    "貼り付けたファイル",
+    "粘贴的文件"
+  ],
+  "첨부파일을 추가했습니다.": [
+    "Attachment added.",
+    "添付ファイルを追加しました。",
+    "已添加附件。"
+  ],
+  "첨부파일을 삭제했습니다.": [
+    "Attachment deleted.",
+    "添付ファイルを削除しました。",
+    "已删除附件。"
+  ],
+  "섹션과 안의 할 일을 함께 이동했습니다.": [
+    "Moved the section and its tasks together.",
+    "セクションとタスクを一緒に移動しました。",
+    "已一起移动分区及其任务。"
+  ],
+  "완료했습니다. Ctrl+Z로 되돌릴 수 있어요.": [
+    "Completed. Press Ctrl+Z to undo.",
+    "完了しました。Ctrl+Zで取り消せます。",
+    "已完成。按 Ctrl+Z 撤销。"
+  ],
+  "완료를 취소했습니다.": [
+    "Completion undone.",
+    "完了を取り消しました。",
+    "已取消完成。"
+  ],
+  "카테고리를 휴지통에 보관했습니다. 카테고리 전체를 복원할 수 있어요.": [
+    "Category moved to Trash. You can restore it together.",
+    "カテゴリをゴミ箱に保管しました。まとめて復元できます。",
+    "分类已移至回收站，可以整体恢复。"
+  ],
+  "원래 분류와 순서로 복원했습니다.": [
+    "Restored original category and order.",
+    "元の分類と順序に復元しました。",
+    "已恢复原分类和顺序。"
+  ],
+  "D-Day 등록을 해제했습니다.": [
+    "Removed from D-Day.",
+    "D-Day登録を解除しました。",
+    "已从 D-Day 移除。"
+  ],
+  "D-Day에 등록했습니다. 날짜는 $30 또는 $YYYYMMDD로 바꿀 수 있어요.": [
+    "Added to D-Day. Change the date with $30 or $YYYYMMDD.",
+    "D-Dayに登録しました。$30や$YYYYMMDDで日付を変更できます。",
+    "已添加到 D-Day。用 $30 或 $YYYYMMDD 更改日期。"
+  ],
+  "Google 일정을 할 일로 가져왔습니다.": [
+    "Google event imported as a task.",
+    "Google予定をタスクに取り込みました。",
+    "已将 Google 日程导入为任务。"
+  ],
+  "이미 가져온 할 일이 휴지통에 있습니다. 휴지통에서 복원할 수 있어요.": [
+    "This imported task is in Trash. Restore it there.",
+    "取り込んだタスクはゴミ箱にあります。そこで復元できます。",
+    "已导入的任务在回收站中，请从那里恢复。"
+  ],
+  "이미 가져온 할 일입니다. 기존 수정 내용은 유지했습니다.": [
+    "Already imported. Your existing edits were kept.",
+    "取り込み済みです。既存の変更を維持しました。",
+    "已经导入，已保留现有修改。"
+  ],
+  "이번 실행에서 되돌릴 완료·삭제 작업이 없어요.": [
+    "Nothing to undo from this session.",
+    "今回の起動で取り消す完了・削除はありません。",
+    "本次会话没有可撤销的完成或删除操作。"
+  ],
+  "삭제한 할 일을 복원했습니다.": [
+    "Deleted task restored.",
+    "削除したタスクを復元しました。",
+    "已恢复删除的任务。"
+  ],
+  "최근 완료한 할 일을 되돌렸습니다.": [
+    "Recent completion undone.",
+    "直前の完了を取り消しました。",
+    "已撤销最近的完成操作。"
+  ],
+  "휴지통으로 이동했습니다. Ctrl+Z로 삭제를 되돌릴 수 있어요.": [
+    "Moved to Trash. Ctrl+Z restores it.",
+    "ゴミ箱へ移動しました。Ctrl+Zで復元できます。",
+    "已移至回收站。按 Ctrl+Z 恢复。"
+  ],
+  "화면 배율 {0}%": [
+    "Zoom {0}%",
+    "表示倍率 {0}%",
+    "缩放 {0}%"
+  ],
+  "선택한 할 일의 마감일을 오늘로 설정했습니다.": [
+    "Selected task deadline set to today.",
+    "選択タスクの締切を今日にしました。",
+    "已将所选任务的截止日期设为今天。"
+  ],
+  "섹션은 수집함 또는 카테고리에서 만들 수 있어요.": [
+    "Create sections in Inbox or a category.",
+    "セクションは受信箱かカテゴリで作成できます。",
+    "请在收集箱或分类中创建分区。"
+  ],
+  "시간 블록은 드래그하거나 선택 후 ↑ ↓ 키로 15분씩 옮기세요.": [
+    "Drag a block, or select it and use ↑ ↓ to move by 15 minutes.",
+    "ブロックをドラッグ、または選択して↑ ↓で15分ずつ移動します。",
+    "拖动时间块，或选中后按 ↑ ↓ 以 15 分钟移动。"
+  ],
+  "이동할 섹션이나 할 일을 먼저 선택하세요.": [
+    "Select a section or task first.",
+    "まずセクションかタスクを選択してください。",
+    "请先选择分区或任务。"
+  ],
+  "섹션 전체 이동은 수집함 또는 카테고리에서 사용하세요.": [
+    "Move whole sections from Inbox or a category.",
+    "セクション全体の移動は受信箱かカテゴリで行います。",
+    "请在收集箱或分类中移动整个分区。"
+  ],
+  "휴지통에서는 순서를 바꾸지 않습니다.": [
+    "Items in Trash cannot be reordered.",
+    "ゴミ箱では順序を変更しません。",
+    "回收站中不能调整顺序。"
+  ],
+  "이동할 할 일을 먼저 선택하세요.": [
+    "Select a task to move first.",
+    "移動するタスクを選択してください。",
+    "请先选择要移动的任务。"
+  ],
+  "검색 결과": [
+    "Search results",
+    "検索結果",
+    "搜索结果"
+  ],
+  "완료한 일": [
+    "Completed",
+    "完了したタスク",
+    "已完成"
+  ],
+  "휴지통": [
+    "Trash",
+    "ゴミ箱",
+    "回收站"
+  ],
+  "할 일 복원": [
+    "Restore task",
+    "タスクを復元",
+    "恢复任务"
+  ],
+  "{0} 복원": [
+    "Restore {0}",
+    "{0}を復元",
+    "恢复 {0}"
+  ],
+  "복원했습니다.": [
+    "Restored.",
+    "復元しました。",
+    "已恢复。"
+  ],
+  "완료 취소": [
+    "Undo completion",
+    "完了を取り消す",
+    "取消完成"
+  ],
+  "완료": [
+    "Complete",
+    "完了",
+    "完成"
+  ],
+  "메모": [
+    "Notes",
+    "メモ",
+    "备注"
+  ],
+  "해제": [
+    "Remove",
+    "解除",
+    "移除"
+  ],
+  "등록": [
+    "Add",
+    "登録",
+    "添加"
+  ],
+  "D-Day 목록에 표시": [
+    "Show in D-Day list",
+    "D-Day一覧に表示",
+    "显示在 D-Day 列表"
+  ],
+  "{0} 자세히": [
+    "Details for {0}",
+    "{0}の詳細",
+    "{0} 详情"
+  ],
+  "자세히 · Ctrl Enter": [
+    "Details · Ctrl Enter",
+    "詳細 · Ctrl Enter",
+    "详情 · Ctrl Enter"
+  ],
+  "{0} 섹션": [
+    "Section {0}",
+    "セクション {0}",
+    "分区 {0}"
+  ],
+  "{0} 섹션 {1}": [
+    "Section {0} {1}",
+    "セクション {0} {1}",
+    "分区 {0} {1}"
+  ],
+  "펼치기": [
+    "Expand",
+    "展開",
+    "展开"
+  ],
+  "접기": [
+    "Collapse",
+    "折りたたむ",
+    "折叠"
+  ],
+  "편집을 마친 뒤 접을 수 있어요.": [
+    "Finish editing before collapsing.",
+    "編集を終えてから折りたたんでください。",
+    "请先完成编辑再折叠。"
+  ],
+  "섹션 펼치기": [
+    "Expand section",
+    "セクションを展開",
+    "展开分区"
+  ],
+  "섹션 접기": [
+    "Collapse section",
+    "セクションを折りたたむ",
+    "折叠分区"
+  ],
+  "다른 카테고리로 이동 · Ctrl Shift M": [
+    "Move to another category · Ctrl Shift M",
+    "別カテゴリへ移動 · Ctrl Shift M",
+    "移至其他分类 · Ctrl Shift M"
+  ],
+  "{0} 섹션 이동": [
+    "Move section {0}",
+    "セクション{0}を移動",
+    "移动分区 {0}"
+  ],
+  "이동": [
+    "Move",
+    "移動",
+    "移动"
+  ],
+  "{0} 섹션 위로": [
+    "Move section {0} up",
+    "セクション{0}を上へ",
+    "上移分区 {0}"
+  ],
+  "{0} 섹션 아래로": [
+    "Move section {0} down",
+    "セクション{0}を下へ",
+    "下移分区 {0}"
+  ],
+  "섹션 이름 변경": [
+    "Rename section",
+    "セクション名を変更",
+    "重命名分区"
+  ],
+  "{0} 이름 변경": [
+    "Rename {0}",
+    "{0}の名前を変更",
+    "重命名 {0}"
+  ],
+  "{0} 휴지통 이동": [
+    "Move {0} to Trash",
+    "{0}をゴミ箱へ",
+    "将 {0} 移至回收站"
+  ],
+  "섹션과 할 일을 휴지통에 보관했습니다.": [
+    "Section and tasks moved to Trash.",
+    "セクションとタスクをゴミ箱に保管しました。",
+    "已将分区和任务移至回收站。"
+  ],
+  "할 일": [
+    "Tasks",
+    "タスク",
+    "任务"
+  ],
+  "+ 이 섹션에 할 일 추가": [
+    "+ Add task to this section",
+    "+ このセクションにタスクを追加",
+    "+ 在此分区添加任务"
+  ],
+  "검색된 할 일": [
+    "Matching tasks",
+    "一致するタスク",
+    "匹配的任务"
+  ],
+  "미뤄진 일 · {0}": [
+    "Overdue · {0}",
+    "持ち越し · {0}",
+    "逾期 · {0}"
+  ],
+  "오늘 할 일": [
+    "Today's tasks",
+    "今日のタスク",
+    "今天的任务"
+  ],
+  "기준일이 지난 항목": [
+    "Past target dates",
+    "基準日を過ぎた項目",
+    "目标日期已过的事项"
+  ],
+  "오늘이 D-Day": [
+    "D-Day is today",
+    "今日がD-Day",
+    "今天是 D-Day"
+  ],
+  "다가오는 날": [
+    "Coming soon",
+    "近づく日",
+    "即将到来"
+  ],
+  "예정된 일": [
+    "Scheduled",
+    "予定済み",
+    "已安排"
+  ],
+  "마감일": [
+    "Deadline",
+    "締切",
+    "截止日期"
+  ],
+  "빠르게 찾기": [
+    "Quick search",
+    "クイック検索",
+    "快速搜索"
+  ],
+  "주요 화면": [
+    "Main navigation",
+    "メイン画面",
+    "主导航"
+  ],
+  "내 카테고리": [
+    "My categories",
+    "マイカテゴリ",
+    "我的分类"
+  ],
+  "카테고리 찾기": [
+    "Find category",
+    "カテゴリを探す",
+    "查找分类"
+  ],
+  "카테고리 만들기": [
+    "Create category",
+    "カテゴリを作成",
+    "创建分类"
+  ],
+  "카테고리 추가": [
+    "Add category",
+    "カテゴリを追加",
+    "添加分类"
+  ],
+  "동기화 연결됨": [
+    "Sync connected",
+    "同期接続済み",
+    "同步已连接"
+  ],
+  "이 기기에 안전하게 저장": [
+    "Saved safely on this device",
+    "この端末に安全に保存",
+    "安全保存在此设备"
+  ],
+  "저장 중…": [
+    "Saving…",
+    "保存中…",
+    "正在保存…"
+  ],
+  "로컬 저장": [
+    "Saved locally",
+    "ローカル保存",
+    "本地已保存"
+  ],
+  "클릭하여 카테고리 이름 변경": [
+    "Click to rename category",
+    "クリックでカテゴリ名を変更",
+    "点击重命名分类"
+  ],
+  "할 일 검색": [
+    "Search tasks",
+    "タスクを検索",
+    "搜索任务"
+  ],
+  "카테고리, 제목, 메모를 검색하세요": [
+    "Search categories, titles and notes",
+    "カテゴリ・タイトル・メモを検索",
+    "搜索分类、标题和备注"
+  ],
+  "검색 닫기": [
+    "Close search",
+    "検索を閉じる",
+    "关闭搜索"
+  ],
+  "카테고리로 바로 이동": [
+    "Go directly to category",
+    "カテゴリへ直接移動",
+    "直接转到分类"
+  ],
+  "↑ ↓ 선택 · Enter 이동": [
+    "↑ ↓ Select · Enter Go",
+    "↑ ↓ 選択 · Enter 移動",
+    "↑ ↓ 选择 · Enter 转到"
+  ],
+  "{0} 카테고리로 이동": [
+    "Go to category {0}",
+    "カテゴリ{0}へ移動",
+    "转到分类 {0}"
+  ],
+  "섹션 추가": [
+    "Add section",
+    "セクションを追加",
+    "添加分区"
+  ],
+  "카테고리 삭제": [
+    "Delete category",
+    "カテゴリを削除",
+    "删除分类"
+  ],
+  "하루를 불러오고 있어요…": [
+    "Loading your day…",
+    "一日を読み込んでいます…",
+    "正在加载今天…"
+  ],
+  "데이터베이스를 열 수 없습니다": [
+    "Cannot open database",
+    "データベースを開けません",
+    "无法打开数据库"
+  ],
+  "다시 시도": [
+    "Retry",
+    "再試行",
+    "重试"
+  ],
+  "{0}개의 할 일, 하나씩 차근차근.": [
+    "{0} tasks, one at a time.",
+    "{0}件のタスクを、一つずつ。",
+    "{0} 个任务，一次完成一个。"
+  ],
+  "오늘은 어떤 하루를 만들까요?": [
+    "What will your day look like?",
+    "今日はどんな一日にしますか？",
+    "今天想怎样度过？"
+  ],
+  "가장 중요한 일부터 시작해 보세요.": [
+    "Start with what matters most.",
+    "大切なタスクから始めましょう。",
+    "从最重要的事开始。"
+  ],
+  "새 할 일을 추가해 하루를 시작해 보세요.": [
+    "Add a task to begin your day.",
+    "タスクを追加して一日を始めましょう。",
+    "添加任务，开始新的一天。"
+  ],
+  "개의 중요한 날": [
+    " important dates",
+    "件の大切な日",
+    "个重要日期"
+  ],
+  "할 일의 깃발 버튼을 누르거나 $30으로 빠르게 등록하세요.": [
+    "Use a task's flag button or $30 to add a target date.",
+    "タスクの旗ボタンや$30で登録できます。",
+    "点击任务的旗帜按钮或输入 $30 添加目标日期。"
+  ],
+  "날짜를 변경했습니다.": [
+    "Date changed.",
+    "日付を変更しました。",
+    "已更改日期。"
+  ],
+  "캘린더로 돌아가기": [
+    "Back to Calendar",
+    "カレンダーに戻る",
+    "返回日历"
+  ],
+  "캘린더로 돌아가기 · Alt + ←": [
+    "Back to Calendar · Alt + ←",
+    "カレンダーに戻る · Alt + ←",
+    "返回日历 · Alt + ←"
+  ],
+  "← 캘린더로 돌아가기": [
+    "← Back to Calendar",
+    "← カレンダーに戻る",
+    "← 返回日历"
+  ],
+  "Google Calendar 연결 설정": [
+    "Google Calendar connection settings",
+    "Google Calendar接続設定",
+    "Google Calendar 连接设置"
+  ],
+  "D-Day 보기": [
+    "D-Day view",
+    "D-Day表示",
+    "D-Day 视图"
+  ],
+  "목록": [
+    "List",
+    "一覧",
+    "列表"
+  ],
+  "타임라인": [
+    "Timeline",
+    "タイムライン",
+    "时间线"
+  ],
+  "일치하는 할 일이 없어요": [
+    "No matching tasks",
+    "一致するタスクはありません",
+    "没有匹配的任务"
+  ],
+  "기억하고 싶은 날을 지정해 보세요": [
+    "Choose a date to remember",
+    "覚えておきたい日を指定",
+    "选择值得记住的日期"
+  ],
+  "휴지통이 비어 있어요": [
+    "Trash is empty",
+    "ゴミ箱は空です",
+    "回收站为空"
+  ],
+  "작은 성취가 쌓이는 곳": [
+    "Small wins add up",
+    "小さな達成を積み重ねる場所",
+    "积累小小的成就"
+  ],
+  "아직 비어 있는 하루": [
+    "A fresh day awaits",
+    "まだ空いている一日",
+    "今天还没有安排"
+  ],
+  "다가올 계획을 담아 보세요": [
+    "Make room for upcoming plans",
+    "これからの予定を入れましょう",
+    "为未来做好计划"
+  ],
+  "생각을 내려놓을 공간": [
+    "A place to clear your mind",
+    "考えを置いておく場所",
+    "整理思绪的地方"
+  ],
+  "다른 단어로 검색해 보세요.": [
+    "Try a different search.",
+    "別の言葉で検索してください。",
+    "试试其他关键词。"
+  ],
+  "할 일 상세에서 D-Day로 사용을 켜면 여기에 표시됩니다.": [
+    "Enable D-Day in task details to show it here.",
+    "タスク詳細でD-Dayを有効にすると、ここに表示します。",
+    "在任务详情中启用 D-Day，即可显示在这里。"
+  ],
+  "보관한 항목은 이곳에서 복원할 수 있어요.": [
+    "Restore stored items here.",
+    "保管した項目はここで復元できます。",
+    "可在此恢复已存放的事项。"
+  ],
+  "할 일을 완료하면 이곳에 기록됩니다.": [
+    "Completed tasks are recorded here.",
+    "完了したタスクをここに記録します。",
+    "已完成的任务将记录在这里。"
+  ],
+  "할 일에 예정일을 지정하면 날짜별로 나타납니다.": [
+    "Set a planned date to see tasks by day.",
+    "予定日を指定すると日付別に表示します。",
+    "设置计划日期后可按日期查看任务。"
+  ],
+  "Ctrl + N으로 첫 번째 할 일을 추가하세요.": [
+    "Press Ctrl + N to add your first task.",
+    "Ctrl + Nで最初のタスクを追加してください。",
+    "按 Ctrl + N 添加第一个任务。"
+  ],
+  "새 섹션": [
+    "New section",
+    "新しいセクション",
+    "新建分区"
+  ],
+  "선택": [
+    "Select",
+    "選択",
+    "选择"
+  ],
+  "완료 / 해제": [
+    "Complete / reopen",
+    "完了 / 取り消す",
+    "完成／取消完成"
+  ],
+  "완료 되돌리기": [
+    "Undo completion",
+    "完了を取り消す",
+    "撤销完成"
+  ],
+  "바로 수정": [
+    "Edit inline",
+    "その場で編集",
+    "直接编辑"
+  ],
+  "자세히": [
+    "Details",
+    "詳細",
+    "详情"
+  ],
+  "천천히, 꾸준히.": [
+    "Steady, one step at a time.",
+    "ゆっくり、着実に。",
+    "慢慢来，稳步向前。"
+  ],
+  "시간 블록 만들기": [
+    "Create time block",
+    "時間ブロックを作成",
+    "创建时间块"
+  ],
+  "시간 블록 취소": [
+    "Cancel time block",
+    "時間ブロックをキャンセル",
+    "取消时间块"
+  ],
+  "새 카테고리": [
+    "New category",
+    "新しいカテゴリ",
+    "新建分类"
+  ],
+  "닫기": [
+    "Close",
+    "閉じる",
+    "关闭"
+  ],
+  "이름": [
+    "Name",
+    "名前",
+    "名称"
+  ],
+  "카테고리 이름": [
+    "Category name",
+    "カテゴリ名",
+    "分类名称"
+  ],
+  "섹션 이름": [
+    "Section name",
+    "セクション名",
+    "分区名称"
+  ],
+  "예: 박사과정, 개인, 쇼핑": [
+    "e.g. PhD, Personal, Shopping",
+    "例: 博士課程、個人、買い物",
+    "例如：博士、个人、购物"
+  ],
+  "예: 논문, 통계 공부": [
+    "e.g. Thesis, Statistics",
+    "例: 論文、統計の勉強",
+    "例如：论文、统计学习"
+  ],
+  "저장": [
+    "Save",
+    "保存",
+    "保存"
+  ],
+  "섹션 전체 이동": [
+    "Move whole section",
+    "セクション全体を移動",
+    "移动整个分区"
+  ],
+  "할 일 {0}개 이동": [
+    "Move {0} tasks",
+    "{0}件のタスクを移動",
+    "移动 {0} 个任务"
+  ],
+  "알림 닫기": [
+    "Dismiss notification",
+    "通知を閉じる",
+    "关闭通知"
+  ],
+  "D-Day로 사용": [
+    "Use as D-Day",
+    "D-Dayとして使用",
+    "用作 D-Day"
+  ],
+  "D-Day 화면에 표시 중입니다. 마감일을 기준으로 계산합니다.": [
+    "Shown in D-Day, calculated from the deadline.",
+    "D-Dayに表示中です。締切を基準に計算します。",
+    "已显示在 D-Day，按截止日期计算。"
+  ],
+  "켜면 D-Day 화면에 모아 표시합니다. 기준일이 없으면 오늘로 지정합니다.": [
+    "Enable to show in D-Day. Without a target date, today is used.",
+    "有効にするとD-Dayに表示します。基準日がなければ今日を指定します。",
+    "启用后显示在 D-Day。未设置目标日期时使用今天。"
+  ],
+  "할 일 자세히": [
+    "Task details",
+    "タスクの詳細",
+    "任务详情"
+  ],
+  "상세 패널 닫기": [
+    "Close details panel",
+    "詳細パネルを閉じる",
+    "关闭详情面板"
+  ],
+  "상세 할 일 완료": [
+    "Complete task in details",
+    "詳細のタスクを完了",
+    "在详情中完成任务"
+  ],
+  "할 일 제목 수정": [
+    "Edit task title",
+    "タスクのタイトルを編集",
+    "编辑任务标题"
+  ],
+  "예정일": [
+    "Planned date",
+    "予定日",
+    "计划日期"
+  ],
+  "마감까지": [
+    "Until deadline",
+    "締切まで",
+    "距离截止日期"
+  ],
+  "카테고리 선택": [
+    "Select category",
+    "カテゴリを選択",
+    "选择分类"
+  ],
+  "섹션 / 이동 위치": [
+    "Section / destination",
+    "セクション / 移動先",
+    "分区／移动位置"
+  ],
+  "섹션 선택": [
+    "Select section",
+    "セクションを選択",
+    "选择分区"
+  ],
+  "현재 카테고리 · 섹션 없음": [
+    "Current category · No section",
+    "現在のカテゴリ · セクションなし",
+    "当前分类 · 无分区"
+  ],
+  "· 섹션 없이 배치": [
+    "· No section",
+    "· セクションなし",
+    "· 不设分区"
+  ],
+  "변경 사항은 자동으로 저장됩니다.": [
+    "Changes are saved automatically.",
+    "変更は自動保存されます。",
+    "更改会自动保存。"
+  ],
+  "다른 카테고리의 섹션을 선택하면 소속도 함께 변경됩니다.": [
+    "Selecting another category's section also moves the task there.",
+    "別カテゴリのセクションを選ぶと、所属も一緒に変更します。",
+    "选择其他分类的分区时，任务所属分类也会改变。"
+  ],
+  "입력란을 비우면 예정일과 마감일을 해제합니다.": [
+    "Clear a date field to remove that date.",
+    "日付欄を空にすると予定日・締切を解除します。",
+    "清空日期输入框即可取消相应日期。"
+  ],
+  "에 만들었어요": [
+    " created",
+    "に作成",
+    "创建"
+  ],
+  "복원하기": [
+    "Restore",
+    "復元",
+    "恢复"
+  ],
+  "완료한 할 일 표시": [
+    "Completed task display",
+    "完了タスクの表示",
+    "已完成任务的显示方式"
+  ],
+  "완료하면 바로 숨기기": [
+    "Hide immediately when completed",
+    "完了したらすぐ非表示",
+    "完成后立即隐藏"
+  ],
+  "바로 숨기기": [
+    "Hide immediately",
+    "すぐ非表示",
+    "立即隐藏"
+  ],
+  "완료한 일 목록에서 다시 확인할 수 있어요.": [
+    "Find them again in Completed.",
+    "完了したタスク一覧で再確認できます。",
+    "可在已完成任务列表中再次查看。"
+  ],
+  "완료하면 취소선으로 남기기": [
+    "Keep completed tasks with strikethrough",
+    "完了したら取り消し線で残す",
+    "完成后保留并添加删除线"
+  ],
+  "취소선으로 남기기": [
+    "Keep with strikethrough",
+    "取り消し線で残す",
+    "保留并显示删除线"
+  ],
+  "완료한 할 일": [
+    "Completed tasks",
+    "完了したタスク",
+    "已完成的任务"
+  ],
+  "을 흐리게 표시하고 원래 자리에 둡니다.": [
+    " appear faded in their original position.",
+    "を薄く表示し、元の位置に残します。",
+    "会淡化显示并保留在原位。"
+  ],
+  "일반": [
+    "General",
+    "一般",
+    "常规"
+  ],
+  "동기화": [
+    "Sync",
+    "同期",
+    "同步"
+  ],
+  "단축키": [
+    "Shortcuts",
+    "ショートカット",
+    "快捷键"
+  ],
+  "설정": [
+    "Settings",
+    "設定",
+    "设置"
+  ],
+  "설정 닫기": [
+    "Close settings",
+    "設定を閉じる",
+    "关闭设置"
+  ],
+  "설정 메뉴": [
+    "Settings tabs",
+    "設定メニュー",
+    "设置选项卡"
+  ],
+  "인터넷 없이도 언제든": [
+    "Available offline",
+    "オフラインでも利用可能",
+    "离线也能使用"
+  ],
+  "모든 할 일은 이 기기의 SQLite에 먼저 저장됩니다.": [
+    "Tasks are saved to SQLite on this device first.",
+    "タスクはまずこの端末のSQLiteに保存します。",
+    "所有任务先保存在此设备的 SQLite 中。"
+  ],
+  "Ctrl+Z로 이번 실행의 완료·삭제 작업을 최근 순서대로 되돌립니다.": [
+    "Ctrl+Z undoes completion and deletion from this session, most recent first.",
+    "Ctrl+Zで今回の完了・削除を新しい順に取り消します。",
+    "Ctrl+Z 按最近操作顺序撤销本次会话的完成和删除。"
+  ],
+  "글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.": [
+    "While typing, normal text undo still works.",
+    "入力中は通常のテキスト取り消しが使えます。",
+    "输入文字时保留正常的文本撤销操作。"
+  ],
+  "신화 테마": [
+    "Myth themes",
+    "神話のテーマ",
+    "神话主题"
+  ],
+  "데이터와 백업": [
+    "Data and backups",
+    "データとバックアップ",
+    "数据与备份"
+  ],
+  "경로 확인 중…": [
+    "Checking path…",
+    "保存先を確認中…",
+    "正在检查路径…"
+  ],
+  "백업 저장: {0}": [
+    "Backup saved: {0}",
+    "バックアップ保存: {0}",
+    "备份已保存：{0}"
+  ],
+  "SQLite 백업 만들기": [
+    "Create SQLite backup",
+    "SQLiteバックアップを作成",
+    "创建 SQLite 备份"
+  ],
+  "백업은 새 파일로 저장됩니다. 원본은 유지됩니다.": [
+    "A new backup file is saved; the original is kept.",
+    "バックアップは新しいファイルに保存し、元データは保持します。",
+    "备份会保存为新文件，原文件保留。"
+  ],
+  "온라인 저장 · 기기 간 동기화": [
+    "Online storage · Device sync",
+    "オンライン保存 · 端末間同期",
+    "在线存储 · 设备间同步"
+  ],
+  "계정으로 연결됨": [
+    " account connected",
+    "のアカウントで接続中",
+    "账号已连接"
+  ],
+  "변경 사항을 자동으로 보내고 다른 기기의 변경을 주기적으로 가져옵니다.": [
+    "Changes upload automatically; other device changes are fetched regularly.",
+    "変更を自動送信し、他の端末の変更を定期取得します。",
+    "自动上传更改，并定期获取其他设备的更改。"
+  ],
+  "대기 중인 변경": [
+    "Pending changes",
+    "未送信の変更",
+    "待同步更改"
+  ],
+  "최근 동기화:": [
+    "Last sync:",
+    "最終同期:",
+    "上次同步："
+  ],
+  "로그아웃": [
+    "Sign out",
+    "ログアウト",
+    "退出登录"
+  ],
+  "같은 서버와 계정으로 연결하면 Windows와 Mac에서 할 일과 시간표를 공유할 수 있습니다.": [
+    "Use the same server and account to share tasks and timetables across Windows and Mac.",
+    "同じサーバーとアカウントでWindowsとMacのタスク・時間割を共有できます。",
+    "使用相同服务器和账号可在 Windows 与 Mac 间共享任务和时间表。"
+  ],
+  "Windows에서 사용하는 프로젝트 URL과 공개 키를 입력하고 같은 계정으로 로그인하세요. 서버 준비와 연결 검증은 저장소의 Slate/docs/SYNC.md를 참고하세요. 연결 전에는 이 기기에 저장됩니다.": [
+    "Enter your Windows project URL and public key, then sign in with the same account. See Slate/docs/SYNC.md for setup. Data stays local before connection.",
+    "Windowsで使うプロジェクトURLと公開キーを入力し、同じアカウントでログインします。設定はSlate/docs/SYNC.mdを参照。接続前は端末に保存します。",
+    "输入 Windows 使用的项目地址和公开密钥，并登录同一账号。设置说明见 Slate/docs/SYNC.md。连接前数据保存在本机。"
+  ],
+  "프로젝트 URL": [
+    "Project URL",
+    "プロジェクトURL",
+    "项目地址"
+  ],
+  "공개용 publishable / anon key": [
+    "Public publishable / anon key",
+    "公開用publishable / anon key",
+    "公开 publishable／anon 密钥"
+  ],
+  "Supabase 공개 키": [
+    "Supabase public key",
+    "Supabase公開キー",
+    "Supabase 公开密钥"
+  ],
+  "이메일": [
+    "Email",
+    "メールアドレス",
+    "电子邮箱"
+  ],
+  "비밀번호": [
+    "Password",
+    "パスワード",
+    "密码"
+  ],
+  "로그인": [
+    "Sign in",
+    "ログイン",
+    "登录"
+  ],
+  "이메일의 가입 확인 링크를 열어 주세요.": [
+    "Open the confirmation link in your signup email.",
+    "登録メールの確認リンクを開いてください。",
+    "请打开注册邮件中的确认链接。"
+  ],
+  "가입했습니다.": [
+    "Signed up.",
+    "登録しました。",
+    "注册成功。"
+  ],
+  "회원가입": [
+    "Sign up",
+    "アカウント登録",
+    "注册"
+  ],
+  "목록 단축키는 입력란 밖에서 사용할 수 있습니다. 빠른 입력은 할 일 제목에 #카테고리, @오늘, $30 또는 $20260908을 덧붙이면 됩니다.": [
+    "List shortcuts work outside text fields. For quick input, append #category, @today, $30 or $20260908 to a task title.",
+    "一覧ショートカットは入力欄の外で使えます。タイトルに#カテゴリ、@今日、$30、$20260908を追加して素早く入力できます。",
+    "列表快捷键在输入框外使用。快速输入时，在任务标题后添加 #分类、@今天、$30 或 $20260908。"
+  ],
+  "년": [
+    "year",
+    "年",
+    "年"
+  ],
+  "월": [
+    "month",
+    "月",
+    "月"
+  ],
+  "이전 달": [
+    "Previous month",
+    "前の月",
+    "上个月"
+  ],
+  "다음 달": [
+    "Next month",
+    "次の月",
+    "下个月"
+  ],
+  "화": [
+    "Tue",
+    "火",
+    "二"
+  ],
+  "수": [
+    "Wed",
+    "水",
+    "三"
+  ],
+  "목": [
+    "Thu",
+    "木",
+    "四"
+  ],
+  "금": [
+    "Fri",
+    "金",
+    "五"
+  ],
+  "토": [
+    "Sat",
+    "土",
+    "六"
+  ],
+  "일": [
+    "Sun",
+    "日",
+    "日"
+  ],
+  "{0} {1} 예정 {2}개 마감 {3}개": [
+    "{0} {1}: {2} planned, {3} due",
+    "{0} {1}: 予定{2}件、締切{3}件",
+    "{0} {1}：{2} 项计划，{3} 项截止"
+  ],
+  "더블클릭: 이 날짜의 Time Table 열기": [
+    "Double-click to open this date's timetable",
+    "ダブルクリックでこの日の時間割を開く",
+    "双击打开此日期的时间表"
+  ],
+  "예정 · {0}": [
+    "Planned · {0}",
+    "予定 · {0}",
+    "计划 · {0}"
+  ],
+  "마감 · {0}": [
+    "Due · {0}",
+    "締切 · {0}",
+    "截止 · {0}"
+  ],
+  "마감": [
+    "Due",
+    "締切",
+    "截止"
+  ],
+  "{0} 이동 · {1}": [
+    "Move {0} · {1}",
+    "{0}を移動 · {1}",
+    "移动 {0} · {1}"
+  ],
+  "마감 ·": [
+    "Due ·",
+    "締切 ·",
+    "截止 ·"
+  ],
+  "예정 ·": [
+    "Planned ·",
+    "予定 ·",
+    "计划 ·"
+  ],
+  "{0}년 공휴일 자료 미제공 · 주말만 표시": [
+    "No Korean holiday data for {0}; weekends only",
+    "{0}年の韓国祝日データは未提供 · 週末のみ表示",
+    "暂无 {0} 年韩国节假日数据，仅显示周末"
+  ],
+  "공휴일 갱신 중…": [
+    "Updating holidays…",
+    "祝日を更新中…",
+    "正在更新节假日…"
+  ],
+  "대한민국 공휴일 · {0} 갱신": [
+    "Korean holidays · Updated {0}",
+    "韓国の祝日 · {0}更新",
+    "韩国节假日 · 更新于 {0}"
+  ],
+  "대한민국 공휴일 · 기본 자료": [
+    "Korean holidays · Bundled data",
+    "韓国の祝日 · 基本データ",
+    "韩国节假日 · 内置数据"
+  ],
+  "공휴일 새로고침": [
+    "Refresh holidays",
+    "祝日を更新",
+    "刷新节假日"
+  ],
+  "▰ 토·일요일 / 대한민국 공휴일": [
+    "▰ Weekends / Korean holidays",
+    "▰ 土日 / 韓国の祝日",
+    "▰ 周末／韩国节假日"
+  ],
+  "▰ 예정일 · 할 일을 계획한 날": [
+    "▰ Planned date · When you plan to work",
+    "▰ 予定日 · 作業する予定の日",
+    "▰ 计划日期 · 打算处理任务的日期"
+  ],
+  "⚑ 마감일 · 끝내야 하는 날": [
+    "⚑ Deadline · When it must be finished",
+    "⚑ 締切 · 終えるべき日",
+    "⚑ 截止日期 · 必须完成的日期"
+  ],
+  "미리보기 {0}": [
+    "Preview {0}",
+    "プレビュー {0}",
+    "预览 {0}"
+  ],
+  "카테고리 · {0}": [
+    "Category · {0}",
+    "カテゴリ · {0}",
+    "分类 · {0}"
+  ],
+  "새 카테고리 만들기": [
+    "Create new category",
+    "新しいカテゴリを作成",
+    "创建新分类"
+  ],
+  "@오늘": [
+    "@today",
+    "@今日",
+    "@今天"
+  ],
+  "@내일": [
+    "@tomorrow",
+    "@明日",
+    "@明天"
+  ],
+  "모레": [
+    "Day after tomorrow",
+    "明後日",
+    "后天"
+  ],
+  "@모레": [
+    "@aftertomorrow",
+    "@明後日",
+    "@后天"
+  ],
+  "할 일 완료 해제": [
+    "Reopen task",
+    "タスクの完了を取り消す",
+    "取消任务完成"
+  ],
+  "할 일 완료": [
+    "Complete task",
+    "タスクを完了",
+    "完成任务"
+  ],
+  "할 일 바로 수정": [
+    "Edit task inline",
+    "タスクをその場で編集",
+    "直接编辑任务"
+  ],
+  "새 할 일 제목": [
+    "New task title",
+    "新しいタスクのタイトル",
+    "新任务标题"
+  ],
+  "할 일 #카테고리 @오늘 $30": [
+    "Task #category @today $30",
+    "タスク #カテゴリ @今日 $30",
+    "任务 #分类 @今天 $30"
+  ],
+  "저장 ↵": [
+    "Save ↵",
+    "保存 ↵",
+    "保存 ↵"
+  ],
+  "추가 ↵": [
+    "Add ↵",
+    "追加 ↵",
+    "添加 ↵"
+  ],
+  "할 일 수정 취소": [
+    "Cancel task edit",
+    "タスク編集をキャンセル",
+    "取消任务编辑"
+  ],
+  "새 할 일 취소": [
+    "Cancel new task",
+    "新規タスクをキャンセル",
+    "取消新任务"
+  ],
+  "카테고리 자동완성": [
+    "Category suggestions",
+    "カテゴリ候補",
+    "分类建议"
+  ],
+  "예정일 자동완성": [
+    "Planned date suggestions",
+    "予定日の候補",
+    "计划日期建议"
+  ],
+  "D-Day 자동완성": [
+    "D-Day suggestions",
+    "D-Day候補",
+    "D-Day 建议"
+  ],
+  "↑ ↓ 선택 · Enter / Tab 적용 · Ctrl Enter": [
+    "↑ ↓ Select · Enter / Tab Apply · Ctrl Enter",
+    "↑ ↓ 選択 · Enter / Tab 適用 · Ctrl Enter",
+    "↑ ↓ 选择 · Enter／Tab 应用 · Ctrl Enter"
+  ],
+  "수정 저장": [
+    "Save edits",
+    "変更を保存",
+    "保存修改"
+  ],
+  "바로 추가": [
+    "Add directly",
+    "すぐ追加",
+    "直接添加"
+  ],
+  "· 새로 만들기": [
+    "· Create new",
+    "· 新規作成",
+    "· 新建"
+  ],
+  "제목:": [
+    "Title:",
+    "タイトル:",
+    "标题："
+  ],
+  "# 카테고리 선택 / 새로 만들기 · @오늘 예정일 · $30 D-Day": [
+    "# Choose/create category · @today planned date · $30 D-Day",
+    "# カテゴリ選択/作成 · @今日 予定日 · $30 D-Day",
+    "# 选择／创建分类 · @今天 计划日期 · $30 D-Day"
+  ],
+  "Enter 저장 · Esc 취소 · # 카테고리 / @ 예정일 / $ D-Day도 수정할 수 있어요.": [
+    "Enter Save · Esc Cancel · Edit #category / @date / $D-Day too.",
+    "Enter 保存 · Esc キャンセル · #カテゴリ / @予定日 / $D-Dayも編集できます。",
+    "Enter 保存 · Esc 取消 · 也可编辑 #分类／@日期／$D-Day。"
+  ],
+  "루틴 관리": [
+    "Manage routines",
+    "ルーティン管理",
+    "管理例行事项"
+  ],
+  "루틴 이전 날짜": [
+    "Previous routine date",
+    "ルーティンの前の日",
+    "例行事项前一天"
+  ],
+  "루틴 날짜": [
+    "Routine date",
+    "ルーティンの日付",
+    "例行事项日期"
+  ],
+  "루틴 다음 날짜": [
+    "Next routine date",
+    "ルーティンの次の日",
+    "例行事项后一天"
+  ],
+  "+ 새 루틴": [
+    "+ New routine",
+    "+ 新しいルーティン",
+    "+ 新建例行事项"
+  ],
+  "이 날짜의 루틴": [
+    "Routines for this date",
+    "この日のルーティン",
+    "此日期的例行事项"
+  ],
+  "모든 루틴": [
+    "All routines",
+    "すべてのルーティン",
+    "全部例行事项"
+  ],
+  "보관함": [
+    "Archive",
+    "アーカイブ",
+    "归档"
+  ],
+  "보관한 루틴이 없어요": [
+    "No archived routines",
+    "保管したルーティンはありません",
+    "暂无归档的例行事项"
+  ],
+  "작은 반복으로 하루를 채워 보세요": [
+    "Build your day with small habits",
+    "小さな習慣で一日を整えましょう",
+    "用小习惯充实每一天"
+  ],
+  "새 루틴에서 운동, 공부, 주간 정리의 단계를 만들어 보세요.": [
+    "Create steps for exercise, study or a weekly review.",
+    "運動・勉強・週の振り返りなどの手順を作れます。",
+    "为运动、学习或每周回顾创建步骤。"
+  ],
+  "{0} 루틴": [
+    "Routine {0}",
+    "ルーティン {0}",
+    "例行事项 {0}"
+  ],
+  "매일": [
+    "Daily",
+    "毎日",
+    "每天"
+  ],
+  "매주 {0}": [
+    "Weekly {0}",
+    "毎週 {0}",
+    "每周 {0}"
+  ],
+  "{0} 진행률": [
+    "Progress for {0}",
+    "{0}の進捗",
+    "{0} 的进度"
+  ],
+  "선택한 날짜에는 반복하지 않는 루틴입니다.": [
+    "This routine is not scheduled for the selected date.",
+    "選択した日はこのルーティンの実施日ではありません。",
+    "此例行事项未安排在所选日期。"
+  ],
+  "루틴 수정": [
+    "Edit routine",
+    "ルーティンを編集",
+    "编辑例行事项"
+  ],
+  "루틴 복원": [
+    "Restore routine",
+    "ルーティンを復元",
+    "恢复例行事项"
+  ],
+  "보관하기": [
+    "Archive",
+    "保管する",
+    "归档"
+  ],
+  "루틴 편집": [
+    "Routine editor",
+    "ルーティン編集",
+    "例行事项编辑器"
+  ],
+  "새 루틴": [
+    "New routine",
+    "新しいルーティン",
+    "新建例行事项"
+  ],
+  "루틴 편집 닫기": [
+    "Close routine editor",
+    "ルーティン編集を閉じる",
+    "关闭例行事项编辑器"
+  ],
+  "루틴 이름": [
+    "Routine name",
+    "ルーティン名",
+    "例行事项名称"
+  ],
+  "예: 운동": [
+    "e.g. Exercise",
+    "例: 運動",
+    "例如：运动"
+  ],
+  "반복": [
+    "Repeat",
+    "繰り返し",
+    "重复"
+  ],
+  "루틴 반복": [
+    "Routine repetition",
+    "ルーティンの繰り返し",
+    "例行事项重复方式"
+  ],
+  "매주 · 요일 선택": [
+    "Weekly · Choose weekdays",
+    "毎週 · 曜日を選択",
+    "每周 · 选择星期"
+  ],
+  "{0}요일 반복": [
+    "Repeat on {0}",
+    "{0}に繰り返す",
+    "在 {0} 重复"
+  ],
+  "단계 · 한 줄에 하나씩": [
+    "Steps · One per line",
+    "手順 · 1行に1つ",
+    "步骤 · 每行一个"
+  ],
+  "루틴 단계": [
+    "Routine steps",
+    "ルーティンの手順",
+    "例行事项步骤"
+  ],
+  "몸풀기 달리기 스트레칭": [
+    "Warm up\nRun\nStretch",
+    "準備運動\nランニング\nストレッチ",
+    "热身\n跑步\n拉伸"
+  ],
+  "단계는 위에서 아래 순서대로 표시됩니다. 체크는 날짜별로 저장됩니다.": [
+    "Steps appear in order. Checkmarks are saved separately for each date.",
+    "手順は上から順に表示し、チェックは日付ごとに保存します。",
+    "步骤从上到下显示，完成状态按日期保存。"
+  ],
+  "루틴 저장": [
+    "Save routine",
+    "ルーティンを保存",
+    "保存例行事项"
+  ],
+  "아이디어, 참고할 내용, 다음 단계… (Ctrl+V로 파일 붙여넣기)": [
+    "Ideas, references, next steps… (Ctrl+V to paste files)",
+    "アイデア、参考資料、次の手順…（Ctrl+Vでファイル貼り付け）",
+    "想法、参考资料、下一步…（Ctrl+V 粘贴文件）"
+  ],
+  "{0} 삭제": [
+    "Delete {0}",
+    "{0}を削除",
+    "删除 {0}"
+  ],
+  "하위 할 일": [
+    "Subtasks",
+    "サブタスク",
+    "子任务"
+  ],
+  "{0} 완료": [
+    "Complete {0}",
+    "{0}を完了",
+    "完成 {0}"
+  ],
+  "하위 할 일 {0} 제목": [
+    "Subtask {0} title",
+    "サブタスク{0}のタイトル",
+    "子任务 {0} 标题"
+  ],
+  "하위 할 일 {0} 제거": [
+    "Remove subtask {0}",
+    "サブタスク{0}を削除",
+    "移除子任务 {0}"
+  ],
+  "새 하위 할 일": [
+    "New subtask",
+    "新しいサブタスク",
+    "新建子任务"
+  ],
+  "하위 할 일 추가…": [
+    "Add a subtask…",
+    "サブタスクを追加…",
+    "添加子任务…"
+  ],
+  "추가": [
+    "Add",
+    "追加",
+    "添加"
+  ],
+  "↑ ↓ 항목 이동 · Ctrl+K 완료 / 해제": [
+    "↑ ↓ Navigate · Ctrl+K Complete / reopen",
+    "↑ ↓ 移動 · Ctrl+K 完了 / 取り消す",
+    "↑ ↓ 移动 · Ctrl+K 完成／取消完成"
+  ],
+  "Enter로 추가 · 변경 사항 자동 저장": [
+    "Enter Add · Changes save automatically",
+    "Enter 追加 · 変更は自動保存",
+    "Enter 添加 · 修改自动保存"
+  ],
+  "부모 할 일의 완료 상태는 별도로 관리합니다.": [
+    "Parent task completion is managed separately.",
+    "親タスクの完了状態は別に管理します。",
+    "父任务的完成状态单独管理。"
+  ],
+  "저장된 테마를 불러오지 못해 Zeus 테마를 표시합니다. {0}": [
+    "Could not load theme. Showing Zeus. {0}",
+    "テーマを読み込めないためZeusを表示します。{0}",
+    "无法读取主题，显示 Zeus。{0}"
+  ],
+  "이전 테마를 연결했지만 새 설정을 저장하지 못했습니다. {0}": [
+    "Previous theme restored, but the new setting could not be saved. {0}",
+    "以前のテーマを表示しましたが、新しい設定を保存できません。{0}",
+    "已恢复之前的主题，但无法保存新设置。{0}"
+  ],
+  "테마를 저장하지 못해 이전 테마로 돌아갔습니다. {0}": [
+    "Could not save theme. Restored the previous choice. {0}",
+    "テーマを保存できず、以前の設定に戻しました。{0}",
+    "无法保存主题，已恢复之前的选择。{0}"
+  ],
+  "색상 테마 선택": [
+    "Choose color theme",
+    "色のテーマを選択",
+    "选择颜色主题"
+  ],
+  "{0} 테마": [
+    "{0} theme",
+    "{0}テーマ",
+    "{0} 主题"
+  ],
+  "밤": [
+    "Night",
+    "夜",
+    "夜间"
+  ],
+  "낮": [
+    "Day",
+    "昼",
+    "日间"
+  ],
+  "테마 설정": [
+    "Theme settings",
+    "テーマ設定",
+    "主题设置"
+  ],
+  "· 클릭하여 테마 변경": [
+    "· Click to change theme",
+    "· クリックでテーマ変更",
+    "· 点击更改主题"
+  ],
+  "Google 일정을 다시 불러와 주세요.": [
+    "Refresh Google events first.",
+    "Google予定を再読み込みしてください。",
+    "请先刷新 Google 日程。"
+  ],
+  "Google Calendar 열에 놓아 주세요.": [
+    "Drop into the Google Calendar column.",
+    "Google Calendar列にドロップしてください。",
+    "请放入 Google Calendar 栏。"
+  ],
+  "오른쪽 ‘오늘 할 일’ 열에 놓아 주세요.": [
+    "Drop into the task column on the right.",
+    "右側のタスク列にドロップしてください。",
+    "请放入右侧的任务栏。"
+  ],
+  "이전 날짜 미완료": [
+    "Previously unfinished",
+    "以前の未完了",
+    "之前未完成"
+  ],
+  "이 날짜의 할 일": [
+    "Tasks for this date",
+    "この日のタスク",
+    "此日期的任务"
+  ],
+  "시간 미배치": [
+    "Not scheduled",
+    "時間未配置",
+    "未安排时间"
+  ],
+  "오늘 마감": [
+    "Due today",
+    "今日が締切",
+    "今天截止"
+  ],
+  "타임테이블": [
+    "Timetable",
+    "時間割",
+    "时间表"
+  ],
+  "시간표 이전 날짜": [
+    "Previous timetable date",
+    "時間割の前の日",
+    "时间表前一天"
+  ],
+  "시간표 날짜": [
+    "Timetable date",
+    "時間割の日付",
+    "时间表日期"
+  ],
+  "시간표 다음 날짜": [
+    "Next timetable date",
+    "時間割の次の日",
+    "时间表后一天"
+  ],
+  "오늘 날짜와 현재 시간으로 이동": [
+    "Go to today and the current time",
+    "今日の現在時刻へ移動",
+    "转到今天的当前时间"
+  ],
+  "보고 있는 날짜의 현재 시각 위치로 이동": [
+    "Go to the current time on the selected date",
+    "選択した日の現在時刻位置へ移動",
+    "转到所选日期的当前时间位置"
+  ],
+  "◷ 현재 시간": [
+    "◷ Current time",
+    "◷ 現在時刻",
+    "◷ 当前时间"
+  ],
+  "시간 미배치 할 일": [
+    "Tasks without time blocks",
+    "時間未配置のタスク",
+    "未安排时间块的任务"
+  ],
+  "놓으면 시간 배치 해제": [
+    "Drop to remove time block",
+    "ドロップで時間配置を解除",
+    "放下以移除时间块"
+  ],
+  "시간표 할 일 목록 필터": [
+    "Timetable task filters",
+    "時間割のタスクフィルター",
+    "时间表任务筛选"
+  ],
+  "오늘 미배치": [
+    "Today unplaced",
+    "今日の未配置",
+    "今天未安排"
+  ],
+  "이 날짜 미배치": [
+    "This date unplaced",
+    "この日の未配置",
+    "此日期未安排"
+  ],
+  "이전 미완료": [
+    "Previously unfinished",
+    "以前の未完了",
+    "之前未完成"
+  ],
+  "예정일 또는 마감일이 지난 미완료 항목입니다. 오늘 시간표로 끌어 배치하세요.": [
+    "Tasks with past planned dates or deadlines. Drag them into today's timetable.",
+    "予定日や締切を過ぎた未完了タスクです。今日の時間割へドラッグしてください。",
+    "计划日期或截止日期已过的未完成任务，可拖入今天的时间表。"
+  ],
+  "이전 날짜의 미완료 할 일이 없습니다.": [
+    "No previously unfinished tasks.",
+    "以前の未完了タスクはありません。",
+    "没有之前未完成的任务。"
+  ],
+  "오늘 미배치 할 일이 없습니다.": [
+    "No unplaced tasks for today.",
+    "今日の未配置タスクはありません。",
+    "今天没有未安排的任务。"
+  ],
+  "이 날짜의 미배치 할 일이 없습니다.": [
+    "No unplaced tasks for this date.",
+    "この日の未配置タスクはありません。",
+    "此日期没有未安排的任务。"
+  ],
+  "＋ 할 일": [
+    "＋ Task",
+    "＋ タスク",
+    "＋ 任务"
+  ],
+  "Google로 보내기": [
+    "Send to Google",
+    "Googleへ送信",
+    "发送至 Google"
+  ],
+  "Google 종일": [
+    "Google all-day",
+    "Google終日",
+    "Google 全天"
+  ],
+  "· 편집": [
+    "· Edit",
+    "· 編集",
+    "· 编辑"
+  ],
+  "· 가져오기": [
+    "· Import",
+    "· 取り込む",
+    "· 导入"
+  ],
+  "{0} 시간 배치": [
+    "{0} time placement",
+    "{0}の時間配置",
+    "{0} 时间安排"
+  ],
+  "{0}에 새 할 일": [
+    "New task at {0}",
+    "{0}に新しいタスク",
+    "在 {0} 新建任务"
+  ],
+  "Google 일정": [
+    "Google event",
+    "Google予定",
+    "Google 日程"
+  ],
+  "{0} · 더블클릭으로 Google 일정 수정{1}": [
+    "{0} · Double-click to edit Google event{1}",
+    "{0} · ダブルクリックでGoogle予定を編集{1}",
+    "{0} · 双击编辑 Google 日程{1}"
+  ],
+  "· 이 날짜의 일정만 변경": [
+    "· Only this occurrence",
+    "· この日だけ変更",
+    "· 仅此日期"
+  ],
+  "{0} · 더블클릭 또는 Tab 선택 후 Enter로 할 일에 가져오기": [
+    "{0} · Double-click or Tab then Enter to import as a task",
+    "{0} · ダブルクリック、またはTab選択後Enterでタスクに取り込む",
+    "{0} · 双击或按 Tab 选中后按 Enter 导入为任务"
+  ],
+  "할 일로 가져오기": [
+    "Import as task",
+    "タスクとして取り込む",
+    "导入为任务"
+  ],
+  "{0} Google 종료 시간 조절": [
+    "Adjust Google end time for {0}",
+    "{0}のGoogle終了時刻を調整",
+    "调整 {0} 的 Google 结束时间"
+  ],
+  "{0} 종료 시간 조절": [
+    "Adjust end time for {0}",
+    "{0}の終了時刻を調整",
+    "调整 {0} 的结束时间"
+  ],
+  "언어": [
+    "Language",
+    "言語",
+    "语言"
+  ],
+  "언어 선택": [
+    "Choose language",
+    "言語を選択",
+    "选择语言"
+  ],
+  "메뉴 언어만 바뀝니다. 작성한 내용은 그대로 유지됩니다.": [
+    "Only the interface language changes. Your content stays unchanged.",
+    "表示言語だけを変更します。入力した内容は変わりません。",
+    "仅更改界面语言，您编写的内容保持不变。"
+  ],
+  "언어 설정을 불러오지 못했습니다.": [
+    "Could not load language preferences.",
+    "言語設定を読み込めませんでした。",
+    "无法读取语言设置。"
+  ],
+  "언어 설정을 저장하지 못했습니다.": [
+    "Could not save language preferences.",
+    "言語設定を保存できませんでした。",
+    "无法保存语言设置。"
+  ],
+  "Time Table": [
+    "Timetable",
+    "時間割",
+    "时间表"
+  ],
+  "Rename": [
+    "Rename",
+    "名前を変更",
+    "重命名"
+  ],
+  "Delete": [
+    "Delete",
+    "削除",
+    "删除"
+  ],
+  "ONE THING AT A TIME": [
+    "ONE THING AT A TIME",
+    "一つずつ、着実に",
+    "一次做好一件事"
+  ],
+  "MAKE ROOM FOR WHAT MATTERS": [
+    "MAKE ROOM FOR WHAT MATTERS",
+    "大切なことのために",
+    "为重要的事留出时间"
+  ],
+  "A LITTLE PLANNING, A LOT OF CLARITY": [
+    "A LITTLE PLANNING, A LOT OF CLARITY",
+    "少しの計画で、見通しをよく",
+    "简单规划，清晰安排"
+  ],
+  "YOUR SPACE, EVERYWHERE": [
+    "YOUR SPACE, EVERYWHERE",
+    "どこでも、自分の場所",
+    "随处可用的个人空间"
+  ],
+  "올림포스 · 청금석 하늘과 황금 번개": [
+    "Olympus · Lapis skies and golden lightning",
+    "オリュンポス · 瑠璃の空と金の雷",
+    "奥林匹斯 · 青金石天空与金色闪电"
+  ],
+  "공작의 여왕 · 에메랄드와 왕관 자주색": [
+    "Peacock queen · Emerald and royal purple",
+    "孔雀の女王 · エメラルドと王冠の紫",
+    "孔雀女王 · 翡翠与王冠紫"
+  ],
+  "삼지창 · 깊은 바다와 산호, 바다 거품": [
+    "Trident · Deep sea, coral and sea foam",
+    "三叉槍 · 深海、珊瑚と海の泡",
+    "三叉戟 · 深海、珊瑚与海沫"
+  ],
+  "청동 방패 · 올리브와 대리석, 남빛 지혜": [
+    "Bronze shield · Olive, marble and indigo",
+    "青銅の盾 · オリーブ、大理石と藍色",
+    "青铜盾 · 橄榄、大理石与靛蓝"
+  ],
+  "태양의 리라 · 황금빛과 월계수": [
+    "Sun lyre · Gold and laurel",
+    "太陽の竪琴 · 黄金と月桂樹",
+    "太阳竖琴 · 黄金与月桂"
+  ],
+  "달의 사냥꾼 · 은빛 달과 밤의 숲": [
+    "Moonlit huntress · Silver moon and night forest",
+    "月の狩人 · 銀の月と夜の森",
+    "月夜猎手 · 银月与夜林"
+  ],
+  "진주 조개 · 산호 장미와 바다 청옥": [
+    "Pearl shell · Coral rose and sea turquoise",
+    "真珠の貝 · 珊瑚の薔薇と海の青緑",
+    "珍珠贝壳 · 珊瑚玫瑰与海蓝宝"
+  ],
+  "전쟁의 투구 · 피의 진홍과 검은 철": [
+    "War helm · Crimson and black iron",
+    "戦の兜 · 深紅と黒い鉄",
+    "战争头盔 · 深红与黑铁"
+  ],
+  "대장간 · 숯빛 바탕과 구리, 용광로 불꽃": [
+    "Forge · Charcoal, copper and furnace flame",
+    "鍛冶場 · 炭色、銅と炉の炎",
+    "锻造炉 · 炭黑、铜色与炉火"
+  ],
+  "황금 밀밭 · 짙은 잎과 수확의 금색": [
+    "Golden fields · Deep foliage and harvest gold",
+    "黄金の麦畑 · 濃い葉と収穫の金色",
+    "金色麦田 · 深绿叶色与丰收金"
+  ],
+  "날개 달린 전령 · 청록과 주홍, 황금 날개": [
+    "Winged messenger · Teal, vermilion and gold",
+    "翼の使者 · 青緑、朱色と金の翼",
+    "飞翼信使 · 青绿、朱红与金翼"
+  ],
+  "포도와 담쟁이 · 와인 자주색과 잎의 초록": [
+    "Grapes and ivy · Wine purple and leafy green",
+    "葡萄と蔦 · ワインの紫と葉の緑",
+    "葡萄与常春藤 · 酒紫与叶绿"
+  ],
+  "사자 가죽 · 황토 금빛과 붉은 대지": [
+    "Lion skin · Ochre gold and red earth",
+    "獅子の皮 · 黄土の金と赤い大地",
+    "狮皮 · 赭金与红土"
+  ],
+  "미궁의 영웅 · 테라코타와 에게해 남색": [
+    "Labyrinth hero · Terracotta and Aegean navy",
+    "迷宮の英雄 · テラコッタとエーゲ海の紺",
+    "迷宫英雄 · 陶土红与爱琴海蓝"
+  ],
+  "황금 리라 · 깊은 청록과 음악의 금빛": [
+    "Golden lyre · Deep teal and musical gold",
+    "黄金の竪琴 · 深い青緑と音楽の金色",
+    "黄金竖琴 · 深青绿与音乐金"
+  ],
+  "신성한 화로 · 따뜻한 벽돌과 불꽃 호박색": [
+    "Sacred hearth · Warm brick and amber flame",
+    "聖なる炉 · 温かい煉瓦と琥珀の炎",
+    "神圣炉火 · 暖砖色与琥珀火焰"
+  ],
+  "명계의 왕 · 흑요석과 지하의 황금, 보라": [
+    "Underworld king · Obsidian, gold and violet",
+    "冥界の王 · 黒曜石、地下の金と紫",
+    "冥界之王 · 黑曜石、地下黄金与紫色"
+  ],
+  "석류와 봄 · 석류 진홍과 새싹 초록": [
+    "Pomegranate and spring · Crimson and fresh green",
+    "石榴と春 · 深紅と芽吹きの緑",
+    "石榴与春天 · 深红与嫩绿"
+  ],
+  "나비의 날개 · 보랏빛과 민트, 진주": [
+    "Butterfly wings · Violet, mint and pearl",
+    "蝶の翼 · 紫、ミントと真珠",
+    "蝴蝶翅膀 · 紫色、薄荷与珍珠"
+  ],
+  "뱀과 석상 · 말라카이트와 검은 돌": [
+    "Serpents and stone · Malachite and black rock",
+    "蛇と石像 · 孔雀石と黒い石",
+    "蛇与石像 · 孔雀石与黑岩"
+  ],
+  "훔친 불 · 불꽃 주황과 코발트 하늘": [
+    "Stolen fire · Flame orange and cobalt sky",
+    "盗んだ火 · 炎の橙とコバルトの空",
+    "盗取之火 · 火焰橙与钴蓝天空"
+  ],
+  "승리의 날개 · 흰 대리석과 황금, 푸른 하늘": [
+    "Victory wings · White marble, gold and sky blue",
+    "勝利の翼 · 白い大理石、金と青空",
+    "胜利之翼 · 白色大理石、黄金与蓝天"
+  ],
+  "태초의 밤 · 심연의 남색과 별빛 은색": [
+    "Primordial night · Abyss navy and starlight silver",
+    "原初の夜 · 深淵の紺と星の銀",
+    "原初之夜 · 深渊蓝与星光银"
+  ],
+  "운명의 세 실 · 자주색과 붉은 실, 청동": [
+    "Threads of fate · Purple, red thread and bronze",
+    "運命の糸 · 紫、赤い糸と青銅",
+    "命运之线 · 紫色、红线与青铜"
+  ],
+  "사랑의 화살 · 선명한 장미와 살구, 하늘빛": [
+    "Love's arrow · Rose, apricot and sky blue",
+    "愛の矢 · 薔薇、杏と空色",
+    "爱之箭 · 玫瑰、杏色与天蓝"
+  ],
+  "청동 방패 · 붉은 망토와 바다빛, 밝은 대리석": [
+    "Bronze shield · Crimson cloak, sea blue and marble",
+    "青銅の盾 · 深紅のマント、海の青と大理石",
+    "青铜盾 · 深红披风、海蓝与浅色大理石"
+  ],
+  "할 일 제목을 입력해 주세요.": [
+    "Enter a task title.",
+    "タスクのタイトルを入力してください。",
+    "请输入任务标题。"
+  ],
+  "할 일 제목은 500자까지 입력할 수 있어요.": [
+    "Task titles can contain up to 500 characters.",
+    "タイトルは500文字までです。",
+    "任务标题最多 500 个字符。"
+  ],
+  "날짜는 @오늘, @내일, @모레 또는 @YYYYMMDD로 입력해 주세요.": [
+    "Use @today, @tomorrow, @aftertomorrow or @YYYYMMDD.",
+    "@今日、@明日、@明後日、@YYYYMMDDで入力してください。",
+    "请使用 @今天、@明天、@后天 或 @YYYYMMDD。"
+  ],
+  "D-Day는 $30 또는 실제 날짜 $YYYYMMDD로 입력해 주세요.": [
+    "Use $30 or a valid date $YYYYMMDD for D-Day.",
+    "D-Dayは$30または有効な$YYYYMMDDで入力してください。",
+    "D-Day 请使用 $30 或有效日期 $YYYYMMDD。"
+  ],
+  "Language": [
+    "Language",
+    "言語",
+    "语言"
+  ],
+  "이름과 단계(한 줄에 하나, 최대 50개·각 200자)를 입력해 주세요.": [
+    "Enter a name and steps (one per line, up to 50 steps of 200 characters each).",
+    "名前と手順を入力してください（1行に1つ、最大50個・各200文字）。",
+    "请输入名称和步骤（每行一个，最多 50 个，每个 200 字符）。"
+  ],
+  "반복할 요일을 선택해 주세요.": [
+    "Choose the days to repeat.",
+    "繰り返す曜日を選択してください。",
+    "请选择重复的星期。"
+  ],
+  "루틴을 찾을 수 없습니다.": [
+    "Routine not found.",
+    "ルーティンが見つかりません。",
+    "找不到例行事项。"
+  ],
+  "수정할 할 일을 찾을 수 없어요. 먼저 휴지통에서 복구해 주세요.": [
+    "Task not found. Restore it from Trash first.",
+    "タスクが見つかりません。先にゴミ箱から復元してください。",
+    "找不到任务。请先从回收站恢复。"
+  ],
+  "이동할 섹션이 없습니다.": [
+    "Destination section not found.",
+    "移動先のセクションが見つかりません。",
+    "找不到目标分区。"
+  ],
+  "이동할 카테고리가 없습니다.": [
+    "Destination category not found.",
+    "移動先のカテゴリが見つかりません。",
+    "找不到目标分类。"
+  ],
+  "올바른 날짜를 선택해 주세요.": [
+    "Choose a valid date.",
+    "有効な日付を選択してください。",
+    "请选择有效日期。"
+  ],
+  "Google 계정의 수정 권한으로 연결된 일정을 선택해 주세요.": [
+    "Choose an event connected with Google edit permission.",
+    "Googleの編集権限で接続した予定を選択してください。",
+    "请选择通过 Google 编辑权限连接的日程。"
+  ],
+  "일정 제목을 확인해 주세요.": [
+    "Check the event title.",
+    "予定のタイトルを確認してください。",
+    "请检查日程标题。"
+  ],
+  "일정 내용이 너무 깁니다.": [
+    "The event description is too long.",
+    "予定の内容が長すぎます。",
+    "日程内容过长。"
+  ],
+  "시작·종료 시간을 확인해 주세요.": [
+    "Check the start and end times.",
+    "開始時刻と終了時刻を確認してください。",
+    "请检查开始和结束时间。"
+  ],
+  "수정할 내용이 없습니다.": [
+    "There are no changes to save.",
+    "保存する変更がありません。",
+    "没有需要保存的更改。"
+  ],
+  "읽기 전용 캘린더에는 할 일을 보낼 수 없습니다.": [
+    "Tasks cannot be sent to a read-only calendar.",
+    "読み取り専用のカレンダーにはタスクを送信できません。",
+    "无法向只读日历发送任务。"
+  ],
+  "날짜와 시작·종료 시간이 있는 할 일을 선택해 주세요.": [
+    "Choose a task with a date and start/end times.",
+    "日付と開始・終了時刻があるタスクを選択してください。",
+    "请选择具有日期及开始和结束时间的任务。"
+  ],
+  "이전 일정 수정을 저장 중입니다.": [
+    "The previous event edit is still being saved.",
+    "前の予定の変更を保存中です。",
+    "正在保存上一次日程修改。"
+  ],
+  "Google 캘린더 선택을 저장하지 못해 이전 선택으로 돌아갔습니다.": [
+    "Could not save the calendar selection. Restored the previous choice.",
+    "カレンダーの選択を保存できず、前の選択に戻りました。",
+    "无法保存日历选择，已恢复上一次选择。"
+  ],
+  "공휴일 갱신 실패 · 저장된 자료 표시": [
+    "Holiday refresh failed · Showing saved data",
+    "祝日の更新に失敗 · 保存済みデータを表示",
+    "节假日更新失败 · 显示已保存数据"
+  ]
+}
