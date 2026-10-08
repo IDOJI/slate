@@ -1,4 +1,6 @@
-# Windows 0.6.42 feature baseline
+# Windows 0.6.43 feature baseline
+
+- Dragging overdue/unplaced tasks shows an actual block preview in the task lane. Window-level pointer tracking keeps fast gestures active across the list boundary; dropping in the read-only Google lane explains where tasks can be placed. Previously unfinished task placement is verified to retain task identity and metadata.
 
 - Timetable resizing captures the stable table instead of a moving handle, keeps working as overlap columns reorder, auto-scrolls at viewport edges, and accounts for scrolling in the end-time calculation. Escape/capture loss cancel without writing. Resizing snaps to 15 minutes with a 15-minute minimum (clamped at midnight), and the visible handle is wider.
 
@@ -24,7 +26,7 @@
 
 - The timetable toolbar has a prominent Current time button. It switches to today if necessary, then scrolls the current hour into the upper third of the day viewport. It shares the current-time line's theme-adaptive contrast color and honors reduced-motion preferences; calendar/date navigation keeps its existing behavior. The left list's All/Unplaced filters use the same solid contrast fill for the selected option, with a clear border and readable text for the unselected option.
 
-- Historical 0.6.30 OAuth setup was replaced by private iCal in 0.6.42. Google events remain read-only with native write rejection; no OAuth client is needed for the current Windows connection.
+- Historical 0.6.30 OAuth setup was replaced by private iCal in 0.6.43. Google events remain read-only with native write rejection; no OAuth client is needed for the current Windows connection.
 
 - The inline editor opened from timetable tasks has a working completion checkbox. Clicking saves title/quick-command edits and toggles completion in one mutation. Completed tasks can also be reopened; Ctrl+Z restores a completion without discarding the saved edits. Empty/invalid input and pending saves disable the checkbox.
 

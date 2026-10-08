@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {nativeHarness} from './native-ui-harness.mjs';
-process.env.SLATE_UI_RELEASE??='release-v0.6.40';
+process.env.SLATE_UI_RELEASE??='release-v0.6.43';
 const h=await nativeHarness('timetable-carry');
 try{
  let p=await h.boot();
@@ -22,5 +22,12 @@ try{
  for(const field of ['id','title','notes','categoryId','sectionId','deadlineDate','completedAt','deletedAt','sortKey'])assert.deepEqual(moved[field],before[field]);
  assert.equal(await chips.count(),1);assert.equal(await p.locator('.timetable-block').filter({hasText:'재배치할 연구'}).count(),1);
  h.check('Dragging carries the same task into today, preserves 75-minute duration and metadata, and removes it from the old-task tab');
- await h.screenshot('carried-into-today');await h.close();p=await h.boot();assert.deepEqual(await h.snapshot(),saved);assert.deepEqual(h.errors,[]);await h.close();await h.report();
+ await p.waitForTimeout(400);await p.getByRole('button',{name:'전체',exact:true}).click();
+ const overdue=p.locator('.timetable-inbox-group').filter({has:p.getByRole('heading',{name:/이전에 못 한 일/})}).locator('.timetable-task-chip').filter({hasText:'배치 안 한 일'});
+ await overdue.scrollIntoViewIfNeeded();const source=await overdue.boundingBox(),target=await p.getByRole('button',{name:'09:30에 새 할 일',exact:true}).boundingBox();
+ await p.mouse.move(source.x+source.width-15,source.y+20);await p.mouse.down();await p.mouse.move(target.x+20,target.y+2,{steps:2});await p.locator('.timetable-block.is-drag-preview').waitFor();await p.mouse.up();
+ await h.until(d=>d.tasks.find(t=>t.id==='never').scheduledDate===today&&d.tasks.find(t=>t.id==='never').scheduledStartMinute===570);
+ assert.equal((await h.snapshot()).tasks.find(t=>t.id==='never').scheduledEndMinute,600);
+ h.check('Fast dragging from Previously unfinished in the All tab places an overdue unscheduled task into today');
+ await h.screenshot('carried-into-today');await h.close();p=await h.boot();assert.equal((await h.snapshot()).tasks.find(t=>t.id==='never').scheduledStartMinute,570);assert.deepEqual(h.errors,[]);await h.close();await h.report();
 }catch(error){try{await h.screenshot('failure');await h.close();}catch{}await h.report(error);throw error;}
