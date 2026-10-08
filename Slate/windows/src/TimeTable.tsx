@@ -155,7 +155,7 @@ export function TimeTable({tasks,date,categories,sections,completionDisplay='hid
       <button type="button" className="secondary" aria-label="시간표 이전 날짜" onClick={()=>onDateChange(addDays(date,-1))}>‹</button>
       <input type="date" aria-label="시간표 날짜" value={date} onChange={event=>{if(event.target.value)onDateChange(event.target.value);}}/>
       <button type="button" className="secondary" aria-label="시간표 다음 날짜" onClick={()=>onDateChange(addDays(date,1))}>›</button>
-      <button type="button" className="secondary" onClick={()=>onDateChange(dateKey())}>오늘</button>
+      <button type="button" className="secondary" onClick={jumpToNow} title="오늘 날짜와 현재 시간으로 이동">오늘</button>
       <span className="timetable-weekday">{new Date(`${date}T12:00:00`).toLocaleDateString('ko-KR',{weekday:'long'})}</span>
     </div><button type="button" className="timetable-jump-now" onClick={jumpToNow} style={{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}} title="오늘의 현재 시간대로 이동">◷ 현재 시간</button></div>
     <div className="timetable-connections">{googleToolbar}</div>

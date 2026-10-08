@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {nativeHarness} from './native-ui-harness.mjs';
-process.env.SLATE_UI_RELEASE=process.env.SLATE_UI_RELEASE||'release-v0.6.31';
+process.env.SLATE_UI_RELEASE=process.env.SLATE_UI_RELEASE||'release-v0.6.37';
 const h=await nativeHarness('current-time');
 try{
  const page=await h.boot();await page.addStyleTag({content:'button{transition:none!important}'});await page.clock.install({time:new Date('2026-09-14T10:00:00+09:00')});
@@ -16,6 +16,11 @@ try{
  await page.getByRole('button',{name:'시간표 다음 날짜',exact:true}).click();assert.equal(await page.locator('.timetable-now').count(),0);h.check('Other dates do not show today time line');
  await jump.click();await page.clock.fastForward(1000);assert.equal(await page.getByLabel('시간표 날짜',{exact:true}).inputValue(),'2026-09-14');assert.equal(await visible(),true);
  h.check('Current time button returns from another date to today and bypasses the default 07:00 scroll');
+ const todayButton=page.locator('.timetable-date-controls').getByRole('button',{name:'오늘',exact:true});
+ await page.locator('.timetable-scroll').evaluate(e=>e.scrollTop=0);await todayButton.click();await page.clock.fastForward(1000);assert.equal(await visible(),true);
+ await page.getByRole('button',{name:'시간표 다음 날짜',exact:true}).click();await todayButton.click();await page.clock.fastForward(1000);
+ assert.equal(await page.getByLabel('시간표 날짜',{exact:true}).inputValue(),'2026-09-14');assert.equal(await visible(),true);
+ h.check('Today button scrolls to current time both from today and from another date');
  const contrast=await jump.evaluate(e=>{const rgb=c=>c.trim().startsWith('#')?[1,3,5].map(i=>parseInt(c.trim().slice(i,i+2),16)):c.match(/\d+/g).slice(0,3).map(Number),lum=c=>rgb(c).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0),ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05),style=getComputedStyle(e),background=lum(style.backgroundColor);return {surface:ratio(background,lum(getComputedStyle(document.documentElement).getPropertyValue('--surface'))),text:ratio(background,lum(style.color))};});
  assert.ok(contrast.surface>=3&&contrast.text>=4.5);h.check('Button adapts to dark themes with visible background and readable text contrast');
  const all=page.getByRole('button',{name:'전체',exact:true}),unplaced=page.getByRole('button',{name:'미배치만',exact:true});
