@@ -19,16 +19,16 @@ namespace Slate {
         private const string Revoke="https://oauth2.googleapis.com/revoke";
         private const string Api="https://www.googleapis.com/calendar/v3/";
         private const string UserInfo="https://openidconnect.googleapis.com/v1/userinfo";
-        internal const string Scopes="openid email https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.events.readonly";
+        internal const string Scopes="openid email https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.events";
         private readonly Repository repo;
-        private readonly Func<string,string,string,string,Task<object>> testTransport;
+        private readonly Func<string,string,string,string,string,Task<object>> testTransport;
         private readonly HashSet<HttpWebRequest> requests=new HashSet<HttpWebRequest>();
         private readonly SemaphoreSlim refreshLock=new SemaphoreSlim(1,1);
         private TcpListener listener;
         private bool disposed,connecting;
         private int epoch;
         private string lastError="";
-        internal GoogleCalendarService(Repository repository,Func<string,string,string,string,Task<object>> transport=null) { repo=repository;testTransport=transport; }
+        internal GoogleCalendarService(Repository repository,Func<string,string,string,string,string,Task<object>> transport=null) { repo=repository;testTransport=transport; }
         private sealed class SafeError : Exception { internal SafeError(string message):base(message) {} }
         private sealed class Response { internal int Code; internal Dictionary<string,object> Data; }
         private static Dictionary<string,object> Map(params object[] pairs) { var d=new Dictionary<string,object>();for(int i=0;i<pairs.Length;i+=2)d[(string)pairs[i]]=pairs[i+1];return d; }
@@ -44,7 +44,7 @@ namespace Slate {
             }
             return Read("google.config");
         }
-        private object Status() { var config=Config();var token=Read("google.tokens");bool stored=Str(token,"refresh_token")!=""||Str(token,"access_token")!="",readOnly=Str(token,"permissionsVersion")=="readonly-v1";return new {configured=ValidClient(Str(config,"clientId")),connected=stored&&readOnly,needsReconnect=stored&&!readOnly,accountEmail=Str(Read("google.account"),"email"),connecting=connecting,lastError=lastError}; }
+        private object Status() { var config=Config();var token=Read("google.tokens");bool stored=Str(token,"refresh_token")!=""||Str(token,"access_token")!="",write=Str(token,"permissionsVersion")=="events-write-v1";return new {mode="oauth",configured=ValidClient(Str(config,"clientId")),connected=stored&&write,needsReconnect=stored&&!write,accountEmail=Str(Read("google.account"),"email"),connecting=connecting,lastError=lastError}; }
         private static bool ValidClient(string id) { return id.EndsWith(".apps.googleusercontent.com",StringComparison.Ordinal)&&id.Length<250&&System.Text.RegularExpressions.Regex.IsMatch(id,"^[A-Za-z0-9.-]+$"); }
 
         internal async Task<object> Handle(string method,Dictionary<string,object> args) {
@@ -76,8 +76,9 @@ namespace Slate {
                     case "google.events": {
                         string calendar=CalendarId(args),min=Str(args,"timeMin"),max=Str(args,"timeMax");DateTimeOffset from,to;
                         if(!DateTimeOffset.TryParse(min,CultureInfo.InvariantCulture,DateTimeStyles.RoundtripKind,out from)||!DateTimeOffset.TryParse(max,CultureInfo.InvariantCulture,DateTimeStyles.RoundtripKind,out to)||to<=from||(to-from).TotalHours>48)throw new SafeError("Google 일정을 읽을 날짜 범위가 올바르지 않습니다.");
-                        return await Pages("calendars/"+Uri.EscapeDataString(calendar)+"/events?singleEvents=true&orderBy=startTime&showDeleted=false&maxResults=2500&timeMin="+Uri.EscapeDataString(min)+"&timeMax="+Uri.EscapeDataString(max)+"&fields="+Uri.EscapeDataString("items(id,summary,description,htmlLink,start,end,status,extendedProperties),nextPageToken,timeZone"),generation);
+                        return await Pages("calendars/"+Uri.EscapeDataString(calendar)+"/events?singleEvents=true&orderBy=startTime&showDeleted=false&maxResults=2500&timeMin="+Uri.EscapeDataString(min)+"&timeMax="+Uri.EscapeDataString(max)+"&fields="+Uri.EscapeDataString("items(id,etag,summary,description,htmlLink,start,end,status,recurringEventId,originalStartTime,extendedProperties),nextPageToken,timeZone"),generation);
                     }
+                    case "google.update": return await UpdateEvent(args,generation);
                     case "google.push": throw new SafeError("Google Calendar는 읽기 전용입니다. Slate에서 Google 일정을 변경하거나 삭제하지 않습니다.");
                     default: throw new SafeError("지원하지 않는 Google Calendar 요청입니다.");
                 }
@@ -147,13 +148,14 @@ namespace Slate {
         private void StoreTokens(Dictionary<string,object> response,Dictionary<string,object> previous,int generation) {
             Check(generation);string refresh=Str(response,"refresh_token");if(refresh=="")refresh=Str(previous,"refresh_token");
             double seconds; if(!Double.TryParse(Convert.ToString(Value(response,"expires_in"),CultureInfo.InvariantCulture),out seconds)||seconds<1)seconds=3600;
-            Save("google.tokens",Map("access_token",Str(response,"access_token"),"refresh_token",refresh,"permissionsVersion","readonly-v1","expiresAt",DateTimeOffset.UtcNow.AddSeconds(seconds-60).ToString("o",CultureInfo.InvariantCulture)),generation);
+            string granted=Str(response,"scope");if(granted!=""&&Array.IndexOf(granted.Split(' '),"https://www.googleapis.com/auth/calendar.events")<0)throw new SafeError("Google 일정 수정 권한을 승인해야 양방향 연결을 사용할 수 있습니다.");
+            Save("google.tokens",Map("access_token",Str(response,"access_token"),"refresh_token",refresh,"permissionsVersion","events-write-v1","expiresAt",DateTimeOffset.UtcNow.AddSeconds(seconds-60).ToString("o",CultureInfo.InvariantCulture)),generation);
         }
         private async Task<string> AccessToken(int generation) {
             await refreshLock.WaitAsync();
             try {
                 Check(generation);if(connecting)throw new SafeError("Google 계정 연결이 끝난 뒤 다시 시도해 주세요.");var tokens=Read("google.tokens");DateTimeOffset expiry;
-                if(Str(tokens,"permissionsVersion")!="readonly-v1")throw new SafeError("읽기 전용 권한으로 Google 계정을 다시 연결해 주세요.");
+                if(Str(tokens,"permissionsVersion")!="events-write-v1")throw new SafeError("일정 수정 권한으로 Google 계정을 다시 연결해 주세요.");
                 if(Str(tokens,"access_token")!=""&&DateTimeOffset.TryParse(Str(tokens,"expiresAt"),out expiry)&&expiry>DateTimeOffset.UtcNow)return Str(tokens,"access_token");
                 if(Str(tokens,"refresh_token")=="")throw new SafeError("Google Calendar를 먼저 연결해 주세요.");
                 var config=Config();var values=Map("client_id",Str(config,"clientId"),"refresh_token",Str(tokens,"refresh_token"),"grant_type","refresh_token");if(Str(config,"clientSecret")!="")values["client_secret"]=Str(config,"clientSecret");
@@ -173,14 +175,34 @@ namespace Slate {
             throw new SafeError("Google 일정이 너무 많습니다. 다른 캘린더 또는 날짜를 선택해 주세요.");
         }
         internal static string EventId(string taskId) { using(var sha=SHA256.Create())return "slate"+BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(taskId))).Replace("-","").ToLowerInvariant(); }
-        private static void RequireSuccess(Response response) { if(response.Code==401)throw new SafeError("Google 연결이 만료되었습니다. 다시 연결해 주세요.");if(response.Code==403)throw new SafeError("캘린더 접근 권한이 없습니다. API 사용 설정과 선택한 캘린더의 권한을 확인해 주세요.");if(response.Code>=400)throw new SafeError("Google Calendar 요청에 실패했습니다. 잠시 후 다시 시도해 주세요. (HTTP "+response.Code+")"); }
-        private async Task<Response> Request(string url,string method,string body,string bearer,int generation) {
+        private async Task<object> UpdateEvent(Dictionary<string,object> args,int generation) {
+            string calendar=CalendarId(args),id=Str(args,"eventId"),etag=Str(args,"etag");
+            if(!System.Text.RegularExpressions.Regex.IsMatch(id,"^[A-Za-z0-9_-]{1,1024}$")||etag.Length<1||etag.Length>1024||etag.IndexOfAny(new char[]{'\r','\n'})>=0)throw new SafeError("최신 Google 일정을 다시 불러온 뒤 수정해 주세요.");
+            string token=await AccessToken(generation),path=Api+"calendars/"+Uri.EscapeDataString(calendar);
+            var permission=await Request(Api+"users/me/calendarList/"+Uri.EscapeDataString(calendar),"GET",null,token,generation);RequireSuccess(permission);
+            string role=Str(permission.Data,"accessRole");if(role!="owner"&&role!="writer")throw new SafeError("이 캘린더는 읽기 전용입니다.");
+            var original=await Request(path+"/events/"+Uri.EscapeDataString(id),"GET",null,token,generation);RequireSuccess(original);
+            if(Str(original.Data,"etag")!=etag)throw new SafeError("다른 곳에서 이 일정이 변경되었습니다. 새로고침 후 다시 수정해 주세요.");
+            var changes=Obj(Value(args,"changes"));var patch=Map();
+            foreach(string key in changes.Keys)if(key!="title"&&key!="notes"&&key!="start"&&key!="end")throw new SafeError("지원하지 않는 일정 수정입니다.");
+            foreach(string key in new string[]{"title","notes"})if(changes.ContainsKey(key)){string value=Value(changes,key) as string;if(value==null||value.Length>(key=="title"?500:50000)||(key=="title"&&String.IsNullOrWhiteSpace(value)))throw new SafeError("일정 제목 또는 내용이 올바르지 않습니다.");patch[key=="title"?"summary":"description"]=value;}
+            if(changes.ContainsKey("start")||changes.ContainsKey("end")){
+                DateTimeOffset start,end;if(!DateTimeOffset.TryParse(Str(changes,"start"),CultureInfo.InvariantCulture,DateTimeStyles.RoundtripKind,out start)||!DateTimeOffset.TryParse(Str(changes,"end"),CultureInfo.InvariantCulture,DateTimeStyles.RoundtripKind,out end)||end<=start||(end-start).TotalHours>48||Str(Obj(Value(original.Data,"start")),"date")!="")throw new SafeError("시간이 있는 일정의 시작·종료 시간을 확인해 주세요.");
+                var a=Map("dateTime",start.ToString("o",CultureInfo.InvariantCulture));var b=Map("dateTime",end.ToString("o",CultureInfo.InvariantCulture));string zone=Str(Obj(Value(original.Data,"start")),"timeZone");if(zone!=""){a["timeZone"]=zone;b["timeZone"]=zone;}patch["start"]=a;patch["end"]=b;
+            }
+            if(patch.Count==0)throw new SafeError("수정할 내용을 입력해 주세요.");
+            // Patch only editable fields, preserving guests, reminders and conference data.
+            var response=await Request(path+"/events/"+Uri.EscapeDataString(id)+"?sendUpdates=none&conferenceDataVersion=1","PATCH",repo.Json.Serialize(patch),token,generation,etag);RequireSuccess(response);return response.Data;
+        }
+        private static void RequireSuccess(Response response) { if(response.Code==412)throw new SafeError("다른 곳에서 이 일정이 변경되었습니다. 새로고침 후 다시 수정해 주세요.");if(response.Code==401)throw new SafeError("Google 연결이 만료되었습니다. 다시 연결해 주세요.");if(response.Code==403)throw new SafeError("캘린더 접근 권한이 없습니다. API 사용 설정과 선택한 캘린더의 권한을 확인해 주세요.");if(response.Code>=400)throw new SafeError("Google Calendar 요청에 실패했습니다. 잠시 후 다시 시도해 주세요. (HTTP "+response.Code+")"); }
+        private async Task<Response> Request(string url,string method,string body,string bearer,int generation,string etag=null) {
             Check(generation);Uri uri;if(!Uri.TryCreate(url,UriKind.Absolute,out uri)||uri.Scheme!="https"||!(url.StartsWith(Api,StringComparison.Ordinal)||url==Token||url==Revoke||url==UserInfo))throw new SafeError("허용하지 않는 Google 주소입니다.");
-            if(url.StartsWith(Api,StringComparison.Ordinal)&&method!="GET")throw new SafeError("Google Calendar는 읽기 전용입니다.");
-            if(testTransport!=null) {var mock=Obj(await testTransport(url,method,body,bearer));Check(generation);int status=Convert.ToInt32(Value(mock,"status"));return new Response {Code=status,Data=status>=400?Map():Obj(Value(mock,"body"))};}
+            if(url.StartsWith(Api,StringComparison.Ordinal)&&method!="GET"&&method!="PATCH")throw new SafeError("지원하지 않는 Google Calendar 요청입니다.");
+            if(testTransport!=null) {var mock=Obj(await testTransport(url,method,body,bearer,etag));Check(generation);int status=Convert.ToInt32(Value(mock,"status"));return new Response {Code=status,Data=status>=400?Map():Obj(Value(mock,"body"))};}
             ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
             var request=(HttpWebRequest)WebRequest.Create(uri);request.Method=method;request.AllowAutoRedirect=false;request.Timeout=20000;request.ReadWriteTimeout=20000;
             if(bearer!=null)request.Headers[HttpRequestHeader.Authorization]="Bearer "+bearer;
+            if(etag!=null)request.Headers["If-Match"]=etag;
             lock(requests)requests.Add(request);
             using(var deadline=new System.Threading.Timer(delegate{request.Abort();},null,20000,Timeout.Infinite)) {
                 try {

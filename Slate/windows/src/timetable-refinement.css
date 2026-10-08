@@ -74,6 +74,8 @@
 .time-table .timetable-block.short-block>strong{font-size:10px;line-height:12px}
 .time-table .timetable-block.google-block{background:#f0efea;border-color:#d8d4cb;color:#3c3b37}
 .time-table .timetable-block.google-block>span,.time-table .timetable-import{color:#5c5950}
+.time-table .timetable-block.google-editable{cursor:grab;border-color:var(--blue);background:color-mix(in srgb,var(--surface) 86%,var(--blue) 14%);color:var(--text)}.time-table .timetable-block.google-editable>span{color:var(--text-secondary)}
+.time-table .timetable-block.google-editable .timetable-resize>span{background:var(--blue)}.time-table.is-google-dragging .timetable-drop-guide{left:0;width:50%}
 .time-table .timetable-drop-guide{left:50%;color:#a34c67;border-color:#a34c67}
 .time-table .timetable-resize>span{background:#a34c67}
 .time-table .timetable-all-day{margin:0 0 0 55px;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:6px 10px;font-size:10px}

@@ -171,8 +171,8 @@ test('each deity has its own canvas, sidebar, color story and visible identity',
   assert.equal(new Set(THEMES.map(t=>t.colors.slice(0,3).join(','))).size,25);
   for (const theme of THEMES) {
     assert.notEqual(theme.palette['--category-1'],theme.palette['--category-2'],theme.id);
-    const html=renderToStaticMarkup(createElement(MythThemeIdentity,{id:theme.id}));
+    const html=renderToStaticMarkup(createElement(MythThemeIdentity,{id:theme.id,onOpen:()=>{}}));
     assert.ok(html.includes(theme.name));assert.ok(html.includes('<svg '));
-    assert.ok(html.includes(theme.description.split(' · ')[0]));
+    assert.match(html,/<small lang="en">[A-Za-z &;]+<\/small>/);
   }
 });

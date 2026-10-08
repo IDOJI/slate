@@ -15,10 +15,10 @@ try{
  await p.clock.install();
  await p.getByRole('button',{name:'테마 설정',exact:true}).click();await p.getByRole('tab',{name:'캘린더',exact:true}).click();
  const settings=p.locator('.google-calendar-settings'),input=settings.getByLabel('비공개 iCal 주소');await input.waitFor();assert.equal(await input.getAttribute('type'),'password');
- assert.equal(await settings.getByRole('button',{name:/Google 계정/}).count(),0);assert.equal(await settings.getByLabel(/OAuth/).count(),0);
+ assert.equal(await settings.locator('.google-account-setup').getAttribute('open'),null);assert.equal(await settings.getByRole('button',{name:'Google 계정 연결',exact:true}).isVisible(),false);assert.equal(await settings.getByLabel(/OAuth/).count(),0);
  assert.equal(await settings.getByRole('button',{name:'연결',exact:true}).isDisabled(),true);
  await input.fill('https://calendar.google.com/calendar/ical/test/public/basic.ics');assert.equal(await settings.getByRole('button',{name:'연결',exact:true}).isDisabled(),true);
- const help=settings.locator('details');assert.equal(await help.getAttribute('open'),null);await help.locator('summary').click();assert.equal(await help.locator('ol').isVisible(),true);await help.locator('summary').click();
+ const help=settings.locator('.google-ical-help');assert.equal(await help.getAttribute('open'),null);await help.locator('summary').click();assert.equal(await help.locator('ol').isVisible(),true);await help.locator('summary').click();
  await input.fill('https://calendar.google.com/calendar/ical/test%40example.test/private-testsecret/basic.ics');assert.equal(await settings.getByRole('button',{name:'연결',exact:true}).isEnabled(),true);
  const inputBox=await input.boundingBox(),connectBox=await settings.getByRole('button',{name:'연결',exact:true}).boundingBox();assert.ok(connectBox.x>=inputBox.x+inputBox.width);assert.ok(Math.abs(connectBox.y-inputBox.y)<2);
  await h.screenshot('ical-disconnected');h.check('Private URL validation gates connection; help folds away and connection button sits beside the input');await settings.getByRole('button',{name:'연결',exact:true}).click();

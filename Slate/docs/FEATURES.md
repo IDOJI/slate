@@ -1,4 +1,7 @@
-# Windows 0.6.50 feature baseline
+# Windows 0.6.51 feature baseline
+
+- Google account mode supports bidirectional event editing: drag, resize and double-click title/notes/time changes save to Google; minute polling, focus and manual refresh load remote changes. Occurrence IDs and ETags prevent series changes and stale overwrites. OAuth setup/import remains device-local, with iCal as an optional read-only connection. Actual account authorization is required; Mac/iPhone native OAuth is still pending. See GOOGLE_CALENDAR.md.
+- The sidebar myth identity opens general/theme settings by mouse or keyboard and shows an English caption for every theme. Redundant theme/shortcut settings buttons are removed from the topbar; lower-left settings and the shortcuts tab remain available.
 
 - The timetable planning panel defaults to Today unplaced and removes the redundant All tab. It includes unfinished tasks with a planned date or deadline matching the selected date and no valid block on that day; overdue-only tasks stay in Previous incomplete. Placing a task removes its card, unplacing returns it, and the counter matches visible cards. Other dates label the tab This date unplaced. Sidebar entry resets this default; completed block visibility on the grid still follows the user preference.
 

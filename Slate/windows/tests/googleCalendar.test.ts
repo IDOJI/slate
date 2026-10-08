@@ -1,12 +1,26 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {canWriteGoogleCalendar,googleDayBounds,googleEventForDay,googleImportFields,googleImportedTaskId,googlePushPayload,type GoogleCalendar,type GoogleEvent} from '../src/googleCalendar';
+import {canWriteGoogleCalendar,googleDayBounds,googleEventForDay,googleImportFields,googleImportedTaskId,googlePushPayload,googleUpdatePayload,type GoogleCalendar,type GoogleEvent} from '../src/googleCalendar';
 import type {Task} from '../src/types';
 const day='2026-09-11';
 const local=(hour:number,minute=0)=>new Date(2026,8,11,hour,minute).toISOString();
 const event=(patch:Partial<GoogleEvent>={}):GoogleEvent=>({id:'evt',summary:'Google 공부',start:{dateTime:local(9)},end:{dateTime:local(10)},...patch});
 const calendar:GoogleCalendar={id:'calendar@example.com',summary:'개인',accessRole:'owner'};
 const task:Task={id:'task',title:'교재 공부',notes:'메모',categoryId:'inbox',sectionId:null,sortKey:'a',scheduledDate:day,scheduledStartMinute:1425,scheduledEndMinute:1440,deadlineDate:null,ddayEnabled:false,completedAt:null,deletedAt:null,createdAt:local(0),updatedAt:local(0)};
+
+test('editing a Google occurrence preserves original identity, etag and date with next-day midnight',()=>{
+ const source={...googleEventForDay(event({id:'series_20260911T000000Z',etag:'"version-1"',recurringEventId:'series'}),calendar.id,day)!,editable:true};
+ const original=JSON.stringify(source),payload=googleUpdatePayload(source,{title:' 수정 제목 ',notes:'memo',startMinute:1425,endMinute:1440});
+ assert.equal(payload.eventId,'series_20260911T000000Z');assert.equal(payload.etag,'"version-1"');assert.equal(payload.calendarId,calendar.id);assert.equal(payload.changes.title,'수정 제목');assert.equal(payload.changes.start,local(23,45));assert.equal(payload.changes.end,local(24));assert.equal(source.recurring,true);assert.equal(JSON.stringify(source),original);
+ assert.deepEqual(Object.keys(payload).sort(),['calendarId','eventId','etag','changes'].sort());
+});
+test('iCal/read-only, stale, invalid and clipped time edits are rejected; all-day title editing stays possible',()=>{
+ const source={...googleEventForDay(event({etag:'v1'}),calendar.id,day)!,editable:true};
+ assert.throws(()=>googleUpdatePayload({...source,editable:false},{title:'No'}),/권한/);assert.throws(()=>googleUpdatePayload({...source,etag:undefined},{title:'No'}),/권한/);
+ assert.throws(()=>googleUpdatePayload(source,{startMinute:600,endMinute:540}),/시간/);assert.throws(()=>googleUpdatePayload(source,{title:' '}),/제목/);
+ const clipped={...googleEventForDay(event({etag:'v1',start:{dateTime:local(-1)}}),calendar.id,day)!,editable:true};assert.equal(clipped.timeEditable,false);assert.throws(()=>googleUpdatePayload(clipped,{startMinute:60,endMinute:120}),/시간/);
+ const allDay={...googleEventForDay(event({etag:'v1',start:{date:day},end:{date:'2026-09-12'}}),calendar.id,day)!,editable:true};assert.deepEqual(googleUpdatePayload(allDay,{title:'Edited'}).changes,{title:'Edited'});assert.throws(()=>googleUpdatePayload(allDay,{startMinute:0,endMinute:30}),/시간/);
+});
 
 test('day query bounds cover local midnight to the next local midnight',()=>{
   const bounds=googleDayBounds(day);assert.equal(bounds.timeMin,local(0));assert.equal(bounds.timeMax,local(24));

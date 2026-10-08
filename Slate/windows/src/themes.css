@@ -137,6 +137,7 @@ html[data-theme] { --accent:var(--blue); --surface-raised:var(--surface); color:
 [data-theme] .brand { margin-bottom:8px; }
 .myth-identity { display:flex; align-items:center; gap:9px; min-height:38px; margin:0 0 12px; padding:3px 9px; border-left:3px solid var(--ornament); color:var(--blue); background:var(--accent-soft); border-radius:0 8px 8px 0; }
 .myth-identity-emblem { display:flex; flex-shrink:0; align-items:center; justify-content:center; width:30px; }
+.myth-identity{width:100%;background:transparent;text-align:left;cursor:pointer;border-top:0;border-right:0;border-bottom:0;font:inherit}.myth-identity:hover{background:var(--accent-soft)}.myth-identity:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:5px}
 .myth-identity-emblem svg { width:29px; height:29px; }
 .myth-identity-caption { display:flex; min-width:0; flex-direction:column; gap:1px; }
 .myth-identity-caption strong { font-size:12px; line-height:1.4; }

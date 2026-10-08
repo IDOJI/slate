@@ -49,7 +49,7 @@ namespace Slate {
     internal sealed class MainWindow : Form {
         private const string AppOrigin="https://slate.local";
         private readonly Repository repo;
-        private readonly IcalCalendarService google;
+        private readonly GoogleConnection google;
         private readonly WebView2 browser;
         private readonly Label loading;
         private readonly string smokeDirectory;
@@ -62,7 +62,7 @@ namespace Slate {
         private bool closePending;
         private bool closeApproved;
         internal MainWindow(Repository repository,string smokeOutput,bool uiTesting) {
-            repo=repository; google=new IcalCalendarService(repo); smokeDirectory=smokeOutput; uiTest=uiTesting; Text="Slate · 생각을 가볍게, 하루를 선명하게"; Width=1360; Height=900;
+            repo=repository; google=new GoogleConnection(repo); smokeDirectory=smokeOutput; uiTest=uiTesting; Text="Slate · 생각을 가볍게, 하루를 선명하게"; Width=1360; Height=900;
             MinimumSize=new Size(900,620); StartPosition=FormStartPosition.CenterScreen; BackColor=Color.FromArgb(246,247,251);
             using(Stream icon=Assembly.GetExecutingAssembly().GetManifestResourceStream("Slate.Icon")) { if(icon!=null) Icon=new Icon(icon); }
             loading=new Label { Text="Slate를 여는 중…",Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleCenter,Font=new Font("Malgun Gothic",13) };
@@ -151,7 +151,7 @@ namespace Slate {
                 if(String.IsNullOrEmpty(method) || method.Length>100) throw new ArgumentException("메서드가 필요합니다.");
                 var args=message.TryGetValue("args",out raw) && raw!=null?Repository.Obj(raw):new Dictionary<string,object>();
                 object settingKey;
-                if((method=="settings.get"||method=="settings.set")&&args.TryGetValue("key",out settingKey)&&((settingKey as string)=="google.tokens"||(settingKey as string)=="google.config"))throw new InvalidOperationException("Google 연결 보안 정보는 전용 연결 기능으로만 사용할 수 있습니다.");
+                if((method=="settings.get"||method=="settings.set")&&args.TryGetValue("key",out settingKey)&&((settingKey as string)=="google.tokens"||(settingKey as string)=="google.config"||(settingKey as string)=="google.ical"))throw new InvalidOperationException("Google 연결 보안 정보는 전용 연결 기능으로만 사용할 수 있습니다.");
                 if(smokeDirectory!=null && method=="__smoke.result") { FinishSmoke(args.ContainsKey("passed") && args["passed"] is bool && (bool)args["passed"],args); return; }
                 if(method=="app.closeReady") {
                     if(args.ContainsKey("saved") && args["saved"] is bool && !(bool)args["saved"]) {

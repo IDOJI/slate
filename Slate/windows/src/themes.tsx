@@ -2,6 +2,9 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { bridge } from './bridge';
 import { DEFAULT_THEME, LEGACY_THEMES, THEMES, isThemeId, resolveThemeId, themeById, type ThemeId } from './themeCatalog';
 export { THEMES, type ThemeId } from './themeCatalog';
+export const THEME_IDENTITY_CAPTIONS:Record<ThemeId,string>={
+ zeus:'Olympus',hera:'Queen of Peacocks',poseidon:'The Trident',athena:'Bronze Shield',apollo:'Lyre of the Sun',artemis:'Moonlit Huntress',aphrodite:'Pearl & Seashell',ares:'Helm of War',hephaestus:'The Forge',demeter:'Golden Wheatfields',hermes:'Winged Messenger',dionysus:'Grapevines & Ivy',heracles:'The Lion Skin',theseus:'Hero of the Labyrinth',orpheus:'The Golden Lyre',hestia:'The Sacred Hearth',hades:'King of the Underworld',persephone:'Pomegranate & Spring',psyche:'Butterfly Wings',medusa:'Serpents & Stone',prometheus:'The Stolen Fire',nike:'Wings of Victory',nyx:'Primordial Night',moirai:'Threads of Fate',eros:'Love & Desire',
+};
 
 type ThemeState = { themeId: ThemeId; error: string };
 type ThemeStorage = { read: () => Promise<unknown>; write: (id: ThemeId) => Promise<void>; apply: (id: ThemeId) => void };
@@ -140,10 +143,10 @@ export function ThemePicker({ themeId, onSelect }: {
   </div>;
 }
 
-export function MythThemeIdentity({id}: {id: ThemeId}) {
+export function MythThemeIdentity({id,onOpen}: {id: ThemeId;onOpen:()=>void}) {
   const theme = themeById(id);
-  return <div className="myth-identity" aria-label={theme.name+' 테마 상징'} title={theme.description}>
+  return <button type="button" className="myth-identity" aria-label="테마 설정" title={theme.name+' · 클릭하여 테마 변경'} onClick={onOpen}>
     <span className="myth-identity-emblem"><MythEmblem id={id}/></span>
-    <span className="myth-identity-caption"><strong>{theme.name}</strong><small>{theme.description.split(' · ')[0]}</small></span>
-  </div>;
+    <span className="myth-identity-caption"><strong>{theme.name}</strong><small lang="en">{THEME_IDENTITY_CAPTIONS[id]}</small></span>
+  </button>;
 }
