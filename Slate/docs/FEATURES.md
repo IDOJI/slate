@@ -1,4 +1,6 @@
-# Windows 0.6.37 feature baseline
+# Windows 0.6.38 feature baseline
+
+- Alt + Left returns from a calendar-opened timetable to the original month and selected date, using the same save-before-navigation behavior as the back button. The shortcut is listed in Settings and does not invent a calendar destination for direct timetable visits.
 
 - The timetable Today button switches to today and scrolls to the current time, including when today is already selected. It uses the same behavior as Current time and honors reduced motion.
 
@@ -14,7 +16,7 @@
 
 - The timetable toolbar has a prominent Current time button. It switches to today if necessary, then scrolls the current hour into the upper third of the day viewport. It shares the current-time line's theme-adaptive contrast color and honors reduced-motion preferences; calendar/date navigation keeps its existing behavior. The left list's All/Unplaced filters use the same solid contrast fill for the selected option, with a clear border and readable text for the unselected option.
 
-- Historical 0.6.30 OAuth setup was replaced by private iCal in 0.6.37. Google events remain read-only with native write rejection; no OAuth client is needed for the current Windows connection.
+- Historical 0.6.30 OAuth setup was replaced by private iCal in 0.6.38. Google events remain read-only with native write rejection; no OAuth client is needed for the current Windows connection.
 
 - The inline editor opened from timetable tasks has a working completion checkbox. Clicking saves title/quick-command edits and toggles completion in one mutation. Completed tasks can also be reopened; Ctrl+Z restores a completion without discarding the saved edits. Empty/invalid input and pending saves disable the checkbox.
 
