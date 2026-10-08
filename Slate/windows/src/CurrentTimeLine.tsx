@@ -1,5 +1,4 @@
 import {useEffect,useState} from 'react';
-import {dateKey} from './domain';
 import {MINUTE_HEIGHT,minuteLabel} from './timetable';
 
 const rgb=(value:string)=>{const hex=value.trim().replace('#','');return hex.length===6?[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)):[128,128,128];};
@@ -17,10 +16,9 @@ export function useCurrentTimeColors(){
  useEffect(()=>{const observer=new MutationObserver(()=>setColors(lineColors()));observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','style','class']});return()=>observer.disconnect();},[]);
  return colors;
 }
-export function CurrentTimeLine({date}:{date:string}){
+export function CurrentTimeLine(){
  const [now,setNow]=useState(()=>new Date()),colors=useCurrentTimeColors();
  useEffect(()=>{const update=()=>setNow(new Date()),timer=setInterval(update,10000);window.addEventListener('focus',update);document.addEventListener('visibilitychange',update);return()=>{clearInterval(timer);window.removeEventListener('focus',update);document.removeEventListener('visibilitychange',update);};},[]);
- if(date!==dateKey(now))return null;
  const minute=now.getHours()*60+now.getMinutes(),label=minuteLabel(minute);
  return <div className="timetable-now" role="img" aria-label={`현재 시간 ${label}`} style={{position:'absolute',top:minute*MINUTE_HEIGHT,left:0,right:0,height:1,background:colors.color,zIndex:12,pointerEvents:'none',boxShadow:'none'}}><span style={{position:'absolute',left:-3,top:-2,width:5,height:5,borderRadius:'50%',background:colors.color,border:'1px solid var(--surface)'}}/><span style={{position:'absolute',left:-54,bottom:4,padding:'2px 3px',borderRadius:5,background:colors.color,color:colors.ink,fontSize:10,fontWeight:700,whiteSpace:'nowrap'}}>{label}</span></div>;
 }

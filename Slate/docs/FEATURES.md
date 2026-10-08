@@ -1,4 +1,6 @@
-# Windows 0.6.52 feature baseline
+# Windows 0.6.53 feature baseline
+
+- The current time line appears on every timetable date and continues to track the device clock. Current time scrolls within the selected date; Today and sidebar entry still return to today at the current hour. Theme contrast and pointer transparency remain unchanged. This applies to the shared Mac UI as well.
 
 - The workspace topbar omits the MY WORKSPACE / current view breadcrumb on every page. The save indicator stays aligned on the right; the page title and navigation are unchanged. Shared UI carries this presentation change to Mac builds as well.
 

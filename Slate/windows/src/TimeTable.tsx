@@ -42,7 +42,7 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
   const scrollRef = useRef<HTMLDivElement>(null), gridRef = useRef<HTMLDivElement>(null);
   const pendingNow=useRef<string|null>(null),nowColors=useCurrentTimeColors();
   const scrollToNow=()=>{const scroll=scrollRef.current;if(!scroll)return;const now=new Date(),minute=now.getHours()*60+now.getMinutes();scroll.scrollTo({top:Math.max(0,minute*MINUTE_HEIGHT-scroll.clientHeight/3),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
-  const jumpToNow=()=>{const day=dateKey();if(date===day)scrollToNow();else{pendingNow.current=day;onDateChange(day);}};
+  const jumpToToday=()=>{const day=dateKey();if(date===day)scrollToNow();else{pendingNow.current=day;onDateChange(day);}};
   const inboxRef=useRef<HTMLElement>(null);
   const [unplaceTarget,setUnplaceTarget]=useState(false);
   const [preview,setPreview] = useState<{id:string;start:number;end:number}|null>(null);
@@ -67,7 +67,7 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
   const selected = tasks.find(task=>task.id===selectedId);
   useEffect(()=>{cancelResize();cancelDrag();setEditingExternal(null);setPreview(null);setDropMinute(null);setError('');if(pendingNow.current===date){pendingNow.current=null;scrollToNow();}else{pendingNow.current=null;if(scrollRef.current)scrollRef.current.scrollTop=7*60*MINUTE_HEIGHT;}return()=>{if(dragFrame.current!==null)cancelAnimationFrame(dragFrame.current);};},[date]);
   // Consume the sidebar request after the grid mounts; later calendar visits keep their selected date.
-  useEffect(()=>{if(nowRequest){setListFilter('unplaced');jumpToNow();onNowRequestHandled?.();}},[nowRequest]);
+  useEffect(()=>{if(nowRequest){setListFilter('unplaced');jumpToToday();onNowRequestHandled?.();}},[nowRequest]);
 
   const commit = async(id:string,start:number,end:number) => {
     setError('');
@@ -206,9 +206,9 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
       <button type="button" className="secondary" aria-label="시간표 이전 날짜" onClick={()=>onDateChange(addDays(date,-1))}>‹</button>
       <input type="date" aria-label="시간표 날짜" value={date} onChange={event=>{if(event.target.value)onDateChange(event.target.value);}}/>
       <button type="button" className="secondary" aria-label="시간표 다음 날짜" onClick={()=>onDateChange(addDays(date,1))}>›</button>
-      <button type="button" className="secondary" onClick={jumpToNow} title="오늘 날짜와 현재 시간으로 이동">오늘</button>
+      <button type="button" className="secondary" onClick={jumpToToday} title="오늘 날짜와 현재 시간으로 이동">오늘</button>
       <span className="timetable-weekday">{new Date(`${date}T12:00:00`).toLocaleDateString('ko-KR',{weekday:'long'})}</span>
-    </div><button type="button" className="timetable-jump-now" onClick={jumpToNow} style={{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}} title="오늘의 현재 시간대로 이동">◷ 현재 시간</button></div>
+    </div><button type="button" className="timetable-jump-now" onClick={scrollToNow} style={{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}} title="보고 있는 날짜의 현재 시각 위치로 이동">◷ 현재 시간</button></div>
     <div className="timetable-connections">{googleToolbar}</div>
     {error&&<p className="inline-error" role="alert">{error}</p>}
     <div className="timetable-layout"><aside ref={inboxRef} className={`timetable-unplaced ${unplaceTarget?'is-unplace-target':''}`} aria-label="시간 미배치 할 일">
@@ -231,7 +231,7 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
               style={{top:slot*SLOT_MINUTES*MINUTE_HEIGHT,height:SLOT_MINUTES*MINUTE_HEIGHT,left:'50%',width:'50%'}}
               onFocus={()=>setFocusedSlot(slot)} onClick={()=>{const next=createTimeRange(slot*SLOT_MINUTES);onCreate(next.start,next.end);}}
               onKeyDown={event=>{if(['ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();event.stopPropagation();const next=Math.min(95,Math.max(0,slot+(event.key==='ArrowUp'?-1:1)));setFocusedSlot(next);(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('.timetable-slot')[next])?.focus();}}}/>)}
-            <CurrentTimeLine date={date}/>{dropMinute!==null&&<div className="timetable-drop-guide" style={{top:dropMinute*MINUTE_HEIGHT}}>{minuteLabel(dropMinute)}</div>}
+            <CurrentTimeLine/>{dropMinute!==null&&<div className="timetable-drop-guide" style={{top:dropMinute*MINUTE_HEIGHT}}>{minuteLabel(dropMinute)}</div>}
             {items.map(item=>{const task=item.task,event=item.event;return <div key={item.id} className={`timetable-block ${item.end-item.start<=30?'compact-block':''} ${item.end-item.start<30?'short-block':''} ${event?'google-block':''} ${event?.editable?'google-editable':''} ${task?.completedAt?'is-complete':''} ${(task?.id??(event?`google:${event.id}`:null))===draggingId?'is-drag-preview':''} ${task?.id===selectedId?'is-selected':''}`}
               role="group" tabIndex={task||(event&&onImportExternal)?0:undefined} aria-label={`${task?.title??event?.title} ${minuteLabel(item.start)}–${minuteLabel(item.end)}${event?' Google 일정':''}`}
               title={task?`${task.title}\n${categories.find(c=>c.id===task.categoryId)?.name??'수집함'}${task.sectionId?' / '+(sections.find(s=>s.id===task.sectionId)?.name??''):''}`:event?.editable?`${event.title} · 더블클릭으로 Google 일정 수정${event.recurring?' · 이 날짜의 일정만 변경':''}`:event&&onImportExternal?`${event.title} · 더블클릭 또는 Tab 선택 후 Enter로 할 일에 가져오기`:undefined}
