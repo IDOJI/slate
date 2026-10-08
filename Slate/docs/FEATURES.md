@@ -1,4 +1,6 @@
-# Windows 0.6.46 feature baseline
+# Windows 0.6.47 feature baseline
+
+- Task detail category choices and destination category groups are sorted by name (Korean 가나다 / Latin alphabet, case-insensitive, deterministic ID tie-break). This is a presentation-only sort; saved sidebar order, IDs, task ownership and section order remain unchanged.
 
 - All 25 myth themes now have distinct canvases, sidebars and three-color stories, with a persistent original SVG crest beside the theme name. Zeus uses lapis/gold, Hera emerald/purple, Poseidon sea/coral, Athena olive/bronze, Apollo sun gold/laurel and Orpheus teal/lyre gold. Artemis, Ares, Hephaestus, Hades and Nyx use distinct dark surfaces. Semantic text contrast remains at least 4.5:1. Timetable section colors derive from the selected palette while retaining consistent ownership colors within that theme. Theme IDs/preferences and task data are unchanged.
 
