@@ -66,3 +66,5 @@
 /* Selected tabs retain readable accent fill even under the global hover rule. */
 [data-theme] .settings-tab[aria-selected=true]{background:var(--accent);color:var(--on-accent)}
 [data-theme] .settings-tab[aria-selected=true]:hover{background:var(--accent-hover)}
+.sync-copy{display:flex;flex-direction:column;gap:4px;min-width:0;text-align:left;line-height:1.4}
+.sync-indicator .status-dot{align-self:flex-start;margin-top:4px}

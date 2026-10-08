@@ -1,4 +1,6 @@
-# Windows 0.6.56 feature baseline
+# Windows 0.6.57 feature baseline
+
+- Local save/saving status appears below sync connection status in the sidebar footer. The empty topbar is removed; both statuses retain their translations and the footer still opens sync settings.
 
 - General settings offers Korean, English, Japanese and Simplified Chinese interface languages. Authored UI strings and date/weekdays use the selected locale; user task/category/section names and notes are unchanged. The device-local ui.language setting writes serially and restores the durable choice on failure. English/Japanese/Chinese relative @date tokens work alongside Korean tokens. Theme names and sidebar myth captions remain English as requested.
 
