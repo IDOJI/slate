@@ -69,7 +69,7 @@ export function useGoogleCalendar(date:string,call:GoogleBridge=bridge) {
       if(!chosen){setEvents([]);return;}setCalendarIdState(chosen.id);
       const resultEvents=await call<{items?:GoogleEvent[];ics?:string;lastSyncedAt?:string}>('google.events',{calendarId:chosen.id,...googleDayBounds(date),force});
       const dayEvents=typeof resultEvents.ics==='string'?icalEventsForDay(resultEvents.ics,date):resultEvents.items??[];
-      if(version===revision.current&&mounted.current){setEvents(dayEvents.map(item=>googleEventForDay(item,chosen.id,date)).filter((item):item is GoogleDayEvent=>!!item));if(resultEvents.lastSyncedAt)setStatus(previous=>previous?{...previous,lastSyncedAt:resultEvents.lastSyncedAt}:previous);}
+      if(version===revision.current&&mounted.current){setEvents(dayEvents.map(item=>googleEventForDay(item,chosen.id,date)).filter((item):item is GoogleDayEvent=>!!item));if(resultEvents.lastSyncedAt)setStatus(previous=>previous?{...previous,lastSyncedAt:resultEvents.lastSyncedAt,lastError:''}:previous);}
     } catch(cause) {if(version===revision.current&&mounted.current){setError(cause instanceof Error?cause.message:String(cause));setEvents([]);}}
     finally {if(version===revision.current&&mounted.current)setBusy(false);}
   },[call,calendarId,date,loadStatus]);

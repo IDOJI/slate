@@ -1,0 +1,29 @@
+.google-calendar-settings .google-service-card{display:flex;align-items:center;gap:15px;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
+.google-service-icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex-shrink:0;color:var(--blue);background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.google-service-copy{min-width:0}
+.google-service-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.google-calendar-settings .google-service-title h3{font-size:16px;font-weight:650;color:var(--text)}
+.google-service-copy p{margin-top:7px;color:var(--text-secondary);font-size:12px;line-height:1.7;word-break:keep-all}
+.google-connection-badge{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:600;padding:4px 7px;border-radius:6px;border:1px solid var(--line);color:var(--muted);background:var(--surface)}
+.google-connection-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.google-connection-badge.connected{color:var(--success);background:var(--success-bg);border-color:var(--success)}
+.google-connection-badge.needs-attention{color:var(--warning);background:var(--warning-bg);border-color:var(--warning)}
+.google-connect-form{margin-top:22px}
+.google-connect-form>label{display:block;font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px}
+.google-connect-row{display:flex;align-items:stretch;gap:9px}
+.google-calendar-settings .google-connect-row input{flex:1;min-width:0;width:100%;border:1px solid var(--line);border-radius:7px;background:var(--field);color:var(--text);padding:11px 12px;font-size:12px}
+.google-connect-row>button{min-width:68px;font-size:12px;padding:10px 14px}
+.google-url-hint{color:var(--warning);font-size:11px;line-height:1.6;margin-top:7px}
+.google-ical-help{color:var(--text-secondary);font-size:11px;line-height:1.8;margin-top:9px}
+.google-ical-help summary{display:inline-block;color:var(--blue);cursor:pointer;list-style:none;border-radius:3px;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
+.google-ical-help summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.google-ical-help ol{margin:9px 0;padding-left:20px}
+.google-ical-help a{color:var(--blue)}
+.google-connection-card{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.google-sync-info{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:6px;overflow-wrap:anywhere;color:var(--text-secondary);font-size:12px}
+.google-sync-info strong{grid-column:1/-1;font-size:14px;color:var(--text)}
+.google-sync-info small{font-size:11px;color:var(--muted)}
+.google-connection-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:13px;padding-top:10px;border-top:1px solid var(--line)}
+[data-theme] .google-calendar-settings .google-disconnect{border-color:var(--danger);color:var(--danger);background:var(--danger-bg)}
+.google-security-note{font-size:11px;line-height:1.7;color:var(--muted);margin:19px 0 0;padding-top:13px;border-top:1px solid var(--line);word-break:keep-all}
+@media(max-width:500px){.google-calendar-settings .google-service-card{padding:13px;gap:10px}.google-calendar-settings .google-service-title h3{font-size:14px}.google-connection-actions{justify-content:flex-start;gap:6px}}

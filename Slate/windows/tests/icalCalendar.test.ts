@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {icalEventsForDay} from '../src/icalCalendar';
+import {icalEventsForDay,isPrivateGoogleIcalUrl} from '../src/icalCalendar';
 const calendar=(...events:string[])=>`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Slate test//EN\r\n${events.join('\r\n')}\r\nEND:VCALENDAR\r\n`;
 const event=(body:string)=>`BEGIN:VEVENT\r\n${body}\r\nEND:VEVENT`;
 const daily=event('UID:daily\r\nDTSTART:20261001T070000\r\nDTEND:20261001T073000\r\nRRULE:FREQ=DAILY\r\nEXDATE:20261008T070000\r\nSUMMARY:기상');
+
+test('connection is enabled only for private Google HTTPS iCal addresses',()=>{
+ const url='https://calendar.google.com/calendar/ical/test%40example.test/private-testsecret/basic.ics';
+ assert.equal(isPrivateGoogleIcalUrl(url),true);assert.equal(isPrivateGoogleIcalUrl(` ${url} `),true);
+ for(const invalid of ['', 'not a url',url.replace('https:','http:'),url.replace('calendar.google.com','calendar.google.com.evil.test'),url.replace('private-testsecret','public'),url+'?key=abc',url+'#fragment',url.replace('calendar.google.com','user@calendar.google.com'),url.replace('calendar.google.com','calendar.google.com:8443')])assert.equal(isPrivateGoogleIcalUrl(invalid),false,invalid);
+});
 test('daily RRULE expands only the selected day and EXDATE excludes an occurrence',()=>{
  const rows=icalEventsForDay(calendar(daily),'2026-10-07');assert.equal(rows.length,1);assert.equal(new Date(rows[0].start.dateTime!).getHours(),7);assert.equal(rows[0].id,'daily::2026-10-07T07:00:00');assert.equal(icalEventsForDay(calendar(daily),'2026-10-08').length,0);
 });

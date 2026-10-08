@@ -1,4 +1,6 @@
-# Windows 0.6.47 feature baseline
+# Windows 0.6.48 feature baseline
+
+- Google Calendar Settings uses a compact read-only service card, a masked URL/connect row with private Google URL validation, expandable instructions and a one-line privacy note. Connected state replaces URL entry with calendar name, last sync, manual sync, change address and disconnect; it shares the timetable hook status so sync/error updates stay live. Automatic five-minute refresh remains unchanged. No cosmetic-only interval/startup/cache toggles are shown.
 
 - Task detail category choices and destination category groups are sorted by name (Korean 가나다 / Latin alphabet, case-insensitive, deterministic ID tie-break). This is a presentation-only sort; saved sidebar order, IDs, task ownership and section order remain unchanged.
 

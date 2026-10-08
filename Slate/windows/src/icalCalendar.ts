@@ -1,6 +1,12 @@
 import ICAL from 'ical.js';
 import type {GoogleEvent} from './googleCalendar';
 
+/** UI validation mirrors the native host; the host remains the authority. */
+export function isPrivateGoogleIcalUrl(value:string):boolean {
+ const text=value.trim();if(!text||text.length>=4096)return false;
+ try {const url=new URL(text);return url.protocol==='https:'&&url.hostname==='calendar.google.com'&&!url.port&&!url.username&&!url.password&&!url.search&&!url.hash&&/^\/calendar\/ical\/[^/]+\/private-[A-Za-z0-9]+\/basic\.ics$/.test(url.pathname);}catch{return false;}
+}
+
 // Keep recurrence IDs stable when an individual occurrence moves to another date.
 export function icalEventsForDay(text:string,day:string):GoogleEvent[]{
  const from=new Date(`${day}T00:00:00`),to=new Date(from);to.setDate(to.getDate()+1);
