@@ -1,4 +1,6 @@
-# Windows 0.6.51 feature baseline
+# Windows 0.6.52 feature baseline
+
+- The workspace topbar omits the MY WORKSPACE / current view breadcrumb on every page. The save indicator stays aligned on the right; the page title and navigation are unchanged. Shared UI carries this presentation change to Mac builds as well.
 
 - Google account mode supports bidirectional event editing: drag, resize and double-click title/notes/time changes save to Google; minute polling, focus and manual refresh load remote changes. Occurrence IDs and ETags prevent series changes and stale overwrites. OAuth setup/import remains device-local, with iCal as an optional read-only connection. Actual account authorization is required; Mac/iPhone native OAuth is still pending. See GOOGLE_CALENDAR.md.
 - The sidebar myth identity opens general/theme settings by mouse or keyboard and shows an English caption for every theme. Redundant theme/shortcut settings buttons are removed from the topbar; lower-left settings and the shortcuts tab remain available.
