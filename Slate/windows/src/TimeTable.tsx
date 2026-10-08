@@ -96,13 +96,13 @@ export function TimeTable({tasks,date,categories,sections,completionDisplay='hid
     // Overlap layout can reorder block DOM nodes during a preview. Capture on the
     // stable table instead so reordering never terminates an in-progress drag.
     const capture=tableRef.current;if(!capture)return;
-    event.currentTarget.focus({preventScroll:true});capture.setPointerCapture(event.pointerId);
+    event.currentTarget.focus({preventScroll:true});
     drag.current={id:task.id,pointerId:event.pointerId,element:capture,originX:event.clientX,originY:event.clientY,x:event.clientX,y:event.clientY,offset,duration,active:false,canUnplace:task.scheduledDate===date&&validTimeRange(task.scheduledStartMinute,task.scheduledEndMinute)};onSelect(task.id);
   };
   const moveDrag=(event:PointerEvent<HTMLElement>)=>{
     const current=drag.current;if(!current||current.pointerId!==event.pointerId)return;
     current.x=event.clientX;current.y=event.clientY;
-    if(!current.active){if(Math.hypot(current.x-current.originX,current.y-current.originY)<5)return;current.active=true;setDraggingId(current.id);dragFrame.current=requestAnimationFrame(scrollDrag);}
+    if(!current.active){if(Math.hypot(current.x-current.originX,current.y-current.originY)<5)return;current.element.setPointerCapture(current.pointerId);current.active=true;setDraggingId(current.id);dragFrame.current=requestAnimationFrame(scrollDrag);}
     event.preventDefault();updateDragPreview(current);
   };
   const finishDrag=(event:PointerEvent<HTMLElement>)=>{

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {nativeHarness} from './native-ui-harness.mjs';
-process.env.SLATE_UI_RELEASE??='release-v0.6.35';
+process.env.SLATE_UI_RELEASE??='release-v0.6.41';
 const h=await nativeHarness('timetable-design');
 try{
  let p=await h.boot();
@@ -74,5 +74,10 @@ try{
  await p.waitForTimeout(400);await afternoonBlock.getByRole('button',{name:'논문 읽기 종료 시간 조절'}).focus();await p.keyboard.press('ArrowDown');
  await h.until(d=>d.tasks.find(t=>t.id==='design-placed').scheduledEndMinute===1125);
  h.check('Overlapping 15:45–17:00 block moves beyond 17:00 with all 75 minutes preserved; resize still works');
+ await p.waitForTimeout(400);await afternoonBlock.dblclick({position:{x:20,y:20}});
+ const edit=p.getByRole('combobox',{name:'할 일 바로 수정',exact:true});await edit.waitFor();await edit.fill('수정한 논문 읽기 #새연구 $30');await p.keyboard.press('Control+Enter');
+ const edited=await h.until(d=>d.tasks.find(t=>t.id==='design-placed').title==='수정한 논문 읽기');const row=edited.tasks.find(t=>t.id==='design-placed');
+ assert.equal(edited.categories.find(c=>c.id===row.categoryId).name,'새연구');assert.equal(row.ddayEnabled,true);assert.equal(row.scheduledStartMinute,1035);assert.equal(row.scheduledEndMinute,1125);assert.equal(row.notes,'preserve notes');
+ h.check('Double clicking a placed block opens inline editing; quick commands and saving retain its scheduled time');
  const saved=await h.snapshot();await h.close();p=await h.boot();assert.deepEqual(await h.snapshot(),saved);assert.deepEqual(h.errors,[]);await h.close();await h.report();
 }catch(error){try{await h.screenshot('failure');await h.close();}catch{}await h.report(error);throw error;}
