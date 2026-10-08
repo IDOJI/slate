@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import {nativeHarness} from './native-ui-harness.mjs';
-process.env.SLATE_UI_RELEASE=process.env.SLATE_UI_RELEASE||'release';
+process.env.SLATE_UI_RELEASE=process.env.SLATE_UI_RELEASE||'release-v0.6.44';
 const h=await nativeHarness('timetable-properties');
 try{
- const page=await h.boot();
+ let page=await h.boot();
+ const stamp=new Date().toISOString();const categories=[{id:'work-test',name:'업무',sortKey:'100',createdAt:stamp,updatedAt:stamp,deletedAt:null},{id:'personal-test',name:'개인',sortKey:'200',createdAt:stamp,updatedAt:stamp,deletedAt:null}];
+ const section={id:'analysis-test',categoryId:'work-test',name:'분석',sortKey:'100',createdAt:stamp,updatedAt:stamp,deletedAt:null};
+ await h.call('mutation',{changes:[...categories.map(value=>({entity:'categories',value})),{entity:'sections',value:section}]});await h.close();page=await h.boot();
  await page.keyboard.press('Control+n');await page.getByRole('combobox',{name:'새 할 일 제목',exact:true}).fill('Unplaced @오늘');await page.keyboard.press('Control+Enter');await h.until(d=>d.tasks.some(t=>t.title==='Unplaced'));
  await page.getByRole('navigation',{name:'주요 화면'}).getByRole('button',{name:/^Time Table/}).click();
  await page.getByRole('button',{name:'＋ 할 일',exact:true}).click();
@@ -19,6 +22,12 @@ try{
  await page.getByRole('textbox',{name:'메모',exact:true}).fill('Saved via properties');await h.until(d=>d.tasks.find(t=>t.id===before.id).notes==='Saved via properties');
  await page.getByLabel('마감일',{exact:true}).fill('2026-12-31');await h.until(d=>d.tasks.find(t=>t.id===before.id).deadlineDate==='2026-12-31');
  const after=(await h.snapshot()).tasks.find(t=>t.id===before.id);assert.equal(after.scheduledStartMinute,before.scheduledStartMinute);assert.equal(after.scheduledEndMinute,before.scheduledEndMinute);h.check('Properties edits persist without moving the block');
+ const picker=page.getByLabel('섹션 선택',{exact:true});assert.equal(await picker.locator('option[value="analysis-test"]').innerText(),'업무 / 분석');
+ await picker.selectOption('analysis-test');let moved=(await h.until(d=>d.tasks.find(t=>t.id===before.id).sectionId==='analysis-test')).tasks.find(t=>t.id===before.id);assert.equal(moved.categoryId,'work-test');assert.equal(await page.getByLabel('카테고리 선택',{exact:true}).inputValue(),'work-test');
+ await picker.selectOption('category:personal-test');moved=(await h.until(d=>d.tasks.find(t=>t.id===before.id).categoryId==='personal-test')).tasks.find(t=>t.id===before.id);assert.equal(moved.sectionId,null);
+ for(const field of ['id','scheduledDate','scheduledStartMinute','scheduledEndMinute','deadlineDate','notes'])assert.deepEqual(moved[field],after[field]);
+ h.check('Section destination picker moves directly across categories or into a category without sections and preserves task timing and metadata');
+ await page.getByLabel('카테고리 선택',{exact:true}).selectOption('inbox');await h.until(d=>d.tasks.find(t=>t.id===before.id).categoryId==='inbox');
  await page.getByRole('button',{name:'상세 패널 닫기',exact:true}).click();await page.locator('.timetable-task-chip').filter({hasText:'Unplaced'}).click({button:'right'});assert.equal(await page.getByRole('textbox',{name:'할 일 제목 수정',exact:true}).inputValue(),'Unplaced');h.check('Unplaced task right click edits the correct task');
  assert.deepEqual(h.errors,[]);await h.close();await h.report();
 }catch(e){await h.report(e);try{await h.close();}catch{}throw e;}
