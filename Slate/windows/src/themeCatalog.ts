@@ -25,6 +25,7 @@ const specifications = [
   ["nyx","Nyx","태초의 밤 · 심연의 남색과 별빛 은색","#B8C9FF","#D6B2F1","#84D4D6","#252948","#E4E9FF","dark"],
   ["moirai","Moirai","운명의 세 실 · 자주색과 붉은 실, 청동","#603D68","#A83D40","#8D762F","#EADFE8","#39243F","light"],
   ["eros","Eros","사랑의 화살 · 선명한 장미와 살구, 하늘빛","#BC2557","#AB631B","#357AAD","#FFDDE6","#711B38","light"],
+  ["achilles","Achilles","청동 방패 · 붉은 망토와 바다빛, 밝은 대리석","#9E283D","#987029","#2D728C","#ECD8DF","#642135","light"],
 ] as const;
 
 // canvas, surface, sidebar: deliberately distinct for each myth.
@@ -54,6 +55,7 @@ const skins:Record<ThemeId,readonly [string,string,string]> = {
   nyx: ["#11162B","#1C2440","#171D35"],
   moirai: ["#F3EBF1","#FFFAFD","#E0CADB"],
   eros: ["#FFF1F6","#FFFDFE","#F9CEDF"],
+  achilles: ["#EEF3F5","#FFFDF6","#E1D8C6"],
 };
 
 export type ThemeId = typeof specifications[number][0];

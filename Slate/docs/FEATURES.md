@@ -1,8 +1,10 @@
-# Windows 0.6.54 feature baseline
+# Windows 0.6.55 feature baseline
+
+- Achilles joins the theme picker with a crimson cloak, bronze shield and sea-blue palette, distinct marble/bronze surfaces, an original shield-and-spear emblem and English identity. Theme ID achilles uses the existing device-local persistence contract; no current theme is changed automatically.
 
 - Settings keeps a consistent viewport-aware dialog size and position across tabs. Only the tab content scrolls; the heading, close button and tab strip remain fixed. Changing tabs resets the content scroll without moving the dialog. Shared Windows/Mac UI.
 
-- All 25 deity and hero names use English in sidebar identities and the theme picker, including tooltips and accessible names. Saved theme IDs, palettes and preferences remain unchanged. The shared UI applies this to future Mac builds.
+- All 26 deity and hero names use English in sidebar identities and the theme picker, including tooltips and accessible names. Saved theme IDs, palettes and preferences remain unchanged. The shared UI applies this to future Mac builds.
 
 - The current time line appears on every timetable date and continues to track the device clock. Current time scrolls within the selected date; Today and sidebar entry still return to today at the current hour. Theme contrast and pointer transparency remain unchanged. This applies to the shared Mac UI as well.
 
@@ -19,7 +21,7 @@
 
 - Task detail category choices and destination category groups are sorted by name (Korean 가나다 / Latin alphabet, case-insensitive, deterministic ID tie-break). This is a presentation-only sort; saved sidebar order, IDs, task ownership and section order remain unchanged.
 
-- All 25 myth themes now have distinct canvases, sidebars and three-color stories, with a persistent original SVG crest beside the theme name. Zeus uses lapis/gold, Hera emerald/purple, Poseidon sea/coral, Athena olive/bronze, Apollo sun gold/laurel and Orpheus teal/lyre gold. Artemis, Ares, Hephaestus, Hades and Nyx use distinct dark surfaces. Semantic text contrast remains at least 4.5:1. Timetable section colors derive from the selected palette while retaining consistent ownership colors within that theme. Theme IDs/preferences and task data are unchanged.
+- All 26 myth themes now have distinct canvases, sidebars and three-color stories, with a persistent original SVG crest beside the theme name. Zeus uses lapis/gold, Hera emerald/purple, Poseidon sea/coral, Athena olive/bronze, Apollo sun gold/laurel and Orpheus teal/lyre gold. Artemis, Ares, Hephaestus, Hades and Nyx use distinct dark surfaces. Semantic text contrast remains at least 4.5:1. Timetable section colors derive from the selected palette while retaining consistent ownership colors within that theme. Theme IDs/preferences and task data are unchanged.
 
 - Previous incomplete includes overdue planned dates or deadlines, even without a prior time block. Already placed today, completed and deleted tasks are excluded. A deadline-only task is placed as a new 30-minute block; its deadline and identity remain unchanged.
 

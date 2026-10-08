@@ -1,6 +1,6 @@
 # Slate
 
-Windows baseline: **0.6.54**, Mac release: **0.7.1**.
+Windows baseline: **0.6.55**, Mac release: **0.7.1**.
 
 ```
 Slate/

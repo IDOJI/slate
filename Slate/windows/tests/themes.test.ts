@@ -11,11 +11,11 @@ const deferred = <T>() => {
   return {promise, resolve, reject};
 };
 const turn = () => new Promise<void>(resolve => setImmediate(resolve));
-const expected = ["zeus","hera","poseidon","athena","apollo","artemis","aphrodite","ares","hephaestus","demeter","hermes","dionysus","heracles","theseus","orpheus","hestia","hades","persephone","psyche","medusa","prometheus","nike","nyx","moirai","eros"];
+const expected = ["zeus","hera","poseidon","athena","apollo","artemis","aphrodite","ares","hephaestus","demeter","hermes","dionysus","heracles","theseus","orpheus","hestia","hades","persephone","psyche","medusa","prometheus","nike","nyx","moirai","eros","achilles"];
 
-test('only the twenty-five requested myth themes are offered in the requested order', () => {
+test('only the twenty-six requested myth themes are offered in the requested order', () => {
   assert.deepEqual(THEMES.map(theme => theme.id), expected);
-  assert.equal(new Set(THEMES.map(theme => theme.name)).size, 25);
+  assert.equal(new Set(THEMES.map(theme => theme.name)).size, 26);
   assert.deepEqual(THEMES.filter(theme => theme.scheme === 'dark').map(theme => theme.id), ['artemis','ares','hephaestus','hades','nyx']);
   for (const legacy of Object.keys(LEGACY_THEMES)) assert.equal(THEMES.some(theme => String(theme.id) === legacy), false);
 });
@@ -45,8 +45,8 @@ test('every theme supplies complete semantic colors with readable text across al
 
 test('theme cards name each option, identify the chosen theme and include an original emblem', () => {
   const html = renderToStaticMarkup(createElement(ThemePicker, {themeId:'hera', onSelect:()=>{}}));
-  assert.equal((html.match(/<button /g) ?? []).length, 25);
-  assert.equal((html.match(/<svg /g) ?? []).length, 25);
+  assert.equal((html.match(/<button /g) ?? []).length, 26);
+  assert.equal((html.match(/<svg /g) ?? []).length, 26);
   assert.equal((html.match(/aria-pressed="true"/g) ?? []).length, 1);
   for (const theme of THEMES) assert.ok(html.includes(`aria-label="${theme.name} 테마"`));
   for (const old of ['슬레이트 테마','오션 테마','포레스트 테마','라벤더 테마','로즈 테마','미드나이트 테마']) assert.equal(html.includes(old), false);
@@ -166,9 +166,9 @@ test('migration failure keeps the mapped appearance and reports that it was not 
 });
 
 test('each deity has its own canvas, sidebar, color story and visible identity', () => {
-  assert.equal(new Set(THEMES.map(t=>t.palette['--canvas'])).size,25);
-  assert.equal(new Set(THEMES.map(t=>t.palette['--sidebar'])).size,25);
-  assert.equal(new Set(THEMES.map(t=>t.colors.slice(0,3).join(','))).size,25);
+  assert.equal(new Set(THEMES.map(t=>t.palette['--canvas'])).size,26);
+  assert.equal(new Set(THEMES.map(t=>t.palette['--sidebar'])).size,26);
+  assert.equal(new Set(THEMES.map(t=>t.colors.slice(0,3).join(','))).size,26);
   for (const theme of THEMES) {
     assert.notEqual(theme.palette['--category-1'],theme.palette['--category-2'],theme.id);
     const html=renderToStaticMarkup(createElement(MythThemeIdentity,{id:theme.id,onOpen:()=>{}}));

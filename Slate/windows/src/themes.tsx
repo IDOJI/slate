@@ -3,6 +3,7 @@ import { bridge } from './bridge';
 import { DEFAULT_THEME, LEGACY_THEMES, THEMES, isThemeId, resolveThemeId, themeById, type ThemeId } from './themeCatalog';
 export { THEMES, type ThemeId } from './themeCatalog';
 export const THEME_IDENTITY_CAPTIONS:Record<ThemeId,string>={
+ achilles:'Shield & Spear',
  zeus:'Olympus',hera:'Queen of Peacocks',poseidon:'The Trident',athena:'Bronze Shield',apollo:'Lyre of the Sun',artemis:'Moonlit Huntress',aphrodite:'Pearl & Seashell',ares:'Helm of War',hephaestus:'The Forge',demeter:'Golden Wheatfields',hermes:'Winged Messenger',dionysus:'Grapevines & Ivy',heracles:'The Lion Skin',theseus:'Hero of the Labyrinth',orpheus:'The Golden Lyre',hestia:'The Sacred Hearth',hades:'King of the Underworld',persephone:'Pomegranate & Spring',psyche:'Butterfly Wings',medusa:'Serpents & Stone',prometheus:'The Stolen Fire',nike:'Wings of Victory',nyx:'Primordial Night',moirai:'Threads of Fate',eros:'Love & Desire',
 };
 
@@ -92,6 +93,7 @@ export function useTheme(): {themeId: ThemeId; setTheme: (id: ThemeId) => Promis
 
 function MythEmblem({id}: {id: ThemeId}) {
   const symbols = {
+    achilles: <><circle cx="27" cy="25" r="13"/><circle cx="27" cy="25" r="9"/><path d="m9 41 5-31-3-5-4 4 2 1M21 21q3-4 6 0t6 0m-12 8q3-4 6 0t6 0M27 16v18"/></>,
     eros: <path d="M24 36C-4 18 17 2 24 16 31 2 52 18 24 36M9 38l30-28m-8 0h8v8"/>,
     moirai: <path d="M12 7v12q0 8 12 8t12 12M24 7v34M36 7v12q0 8-12 8T12 41M8 7h8m4 0h8m4 0h8"/>,
     nyx: <path d="M24 7a17 17 0 1 0 17 23A16 16 0 0 1 24 7M34 8v8m-4-4h8M11 25v4m-2-2h4"/>,
