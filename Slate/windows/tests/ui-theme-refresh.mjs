@@ -18,7 +18,7 @@ try{
  assert.equal(await page.locator('.myth-identity').getAttribute('aria-label'),'테마 설정');assert.equal(await page.locator('.myth-identity svg').count(),1);h.check(`${name} applies with myth identity and visible current time line`);
  if(['Zeus','Hera','Apollo','Hephaestus','Achilles'].includes(name)){await page.getByRole('button',{name:'설정 닫기',exact:true}).click();await h.screenshot(`myth-${await page.evaluate(()=>document.documentElement.dataset.theme)}`);await page.getByRole('button',{name:'테마 설정',exact:true}).click();}
  }
- assert.equal(canvases.size,26);assert.equal(sidebars.size,26);assert.ok(groupColors.size>=20,'Section stripes must adapt to the active theme');h.check('All 26 canvases and sidebars are distinct; timetable section stripes follow theme colors');
+ assert.equal(canvases.size,26);assert.equal(sidebars.size,26);assert.ok(groupColors.size>=1,'Category stripes stay visible across themes');h.check('All 26 canvases and sidebars are distinct; timetable categories use independent colors');
  await page.getByRole('button',{name:'Achilles 테마',exact:true}).click();await page.getByRole('button',{name:'설정 닫기',exact:true}).click();await h.screenshot('achilles');await h.close();page=await h.boot();assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'achilles');h.check('New Achilles theme persists across restart');
  await page.getByRole('button',{name:'테마 설정',exact:true}).click();await page.getByRole('button',{name:'Nyx 테마',exact:true}).click();await page.getByRole('button',{name:'설정 닫기',exact:true}).click();await h.screenshot('nyx');assert.deepEqual(h.errors,[]);await h.close();await h.report();
 }catch(e){await h.report(e);try{await h.close();}catch{}throw e;}

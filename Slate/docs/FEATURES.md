@@ -1,4 +1,6 @@
-# Windows 0.6.80 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.81 / Mac 0.9.21 installed-baseline features
+
+- Timetable blocks and planning cards use category hues independent of myth-theme accents. Tasks in different sections of the same category share a color; renaming/reordering/deleting a category does not recolor others. Fills, readable text and a five-pixel stripe adapt to the actual light/dark surface, including Classic appearance. A single compact time/category line keeps 30-minute blocks at their existing height. Task data and Google lanes are unchanged.
 
 - D-Day activation in Task Detail, Ctrl+D and the task flag preserves an explicit deadline. Without one, it uses the task's scheduled date (past or future), falling back to today only for an undated task. Placement times, classification and content are unchanged; existing saved deadlines are not rewritten.
 

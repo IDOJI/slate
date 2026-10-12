@@ -119,3 +119,17 @@
 .time-table .timetable-toggle-list:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .time-table .timetable-layout.is-list-collapsed{grid-template-columns:minmax(0,1fr)}
 .time-table .timetable-unplaced[hidden]{display:none}
+
+/* Category hues stay distinct from myth-theme accents; tone follows the actual canvas. */
+[data-theme] .time-table .timetable-block:not(.google-block){background:var(--task-group-bg);color:var(--task-group-ink);border-color:var(--task-group-color);border-left-width:5px}
+[data-theme] .time-table .timetable-block:not(.google-block)>span,
+[data-theme] .time-table .timetable-block:not(.google-block).is-complete>strong{color:inherit}
+[data-theme] .time-table .timetable-task-chip{background:var(--task-group-bg);color:var(--task-group-ink);border-color:var(--task-group-color);border-left-width:5px}
+[data-theme] .time-table .timetable-task-chip:hover,
+[data-theme] .time-table .timetable-task-chip[aria-pressed=true]{background:var(--task-group-hover)}
+[data-theme] .time-table .timetable-task-chip .timetable-task-origin,
+[data-theme] .time-table .timetable-task-chip small{color:inherit}
+[data-theme] .time-table .timetable-task-chip .timetable-row-dot{color:var(--task-group-color)}
+.time-table .timetable-block-meta{display:flex;align-items:center;gap:2px;min-width:0;overflow:hidden}
+.time-table .timetable-block-meta>span:first-child{flex-shrink:0}
+.time-table .timetable-block-category{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
