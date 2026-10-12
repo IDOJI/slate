@@ -1,0 +1,7 @@
+.categories .nav-item[data-category-id]{position:relative}
+.categories .category-drag-source{opacity:.5;cursor:grabbing}
+.categories .category-drop-before::before,.categories .category-drop-after::after{content:'';position:absolute;left:8px;right:8px;height:3px;border-radius:2px;background:var(--accent);pointer-events:none;z-index:2}
+.categories .category-drop-before::before{top:-2px}
+.categories .category-drop-after::after{bottom:-2px}
+.category-context-menu .context-order{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+.category-context-menu button:disabled{opacity:.45;cursor:default}

@@ -76,7 +76,7 @@ test('two devices exchange task notes/checklist, time, completion and tombstones
 type Pending = { id: number; entity: 'categories' | 'tasks'; entityId: string; payload: Category | Task; legacyDdayMissing?: boolean; legacyScheduleTimeMissing?: boolean };
 type RequestRecord = { url: URL; init: RequestInit };
 
-function fixture(options: { signedIn?: boolean; schemaVersion?: number; fetch?: (request: RequestRecord) => Response | Promise<Response> } = {}) {
+function fixture(options: { signedIn?: boolean; schemaVersion?: number; fetch?: (request: RequestRecord) => Response | Promise<Response>; beforeCall?: (method: string, args: unknown) => void } = {}) {
   const settings = new Map<string, string>([
     ['sync.config', JSON.stringify(config)], ['sync.installation', JSON.stringify('test-installation')],
   ]);
@@ -84,13 +84,16 @@ function fixture(options: { signedIn?: boolean; schemaVersion?: number; fetch?: 
     settings.set('sync.session', JSON.stringify(session()));
     settings.set('sync.binding', JSON.stringify({ url: config.url, userId: owner }));
   }
-  const state = { pending: [] as Pending[], acked: [] as number[], merges: [] as unknown[], requests: [] as RequestRecord[] };
+  const state = { pending: [] as Pending[], acked: [] as number[], merges: [] as unknown[], requests: [] as RequestRecord[], calls: [] as { method: string; key?: string }[] };
   const call: Bridge = async <T>(method: string, args?: unknown): Promise<T> => {
     const data = args as { key: string; value: string | null; ids: number[]; changes: unknown[] };
+    state.calls.push({ method, key: data?.key });
+    options.beforeCall?.(method, args);
     let result: unknown;
     switch (method) {
       case 'settings.get': result = settings.get(data.key) ?? null; break;
       case 'settings.set': if (data.value === null) settings.delete(data.key); else settings.set(data.key, data.value); break;
+      case 'settings.retrySecureAccess': result = true; break;
       case 'metadata': result = { pendingCount: state.pending.length }; break;
       case 'sync.pending': result = structuredClone(state.pending); break;
       case 'sync.ack': state.acked.push(...data.ids); state.pending = state.pending.filter(item => !data.ids.includes(item.id)); break;
@@ -370,4 +373,99 @@ test('a pull without time columns is rejected without clearing local blocks', as
     ? response([{ ...toServerRow('tasks', task, false, true), owner_id: owner }]) : response([]) });
   await assert.rejects(engine.syncOnce(), /서버 시간표 필드/);
   assert.equal(state.merges.length, 0);
+});
+
+const locked = () => new Error('[SLATE_KEYCHAIN_LOCKED] 저장된 로그인 정보에 접근할 수 없어 동기화를 일시 중지했습니다.');
+
+test('unreadable config, binding or session pauses 100 background checks without another storage read or any upload', async () => {
+  for (const protectedKey of ['sync.config', 'sync.binding', 'sync.session']) {
+    const { engine, state, settings } = fixture({ beforeCall: (method, args) => {
+      if (method === 'settings.get' && (args as { key: string }).key === protectedKey) throw locked();
+    } });
+    state.pending = [{ id: 25, entity: 'tasks', entityId: task.id, payload: task }];
+    const before = new Map(settings);
+    const first = await engine.getStatus();
+    assert.equal(first.secureStorageBlocked, true);
+    assert.equal(first.authenticated, false);
+    assert.equal(first.pendingCount, 1);
+    assert.doesNotMatch(first.lastError!, /SLATE_KEYCHAIN_LOCKED/);
+    const readCount = state.calls.filter(item => item.method === 'settings.get').length;
+    const statuses = await Promise.all(Array.from({ length: 100 }, (_, index) => index % 2 ? engine.syncOnce() : engine.getStatus()));
+    assert.ok(statuses.every(status => status.secureStorageBlocked && !status.authenticated));
+    await assert.rejects(engine.configure(config), /SLATE_KEYCHAIN_LOCKED/);
+    await assert.rejects(engine.signIn('test@example.com', 'test-only-password'), /SLATE_KEYCHAIN_LOCKED/);
+    await assert.rejects(engine.signOut(), /SLATE_KEYCHAIN_LOCKED/);
+    assert.equal(state.calls.filter(item => item.method === 'settings.get').length, readCount);
+    assert.equal(state.calls.filter(item => item.method === 'settings.set' || item.method === 'settings.retrySecureAccess').length, 0);
+    assert.equal(state.requests.length, 0);
+    assert.deepEqual(settings, before);
+    assert.equal(state.pending.length, 1);
+  }
+});
+
+test('only explicit secure retry clears the pause, coalesces concurrent clicks, and preserves account binding', async () => {
+  let denied = true;
+  const { engine, state, settings } = fixture({ beforeCall: (method, args) => {
+    if (method === 'settings.get' && (args as { key: string }).key === 'sync.binding' && denied) throw locked();
+  } });
+  await engine.getStatus();
+  assert.equal((await engine.retrySecureAccess()).secureStorageBlocked, true);
+  assert.equal(state.calls.filter(item => item.method === 'settings.retrySecureAccess').length, 1);
+  const reads = state.calls.filter(item => item.method === 'settings.get').length;
+  denied = false;
+  await engine.syncOnce();
+  assert.equal(state.calls.filter(item => item.method === 'settings.get').length, reads, 'removing denial alone does not restart background access');
+  const retry = engine.retrySecureAccess();
+  assert.equal(engine.retrySecureAccess(), retry);
+  const status = await retry;
+  assert.equal(status.secureStorageBlocked, false);
+  assert.equal(status.authenticated, true);
+  assert.equal(status.lastError, null);
+  assert.equal(state.calls.filter(item => item.method === 'settings.retrySecureAccess').length, 2);
+  assert.equal(JSON.parse(settings.get('sync.binding')!).userId, owner);
+  await engine.syncOnce();
+  assert.ok(state.requests.some(item => item.url.pathname.endsWith('slate_schema_version')));
+});
+
+test('a denied refreshed-token write stops before any task request and stays paused', async () => {
+  const { engine, state, settings } = fixture({ beforeCall: (method, args) => {
+    if (method === 'settings.set' && (args as { key: string }).key === 'sync.session') throw locked();
+  } });
+  settings.set('sync.session', JSON.stringify(session(owner, 1)));
+  state.pending = [{ id: 26, entity: 'tasks', entityId: task.id, payload: task }];
+  const status = await engine.syncOnce();
+  assert.equal(status.secureStorageBlocked, true);
+  assert.equal(status.authenticated, false);
+  assert.deepEqual(state.requests.map(item => item.url.pathname), ['/auth/v1/token']);
+  for (let i = 0; i < 100; i++) await engine.syncOnce();
+  assert.equal(state.requests.length, 1);
+  assert.equal(state.pending.length, 1);
+  assert.deepEqual(state.acked, []);
+});
+
+test('a denied settings write after sync prevents later automatic uploads and does not claim the time was saved', async () => {
+  const { engine, state, settings } = fixture({ beforeCall: (method, args) => {
+    if (method === 'settings.set' && (args as { key: string }).key === 'sync.lastSyncedAt') throw locked();
+  } });
+  settings.set('sync.lastSyncedAt', JSON.stringify(time));
+  const status = await engine.syncOnce();
+  assert.equal(status.secureStorageBlocked, true);
+  assert.equal(status.lastSyncedAt, time);
+  const requestCount = state.requests.length;
+  state.pending = [{ id: 27, entity: 'tasks', entityId: task.id, payload: task }];
+  for (let i = 0; i < 30; i++) await engine.syncOnce();
+  assert.equal(state.requests.length, requestCount);
+  assert.equal(state.pending.length, 1);
+});
+
+test('ordinary storage failures retain existing retry behavior and never invoke the Mac retry bridge', async () => {
+  let transient = true;
+  const { engine, state } = fixture({ beforeCall: method => {
+    if (method === 'settings.get' && transient) { transient = false; throw new Error('temporary storage error'); }
+  } });
+  await assert.rejects(engine.getStatus(), /temporary storage error/);
+  assert.equal((await engine.getStatus()).secureStorageBlocked, false);
+  assert.equal((await engine.retrySecureAccess()).authenticated, true);
+  await engine.syncOnce();
+  assert.equal(state.calls.filter(item => item.method === 'settings.retrySecureAccess').length, 0);
 });

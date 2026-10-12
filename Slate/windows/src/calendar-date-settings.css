@@ -1,0 +1,13 @@
+.calendar-date-settings>select{width:100%;max-width:390px}
+.calendar-date-preview{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--text);font-variant-numeric:tabular-nums}
+.calendar-date-preview small{color:var(--muted);font-size:11px}
+.calendar-date-preview time{font-weight:650}
+.timetable-date-controls{flex-wrap:wrap}
+.timetable-date-and-weekday{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.timetable-date-control{display:inline-flex;align-items:center;position:relative;min-height:34px;padding:6px 5px 6px 9px;border:1px solid transparent;border-radius:7px;cursor:pointer}
+.timetable-date-control:hover{background:var(--hover);border-color:var(--line)}
+.timetable-date-control:focus-within{outline:2px solid var(--focus);outline-offset:1px}
+.timetable-date-text{font-size:16px;font-weight:650;color:var(--text);font-variant-numeric:tabular-nums;pointer-events:none}
+.timetable-date-controls .timetable-date-input{position:absolute;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.timetable-date-input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.timetable-date-and-weekday .timetable-weekday{display:inline-block;margin-left:0;color:var(--text-secondary);font-size:13px;white-space:nowrap}

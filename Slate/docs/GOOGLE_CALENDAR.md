@@ -1,10 +1,12 @@
 # Google Calendar 연결 · 읽기 전용 / 양방향
 
-## 양방향 계정 연결 (Windows 0.6.51)
+## 양방향 계정 연결 (Windows 0.6.51 / Mac 0.9.0)
 
 Google 일정 열에서 드래그로 시간 이동, 아래 손잡이로 길이 조절, 더블클릭·우클릭·Enter로 제목/내용/시간을 편집한다. 저장은 Google Calendar API로 즉시 보내며, Google에서 바꾼 일정은 앱 실행 중 1분마다, 앱 활성화 또는 새로고침 때 가져온다. 앱을 닫았거나 인터넷 연결이 없으면 동기화하지 못한다. 읽기 권한만 있는 캘린더는 수정할 수 없다.
 
-반복 일정은 선택한 날짜의 occurrence ID만 수정한다. 반복 규칙, 참석자, 알림, 첨부, 화상회의 정보는 변경 대상에 넣지 않는다. 같은 일정을 다른 기기에서 먼저 수정하면 ETag / If-Match로 덮어쓰기를 거절하고 새로고침을 안내한다. 화면에서 하루 범위로 잘린 다일 일정과 종일 일정은 제목/내용만 편집한다. 새 Google 일정 생성·삭제와 반복 시리즈 전체 편집은 이번 버전에 포함되지 않는다. Slate로 가져온 별도 할 일은 Google 원본과 다른 항목이며 자동으로 서로 수정하지 않는다.
+반복 일정은 선택한 날짜의 occurrence ID만 수정한다. 반복 규칙, 참석자, 알림, 첨부, 화상회의 정보는 변경 대상에 넣지 않는다. 같은 일정을 다른 기기에서 먼저 수정하면 ETag / If-Match로 덮어쓰기를 거절하고 새로고침을 안내한다. 화면에서 하루 범위로 잘린 다일 일정과 종일 일정은 제목/내용만 편집한다. Google 일정 삭제와 반복 시리즈 전체 편집은 포함되지 않는다. Slate로 가져온 별도 할 일은 Google 원본과 다른 항목이며 자동으로 서로 수정하지 않는다.
+
+Mac 0.9.0에서는 시간표에 배치한 Slate 할일을 선택하고 **Google로 보내기**로 선택한 캘린더에 새 일정을 만들 수 있다. 이 버튼은 owner/writer 캘린더 및 생성 지원 host에서만 표시한다. task ID 기반의 결정적 event ID로 중복 생성을 방지하며, 이미 보낸 일정은 읽기만 하고 자동으로 덮어쓰지 않는다. 이후에는 Google 일정 열에서 원본을 수정한다. 원본 Slate 할일과 Google 일정은 별개이며 제목·완료 여부의 자동 쌍 연결은 아니다. Windows 0.6.59는 원본 Google 일정 편집을 지원하지만 이 생성 기능은 아직 제공하지 않는다.
 
 ### 처음 연결하는 순서
 
@@ -12,7 +14,7 @@ Google 일정 열에서 드래그로 시간 이동, 아래 손잡이로 길이 �
 2. API 및 서비스 → 라이브러리에서 **Google Calendar API**를 찾아 사용 설정한다.
 3. **Google Auth Platform**에서 앱 이름을 Slate로 설정하고 연락처 이메일을 지정한다. 개인 Gmail 계정은 외부 사용자 유형을 사용하고, 테스트 중이라면 Audience의 테스트 사용자 목록에 본인 계정을 추가한다.
 4. Clients → 클라이언트 만들기에서 앱 유형을 **데스크톱 앱**으로 선택한다. 웹 애플리케이션 클라이언트가 아니다.
-5. 생성한 클라이언트의 JSON을 다운로드해 **C:의 일반 폴더**에 둔다. 이 파일을 채팅이나 GitHub에 올리지 않는다.
+5. 생성한 클라이언트의 JSON을 다운로드해 Windows에서는 **C:의 일반 폴더**, Mac에서는 **다운로드 폴더**에 둔다. 기존 Windows용 Desktop JSON이 있으면 Mac으로 안전하게 옮겨 선택할 수 있다. 이 파일을 채팅이나 GitHub에 올리지 않는다.
 6. Slate 왼쪽 아래 설정 → 캘린더 → **양방향 수정 · Google 계정 연결**을 펼친다. **Desktop OAuth JSON 가져오기**로 다운로드한 파일을 선택한다.
 7. **Google 계정 연결**을 누른 뒤 브라우저에서 사용할 계정으로 로그인하고 캘린더의 조회·수정 권한을 승인한다. Slate로 돌아오면 연결 상태를 확인한다.
 8. 시간표 상단에서 수정할 캘린더를 선택한다. Google 일정 블록을 수정하고 Google Calendar 웹에서도 반영되는지 확인한다.
@@ -21,11 +23,11 @@ Google Cloud를 컴퓨터에 설치할 필요는 없다. 개인용 OAuth 앱의 
 
 ### 저장·포팅 계약
 
-OAuth JSON은 native에서 읽고 client ID/secret 및 토큰은 CurrentUser DPAPI로 암호화한다. 원본 파일은 소스에 복사하지 않으며, `client_secret*.json` / `google-oauth*.json`은 Git에서 제외한다. WebView는 토큰·비공개 iCal URL을 읽지 못한다. Supabase에는 Google 인증정보를 보내지 않는다. 다른 기기에서는 각 기기의 Google 연결을 따로 승인한다.
+OAuth JSON은 native에서 읽고 client ID/secret 및 토큰은 Windows의 CurrentUser DPAPI 또는 Mac의 Keychain으로 보호한다. Mac OAuth 정보는 `google.oauth.v1` 단일 항목에 저장하고 generic settings bridge에서의 접근을 차단한다. 원본 파일은 소스에 복사하지 않으며, `client_secret*.json` / `google-oauth*.json`은 Git에서 제외한다. Google 토큰을 상태 응답에 반환하지 않으며 Supabase에도 보내지 않는다. 다른 기기에서는 각 기기의 Google 연결을 따로 승인한다.
 
 OAuth는 PKCE S256, 랜덤 loopback 포트, state 검사, 외부 브라우저를 사용한다. 계정 표시용 openid/email, 캘린더 목록 조회와 이벤트 수정 scope를 요청한다. `google.update({calendarId,eventId,etag,changes:{title?,notes?,start?,end?}})`는 native에서 owner/writer 권한과 원본 ETag를 재확인하고 필요한 필드만 PATCH한다. 실패 시 성공으로 표시하지 않고 원본을 다시 가져온다. 종료 시 진행 중인 Google 저장 요청을 기다린다. 비공개 iCal 연결은 보존하며 설정에서 기존 iCal 연결로 돌아갈 수 있다.
 
-Mac/iPhone은 공유 편집 UI를 사용할 수 있지만 현재 native OAuth·Google API bridge가 구현되지 않아 이 Windows 업데이트만으로 양방향 연결을 사용할 수 없다. Mac은 Keychain 및 desktop loopback OAuth, iOS는 해당 플랫폼 OAuth 승인과 안전한 토큰 저장을 구현해야 한다. Google API와 동기화 간격·ETag 계약을 동일하게 적용한다.
+Mac 0.9.0은 native desktop loopback OAuth와 Google API bridge를 구현한다. 외부 브라우저 승인, 자동 토큰 갱신, 캘린더 권한 재확인, 8 MiB·20초 제한, 응답/인증 오류 정보 비노출, 리디렉션 차단을 적용한다. Mac의 ‘연결 해제’는 이 기기의 토큰만 비우고 iCal 연결과 기존 일정을 유지한다. Google 계정에 남은 승인도 없애려면 Google 계정의 타사 연결 관리에서 직접 해제한다. iPhone native host는 아직 미구현이다.
 
 실제 계정의 초기 설정과 승인 전에는 Google 원격 양방향 연결이 완료된 상태가 아니다. 자동 검사는 가짜 API 응답과 별도 SQLite 프로필을 사용하며 실계정 일정은 수정하지 않는다.
 
@@ -59,6 +61,12 @@ Windows `IcalCalendarService`는 HTTPS `calendar.google.com/calendar/ical/.../pr
 
 ## Mac / iPhone 포팅
 
-현재 Mac native host는 iCal 다운로드를 아직 지원하지 않는다. 공유 ICS 파서와 시간표 UI를 재사용하고 `google.status`, `google.connect({url})`, `google.events({force})`, `google.calendars`, `google.disconnect` 계약을 구현한다. URL과 캐시는 Keychain 등 기기 보안 저장소에 두고 HTTPS 응답 크기·시간 제한을 동일하게 적용한다. iOS도 이 방식에서는 OAuth 없이 읽기 전용 연결이 가능하다.
+Mac은 공유 ICS 파서와 시간표 UI를 재사용한다. `mac/native/SlateIcal.h`에서 HTTPS Google 비공개 URL만 허용하며 리디렉션을 차단한다. 응답은 최대 8 MiB·20초로 제한하고 UI 밖 직렬 큐에서 다운로드한다. URL과 캐시는 Keychain에만 저장하며 Google 상태 응답에는 URL을 반환하지 않는다. 연결 실패 시 기존 캐시를 유지하고 연결 해제는 이 기기의 캐시만 비운다. `google.calendars`는 Windows와 같은 `{items:[...]}` 형태이다. Mac 0.9.0의 `SlateGoogle.h`는 iCal/OAuth 선택과 `google.oauth.configure/connect/cancel`, `google.useIcal`, `google.update`, `google.push`를 제공한다. 실제 계정 연결은 사용자의 Desktop OAuth JSON과 Google 승인이 필요하며 자체 검사와 구분한다.
+
+Mac은 자동 Keychain 인증 UI를 차단한다. 접근 거부는 실행 중 캐시하여 주기적 새로고침이 비밀번호 창을 반복 생성하지 않게 한다. 허용 목록의 일반 UI 및 캘린더 선택·연결 방식은 소유자 전용 `preferences.plist`에 원자적으로 저장하며, 이미 접근 가능한 이전 Keychain 설정만 복사하고 원본은 삭제하지 않는다. OAuth 토큰·iCal 주소·Supabase 로그인 정보는 Keychain에 남긴다. 기존 항목의 ACL, 서명 인증서, 모든 앱 허용은 변경하지 않는다. ad-hoc 업데이트 후 잠긴 기존 인증정보는 접근을 따로 복구해야 하며, 정상적인 장기 배포에는 안정적인 서명·공증이 필요하다.
+
+## Mac 자동 검증
+
+공유 TypeScript 검사 205개, 네이티브 Google 오프라인 검사 43개, Mac bridge 화면 검사 7개와 기존 설정 보안 검사를 통과했다. `mac/native/SlateGoogleTests.h`는 가상 설정·가상 HTTPS 응답과 loopback만 사용하여 PKCE/state, 승인·취소, 토큰 갱신, 페이지 제한, 권한/ETag, PATCH 보존, 중복 생성, 저장 실패 및 인증 UI 차단을 확인한다. `mac/tests/google-ui.mjs`는 별도 headless 브라우저와 가상 Mac bridge로 편집·원격 새로고침·생성·충돌·읽기 전용·종료 대기를 확인한다. 실제 Keychain 항목이나 사용자 데이터베이스, Google 계정 일정은 테스트에 쓰지 않는다.
 
 0.6.33~0.6.50의 Windows runtime은 iCal만 사용했다. 0.6.51부터 OAuth를 명시적으로 연결할 수 있다. 이전 읽기 전용 OAuth 토큰은 수정 권한 재승인이 필요하며, JSON을 빌드에 포함하지 않는다.

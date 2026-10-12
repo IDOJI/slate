@@ -1,4 +1,4 @@
-# Slate Windows 0.6.59
+# Slate Windows 0.6.60
 
 React 19 + TypeScript + Vite UI, .NET Framework C# Windows host, WebView2, Windows SQLite. Internet is optional for local tasks; Supabase and Google Calendar are optional connections.
 

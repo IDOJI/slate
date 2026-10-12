@@ -18,7 +18,7 @@
 .time-table .google-calendar-toolbar{font-size:11px;margin:3px 0 8px}
 .time-table .timetable-layout{grid-template-columns:clamp(220px,25vw,300px) minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
 .time-table .timetable-layout{flex:1;min-height:0}
-.time-table .timetable-day{display:flex;flex-direction:column;min-height:0}
+.time-table .timetable-day{position:relative;display:flex;flex-direction:column;min-height:0}
 .time-table .timetable-unplaced{padding:12px;border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--surface) 80%,var(--accent) 20%);align-self:stretch;box-shadow:0 2px 8px #0001;margin-right:10px}
 .time-table .timetable-unplaced h3{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin:0 0 8px}
 .time-table .timetable-unplaced h3>span{font-size:12px;font-weight:500;color:var(--muted)}
@@ -51,9 +51,9 @@
 .time-table .timetable-selection{margin-top:10px;padding-top:8px;gap:4px}
 .time-table .timetable-selection strong{display:none}
 .time-table .timetable-selection button{padding:5px 8px;align-self:flex-start}
-.timetable-column-headings{display:grid;grid-template-columns:1fr 1fr;margin-left:55px;height:40px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600}
-.timetable-column-headings{margin-right:14px;flex-shrink:0}
-.timetable-column-headings>span{padding:12px 12px 8px}
+.timetable-column-headings{display:grid;grid-template-columns:var(--timetable-google-width,50%) minmax(0,1fr);margin-left:calc(55px + var(--timetable-scroll-left,0px));height:40px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600}
+.timetable-column-headings{margin-right:var(--timetable-scroll-right,0px);flex-shrink:0}
+.timetable-column-headings>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:12px 12px 8px}
 .timetable-column-headings>span:first-child{color:var(--text-secondary);background:color-mix(in srgb,var(--surface) 92%,#d8d4cb)}
 .timetable-column-headings>span:last-child{color:var(--accent);border-left:1px solid var(--line)}
 .timetable-workspace .time-table .timetable-scroll{border:0;border-radius:0;height:calc(100vh - 212px);min-height:300px;background:var(--surface)}
@@ -61,9 +61,17 @@
 .time-table .timetable-canvas{margin:12px 0 16px}
 .time-table .timetable-hours-axis{width:55px}
 .time-table .timetable-hours-axis>span{font-size:11px;right:8px}
-.time-table .timetable-grid{margin-left:55px;border-right:0;background:linear-gradient(to right,color-mix(in srgb,var(--surface) 93%,#d8d4cb) 0%,color-mix(in srgb,var(--surface) 93%,#d8d4cb) 50%,transparent 50%),repeating-linear-gradient(to bottom,var(--line) 0px,var(--line) 1px,transparent 1px,transparent var(--hour-height)),repeating-linear-gradient(to bottom,transparent 0px,transparent calc(var(--quarter-height) - 1px),color-mix(in srgb,var(--line) 22%,transparent) calc(var(--quarter-height) - 1px),color-mix(in srgb,var(--line) 22%,transparent) var(--quarter-height))}
-.time-table .timetable-grid{background-image:repeating-linear-gradient(to bottom,var(--line) 0px,var(--line) 1px,transparent 1px,transparent var(--hour-height)),repeating-linear-gradient(to bottom,color-mix(in srgb,var(--line) 45%,transparent) 0px,color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px,transparent calc(var(--hour-height)/2)),repeating-linear-gradient(to bottom,color-mix(in srgb,var(--line) 18%,transparent) 0px,color-mix(in srgb,var(--line) 18%,transparent) 1px,transparent 1px,transparent var(--quarter-height)),linear-gradient(to right,color-mix(in srgb,var(--surface) 93%,#d8d4cb) 0%,color-mix(in srgb,var(--surface) 93%,#d8d4cb) 50%,transparent 50%)}
-.timetable-workspace .time-table .timetable-grid::after{content:'';position:absolute;left:50%;right:auto;top:0;bottom:0;width:1px;border:0;background:var(--line);pointer-events:none}
+.time-table .timetable-grid{margin-left:55px;border-right:0}
+.time-table .timetable-grid{background-image:repeating-linear-gradient(to bottom,var(--line) 0px,var(--line) 1px,transparent 1px,transparent var(--hour-height)),repeating-linear-gradient(to bottom,color-mix(in srgb,var(--line) 45%,transparent) 0px,color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px,transparent calc(var(--hour-height)/2)),repeating-linear-gradient(to bottom,color-mix(in srgb,var(--line) 18%,transparent) 0px,color-mix(in srgb,var(--line) 18%,transparent) 1px,transparent 1px,transparent var(--quarter-height)),linear-gradient(to right,color-mix(in srgb,var(--surface) 93%,#d8d4cb) 0%,color-mix(in srgb,var(--surface) 93%,#d8d4cb) var(--timetable-google-width,50%),transparent var(--timetable-google-width,50%))}
+.timetable-workspace .time-table .timetable-grid::after{content:'';position:absolute;left:var(--timetable-google-width,50%);right:auto;top:0;bottom:0;width:1px;border:0;background:var(--line);pointer-events:none}
+.timetable-split-track{position:absolute;z-index:7;top:0;bottom:0;left:calc(55px + var(--timetable-scroll-left,0px));right:var(--timetable-scroll-right,0px);pointer-events:none}
+.timetable-lane-divider{position:absolute;top:0;bottom:0;left:var(--timetable-google-width,50%);width:12px;transform:translateX(-50%);cursor:col-resize;touch-action:none;user-select:none;pointer-events:auto;outline:none}
+.timetable-lane-divider::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:var(--accent);opacity:0;transition:opacity .12s}
+.timetable-lane-divider>span{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:5px;height:16px;border-left:1px solid var(--muted);border-right:1px solid var(--muted);border-radius:2px;background:var(--surface);opacity:.55}
+.timetable-lane-divider:hover::before,.timetable-lane-divider:focus-visible::before,.time-table.is-splitting .timetable-lane-divider::before{opacity:1}
+.timetable-lane-divider:hover>span,.timetable-lane-divider:focus-visible>span,.time-table.is-splitting .timetable-lane-divider>span{opacity:1;border-color:var(--accent)}
+.timetable-lane-divider:focus-visible>span{outline:2px solid var(--focus);outline-offset:3px}
+.time-table.is-splitting,.time-table.is-splitting *{cursor:col-resize!important;user-select:none!important}
 .time-table .timetable-block{background:#f7e9ed;border-color:#a34c67;color:#4c2031;gap:4px}
 .time-table .timetable-block>strong{font-size:12px}
 .time-table .timetable-block>span{color:#684652;font-size:10px}
@@ -75,8 +83,8 @@
 .time-table .timetable-block.google-block{background:#f0efea;border-color:#d8d4cb;color:#3c3b37}
 .time-table .timetable-block.google-block>span,.time-table .timetable-import{color:#5c5950}
 .time-table .timetable-block.google-editable{cursor:grab;border-color:var(--blue);background:color-mix(in srgb,var(--surface) 86%,var(--blue) 14%);color:var(--text)}.time-table .timetable-block.google-editable>span{color:var(--text-secondary)}
-.time-table .timetable-block.google-editable .timetable-resize>span{background:var(--blue)}.time-table.is-google-dragging .timetable-drop-guide{left:0;width:50%}
-.time-table .timetable-drop-guide{left:50%;color:#a34c67;border-color:#a34c67}
+.time-table .timetable-block.google-editable .timetable-resize>span{background:var(--blue)}.time-table.is-google-dragging .timetable-drop-guide{left:0;width:var(--timetable-google-width,50%)}
+.time-table .timetable-drop-guide{left:var(--timetable-google-width,50%);right:auto;width:calc(100% - var(--timetable-google-width,50%));color:#a34c67;border-color:#a34c67}
 .time-table .timetable-resize>span{background:#a34c67}
 .time-table .timetable-all-day{margin:0 0 0 55px;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:6px 10px;font-size:10px}
 .time-table .timetable-all-day button{background:#f0efea;color:#3c3b37;padding:4px 8px}
@@ -102,8 +110,12 @@
 [data-theme="artemis"] .time-table .timetable-task-chip[aria-pressed=true]{background:color-mix(in srgb,var(--surface) 72%,var(--task-group-color) 28%)}
 
 .timetable-toolbar-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.time-table .timetable-toggle-list{display:flex;align-items:center;gap:7px;min-height:34px;padding:7px 12px;border:1px solid var(--accent);border-radius:7px;background:var(--accent-soft);color:var(--text);font-size:12px;font-weight:600;white-space:nowrap}
-.time-table .timetable-toggle-list>span{font-size:20px;line-height:16px;color:var(--accent)}
-.time-table .timetable-toggle-list:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* Keep the planning-panel control outside the scroll area, beside its time axis.
+   The inner day retains one shared geometry for headings, lanes and the divider. */
+.timetable-day-shell{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;min-width:0;min-height:0}
+.time-table .timetable-toggle-list{display:flex;align-items:center;justify-content:center;align-self:stretch;width:100%;min-width:0;min-height:44px;padding:0;border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line));border-radius:5px;background:color-mix(in srgb,var(--surface) 90%,var(--accent) 10%);color:var(--accent);cursor:pointer;touch-action:manipulation}
+.time-table .timetable-toggle-list>span{font-size:24px;line-height:1;pointer-events:none}
+.time-table .timetable-toggle-list:hover,.time-table .timetable-toggle-list:focus-visible{background:var(--accent-soft);border-color:var(--accent)}
+.time-table .timetable-toggle-list:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .time-table .timetable-layout.is-list-collapsed{grid-template-columns:minmax(0,1fr)}
 .time-table .timetable-unplaced[hidden]{display:none}

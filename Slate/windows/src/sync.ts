@@ -14,6 +14,7 @@ export interface SyncStatus {
   lastSyncedAt: string | null;
   lastError: string | null;
   busy: boolean;
+  secureStorageBlocked?: boolean;
 }
 interface Session { access_token: string; refresh_token: string; expires_at: number; user: { id: string; email?: string } }
 interface Binding { url: string; userId: string }
@@ -28,6 +29,7 @@ const FIELDS: Record<EntityName, readonly string[]> = {
 };
 const snake = (key: string) => key.replace(/[A-Z]/g, value => `_${value.toLowerCase()}`);
 const message = (error: unknown) => error instanceof Error ? error.message : String(error);
+const SECURE_STORAGE_LOCKED = '[SLATE_KEYCHAIN_LOCKED]';
 
 /** Only known application fields cross the bridge/network boundary. */
 export function toServerRow(entity: EntityName, value: Category | Section | Task, legacyDdayMissing = false, legacyScheduleTimeMissing = false): Row {
@@ -105,18 +107,43 @@ export class SyncEngine {
   private busy = false;
   private lastSyncedAt: string | null = null;
   private lastError: string | null = null;
+  private secureStorageBlocked = false;
+  private secureStorageFailure: Error | null = null;
+  private inFlightSecureRetry: Promise<SyncStatus> | null = null;
 
   constructor(private call: Bridge = nativeBridge, private fetcher: typeof fetch = globalThis.fetch.bind(globalThis)) {}
 
-  private get(key: string) { return this.call<string | null>('settings.get', { key }); }
-  private set(key: string, value: unknown) {
-    return this.call<void>('settings.set', { key, value: value === null ? null : JSON.stringify(value) });
+  private rememberFailure(error: unknown): void {
+    const detail = message(error);
+    if (detail.startsWith(SECURE_STORAGE_LOCKED)) {
+      this.secureStorageBlocked = true;
+      this.secureStorageFailure = new Error(detail);
+      this.lastError = detail.slice(SECURE_STORAGE_LOCKED.length).trim() || '저장된 로그인 정보에 접근할 수 없어 동기화를 일시 중지했습니다.';
+    } else if (!this.secureStorageBlocked) this.lastError = detail;
+  }
+  private requireSecureStorage(): void {
+    if (this.secureStorageBlocked) throw this.secureStorageFailure!;
+  }
+  private async get(key: string): Promise<string | null> {
+    this.requireSecureStorage();
+    try { return await this.call<string | null>('settings.get', { key }); }
+    catch (error) { this.rememberFailure(error); throw error; }
+  }
+  private async set(key: string, value: unknown): Promise<void> {
+    this.requireSecureStorage();
+    try { await this.call<void>('settings.set', { key, value: value === null ? null : JSON.stringify(value) }); }
+    catch (error) { this.rememberFailure(error); throw error; }
   }
   private init(): Promise<void> {
+    if (this.secureStorageBlocked) return Promise.reject(this.secureStorageFailure!);
     if (!this.initialized) this.initialized = (async () => {
-      const [config, session, binding, installation, last] = await Promise.all(
-        ['sync.config', 'sync.session', 'sync.binding', 'sync.installation', 'sync.lastSyncedAt'].map(key => this.get(key)),
-      );
+      // Stop at the first denial. In particular, an unreadable ownership binding
+      // must never be mistaken for a new, unbound database.
+      const config = await this.get('sync.config');
+      const binding = await this.get('sync.binding');
+      const installation = await this.get('sync.installation');
+      const last = await this.get('sync.lastSyncedAt');
+      const session = await this.get('sync.session');
       this.config = config ? validateConfiguration(JSON.parse(config)) : null;
       this.session = session ? JSON.parse(session) : null;
       this.binding = binding ? JSON.parse(binding) : null;
@@ -128,17 +155,20 @@ export class SyncEngine {
         await this.set('sync.session', null);
         this.lastError = '저장된 계정 연결이 일치하지 않습니다. 기존 계정으로 다시 로그인하세요.';
       }
-    })().catch(error => { this.initialized = null; throw error; });
+    })().catch(error => { this.initialized = null; this.rememberFailure(error); throw error; });
     return this.initialized;
   }
 
   private serialized<T>(operation: () => Promise<T>): Promise<T> {
     const next = this.queue.then(async () => {
-      await this.init();
-      this.busy = true;
-      this.lastError = null;
-      try { return await operation(); }
-      catch (error) { this.lastError = message(error); throw error; }
+      try {
+        await this.init();
+        this.requireSecureStorage();
+        this.busy = true;
+        this.lastError = null;
+        return await operation();
+      }
+      catch (error) { this.rememberFailure(error); throw error; }
       finally { this.busy = false; }
     });
     this.queue = next.catch(() => undefined);
@@ -146,15 +176,33 @@ export class SyncEngine {
   }
 
   async getStatus(): Promise<SyncStatus> {
-    await this.init();
+    try { await this.init(); }
+    catch (error) { if (!this.secureStorageBlocked) throw error; }
     const metadata = await this.call<{ pendingCount: number }>('metadata');
     return {
-      configured: !!this.config, authenticated: !!this.session,
+      configured: !!this.config, authenticated: !!this.session && !this.secureStorageBlocked,
       url: this.config?.url ?? '', publishableKey: this.config?.publishableKey ?? '',
       userId: this.session?.user.id ?? null, email: this.session?.user.email ?? null,
       pendingCount: metadata.pendingCount, lastSyncedAt: this.lastSyncedAt,
-      lastError: this.lastError, busy: this.busy,
+      lastError: this.lastError, busy: this.busy, secureStorageBlocked: this.secureStorageBlocked,
     };
+  }
+
+  /** A settings-button action only. The host retries without displaying system UI. */
+  retrySecureAccess(): Promise<SyncStatus> {
+    if (this.inFlightSecureRetry) return this.inFlightSecureRetry;
+    if (!this.secureStorageBlocked) return this.getStatus();
+    const work = this.queue.then(async () => {
+      await this.call('settings.retrySecureAccess');
+      this.secureStorageBlocked = false;
+      this.secureStorageFailure = null;
+      this.initialized = null;
+      this.lastError = null;
+      return this.getStatus();
+    });
+    this.queue = work.catch(() => undefined);
+    this.inFlightSecureRetry = work.finally(() => { this.inFlightSecureRetry = null; });
+    return this.inFlightSecureRetry;
   }
 
   async configure(input: SyncConfiguration): Promise<SyncStatus> {
@@ -170,6 +218,7 @@ export class SyncEngine {
   }
 
   private async request(path: string, init: RequestInit = {}, token?: string): Promise<unknown> {
+    this.requireSecureStorage();
     if (!this.config) throw new Error('먼저 Supabase URL과 Publishable 키를 설정하세요.');
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20_000);
@@ -265,6 +314,7 @@ export class SyncEngine {
 
   syncOnce(): Promise<SyncStatus> {
     if (this.inFlightSync) return this.inFlightSync;
+    if (this.secureStorageBlocked) return this.getStatus();
     this.inFlightSync = this.serialized(async () => {
       if (!this.config || !this.session) return;
       if (!this.binding || this.binding.url !== this.config.url || this.binding.userId !== this.session.user.id) throw new Error('동기화 계정 연결이 일치하지 않습니다.');
@@ -335,9 +385,13 @@ export class SyncEngine {
           // Do not assume a short page means EOF: Supabase can impose a smaller cap.
         }
       }
-      this.lastSyncedAt = new Date().toISOString();
-      await this.set('sync.lastSyncedAt', this.lastSyncedAt);
-    }).then(() => this.getStatus()).finally(() => { this.inFlightSync = null; });
+      const completedAt = new Date().toISOString();
+      await this.set('sync.lastSyncedAt', completedAt);
+      this.lastSyncedAt = completedAt;
+    }).then(() => this.getStatus()).catch(error => {
+      if (this.secureStorageBlocked) return this.getStatus();
+      throw error;
+    }).finally(() => { this.inFlightSync = null; });
     return this.inFlightSync;
   }
 }

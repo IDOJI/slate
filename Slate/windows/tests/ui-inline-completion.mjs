@@ -7,9 +7,9 @@ try{
  const today=await p.evaluate(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;});
  const task={id:'inline-check',title:'완료 클릭 확인',categoryId:'inbox',sectionId:null,notes:'keep notes',sortKey:'001',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),deletedAt:null,completedAt:null,scheduledDate:today,deadlineDate:null,ddayEnabled:false,scheduledStartMinute:540,scheduledEndMinute:570};
  await h.call('mutation',{changes:[{entity:'tasks',value:task}]});await h.close();p=await h.boot();
- await p.getByRole('navigation',{name:'주요 화면'}).getByRole('button',{name:/^Time Table/}).click();
- await p.locator('.timetable-task-chip').filter({hasText:task.title}).dblclick();
- const editor=p.locator('.time-inline-editor');
+ await p.getByRole('navigation',{name:'주요 화면'}).getByRole('button',{name:/^오늘/}).click();
+ await p.locator('[data-task-id="inline-check"]').dblclick();
+ const editor=p.locator('[data-edit-task-id="inline-check"]');
  const title=editor.getByRole('combobox',{name:'할 일 바로 수정'});
  const checkbox=editor.getByRole('checkbox',{name:'할 일 완료',exact:true});
  await title.fill('');assert.equal(await checkbox.isDisabled(),true);
@@ -21,12 +21,12 @@ try{
  assert.equal((await h.snapshot()).categories.find(c=>c.id===done.categoryId).name,'체크박스검증');
  assert.equal(done.notes,task.notes);assert.equal(done.scheduledStartMinute,540);assert.equal(done.scheduledEndMinute,570);
  await editor.waitFor({state:'hidden'});
- h.check('Timetable inline checkbox saves quick commands and completion together, preserving notes and time');
+ h.check('Regular-list inline checkbox saves quick commands and completion together, preserving notes and time');
  await p.keyboard.press('Control+z');
  const undone=(await h.until(d=>d.tasks.find(t=>t.id===task.id)?.completedAt===null)).tasks.find(t=>t.id===task.id);
  assert.equal(undone.title,done.title);assert.equal(undone.categoryId,done.categoryId);assert.equal(undone.deadlineDate,done.deadlineDate);
  h.check('Ctrl+Z reverses completion and retains saved title/category/D-Day edits');
- await p.locator('.timetable-task-chip').filter({hasText:done.title}).dblclick();
+ await p.locator('[data-task-id="inline-check"]').dblclick();
  await editor.getByRole('checkbox',{name:'할 일 완료',exact:true}).click();
  await h.until(d=>!!d.tasks.find(t=>t.id===task.id)?.completedAt);
  await p.getByRole('button',{name:/^완료한 일/}).click();

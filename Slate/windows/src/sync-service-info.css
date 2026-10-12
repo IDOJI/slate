@@ -1,0 +1,10 @@
+.sync-service-info{margin:0 0 24px;color:var(--text)}
+.sync-service-info h3{margin:0 0 12px;font-size:14px;font-weight:600}
+.sync-service-card{padding:13px 15px;border:1px solid var(--line);border-radius:9px;background:var(--surface);margin-top:9px}
+.sync-service-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sync-service-heading strong{font-size:14px}
+.sync-service-heading span,.sync-service-card small{font-size:11px;color:var(--text-secondary)}
+.sync-service-card p{margin:6px 0;font-size:12px;color:var(--text-secondary)}
+.sync-service-card dl{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 0;font-size:12px}
+.sync-service-card dt{color:var(--text-secondary)}
+.sync-service-card dd{margin:0;min-width:0;overflow-wrap:anywhere;user-select:text}

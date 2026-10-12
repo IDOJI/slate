@@ -8,10 +8,11 @@ const event=(patch:Partial<GoogleEvent>={}):GoogleEvent=>({id:'evt',summary:'Goo
 const calendar:GoogleCalendar={id:'calendar@example.com',summary:'개인',accessRole:'owner'};
 const task:Task={id:'task',title:'교재 공부',notes:'메모',categoryId:'inbox',sectionId:null,sortKey:'a',scheduledDate:day,scheduledStartMinute:1425,scheduledEndMinute:1440,deadlineDate:null,ddayEnabled:false,completedAt:null,deletedAt:null,createdAt:local(0),updatedAt:local(0)};
 
-test('editing a Google occurrence preserves original identity, etag and date with next-day midnight',()=>{
- const source={...googleEventForDay(event({id:'series_20260911T000000Z',etag:'"version-1"',recurringEventId:'series'}),calendar.id,day)!,editable:true};
+test('editing an ordinary Google event preserves identity, etag and date with next-day midnight',()=>{
+ const source={...googleEventForDay(event({id:'series_20260911T000000Z',etag:'"version-1"'}),calendar.id,day)!,editable:true};
  const original=JSON.stringify(source),payload=googleUpdatePayload(source,{title:' 수정 제목 ',notes:'memo',startMinute:1425,endMinute:1440});
- assert.equal(payload.eventId,'series_20260911T000000Z');assert.equal(payload.etag,'"version-1"');assert.equal(payload.calendarId,calendar.id);assert.equal(payload.changes.title,'수정 제목');assert.equal(payload.changes.start,local(23,45));assert.equal(payload.changes.end,local(24));assert.equal(source.recurring,true);assert.equal(JSON.stringify(source),original);
+ assert.equal(payload.eventId,'series_20260911T000000Z');assert.equal(payload.etag,'"version-1"');assert.equal(payload.calendarId,calendar.id);assert.equal(payload.changes.title,'수정 제목');assert.equal(payload.changes.start,local(23,45));assert.equal(payload.changes.end,local(24));assert.equal(source.recurring,false);assert.equal(JSON.stringify(source),original);
+ assert.throws(()=>googleUpdatePayload({...source,recurring:true},{title:'no'}),/반복/);
  assert.deepEqual(Object.keys(payload).sort(),['calendarId','eventId','etag','changes'].sort());
 });
 test('iCal/read-only, stale, invalid and clipped time edits are rejected; all-day title editing stays possible',()=>{
