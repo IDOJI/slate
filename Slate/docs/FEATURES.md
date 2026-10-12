@@ -1,4 +1,6 @@
-# Windows 0.6.79 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.80 / Mac 0.9.21 installed-baseline features
+
+- D-Day activation in Task Detail, Ctrl+D and the task flag preserves an explicit deadline. Without one, it uses the task's scheduled date (past or future), falling back to today only for an undated task. Placement times, classification and content are unchanged; existing saved deadlines are not rewritten.
 
 - Windows 0.6.79 ports the installed Mac UI: compact details with keyboard checklist editing, category name/manual order, D-Day Calendar and direct creation, persistent Recovery, timetable lane resizing and calendar date formats. The Windows Google bridge implements timed/all-day create, conditional edit/delete and incremental polling with device-secure tokens. Live Google account round trips and real Mac/Windows data exchange remain separate verification; SQLite/Supabase schema v3 is preserved and staged v4 is not deployed.
 

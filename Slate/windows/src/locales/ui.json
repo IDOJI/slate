@@ -2899,5 +2899,6 @@
     "Checking…",
     "確認中…",
     "正在检查…"
-  ]
+  ],
+  "켜면 D-Day 화면에 모아 표시합니다. 기준일이 없으면 예정일을 사용하고, 예정일도 없으면 오늘로 지정합니다.": ["Show this task in D-Day. Without a deadline, use its scheduled date, or today if no date is set.","D-Day画面に表示します。期限がない場合は予定日を使用し、予定日もない場合は今日を設定します。","在 D-Day 页面显示。没有截止日期时使用计划日期；也没有计划日期时使用今天。"]
 }
