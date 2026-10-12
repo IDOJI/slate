@@ -71,7 +71,7 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
   const [preview,setPreview] = useState<{id:string;start:number;end:number}|null>(null);
   const [dropMinute,setDropMinute] = useState<number|null>(null), [error,setError] = useState('');
   const [focusedSlot,setFocusedSlot] = useState(32);
-  const resize = useRef<{id:string;start:number;end:number;originMinute:number;x:number;y:number;pointerId:number;element:HTMLElement}|null>(null);
+  const resize = useRef<{id:string;start:number;end:number;edge:'start'|'end';originMinute:number;x:number;y:number;pointerId:number;element:HTMLElement}|null>(null);
   const [resizingId,setResizingId]=useState<string|null>(null);
   const drag=useRef<TaskDrag|null>(null),dragFrame=useRef<number|null>(null),suppressClickUntil=useRef(0);
   const [draggingId,setDraggingId]=useState<string|null>(null);
@@ -199,7 +199,8 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
     void commit(task.id,range.start,range.end);
   };
   const updateResizePreview=(current:NonNullable<typeof resize.current>)=>{
-    const next=resizeTimeRange(current.start,current.end+minuteAt(current.y)-current.originMinute);
+    const delta=minuteAt(current.y)-current.originMinute;
+    const next=resizeTimeRange(current.start+(current.edge==='start'?delta:0),current.end+(current.edge==='end'?delta:0),current.edge);
     setPreview({id:current.id,...next});
   };
   function cancelResize(){
@@ -208,11 +209,11 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
     if(current?.element.hasPointerCapture(current.pointerId))current.element.releasePointerCapture(current.pointerId);
     setResizingId(null);setPreview(null);
   }
-  const startResize = (event:PointerEvent<HTMLButtonElement>,task:Task) => {
+  const startResize = (event:PointerEvent<HTMLButtonElement>,task:Task,edge:'start'|'end') => {
     if(event.button!==0||!tableRef.current)return;
     event.preventDefault();event.stopPropagation();cancelDrag();
     event.currentTarget.focus({preventScroll:true});const element=tableRef.current;element.setPointerCapture(event.pointerId);
-    resize.current={id:task.id,start:task.scheduledStartMinute!,end:task.scheduledEndMinute!,originMinute:minuteAt(event.clientY),x:event.clientX,y:event.clientY,pointerId:event.pointerId,element};
+    resize.current={id:task.id,start:task.scheduledStartMinute!,end:task.scheduledEndMinute!,edge,originMinute:minuteAt(event.clientY),x:event.clientX,y:event.clientY,pointerId:event.pointerId,element};
     setResizingId(task.id);onSelect(task.id);dragFrame.current=requestAnimationFrame(scrollDrag);
   };
   const resizeMove = (event:GesturePointer) => {
@@ -222,7 +223,8 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
   const finishResize = (event:GesturePointer) => {
     const current=resize.current;if(!current||current.pointerId!==event.pointerId)return;
     event.preventDefault();event.stopPropagation();
-    const next=resizeTimeRange(current.start,current.end+minuteAt(event.clientY)-current.originMinute);
+    const delta=minuteAt(event.clientY)-current.originMinute;
+    const next=resizeTimeRange(current.start+(current.edge==='start'?delta:0),current.end+(current.edge==='end'?delta:0),current.edge);
     suppressClickUntil.current=Date.now()+350;cancelResize();void commit(current.id,next.start,next.end);
   };
   const startExternalDrag=(pointer:PointerEvent<HTMLElement>,event:TimeTableExternalEvent)=>{
@@ -231,10 +233,16 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
     const duration=event.endMinute-event.startMinute;
     drag.current={id:`google:${event.id}`,external:event,pointerId:pointer.pointerId,element:capture,originX:pointer.clientX,originY:pointer.clientY,x:pointer.clientX,y:pointer.clientY,offset:Math.max(0,Math.min(duration,(pointer.clientY-pointer.currentTarget.getBoundingClientRect().top)/MINUTE_HEIGHT)),duration,active:false,canUnplace:false};onSelect('');setError('');
   };
-  const startExternalResize=(pointer:PointerEvent<HTMLButtonElement>,event:TimeTableExternalEvent)=>{
+  const startExternalResize=(pointer:PointerEvent<HTMLButtonElement>,event:TimeTableExternalEvent,edge:'start'|'end')=>{
     if(pointer.button!==0||!tableRef.current||externalBusy||!event.timeEditable)return;
     pointer.preventDefault();pointer.stopPropagation();cancelDrag();pointer.currentTarget.focus({preventScroll:true});const element=tableRef.current;element.setPointerCapture(pointer.pointerId);
-    const id=`google:${event.id}`;resize.current={id,start:event.startMinute,end:event.endMinute,originMinute:minuteAt(pointer.clientY),x:pointer.clientX,y:pointer.clientY,pointerId:pointer.pointerId,element};setResizingId(id);dragFrame.current=requestAnimationFrame(scrollDrag);
+    const id=`google:${event.id}`;resize.current={id,start:event.startMinute,end:event.endMinute,edge,originMinute:minuteAt(pointer.clientY),x:pointer.clientX,y:pointer.clientY,pointerId:pointer.pointerId,element};setResizingId(id);dragFrame.current=requestAnimationFrame(scrollDrag);
+  };
+  const resizeKey=(key:KeyboardEvent,id:string,start:number,end:number,edge:'start'|'end')=>{
+    if(!['ArrowUp','ArrowDown'].includes(key.key))return;
+    key.preventDefault();key.stopPropagation();const delta=key.key==='ArrowUp'?-SLOT_MINUTES:SLOT_MINUTES;
+    const next=resizeTimeRange(start+(edge==='start'?delta:0),end+(edge==='end'?delta:0),edge);
+    void commit(id,next.start,next.end);
   };
   const externalKey=(key:KeyboardEvent,event:TimeTableExternalEvent)=>{
     if(key.target!==key.currentTarget||externalBusy)return;
@@ -305,9 +313,8 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
               onKeyDown={keyEvent=>{if(task)blockKey(keyEvent,task);else if(event)externalKey(keyEvent,event);}}>
               <strong>{task?.title??event?.title}</strong>{item.end-item.start>=30&&<span className="timetable-block-meta"><span>{minuteLabel(item.start)} — {minuteLabel(item.end)}{event?' · Google':''}</span>{task&&<span className="timetable-block-category" title={categories.find(c=>c.id===task.categoryId)?.name??tr('수집함')}> · {categories.find(c=>c.id===task.categoryId)?.name??tr('수집함')}</span>}</span>}
               {event&&onImportExternal&&item.end-item.start>=45&&<button type="button" className="timetable-import" onClick={()=>void runExternal(()=>onImportExternal(event))}>{tr("할 일로 가져오기")}</button>}
-              {event?.editable&&event.timeEditable&&onUpdateExternal&&<button type="button" draggable={false} disabled={externalBusy} className="timetable-resize" aria-label={tr("{0} Google 종료 시간 조절", event.title)} onClick={e=>e.stopPropagation()} onPointerDown={e=>startExternalResize(e,event)} onKeyDown={key=>{if(['ArrowUp','ArrowDown'].includes(key.key)){key.preventDefault();key.stopPropagation();const range=resizeTimeRange(event.startMinute,event.endMinute+(key.key==='ArrowUp'?-15:15));void commit(`google:${event.id}`,range.start,range.end);}}}><span/></button>}
-              {task&&<button type="button" draggable={false} className="timetable-resize" aria-label={tr("{0} 종료 시간 조절", task.title)} onClick={e=>e.stopPropagation()} onPointerDown={e=>startResize(e,task)}
-                onKeyDown={keyEvent=>{if(['ArrowUp','ArrowDown'].includes(keyEvent.key)){keyEvent.preventDefault();keyEvent.stopPropagation();const next=resizeTimeRange(task.scheduledStartMinute!,task.scheduledEndMinute!+(keyEvent.key==='ArrowUp'?-15:15));void commit(task.id,next.start,next.end);}}}><span/></button>}
+              {event?.editable&&event.timeEditable&&onUpdateExternal&&(['start','end'] as const).map(edge=><button key={edge} type="button" draggable={false} disabled={externalBusy} className={`timetable-resize ${edge==='start'?'timetable-resize-start':''}`} aria-label={tr(edge==='start'?"{0} Google 시작 시간 조절":"{0} Google 종료 시간 조절",event.title)} onClick={e=>e.stopPropagation()} onPointerDown={e=>startExternalResize(e,event,edge)} onKeyDown={key=>resizeKey(key,`google:${event.id}`,event.startMinute,event.endMinute,edge)}><span/></button>)}
+              {task&&(['start','end'] as const).map(edge=><button key={edge} type="button" draggable={false} className={`timetable-resize ${edge==='start'?'timetable-resize-start':''}`} aria-label={tr(edge==='start'?"{0} 시작 시간 조절":"{0} 종료 시간 조절",task.title)} onClick={e=>e.stopPropagation()} onPointerDown={e=>startResize(e,task,edge)} onKeyDown={key=>resizeKey(key,task.id,task.scheduledStartMinute!,task.scheduledEndMinute!,edge)}><span/></button>)}
             </div>;})}
           </div>
         </div>

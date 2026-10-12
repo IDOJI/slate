@@ -1,4 +1,6 @@
-# Windows 0.6.81 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.82 / Mac 0.9.21 installed-baseline features
+
+- Timetable blocks have separate top/start and bottom/end resize handles. Dragging or using arrows on the top handle keeps the end fixed; the bottom keeps the start fixed. Both snap to 15 minutes, respect day bounds/minimum length and retain stable pointer capture through overlap relayout and edge scrolling. Escape cancels a preview, and body dragging still moves the whole block. Editable Google events share both handles; read-only/recurring events do not.
 
 - Timetable blocks and planning cards use category hues independent of myth-theme accents. Tasks in different sections of the same category share a color; renaming/reordering/deleting a category does not recolor others. Fills, readable text and a five-pixel stripe adapt to the actual light/dark surface, including Classic appearance. A single compact time/category line keeps 30-minute blocks at their existing height. Task data and Google lanes are unchanged.
 
