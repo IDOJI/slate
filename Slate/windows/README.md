@@ -1,4 +1,8 @@
-# Slate Windows 0.6.60
+# Slate Windows 0.6.79
+
+This Windows release ports the Mac 0.9.21 installed baseline (`700625a`): compact task details/checklists, category ordering, D-Day calendar/creation, Recovery and resizable timetable lanes. SQLite/Supabase synchronization stays on schema version 3. The staged Sync v4 source on `main` is not installed by this release.
+
+Google create/delete/incremental-reading methods are implemented in the Windows native bridge, matching the shared account UI. Existing iCal remains read-only. A Desktop OAuth configuration and Google authorization are required for live account editing; a source update alone does not establish a Google account connection.
 
 React 19 + TypeScript + Vite UI, .NET Framework C# Windows host, WebView2, Windows SQLite. Internet is optional for local tasks; Supabase and Google Calendar are optional connections.
 

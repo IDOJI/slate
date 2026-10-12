@@ -1,6 +1,14 @@
 # Google Calendar 연결 · 읽기 전용 / 양방향
 
-## 양방향 계정 연결 (Windows 0.6.51 / Mac 0.9.0)
+## Windows 0.6.79 계정 기능
+
+Windows 네이티브 연결 코드도 Mac 설치 기준과 같은 Google 일정 생성·조건부 수정/삭제·여러 캘린더 표시·증분 갱신을 지원합니다. 반복 일정은 조회하며 직접 수정은 Google Calendar에서 합니다. 이전 iCal 연결은 읽기 전용으로 유지됩니다.
+
+실제 Google 로그인에는 Desktop OAuth 설정과 사용자 동의가 필요합니다. 배포 시 C:의 JSON을 `build.ps1 -GoogleOAuthJson <path>`로 포함하거나, `SLATE_DEVELOPER_SETTINGS=1`로 실행해 설정의 개발자 영역에서 가져옵니다. 이 Windows 빌드에는 새 OAuth JSON을 임의로 추가하지 않았으며 실제 계정 변경은 검증 범위에 포함되지 않습니다.
+
+토큰은 Windows Credential Manager에 기기/프로필별로 저장합니다. 기존 DPAPI 토큰이 있으면 원본을 보존한 채 안전하게 이전하며, OAuth 설정과 iCal 주소는 기존 DPAPI 저장 경로를 유지합니다. 합성 계정·일정으로 오프라인 검사 35개를 통과했고 실제 Google 일정은 시험용으로 생성·수정·삭제하지 않았습니다. Supabase v4 서버 변경과는 독립된 기능입니다.
+
+## 이전 양방향 계정 연결 (Windows 0.6.51 / Mac 0.9.0)
 
 Google 일정 열에서 드래그로 시간 이동, 아래 손잡이로 길이 조절, 더블클릭·우클릭·Enter로 제목/내용/시간을 편집한다. 저장은 Google Calendar API로 즉시 보내며, Google에서 바꾼 일정은 앱 실행 중 1분마다, 앱 활성화 또는 새로고침 때 가져온다. 앱을 닫았거나 인터넷 연결이 없으면 동기화하지 못한다. 읽기 권한만 있는 캘린더는 수정할 수 없다.
 

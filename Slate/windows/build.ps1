@@ -1,4 +1,4 @@
-param([switch]$SkipTests,[string]$OutputDirectory='release')
+param([switch]$SkipTests,[string]$OutputDirectory='release',[string]$GoogleOAuthJson=$env:SLATE_GOOGLE_OAUTH_JSON)
 $ErrorActionPreference = 'Stop'
 $slateRoot = [System.IO.Path]::GetFullPath($PSScriptRoot)
 if (-not $slateRoot.StartsWith('C:\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Slate must be built in a normal folder on C:.' }
@@ -19,6 +19,14 @@ $arguments = @('/nologo','/target:winexe','/platform:x64','/optimize+','/utf8out
 if (Test-Path -LiteralPath (Join-Path $slateRoot 'native\slate.ico')) {
     $arguments += "/win32icon:$slateRoot\native\slate.ico"
     $arguments += "/resource:$slateRoot\native\slate.ico,Slate.Icon"
+}
+if ($GoogleOAuthJson) {
+    if (-not [IO.Path]::GetFullPath($GoogleOAuthJson).StartsWith('C:\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Copy the Desktop OAuth JSON to a normal C: folder first.' }
+    $oauthFile = Get-Item -LiteralPath $GoogleOAuthJson
+    if ($oauthFile.Length -gt 65536 -or ($oauthFile.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Use a regular Desktop OAuth JSON under 64 KiB.' }
+    $oauth = Get-Content -LiteralPath $oauthFile.FullName -Raw | ConvertFrom-Json
+    if (-not $oauth.installed -or $oauth.installed.client_id -notmatch '^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com$' -or -not $oauth.installed.client_secret) { throw 'Expected Google Desktop app OAuth JSON.' }
+    $arguments += "/resource:$($oauthFile.FullName),Slate.GoogleOAuth"
 }
 $arguments += (Get-ChildItem -LiteralPath (Join-Path $slateRoot 'native') -Filter '*.cs').FullName
 & $compiler @arguments
