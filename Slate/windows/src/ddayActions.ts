@@ -1,0 +1,17 @@
+import type {Change,Snapshot,Task} from './types';
+
+/** D-Day is a date reference view, not a one-click task-action surface. */
+export function canUseTaskQuickActions(view:string):boolean{
+  return !['dday','trash','recovery'].includes(view);
+}
+
+export interface DdayRemovalPlan {before:Task;after:Task;changes:Change[]}
+
+/** Resolve inside the mutation queue, keeping all current task fields and its date. */
+export function planDdayRemoval(snapshot:Snapshot,id:string,updatedAt=new Date().toISOString()):DdayRemovalPlan|null{
+  const before=snapshot.tasks.find(task=>task.id===id&&!task.deletedAt&&task.ddayEnabled);
+  if(!before||!snapshot.categories.some(category=>category.id===before.categoryId&&!category.deletedAt)||
+    (before.sectionId&&!snapshot.sections.some(section=>section.id===before.sectionId&&section.categoryId===before.categoryId&&!section.deletedAt)))return null;
+  const after:Task={...before,ddayEnabled:false,updatedAt};
+  return {before,after,changes:[{entity:'tasks',value:after}]};
+}

@@ -29,6 +29,7 @@ export function dayDifference(day:string,today=dateKey()){
 }
 export function dDay(task:Task,today=dateKey()){if(!task.ddayEnabled||!task.deadlineDate||task.completedAt)return '';const n=dayDifference(task.deadlineDate,today);return n===0?'D-Day':n>0?`D-${n}`:`D+${-n}`;}
 export function visibleTasks(data:Snapshot,view:View,today=dateKey(),calendarDay=today,query='',completionDisplay:CompletionDisplay='hide'):Task[]{
+  if(view==='recovery')return [];
   const liveCategories=new Set(active(data.categories).map(c=>c.id));
   const liveSections=new Map(active(data.sections).map(s=>[s.id,s.categoryId]));
   const matchesQuery=(task:Task)=>`${task.title}\n${task.notes}`.toLocaleLowerCase().includes(query.toLocaleLowerCase());

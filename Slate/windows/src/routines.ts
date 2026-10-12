@@ -1,8 +1,9 @@
 import {compare,newTask} from './domain';
+import {HISTORY_CATEGORY} from './projectHistory';
 import type {Change,Snapshot,Task} from './types';
 export const ROUTINE_CATEGORY='slate_routines_v1';
 export interface Routine {kind:'slate-routine';version:1;frequency:'daily'|'weekly';weekdays:number[];steps:{id:string;title:string}[]}
-export function regularData(data:Snapshot):Snapshot{return {categories:data.categories.filter(c=>c.id!==ROUTINE_CATEGORY),sections:data.sections.filter(s=>s.categoryId!==ROUTINE_CATEGORY),tasks:data.tasks.filter(t=>t.categoryId!==ROUTINE_CATEGORY)};}
+export function regularData(data:Snapshot):Snapshot{const visible=(id:string)=>id!==ROUTINE_CATEGORY&&id!==HISTORY_CATEGORY&&id!=='slate_recovery_v1';return {categories:data.categories.filter(c=>visible(c.id)),sections:data.sections.filter(s=>visible(s.categoryId)),tasks:data.tasks.filter(t=>visible(t.categoryId))};}
 export function readRoutine(task:Task):Routine|null{
  if(task.categoryId!==ROUTINE_CATEGORY)return null;
  try{const r=JSON.parse(task.notes);return r.kind==='slate-routine'&&r.version===1&&['daily','weekly'].includes(r.frequency)&&Array.isArray(r.weekdays)&&r.weekdays.every((n:unknown)=>Number.isInteger(n)&&Number(n)>=0&&Number(n)<=6)&&Array.isArray(r.steps)&&r.steps.every((s:any)=>typeof s.id==='string'&&typeof s.title==='string')?r:null;}catch{return null;}

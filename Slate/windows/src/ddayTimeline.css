@@ -10,6 +10,7 @@
 [data-theme] .dday-timeline .task-text>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:1.35}
 .dday-timeline .task-text small{margin-top:2px;font-size:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
 .dday-timeline .task-badges{max-width:none;gap:2px;flex-wrap:nowrap}
+.dday-timeline .task-row .dday-menu-button{opacity:1;font-size:20px}
 .dday-timeline .task-badges .deadline-badge,.dday-timeline .task-badges .day-badge,.dday-timeline .task-badges .task-time-label{display:none}
 .timeline-chart{display:grid;grid-template-columns:minmax(0,1fr) var(--timeline-value-width);align-items:center;gap:var(--timeline-value-gap);min-width:0}
 .timeline-track{position:relative;height:28px;margin:0;background:linear-gradient(var(--line),var(--line)) center 14px/88% 1px no-repeat}

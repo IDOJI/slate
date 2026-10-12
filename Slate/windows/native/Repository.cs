@@ -10,8 +10,8 @@ using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
 namespace Slate {
-    internal sealed class Repository : IDisposable {
-        internal const string Version="0.6.11";
+    internal sealed partial class Repository : IDisposable {
+        internal const string Version="0.7.8";
         private const int SchemaVersion=3;
         private const string TimeRangeCheck="CHECK((scheduled_start_minute IS NULL AND scheduled_end_minute IS NULL) OR (scheduled_start_minute IS NOT NULL AND scheduled_end_minute IS NOT NULL AND typeof(scheduled_start_minute)='integer' AND typeof(scheduled_end_minute)='integer' AND scheduled_start_minute>=0 AND scheduled_start_minute<scheduled_end_minute AND scheduled_end_minute<=1440 AND scheduled_date IS NOT NULL))";
         internal readonly string DataDirectory;
@@ -46,6 +46,7 @@ namespace Slate {
                 db.Execute("CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, category_id TEXT NOT NULL REFERENCES categories(id), section_id TEXT REFERENCES sections(id), title TEXT NOT NULL, notes TEXT NOT NULL, sort_key TEXT NOT NULL, scheduled_date TEXT, deadline_date TEXT, dday_enabled INTEGER NOT NULL DEFAULT 0 CHECK(dday_enabled IN (0,1) AND (dday_enabled=0 OR deadline_date IS NOT NULL)), completed_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT, scheduled_start_minute INTEGER, scheduled_end_minute INTEGER, "+TimeRangeCheck+")");
                 db.Execute("CREATE TABLE IF NOT EXISTS sync_outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, entity_id TEXT NOT NULL, payload TEXT NOT NULL, created_at TEXT NOT NULL, acknowledged_at TEXT)");
                 db.Execute("CREATE TABLE IF NOT EXISTS sync_state (key TEXT PRIMARY KEY, protected_value TEXT)");
+                InitializeSyncStore();
                 db.Execute("CREATE INDEX IF NOT EXISTS ix_outbox_pending ON sync_outbox(acknowledged_at,entity,entity_id)");
                 db.Execute("CREATE INDEX IF NOT EXISTS ix_tasks_category ON tasks(category_id,section_id,sort_key)");
                 db.Execute("CREATE INDEX IF NOT EXISTS ix_tasks_dates ON tasks(scheduled_date,deadline_date)");
@@ -160,9 +161,10 @@ namespace Slate {
                 foreach(string table in Tables) foreach(var change in parsed.Where(delegate(KeyValuePair<string,Dictionary<string,object>> c) { return c.Key==table; })) {
                     var row=change.Value;
                     if(remote && db.Query("SELECT id FROM sync_outbox WHERE entity=? AND entity_id=? AND acknowledged_at IS NULL LIMIT 1",table,row["id"]).Count>0) continue;
+                    var syncBase=remote?null:SyncRow(table,row["id"]);
                     Upsert(table,row);
                     if(!remote) { var payload=Fields(table).ToDictionary(delegate(string field) { return field; },delegate(string field) { return row[field]; });
-                        db.Execute("INSERT INTO sync_outbox(entity,entity_id,payload,created_at) VALUES(?,?,?,?)",table,row["id"],Json.Serialize(payload),Now()); }
+                        db.Execute("INSERT INTO sync_outbox(entity,entity_id,payload,created_at) VALUES(?,?,?,?)",table,row["id"],Json.Serialize(payload),Now());CaptureSyncBase(syncBase); }
                 }
                 CheckRelationships(parsed,remote);
             });
@@ -180,7 +182,10 @@ namespace Slate {
                     row["legacyScheduleTimeMissing"]=true;
                     payload["scheduledStartMinute"]=null; payload["scheduledEndMinute"]=null;
                 }
-                row["payload"]=payload; return row;
+                row["payload"]=payload;
+                var bases=db.Query("SELECT payload FROM sync_bases WHERE outbox_id=?",row["id"]);
+                row["baseKnown"]=bases.Count>0;row["base"]=bases.Count==0||bases[0]["payload"]==null?null:Json.DeserializeObject((string)bases[0]["payload"]);
+                return row;
             }).ToList();
         }
         private string SettingGet(string key) {
@@ -191,6 +196,9 @@ namespace Slate {
         }
         internal object Call(string method,Dictionary<string,object> args) {
             switch(method) {
+                case "sync.cache.get": return SyncCache(args,false);
+                case "sync.cache.set": return SyncCache(args,true);
+                case "sync.resolve": return ResolveSync(args);
                 case "snapshot": return Snapshot();
                 case "mutation": return Mutate(args,false);
                 case "sync.merge": return Mutate(args,true);
@@ -206,7 +214,7 @@ namespace Slate {
                     string encrypted=value==null?null:Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(value),Entropy,DataProtectionScope.CurrentUser));
                     db.Execute("INSERT INTO sync_state(key,protected_value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET protected_value=excluded.protected_value",key,encrypted); return true;
                 }
-                case "metadata": return new {dataDirectory=DataDirectory,databasePath=DatabasePath,version=Version,pendingCount=db.Query("SELECT count(*) AS n FROM sync_outbox WHERE acknowledged_at IS NULL")[0]["n"]};
+                case "metadata": return new {dataDirectory=DataDirectory,databasePath=DatabasePath,version=Version,syncProtocol=4,pendingCount=db.Query("SELECT count(*) AS n FROM sync_outbox WHERE acknowledged_at IS NULL")[0]["n"]};
                 case "backup": {
                     return new {path=CreateBackup("")};
                 }

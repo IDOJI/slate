@@ -1,0 +1,8 @@
+.recovery-view{max-width:1050px;margin:0 auto;padding:10px 0 24px}
+.recovery-search{width:100%;padding:12px 15px;margin:16px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)}
+.recovery-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.recovery-card{display:flex;align-items:center;gap:20px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.recovery-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.recovery-copy strong{overflow-wrap:anywhere}.recovery-copy small{color:var(--muted);overflow-wrap:anywhere}
+.recovery-copy p{font-size:12px;color:var(--muted);margin:4px 0}.recovery-card button{flex-shrink:0}
+@media(max-width:750px){.recovery-card{padding:14px;gap:10px}}

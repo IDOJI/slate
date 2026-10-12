@@ -6,12 +6,14 @@ import {googleTaskId} from './googleImport';
 import type {Task} from './types';
 import type {TimeTableExternalEvent} from './TimeTable.tsx';
 import {icalEventsForDay} from './icalCalendar';
+import {GoogleSync} from './googleSync';
 
-export interface GoogleStatus {configured:boolean;connected:boolean;connecting:boolean;lastError:string;calendarName?:string;lastSyncedAt?:string;mode?:string;accountEmail?:string;needsReconnect?:boolean;oauth?:GoogleStatus}
+export interface GoogleStatus {configured:boolean;connected:boolean;connecting:boolean;lastError:string;calendarName?:string;lastSyncedAt?:string;mode?:string;accountEmail?:string;needsReconnect?:boolean;canCreate?:boolean;canDelete?:boolean;developerSettings?:boolean;incrementalSync?:boolean;oauth?:GoogleStatus}
 export interface GoogleCalendar {id:string;summary:string;primary?:boolean;accessRole:string;timeZone?:string}
 export interface GoogleEvent {id:string;etag?:string;recurringEventId?:string;summary?:string;description?:string;htmlLink?:string;status?:string;start:{date?:string;dateTime?:string};end:{date?:string;dateTime?:string};extendedProperties?:{private?:Record<string,string>}}
 export interface GoogleDayEvent extends TimeTableExternalEvent {calendarId:string;googleId:string;etag?:string;notes:string;htmlLink:string;scheduledDate:string}
 export type GoogleEdit={title?:string;notes?:string;startMinute?:number;endMinute?:number};
+export type GoogleCreate={requestId:string;calendarId:string;title:string;notes:string;date:string;allDay:boolean;start:string;end:string};
 export type GoogleBridge=<T>(method:string,args?:unknown)=>Promise<T>;
 let selectionQueue:Promise<void>=Promise.resolve();
 const pendingGoogleWrites=new Set<Promise<unknown>>();
@@ -39,6 +41,7 @@ export function googleEventForDay(event:GoogleEvent,calendarId:string,date:strin
   return {...base,startMinute,endMinute,allDay:false,timeEditable:start>=from&&end<=to};
 }
 export function googleUpdatePayload(event:GoogleDayEvent,changes:GoogleEdit){
+ if(event.recurring)throw new Error('반복 일정의 개별 수정은 Google Calendar에서 진행해 주세요.');
  if(!event.editable||!event.etag)throw new Error('Google 계정의 수정 권한으로 연결된 일정을 선택해 주세요.');
  const patch:Record<string,string>={};
  if(changes.title!==undefined){if(!changes.title.trim()||changes.title.length>500)throw new Error('일정 제목을 확인해 주세요.');patch.title=changes.title.trim();}
@@ -49,6 +52,19 @@ export function googleUpdatePayload(event:GoogleDayEvent,changes:GoogleEdit){
  }
  if(!Object.keys(patch).length)throw new Error('수정할 내용이 없습니다.');
  return {calendarId:event.calendarId,eventId:event.googleId,etag:event.etag,changes:patch};
+}
+export function googleCreatePayload(draft:GoogleCreate){
+ googleDayBounds(draft.date);
+ if(!draft.title.trim()||draft.title.length>500||draft.notes.length>50000)throw new Error('일정 제목과 내용을 확인해 주세요.');
+ const base={calendarId:draft.calendarId,requestId:draft.requestId,title:draft.title.trim(),notes:draft.notes};
+ if(draft.allDay)return {...base,startDate:draft.date,endDate:addDays(draft.date,1)};
+ const parse=(text:string)=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(text)?Number(text.slice(0,2))*60+Number(text.slice(3)):NaN;
+ const start=parse(draft.start),end=parse(draft.end);if(!validTimeRange(start,end))throw new Error('시작·종료 시간을 확인해 주세요.');
+ const a=localDay(draft.date),b=localDay(draft.date);a.setMinutes(start);b.setMinutes(end);return {...base,start:a.toISOString(),end:b.toISOString()};
+}
+export function googleDeletePayload(event:GoogleDayEvent){
+ if(!event.editable||!event.etag||event.recurring)throw new Error('수정 가능한 일반 Google 일정을 선택해 주세요.');
+ return {calendarId:event.calendarId,eventId:event.googleId,etag:event.etag};
 }
 export function googlePushPayload(task:Task,calendar:GoogleCalendar) {
   if(!canWriteGoogleCalendar(calendar))throw new Error('읽기 전용 캘린더에는 할 일을 보낼 수 없습니다.');
@@ -68,31 +84,44 @@ export function googleImportFields(event:GoogleDayEvent) {
 export function useGoogleCalendar(date:string,call:GoogleBridge=bridge) {
   const [status,setStatus]=useState<GoogleStatus|null>(null),[calendars,setCalendars]=useState<GoogleCalendar[]>([]),[calendarId,setCalendarIdState]=useState(''),[events,setEvents]=useState<GoogleDayEvent[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const [selectionLoaded,setSelectionLoaded]=useState(false),[selectionError,setSelectionError]=useState('');
+  const [selectedIds,setSelectedIds]=useState<string[]|null>(null),[autoSync,setAutoSyncState]=useState(true);
+  const sync=useRef(new GoogleSync()),account=useRef('');
   const revision=useRef(0),mounted=useRef(true),choiceRevision=useRef(0),committedChoice=useRef(''),writing=useRef(false);
   const [saving,setSaving]=useState(false);
-  useEffect(()=>{let alive=true;void call<string|null>('settings.get',{key:'google.calendarId'}).then(saved=>{if(!alive)return;committedChoice.current=typeof saved==='string'?saved:'';setCalendarIdState(committedChoice.current);}).catch(()=>{if(alive)setSelectionError('저장된 Google 캘린더 선택을 불러오지 못했습니다.');}).finally(()=>{if(alive)setSelectionLoaded(true);});return()=>{alive=false;};},[call]);
+  useEffect(()=>{setEvents([]);},[date]);
+  useEffect(()=>{let alive=true;void Promise.all(['google.calendarId','google.calendarIds','google.autoSync'].map(key=>call<string|null>('settings.get',{key}))).then(([saved,ids,automatic])=>{if(!alive)return;committedChoice.current=typeof saved==='string'?saved:'';setCalendarIdState(committedChoice.current);if(ids){const parsed:unknown=JSON.parse(ids);if(Array.isArray(parsed)&&parsed.every(id=>typeof id==='string'))setSelectedIds(parsed);}setAutoSyncState(automatic!=='false');}).catch(()=>{if(alive)setSelectionError('저장된 Google 캘린더 선택을 불러오지 못했습니다.');}).finally(()=>{if(alive)setSelectionLoaded(true);});return()=>{alive=false;};},[call]);
   const loadStatus=useCallback(async()=>{const next=await call<GoogleStatus>('google.status');if(mounted.current)setStatus(next);return next;},[call]);
   const refresh=useCallback(async(force=false)=>{
     if(writing.current)return;
     const version=++revision.current;setBusy(true);setError('');
     try {
       const state=await loadStatus();
-      if(!state.connected||state.connecting){if(version===revision.current){setCalendars([]);setEvents([]);}return;}
+      if(version!==revision.current||!mounted.current)return;
+      const identity=state.mode+':'+(state.accountEmail??'');
+      if(identity!==account.current){sync.current.clear();account.current=identity;setEvents([]);}
+      if(!state.connected||state.connecting){sync.current.clear();setCalendars([]);setEvents([]);return;}
       const result=await call<{items:GoogleCalendar[]}>('google.calendars');
       if(version!==revision.current||!mounted.current)return;
       const list=result.items.filter(item=>item.id&&item.accessRole!=='freeBusyReader');setCalendars(list);
       const chosen=list.find(item=>item.id===calendarId)??list.find(item=>item.primary)??list[0];
       if(!chosen){setEvents([]);return;}setCalendarIdState(chosen.id);
-      const resultEvents=await call<{items?:GoogleEvent[];ics?:string;lastSyncedAt?:string}>('google.events',{calendarId:chosen.id,...googleDayBounds(date),force});
-      const dayEvents=typeof resultEvents.ics==='string'?icalEventsForDay(resultEvents.ics,date):resultEvents.items??[];
-      if(version===revision.current&&mounted.current){setEvents(dayEvents.map((item):GoogleDayEvent|null=>{const event=googleEventForDay(item,chosen.id,date);return event?{...event,editable:state.mode==='oauth'&&canWriteGoogleCalendar(chosen)&&!!item.etag}:null;}).filter((item):item is GoogleDayEvent=>!!item));setStatus(previous=>previous?{...previous,lastSyncedAt:resultEvents.lastSyncedAt??new Date().toISOString(),lastError:''}:previous);}
+      const visible=state.mode==='oauth'&&selectedIds!==null?list.filter(item=>selectedIds.includes(item.id)):[chosen];
+      const combined:GoogleDayEvent[]=[];
+      for(const calendar of visible){
+        if(version!==revision.current||!mounted.current)return;
+        const resultEvents=state.incrementalSync?await sync.current.read<GoogleEvent>(call,identity,calendar.id,date,googleDayBounds(date),force):await call<{items?:GoogleEvent[];ics?:string;lastSyncedAt?:string}>('google.events',{calendarId:calendar.id,...googleDayBounds(date),force});
+        if(version!==revision.current||!mounted.current)return;
+        const dayEvents='ics' in resultEvents&&typeof resultEvents.ics==='string'?icalEventsForDay(resultEvents.ics,date):resultEvents.items??[];
+        for(const item of dayEvents){const event=googleEventForDay(item,calendar.id,date);if(event)combined.push({...event,editable:state.mode==='oauth'&&canWriteGoogleCalendar(calendar)&&!!item.etag&&!event.recurring});}
+      }
+      if(version===revision.current&&mounted.current){setEvents(combined);setStatus(previous=>previous?{...previous,lastSyncedAt:new Date().toISOString(),lastError:''}:previous);}
     } catch(cause) {if(version===revision.current&&mounted.current)setError(cause instanceof Error?cause.message:String(cause));}
     finally {if(version===revision.current&&mounted.current)setBusy(false);}
-  },[call,calendarId,date,loadStatus]);
+  },[call,calendarId,date,loadStatus,selectedIds]);
   const refreshLatest=useRef(refresh);refreshLatest.current=refresh;
   useEffect(()=>{mounted.current=true;if(selectionLoaded)void refresh();return()=>{mounted.current=false;revision.current++;};},[refresh,selectionLoaded]);
   useEffect(()=>{if(!status?.connecting)return;const timer=setInterval(()=>void loadStatus().then(next=>{if(!next.connecting)void refresh();}).catch(()=>{}),1500);return()=>clearInterval(timer);},[status?.connecting,loadStatus,refresh]);
-  useEffect(()=>{if(!status?.connected)return;const timer=setInterval(()=>void refresh(),status.mode==='oauth'?60000:5*60*1000);const focus=()=>void refresh();window.addEventListener('focus',focus);return()=>{clearInterval(timer);window.removeEventListener('focus',focus);};},[status?.connected,status?.mode,refresh]);
+  useEffect(()=>{if(!status?.connected||!autoSync)return;const timer=setInterval(()=>void refresh(),status.mode==='oauth'?60000:5*60*1000);const focus=()=>void refresh();window.addEventListener('focus',focus);return()=>{clearInterval(timer);window.removeEventListener('focus',focus);};},[status?.connected,status?.mode,refresh,autoSync]);
   const update=async(event:GoogleDayEvent,changes:GoogleEdit)=>{
     if(writing.current)throw new Error('이전 일정 수정을 저장 중입니다.');
     const payload=googleUpdatePayload(event,changes);writing.current=true;setSaving(true);revision.current++;setError('');
@@ -101,5 +130,43 @@ export function useGoogleCalendar(date:string,call:GoogleBridge=bridge) {
     finally{writing.current=false;if(mounted.current){setSaving(false);await refreshLatest.current(true);}}
   };
   const setCalendarId=(id:string)=>{const request=++choiceRevision.current;revision.current++;setEvents([]);setCalendarIdState(id);setSelectionError('');selectionQueue=selectionQueue.then(async()=>{try{await call('settings.set',{key:'google.calendarId',value:id});committedChoice.current=id;}catch{if(mounted.current&&choiceRevision.current===request){setCalendarIdState(committedChoice.current);setSelectionError('Google 캘린더 선택을 저장하지 못해 이전 선택으로 돌아갔습니다.');}}});};
-  return {status,calendars,calendarId,setCalendarId,events,busy:busy||saving,saving,error:error||selectionError,refresh,update};
+  const canPush=!!status?.connected&&!status.connecting&&status.mode==='oauth'&&!!status.canCreate&&canWriteGoogleCalendar(calendars.find(item=>item.id===calendarId));
+  const push=async(task:Task)=>{
+    if(writing.current)throw new Error('이전 일정 수정을 저장 중입니다.');
+    const calendar=calendars.find(item=>item.id===calendarId);if(!canPush||!calendar)throw new Error('Google 계정의 수정 권한으로 연결된 캘린더를 선택해 주세요.');
+    const payload=googlePushPayload(task,calendar);writing.current=true;setSaving(true);revision.current++;setError('');
+    try{const operation=call<GoogleEvent>('google.push',payload);pendingGoogleWrites.add(operation);const finished=()=>pendingGoogleWrites.delete(operation);void operation.then(finished,finished);await operation;}
+    finally{writing.current=false;if(mounted.current){setSaving(false);await refreshLatest.current(true);}}
+  };
+  const write=async(method:string,payload:unknown)=>{
+    if(writing.current)throw new Error('이전 일정 수정을 저장 중입니다.');
+    if(!status?.connected||status.mode!=='oauth'||navigator.onLine===false)throw new Error('인터넷과 Google 계정 연결을 확인해 주세요. 오프라인 편집은 지원하지 않습니다.');
+    writing.current=true;setSaving(true);revision.current++;
+    const operation=call(method,payload);pendingGoogleWrites.add(operation);
+    try{await operation;}finally{pendingGoogleWrites.delete(operation);writing.current=false;if(mounted.current){setSaving(false);await refreshLatest.current(true);}}
+  };
+  const create=(draft:GoogleCreate)=>write('google.create',googleCreatePayload(draft));
+  const remove=async(event:GoogleDayEvent)=>{
+    const payload=googleDeletePayload(event);
+    if(writing.current)throw new Error('이전 일정 수정을 저장 중입니다.');
+    if(!status?.connected||status.mode!=='oauth'||navigator.onLine===false)throw new Error('인터넷과 Google 계정 연결을 확인해 주세요. 오프라인 편집은 지원하지 않습니다.');
+    writing.current=true;setSaving(true);revision.current++;setError('');
+    const identity=account.current;
+    const operation=call<{deleted:boolean}>('google.delete',payload);pendingGoogleWrites.add(operation);
+    try {
+      const result=await operation;
+      if(result?.deleted!==true)throw new Error('Google 일정 삭제를 확인하지 못했습니다. 새로고침 후 확인해 주세요.');
+      // Only a confirmed remote deletion changes the visible list. Refresh is
+      // independent: slow or failed reads must not hold the delete dialog open.
+      if(mounted.current&&identity===account.current)setEvents(current=>current.filter(item=>item.calendarId!==event.calendarId||item.googleId!==event.googleId));
+    } catch(cause) {
+      // Preserve the event and let the editor display the original write error.
+      throw cause;
+    } finally {pendingGoogleWrites.delete(operation);writing.current=false;if(mounted.current)setSaving(false);}
+    if(mounted.current)void refreshLatest.current(true);
+  };
+  const persist=(key:string,value:string,success:()=>void)=>{selectionQueue=selectionQueue.then(async()=>{try{await call('settings.set',{key,value});if(mounted.current){success();setSelectionError('');}}catch{if(mounted.current)setSelectionError('캘린더 설정을 저장하지 못했습니다. 다시 시도해 주세요.');}});};
+  const toggleCalendar=(id:string,enabled:boolean)=>{const current=selectedIds??[calendarId];const next=enabled?[...new Set([...current,id])]:current.filter(value=>value!==id);persist('google.calendarIds',JSON.stringify(next),()=>{setSelectedIds(next);setEvents([]);});};
+  const setAutoSync=(enabled:boolean)=>persist('google.autoSync',String(enabled),()=>setAutoSyncState(enabled));
+  return {date,status,calendars,calendarId,setCalendarId,selectedIds:selectedIds??[calendarId],toggleCalendar,autoSync,setAutoSync,events,busy:busy||saving,saving,error:error||selectionError,refresh,update,push,create,remove,canPush};
 }

@@ -18,6 +18,41 @@ function apply(data:Snapshot,changes:Change[]):Snapshot{
   return next;
 }
 
+test('D-Day removal undo preserves newer edits and shares completion LIFO order',()=>{
+  const history=new CompletionHistory(),before=task('a',{completedAt:null,ddayEnabled:true,deadlineDate:'2026-10-30'}),after={...before,ddayEnabled:false};
+  history.recordDday(before,after);history.record('b',now);
+  let data=snapshot([{...after,title:'new title',notes:'new notes',deadlineDate:'2026-11-01'},task('b')]);
+  let plan=history.planUndo(data)!;assert.equal(plan.entry.taskId,'b');data=apply(data,plan.changes);history.commitUndo(plan.entry);
+  plan=history.planUndo(data)!;assert.ok(plan.entry.dday);const restored=plan.changes[0].value as Task;
+  assert.equal(restored.ddayEnabled,true);assert.equal(restored.deadlineDate,'2026-11-01');assert.equal(restored.title,'new title');assert.equal(restored.notes,'new notes');
+  assert.equal(history.size,1);assert.deepEqual(history.planUndo(data)!.entry,plan.entry); // Failed persistence does not consume undo.
+  history.commitUndo(plan.entry);assert.equal(history.size,0);
+});
+
+test('undo D-Day registration removes only its automatically introduced date',()=>{
+  const history=new CompletionHistory(),before=task('a',{completedAt:null}),after={...before,ddayEnabled:true,deadlineDate:'2026-10-09'};
+  history.recordDday(before,after);const data=snapshot([after]);const plan=history.planUndo(data)!;
+  assert.equal((plan.changes[0].value as Task).deadlineDate,null);assert.equal((plan.changes[0].value as Task).ddayEnabled,false);
+  plan.entry.dday!.before.deadlineDate='2099-01-01';assert.equal(history.planUndo(data)!.entry.dday!.before.deadlineDate,null);
+});
+
+test('D-Day undo skips conflicting dates, flags, deleted tasks and parents',()=>{
+  for(const alter of [(t:Task)=>{t.deadlineDate='2026-11-01';},(t:Task)=>{t.ddayEnabled=false;},(t:Task)=>{t.deletedAt=now;},(t:Task)=>{t.categoryId='missing';}]){
+    const history=new CompletionHistory(),before=task('a',{completedAt:null}),after={...before,ddayEnabled:true,deadlineDate:'2026-10-09'};
+    history.recordDday(before,after);const data=snapshot([after]);alter(data.tasks[0]);const original=structuredClone(data);
+    assert.equal(history.planUndo(data),null);assert.deepEqual(data,original);
+  }
+  const history=new CompletionHistory(),before=task('a',{ddayEnabled:true,deadlineDate:'2026-10-30'}),after={...before,ddayEnabled:false};
+  history.recordDday(before,after);assert.equal(history.planUndo(snapshot([{...after,deadlineDate:null}])),null);
+});
+
+test('rapid flag changes undo one at a time in reverse order',()=>{
+  const history=new CompletionHistory(),off=task('a',{completedAt:null,deadlineDate:'2026-10-30'}),on={...off,ddayEnabled:true};
+  history.recordDday(off,on);history.recordDday(on,off);let data=snapshot([off]);
+  for(const expected of [true,false]){const plan=history.planUndo(data)!;data=apply(data,plan.changes);history.commitUndo(plan.entry);assert.equal(data.tasks[0].ddayEnabled,expected);}
+  assert.equal(history.size,0);history.recordDday(off,off);assert.equal(history.size,0);
+});
+
 test('only locally recorded completions are undone in reverse successful completion order',()=>{
   const history=new CompletionHistory();
   let data=snapshot([task('a'),task('b',{completedAt:later}),task('remote')]);

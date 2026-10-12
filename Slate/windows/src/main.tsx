@@ -1,24 +1,43 @@
 import {LANGUAGES,useLanguage,initializeLanguage,flushLanguageSettings,t as tr,localeTag} from './i18n';
+import {CalendarDateSettings} from './CalendarDateSettings';
+import {calendarDateLabel} from './calendarDates';
+import {useCalendarDateDisplay} from './calendarDatePreferences';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {bridge} from './bridge';
 import {active,addDays,compare,createCategory,createSection,dateKey,dDay,dayDifference,moveTaskInView,moveSection,restoreTask,restoreGroup,taskGroupKey,tombstone,visibleTasks} from './domain';
 import {syncEngine} from './sync';
+import {SyncServiceInfo} from './SyncServiceInfo';
 import {prepareQuickTask,prepareQuickTaskEdit,editableTaskTitle} from './quickTask';
 import {QuickTaskInput} from './QuickTaskInput';
+import {DdayCreateInput} from './DdayCreateInput';
+import {ddayCreationContext,ddayCreationError} from './ddayCreation';
 import {taskListDate} from './taskDates';
 import {Routines} from './Routines.tsx';
 import {regularData} from './routines';
+import {withProjectHistory} from './projectHistory';
+import {ProjectHistory} from './ProjectTimeline';
+import {RecoveryView} from './RecoveryView';
+import {withRecoveryHistory,recoveryItems,planRecovery,type RecoveryItem} from './recovery';
+import {isSettingsShortcut} from './settingsShortcut';
+import {loadAppearance,saveAppearance,type Appearance} from './appearance';
+import './project-history.css';
 import {DdayTimeline} from './DdayTimeline.tsx';
+import {DdayCalendar} from './DdayCalendar';
+import {ddayDisplayKey,parseDdayDisplay,type DdayDisplay} from './ddayCalendarModel';
 import {CategorySearch} from './CategorySearch';
+import {CategorySidebar} from './CategorySidebar';
+import {sidebarCategories,hasManualCategoryOrder,reorderCategories,moveCategory,resetCategoryOrder} from './categoryOrder';
 import {DeadlineBadge} from './DeadlineBadge';
-import {TaskNotesEditor} from './TaskNotesEditor';
+import {TaskDetail} from './TaskDetail';
 import {AttachmentManager} from './AttachmentManager';
 import {loadAttachments,saveAttachments,type Attachment} from './attachments';
 import {moveSectionToCategory} from './domain';
 import {dropTasks,selectRange} from './taskSelection';
 import {extendSelection,moveSelection} from './taskSelection';
 import {CategoryContextMenu,ConfirmCategoryDelete,TrashGroups} from './CategoryControls';
+import {DdayContextMenu,ConfirmDdayRemoval} from './DdayItemMenu';
+import {canUseTaskQuickActions,planDdayRemoval,type DdayRemovalPlan} from './ddayActions';
 import {MonthCalendar} from './MonthCalendar';
 import {TimeTable,type TimeTableExternalEvent} from './TimeTable.tsx';
 import {useGoogleCalendar,flushGoogleCalendarSettings,type GoogleDayEvent} from './googleCalendar';
@@ -34,7 +53,10 @@ import './features.css';
 import './themes.css';
 import './workspace-v04.css';
 import './myth-refinement.css';
+import './things-layout.css';
 import './timetable-refinement.css';
+import './sidebar-layout.css';
+import './detail-polish.css';
 
 const isMacHost=!!window.webkit?.messageHandlers?.slate;
 function Icon({name,size=20}:{name:string;size?:number}){
@@ -61,11 +83,12 @@ const formatMinute=(minute:number)=>`${String(Math.floor(minute/60)).padStart(2,
 const EMPTY:Snapshot={categories:[],sections:[],tasks:[]};
 type SettingsTab='general'|'calendar'|'sync'|'shortcuts';
 const SHORTCUTS:[string,string][]=[
+  [isMacHost?'⌘ ,':'Ctrl + ,','설정 열기'],
   ['↑ / ↓',tr("목록에서 할 일 선택")],['Shift + ↑ / ↓',tr("할 일 여러 개 범위 선택")],
   ['Ctrl + ↑ / ↓',tr("선택한 할 일 한 칸 이동")],['Ctrl + Shift + ↑ / ↓',tr("선택한 섹션 이동")],['← / →',tr("선택한 섹션 접기 / 펼치기")],
-  ['Ctrl + K',tr("완료 / 완료 해제")],['Space',tr("완료 / 완료 해제")],['Ctrl + Z',tr("최근 완료 또는 삭제 되돌리기")],
-  ['Ctrl + N',tr("새 할 일 만들기")],['Ctrl + Shift + N',tr("새 섹션 만들기")],['Enter',tr("선택한 할 일 바로 수정")],['Ctrl + Enter',tr("할 일 상세 정보 열기")],
-  ['Ctrl + S',tr("마감일을 오늘로 설정")],['Ctrl + D',tr("D-Day 등록 / 해제")],['Ctrl + Shift + M',tr("선택한 할 일 또는 섹션 이동")],
+  ['Ctrl + K',tr("완료 / 완료 해제")],['Space',tr("완료 / 완료 해제")],[isMacHost?'⌘ Z':'Ctrl + Z',tr("완료·삭제·D-Day 되돌리기")],
+  ['Ctrl + Shift + L',tr('상세 패널에서 하위 할 일 입력 시작')],['Ctrl + N',tr("새 할 일 만들기")],['Ctrl + Shift + N',tr("새 섹션 만들기")],['Enter',tr("선택한 할 일 바로 수정")],['Ctrl + Enter',tr("할 일 상세 정보 열기")],
+  ['Ctrl + S',tr("마감일을 오늘로 설정")],['Ctrl + D',tr("일반 할 일에서 D-Day 등록 / 해제")],['Ctrl + Shift + M',tr("선택한 할 일 또는 섹션 이동")],
   ['Ctrl + Backspace',tr("선택한 할 일 휴지통으로 이동")],[tr("Delete"),tr("선택한 할 일 휴지통으로 이동")],
   ['Ctrl + F',tr("카테고리·할 일 검색")],[tr("Alt + ← / 마우스 뒤로"),tr("타임테이블에서 이전 캘린더로 돌아가기")],[tr("Alt + → / 마우스 앞으로"),tr("캘린더에서 이전 타임테이블로 다시 이동")],['Ctrl + − / +',tr("화면 축소 / 확대")],['Ctrl + 0',tr("화면 배율 100%")],['Esc',tr("입력 취소 또는 창 닫기")]
 ];
@@ -74,8 +97,11 @@ type Draft={categoryId:string;sectionId:string|null;afterId?:string|null;schedul
 type NamedEditor={kind:'category'|'section';id?:string;name:string};
 
 function App(){
+  const dateDisplay=useCalendarDateDisplay();
   useLanguage();useEffect(()=>{void initializeLanguage();},[]);
   const {themeId,setTheme,error:themeError}=useTheme();
+  const [appearance,setAppearance]=useState<Appearance>(()=>loadAppearance());
+  const changeAppearance=(value:Appearance)=>{try{saveAppearance(value);setAppearance(value);}catch{inform('화면 스타일을 저장하지 못했습니다.');}};
   const {completionDisplay,setCompletionDisplay,error:completionDisplayError}=useCompletionDisplay();
   const completionHistory=useRef(new CompletionHistory());
   const lastCompletionTime=useRef(0);
@@ -101,8 +127,14 @@ function App(){
   const [detailId,setDetailId]=useState<string|null>(null),[draft,setDraft]=useState<Draft|null>(null),[named,setNamed]=useState<NamedEditor|null>(null);
   const [inlineEdit,setInlineEdit]=useState<{id:string;value:string}|null>(null),[timeDraft,setTimeDraft]=useState(false);
   const [categoryMenu,setCategoryMenu]=useState<{id:string;x:number;y:number}|null>(null),[deleteCategoryId,setDeleteCategoryId]=useState<string|null>(null);
-  const [ddayView,setDdayView]=useState<'list'|'timeline'>('list');
+  const [ddayMenu,setDdayMenu]=useState<{id:string;x:number;y:number}|null>(null);
+  const [removeDdayId,setRemoveDdayId]=useState<string|null>(null),[ddayRemovalBusy,setDdayRemovalBusy]=useState(false),[ddayRemovalError,setDdayRemovalError]=useState('');
+  const ddayRemovalPending=useRef(false);
   const [ddayGroup,setDdayGroup]=useState('all');
+  const [ddayDisplay,setDdayDisplay]=useState<DdayDisplay>(()=>{try{return parseDdayDisplay(localStorage.getItem(ddayDisplayKey));}catch{return 'timeline';}});
+  const [ddayCalendarMonth,setDdayCalendarMonth]=useState(dateKey().slice(0,7));
+  useEffect(()=>{try{localStorage.setItem(ddayDisplayKey,ddayDisplay);}catch{}},[ddayDisplay]);
+  const changeDdayDisplay=(next:DdayDisplay)=>{void closeInline.current().then(saved=>{if(!saved)return;setDdayDisplay(next);setDdayMenu(null);setSelected(null);setDetailId(null);});};
   const [calendarReturn,setCalendarReturn]=useState<{month:string;day:string}|null>(null);
   const [calendarForward,setCalendarForward]=useState<{month:string;day:string;timeDay:string}|null>(null);
   const historyPending=useRef(false);
@@ -115,7 +147,9 @@ function App(){
   const [categorySearch,setCategorySearch]=useState(false);
   const [today,setToday]=useState(dateKey()),[calendarDay,setCalendarDay]=useState(dateKey()),[month,setMonth]=useState(dateKey().slice(0,7));
   const [toast,setToast]=useState(''),[saving,setSaving]=useState(0),[settings,setSettings]=useState(false),[settingsTab,setSettingsTab]=useState<SettingsTab>('general');
-  const openSettings=(tab:SettingsTab='general')=>{setSettingsTab(tab);setSettings(true);};
+  const [historyProjectId,setHistoryProjectId]=useState<string|null>(null);
+  const openSettings=(tab:SettingsTab='general')=>{setHistoryProjectId(null);setSettingsTab(tab);setSettings(true);};
+  useEffect(()=>{const open=()=>{setHistoryProjectId(null);setSettingsTab('general');setSettings(true);};window.addEventListener('slate-settings',open);return()=>window.removeEventListener('slate-settings',open);},[]);
   const [syncStatus,setSyncStatus]=useState<Awaited<ReturnType<typeof syncEngine.getStatus>>|null>(null);
   const queue=useRef(Promise.resolve());
   const draftSubmission=useRef(false);
@@ -123,8 +157,9 @@ function App(){
   const categoryId=view==='inbox'?'inbox':view.startsWith('category:')?view.slice(9):'inbox';
   const category=data.categories.find(c=>c.id===categoryId),task=data.tasks.find(t=>t.id===detailId);
   const allShown=visibleTasks(data,view,today,view==='timetable'?timeTableDay:calendarDay,query,completionDisplay);
-  const effectiveDdayGroup=allShown.some(task=>task.categoryId===ddayGroup)?ddayGroup:'all';
-  const shown=view==='dday'&&ddayView==='timeline'&&effectiveDdayGroup!=='all'?allShown.filter(task=>task.categoryId===effectiveDdayGroup):allShown;
+  const allDdayTasks=visibleTasks(data,'dday',today,calendarDay,'',completionDisplay);
+  const effectiveDdayGroup=allDdayTasks.some(task=>task.categoryId===ddayGroup)?ddayGroup:'all';
+  const shown=view==='dday'&&effectiveDdayGroup!=='all'?allShown.filter(task=>task.categoryId===effectiveDdayGroup):allShown;
   const sectionView=!query&&(view==='inbox'||view.startsWith('category:'));
   const categorySections=active(data.sections).filter(s=>s.categoryId===categoryId);
   const keyboardShown=sectionView?shown.filter(t=>!t.sectionId||!collapsedSections.has(t.sectionId)):shown;
@@ -160,15 +195,21 @@ function App(){
   const mutate=useCallback((changes:Change[]|((current:Snapshot)=>Change[]))=>{
     setSaving(n=>n+1);
     const work=queue.current.then(async()=>{
-      const entries=typeof changes==='function'?changes(dataRef.current):changes;
+      const entries=withProjectHistory(dataRef.current,withRecoveryHistory(dataRef.current,typeof changes==='function'?changes(dataRef.current):changes));
       if(entries.length)updateData(await bridge<Snapshot>('mutation',{changes:entries}));
     });
     queue.current=work.then(()=>{writeError.current=false;}).catch(e=>{writeError.current=true;inform(e instanceof Error?e.message:String(e));}).finally(()=>{setSaving(n=>n-1);void refreshSync();});
     return work;
   },[inform,refreshSync]);
-  const patchTask=useCallback((id:string,patch:Partial<Task>)=>mutate(current=>{
-    const item=current.tasks.find(t=>t.id===id);return item?[{entity:'tasks',value:{...item,...patch,...(patch.scheduledDate===null?{scheduledStartMinute:null,scheduledEndMinute:null}:{}),updatedAt:new Date().toISOString()}}]:[];
-  }),[mutate]);
+  const patchTask=useCallback((id:string,patch:Partial<Task>)=>{
+    let before:Task|undefined,after:Task|undefined;
+    return mutate(current=>{
+      const item=current.tasks.find(t=>t.id===id);if(!item)return [];
+      const next={...item,...patch,...(patch.scheduledDate===null?{scheduledStartMinute:null,scheduledEndMinute:null}:{}),updatedAt:new Date().toISOString()};
+      if(item.ddayEnabled!==next.ddayEnabled){before=item;after=next;}
+      return [{entity:'tasks',value:next}];
+    }).then(()=>{if(before&&after)completionHistory.current.recordDday(before,after);});
+  },[mutate]);
   useEffect(()=>{
     bridge<Snapshot>('snapshot').then(next=>{updateData(next);setLoading(false);void refreshSync();void sync();}).catch(e=>{setFatal(e.message);setLoading(false);});
     const timer=setInterval(()=>{setToday(dateKey());void sync();},30000);
@@ -180,7 +221,10 @@ function App(){
   useEffect(()=>{if(saving||syncStatus?.busy||!syncStatus?.authenticated||!syncStatus.pendingCount||syncStatus.lastError)return;const timer=setTimeout(()=>void sync(),900);return()=>clearTimeout(timer);},[saving,syncStatus?.busy,syncStatus?.authenticated,syncStatus?.pendingCount,syncStatus?.lastError,sync]);
   useEffect(()=>{if(searchOpen)searchRef.current?.focus();},[searchOpen]);
   useEffect(()=>{document.querySelector('.content-scroll')?.scrollTo({top:0});},[view]);
-  const navigate=(next:View)=>{setCalendarReturn(null);setCalendarForward(null);setView(next);setSelected(null);setSelectedSection(null);setDetailId(null);setDraft(null);setInlineEdit(null);setTimeDraft(false);setCategoryMenu(null);setQuery('');setSearchOpen(false);};
+  const navigate=(next:View)=>{setCalendarReturn(null);setCalendarForward(null);setView(next);setSelected(null);setSelectedSection(null);setDetailId(null);setDraft(null);setInlineEdit(null);setTimeDraft(false);setCategoryMenu(null);setDdayMenu(null);setRemoveDdayId(null);setQuery('');setSearchOpen(false);};
+  const changeCategoryOrder=(plan:(rows:Category[])=>Change[])=>mutate(current=>plan(regularData(current).categories));
+  const moveSidebarCategory=(id:string,direction:-1|1)=>{setCategoryMenu(null);void changeCategoryOrder(rows=>moveCategory(rows,id,direction)).catch(()=>{});};
+  const resetSidebarCategories=()=>{setCategoryMenu(null);void changeCategoryOrder(resetCategoryOrder).catch(()=>{});};
   const dropTarget=(targetCategory:string,targetSection:string|null)=>({
     onDragOver:(e:React.DragEvent<HTMLElement>)=>{if(!draggingTasks.current.length)return;e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='move';e.currentTarget.classList.add('task-drop-target');},
     onDragLeave:(e:React.DragEvent<HTMLElement>)=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))e.currentTarget.classList.remove('task-drop-target');},
@@ -190,7 +234,8 @@ function App(){
     if(!movingSection||sectionMoveBusy.current)return;sectionMoveBusy.current=true;const id=movingSection;
     try{await mutate(current=>moveSectionToCategory(current,id,categoryId));setMovingSection(null);navigate(categoryId==='inbox'?'inbox':`category:${categoryId}`);expandSection(id);setSelectedSection(id);setSectionJump({id});inform(tr("섹션과 안의 할 일을 함께 이동했습니다."));}catch{}finally{sectionMoveBusy.current=false;}
   };
-  const beginInline=(item:Task)=>{if(item.deletedAt||view==='trash'){setDetailId(item.id);return;}setDraft(null);setTimeDraft(false);setDetailId(null);setSelected(item.id);setSelectedSection(null);setInlineEdit({id:item.id,value:editableTaskTitle(item.title)});};
+  const openTaskDetail=(id:string)=>{if(!dataRef.current.tasks.some(item=>item.id===id))return;setDraft(null);setTimeDraft(false);setInlineEdit(null);setSelected(id);setSelectedSection(null);setDetailId(id);};
+  const beginInline=(item:Task)=>{if(view==='calendar'||view==='timetable'){openTaskDetail(item.id);return;}if(item.deletedAt||view==='trash'){setDetailId(item.id);return;}setDraft(null);setTimeDraft(false);setDetailId(null);setSelected(item.id);setSelectedSection(null);setInlineEdit({id:item.id,value:editableTaskTitle(item.title)});};
   const saveInline=async(toggleCompletion=false):Promise<boolean>=>{
     if(!inlineEdit)return true;if(inlineSubmission.current){if(toggleCompletion)return false;await queue.current;return !writeError.current;}
     inlineSubmission.current=true;const editing=inlineEdit;let edited:Task|null=null;
@@ -209,6 +254,21 @@ function App(){
   const deleteCategory=async()=>{const id=deleteCategoryId;if(!id||id==='inbox')return;try{await mutate(current=>tombstone(current,'categories',id));setDeleteCategoryId(null);if(view===`category:${id}`)navigate('inbox');inform(tr("카테고리를 휴지통에 보관했습니다. 카테고리 전체를 복원할 수 있어요."));}catch{}};
   const restoreContainer=(entity:'categories'|'sections',id:string)=>{void mutate(current=>restoreGroup(current,entity,id)).then(()=>inform(tr("원래 분류와 순서로 복원했습니다."))).catch(()=>{});};
   const toggleDday=(item:Task)=>{void patchTask(item.id,{ddayEnabled:!item.ddayEnabled,...(!item.ddayEnabled&&!item.deadlineDate?{deadlineDate:today}:{})}).then(()=>inform(item.ddayEnabled?tr("D-Day 등록을 해제했습니다."):tr("D-Day에 등록했습니다. 날짜는 $30 또는 $YYYYMMDD로 바꿀 수 있어요."))).catch(()=>{});};
+  const focusDday=(id:string)=>requestAnimationFrame(()=>document.querySelector<HTMLElement>(`[data-task-id="${CSS.escape(id)}"]`)?.focus());
+  const closeDdayMenu=()=>{if(ddayMenu)focusDday(ddayMenu.id);setDdayMenu(null);};
+  const openDdayMenu=(id:string,x:number,y:number)=>{setSelected(id);setSelectedSection(null);setDdayMenu({id,x,y});};
+  const requestDdayRemoval=(id:string)=>{setDdayMenu(null);setDdayRemovalError('');setRemoveDdayId(id);};
+  const cancelDdayRemoval=()=>{if(ddayRemovalPending.current)return;if(removeDdayId)focusDday(removeDdayId);setRemoveDdayId(null);setDdayRemovalError('');};
+  const removeDday=async()=>{
+    if(!removeDdayId||ddayRemovalPending.current)return;const id=removeDdayId;ddayRemovalPending.current=true;setDdayRemovalBusy(true);setDdayRemovalError('');
+    let plan:DdayRemovalPlan|null=null;
+    try{await mutate(current=>{plan=planDdayRemoval(current,id);return plan?.changes??[];});
+      const saved=plan as DdayRemovalPlan|null;if(saved)completionHistory.current.recordDday(saved.before,saved.after);
+      setRemoveDdayId(null);setDetailId(null);setSelected(null);
+      inform(saved?tr('D-Day에서 제외했습니다. {0}로 되돌릴 수 있어요.',isMacHost?'⌘Z':'Ctrl+Z'):tr('이미 D-Day에서 제외된 항목입니다.'));
+    }catch(error){setDdayRemovalError(String(error));}finally{ddayRemovalPending.current=false;setDdayRemovalBusy(false);}
+  };
+  useEffect(()=>{if(ddayMenu&&(view!=='dday'||!data.tasks.some(item=>item.id===ddayMenu.id&&item.ddayEnabled&&!item.deletedAt)))setDdayMenu(null);if(removeDdayId&&!ddayRemovalPending.current&&(view!=='dday'||!data.tasks.some(item=>item.id===removeDdayId&&item.ddayEnabled&&!item.deletedAt)))setRemoveDdayId(null);},[view,data.tasks,ddayMenu,removeDdayId]);
   const importGoogleEvent=async(event:TimeTableExternalEvent)=>{
     const source=event as GoogleDayEvent;const calendar=source.calendarId||googleCalendar.calendarId;
     const id=await googleTaskId(calendar,source.googleId||source.id,source.scheduledDate||timeTableDay);let created=false,deleted=false;
@@ -217,21 +277,23 @@ function App(){
   };
 
   const beginTimeTask=(start:number,end:number)=>{setInlineEdit(null);setDetailId(null);setDraft({categoryId:'inbox',sectionId:null,title:'',scheduledDate:timeTableDay,scheduledStartMinute:start,scheduledEndMinute:end});setTimeDraft(true);};
-  const beginTask=useCallback(()=>{ setQuery(''); setSearchOpen(false);setInlineEdit(null);setTimeDraft(false);
+  const beginTask=useCallback(()=>{ if(view==='dday'&&draft)return;setQuery(''); setSearchOpen(false);setInlineEdit(null);setTimeDraft(false);
+    if(view==='dday'){setDdayMenu(null);setSelected(null);setSelectedSection(null);setDetailId(null);setDraft({...ddayCreationContext(dataRef.current.categories,effectiveDdayGroup,today),title:''});return;}
     if(view==='timetable'){const now=new Date(),start=Math.min(1410,Math.floor((now.getHours()*60+now.getMinutes())/15)*15);setDraft({categoryId:'inbox',sectionId:null,title:'',scheduledDate:timeTableDay,scheduledStartMinute:start,scheduledEndMinute:start+30});setTimeDraft(true);setDetailId(null);return;}
-    if(view==='trash'||view==='completed'){navigate('inbox');setDraft({categoryId:'inbox',sectionId:null,title:''});return;}
+    if(view==='trash'||view==='completed'||view==='recovery'){navigate('inbox');setDraft({categoryId:'inbox',sectionId:null,title:''});return;}
     const current=dataRef.current.tasks.find(t=>t.id===selected&&!t.deletedAt);
     const targetSection=current?current.sectionId:selectedSection;if(targetSection)expandSection(targetSection);
-    setDraft({categoryId:current?.categoryId??(view==='dday'&&ddayView==='timeline'&&effectiveDdayGroup!=='all'?effectiveDdayGroup:categoryId),sectionId:current?current.sectionId:selectedSection??null,afterId:current?.id,title:'',scheduledDate:view==='today'?today:view==='calendar'?calendarDay:null,deadlineDate:view==='dday'?today:null,ddayEnabled:view==='dday'});
+    setDraft({categoryId:current?.categoryId??categoryId,sectionId:current?current.sectionId:selectedSection??null,afterId:current?.id,title:'',scheduledDate:view==='today'?today:view==='calendar'?calendarDay:null,deadlineDate:null,ddayEnabled:false});
     setDetailId(null);
-  },[view,selected,categoryId,selectedSection,today,calendarDay,timeTableDay]);
+  },[view,selected,categoryId,selectedSection,today,calendarDay,timeTableDay,effectiveDdayGroup,draft]);
   const submitDraft=async()=>{
     if(draftSubmission.current||!draft?.title.trim())return;
+    if(view==='dday'){const error=ddayCreationError(draft.title,draft.deadlineDate??'',dataRef.current.categories,today);if(error){inform(tr(error));return;}}
     draftSubmission.current=true;
     let created:Task|null=null;const context=draft;
     try{await mutate(current=>{
       const result=prepareQuickTask(current,context,context.title,today);created=result.task;return result.changes;
-    });setDraft(null);setTimeDraft(false);if(created){const added=created as Task;const inView=visibleTasks(dataRef.current,view,today,view==='timetable'?timeTableDay:calendarDay).some(t=>t.id===added.id);if(!inView)navigate(added.categoryId==='inbox'?'inbox':`category:${added.categoryId}`);setSelected(added.id);setSelectedSection(null);}}catch{}finally{draftSubmission.current=false;}
+    });setDraft(null);setTimeDraft(false);if(created){const added=created as Task;if(view==='dday'){if(effectiveDdayGroup!=='all')setDdayGroup(added.categoryId);if(ddayDisplay==='calendar'&&added.deadlineDate)setDdayCalendarMonth(added.deadlineDate.slice(0,7));}const inView=visibleTasks(dataRef.current,view,today,view==='timetable'?timeTableDay:calendarDay).some(t=>t.id===added.id);if(!inView)navigate(added.categoryId==='inbox'?'inbox':`category:${added.categoryId}`);setSelected(added.id);setSelectedSection(null);}}catch{}finally{draftSubmission.current=false;}
   };
   const toggle=(item:Task)=>{
     let completedAt:string|null=null,changed=false;
@@ -248,11 +310,11 @@ function App(){
   const undoCompletion=()=>{
     let entry:CompletionEntry|null=null;
     void mutate(current=>{const plan=completionHistory.current.planUndo(current);entry=plan?.entry??null;return plan?.changes??[];}).then(()=>{
-      if(!entry){inform(tr("이번 실행에서 되돌릴 완료·삭제 작업이 없어요."));return;}
+      if(!entry){inform(tr("이번 실행에서 되돌릴 완료·삭제·D-Day 작업이 없어요."));return;}
       const restored=entry as CompletionEntry;completionHistory.current.commitUndo(restored);
       const task=dataRef.current.tasks.find(t=>t.id===restored.taskId);
       if(task){if(task.sectionId)expandSection(task.sectionId);if(!visibleTasks(dataRef.current,view,today,view==='timetable'?timeTableDay:calendarDay,query,completionDisplay).some(t=>t.id===task.id))navigate(task.completedAt?'completed':task.categoryId==='inbox'?'inbox':`category:${task.categoryId}`);}
-      setSelected(restored.taskId);setSelectedSection(null);setDetailId(null);inform(restored.deleted?tr("삭제한 할 일을 복원했습니다."):tr("최근 완료한 할 일을 되돌렸습니다."));
+      setSelected(restored.taskId);setSelectedSection(null);setDetailId(null);inform(restored.dday?tr("D-Day 변경을 되돌렸습니다."):restored.deleted?tr("삭제한 할 일을 복원했습니다."):tr("최근 완료한 할 일을 되돌렸습니다."));
     }).catch(()=>{});
   };
   const trashIds=(ids:string[])=>{
@@ -261,6 +323,7 @@ function App(){
       .then(()=>{completionHistory.current.recordDeletion(entries);setSelected(null);setDetailId(null);if(entries.length)inform(tr("휴지통으로 이동했습니다. Ctrl+Z로 삭제를 되돌릴 수 있어요."));}).catch(()=>{});
   };
   const trash=(item:Task)=>trashIds([item.id]);
+  const restoreRecovery=(item:RecoveryItem)=>{void mutate(current=>planRecovery(current,item)).then(()=>inform(tr('복구함에서 복원했습니다.'))).catch(()=>{});};
   const createName=async()=>{
     if(!named?.name.trim())return;
     try{let targetId=named.id;await mutate(current=>{
@@ -268,7 +331,7 @@ function App(){
       const row=named.kind==='category'?createCategory(current,named.name):createSection(current,categoryId,named.name);targetId=row.id;return [{entity:named.kind==='category'?'categories':'sections',value:row}];
     });setNamed(null);if(named.kind==='category')navigate(`category:${targetId}`);else {setSelected(null);setSelectedSection(targetId??null);}}catch{}
   };
-  const historyBlocked=!!(settings||named||categorySearch||movingSection||moveIds||deleteCategoryId||categoryMenu||timeDraft||draft);
+  const historyBlocked=!!(settings||named||categorySearch||movingSection||moveIds||deleteCategoryId||categoryMenu||ddayMenu||removeDdayId||timeDraft||draft);
   const navigateCalendarHistory=(direction:'back'|'forward')=>{
     if(historyBlocked||historyPending.current)return;
     const back=direction==='back'&&view==='timetable'?calendarReturn:null;
@@ -289,16 +352,17 @@ function App(){
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{
       if(e.defaultPrevented||e.isComposing||e.keyCode===229)return;
+      if(isSettingsShortcut(e)&&!removeDdayId&&!ddayMenu){e.preventDefault();openSettings();return;}
       if((e.ctrlKey||e.metaKey)&&!e.altKey&&['+','=','-','0'].includes(e.key)){
         e.preventDefault();const step=e.key==='0'?0:e.key==='-'?-1:1;
         void bridge<number>('ui.zoom.step',{step}).then(factor=>inform(tr("화면 배율 {0}%", Math.round(factor*100)))).catch(e=>inform(String(e)));return;
       }
       const input=e.target instanceof HTMLElement&&!!e.target.closest('input,textarea,select,[contenteditable=true]');
-      if(settings||named||categorySearch||movingSection||moveIds||deleteCategoryId||categoryMenu||timeDraft){if(e.key==='Escape'){e.preventDefault();setSettings(false);setNamed(null);setCategorySearch(false);setMovingSection(null);setMoveIds(null);setCategoryMenu(null);setDeleteCategoryId(null);if(timeDraft){setTimeDraft(false);setDraft(null);}}return;}
+      if(settings||historyProjectId||named||categorySearch||movingSection||moveIds||deleteCategoryId||categoryMenu||ddayMenu||removeDdayId||timeDraft){if(e.key==='Escape'){e.preventDefault();setSettings(false);setHistoryProjectId(null);setNamed(null);setCategorySearch(false);setMovingSection(null);setMoveIds(null);setCategoryMenu(null);setDeleteCategoryId(null);closeDdayMenu();cancelDdayRemoval();if(timeDraft){setTimeDraft(false);setDraft(null);}}return;}
       if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&((e.altKey&&['ArrowLeft','ArrowRight'].includes(e.key))||['BrowserBack','BrowserForward'].includes(e.key))){e.preventDefault();if(!e.repeat)navigateCalendarHistory(e.key==='ArrowLeft'||e.key==='BrowserBack'?'back':'forward');return;}
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();setSearchOpen(true);searchRef.current?.focus();return;}
-      if(e.key==='Escape'){setDraft(null);setInlineEdit(null);setDetailId(null);setSearchOpen(false);setQuery('');(document.activeElement as HTMLElement)?.blur();return;}
-      if(input||draft||inlineEdit||view==='routines')return;
+      if(e.key==='Escape'){if(view==='dday'&&draftSubmission.current){e.preventDefault();return;}setDraft(null);setInlineEdit(null);setDetailId(null);setSearchOpen(false);setQuery('');(document.activeElement as HTMLElement)?.blur();return;}
+      if(input||draft||inlineEdit||view==='routines'||view==='recovery')return;
       if(sectionView&&selectedSection&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
         e.preventDefault();setSelected(null);setDetailId(null);
         if(e.key==='ArrowRight')expandSection(selectedSection);
@@ -313,14 +377,14 @@ function App(){
       }
       if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key==='Backspace'){
         e.preventDefault();if(view==='trash'||e.repeat||!selectedIds.length)return;
-        trashIds([...selectedIds]);return;
+        if(view==='dday'){requestDdayRemoval(selected??selectedIds[0]);return;}trashIds([...selectedIds]);return;
       }
-      if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'&&!e.shiftKey){e.preventDefault();if(view!=='trash'&&!e.repeat)completeSelected();return;}
+      if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'&&!e.shiftKey){e.preventDefault();if(canUseTaskQuickActions(view)&&!e.repeat)completeSelected();return;}
       if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.shiftKey&&e.key.toLowerCase()==='m'){e.preventDefault();if(sectionView&&selectedSection){setDetailId(null);setMovingSection(selectedSection);}else if(view!=='trash'&&selectedIds.length){setDetailId(null);setMoveIds([...selectedIds]);}return;}
-      if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'){e.preventDefault();undoCompletion();return;}
+      if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'){e.preventDefault();if(!e.repeat)undoCompletion();return;}
       if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&['Enter',' ','Delete'].includes(e.key)&&e.target instanceof HTMLElement&&e.target.closest('button'))return;
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='n'){
-        e.preventDefault();if(e.shiftKey){if(view==='inbox'||view.startsWith('category:'))setNamed({kind:'section',name:''});else inform(tr("섹션은 수집함 또는 카테고리에서 만들 수 있어요."));}else beginTask();return;
+        e.preventDefault();if(e.shiftKey){if(view==='inbox'||view.startsWith('category:'))setNamed({kind:'section',name:''});else inform(tr("섹션은 수집함 또는 카테고리에서 만들 수 있어요."));}else if(!e.repeat)beginTask();return;
       }
       if((e.ctrlKey||e.metaKey)&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
         e.preventDefault();
@@ -362,29 +426,29 @@ function App(){
         const entry=entries[next];setSelected(entry?.kind==='task'?entry.id:null);setSelectedSection(entry?.kind==='section'?entry.id:null);setDetailId(null);(document.activeElement as HTMLElement)?.blur();return;
       }
       const item=dataRef.current.tasks.find(t=>t.id===selected);if(!item)return;
-      if(e.key==='Enter'){e.preventDefault();if(e.ctrlKey||e.metaKey){setInlineEdit(null);setDetailId(item.id);}else beginInline(item);}
-      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'&&view!=='trash'){e.preventDefault();toggleDday(item);}
-      if(e.key===' '&&view!=='trash'){e.preventDefault();toggle(item);}
-      if(e.key==='Delete'&&view!=='trash'){e.preventDefault();trash(item);}
+      if(e.key==='Enter'){e.preventDefault();if(e.ctrlKey||e.metaKey||(view==='dday'&&ddayDisplay==='calendar')){setInlineEdit(null);setDetailId(item.id);}else beginInline(item);}
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();if(canUseTaskQuickActions(view)&&!e.repeat)toggleDday(item);}
+      if(e.key===' '){e.preventDefault();if(canUseTaskQuickActions(view)&&!e.repeat)toggle(item);}
+      if(e.key==='Delete'&&view!=='trash'){e.preventDefault();if(e.repeat)return;if(view==='dday')requestDdayRemoval(item.id);else trash(item);}
     };window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
   });
-  useEffect(()=>{if(selected)document.querySelector(`[data-task-id="${selected}"]`)?.scrollIntoView({block:'nearest'});},[selected]);
+  useEffect(()=>{if(selected)document.querySelector(`.task-row[data-task-id="${CSS.escape(selected)}"]`)?.scrollIntoView({block:'nearest'});},[selected]);
   useEffect(()=>{if(selectedSection)document.querySelector(`[data-section-id="${selectedSection}"]`)?.scrollIntoView({block:'nearest'});},[selectedSection,data.sections]);
   useEffect(()=>{if(selectedSection&&!data.sections.some(s=>s.id===selectedSection&&!s.deletedAt))setSelectedSection(null);},[selectedSection,data.sections]);
   useEffect(()=>{if(sectionJump){const heading=document.querySelector<HTMLElement>(`[data-section-id="${sectionJump.id}"]`);heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'start'});}},[sectionJump]);
   const navCount=(id:View)=>id==='calendar'||id==='timetable'||id==='routines'||id==='attachments'?0:visibleTasks(data,id,today).length;
-  const title=query?tr("검색 결과"):view.startsWith('category:')?category?.name??tr("카테고리"):view==='completed'?tr("완료한 일"):view==='trash'?tr("휴지통"):tr(NAV.find(n=>n.id===view)?.label??'');
+  const title=query?tr("검색 결과"):view.startsWith('category:')?category?.name??tr("카테고리"):view==='completed'?tr("완료한 일"):view==='trash'?tr("휴지통"):view==='recovery'?tr('복구함'):tr(NAV.find(n=>n.id===view)?.label??'');
 
   function taskRow(item:Task){
-    if(inlineEdit?.id===item.id)return <div key={item.id} data-edit-task-id={item.id}><QuickTaskInput mode="edit" value={inlineEdit.value} onChange={value=>setInlineEdit({...inlineEdit,value})} onSubmit={()=>void saveInline()} onToggleComplete={()=>void saveInline(true)} onCancel={()=>{setInlineEdit(null);setSelected(item.id);}} categories={data.categories} today={today} saving={saving>0} context={item}/></div>;
+    if(inlineEdit?.id===item.id)return <div key={item.id} data-edit-task-id={item.id}><QuickTaskInput mode="edit" value={inlineEdit.value} onChange={value=>setInlineEdit({...inlineEdit,value})} onSubmit={()=>void saveInline()} onToggleComplete={view==='dday'?undefined:()=>void saveInline(true)} onCancel={()=>{setInlineEdit(null);setSelected(item.id);}} categories={data.categories} today={today} saving={saving>0} context={item}/></div>;
     const day=dDay(item,today),cat=data.categories.find(c=>c.id===item.categoryId);
-    return <div key={item.id} data-task-id={item.id} role="option" aria-selected={selectedIds.includes(item.id)} tabIndex={-1} className={`task-row ${view==='dday'?'dday-task':''} ${selectedIds.includes(item.id)?'selected':''} ${item.completedAt?'done':''}`} draggable={view!=='trash'&&!draft&&!inlineEdit} onDragStart={e=>{if(view==='trash'||draft||inlineEdit){e.preventDefault();return;}const ids=selectedIds.includes(item.id)?keyboardShown.filter(t=>selectedIds.includes(t.id)).map(t=>t.id):[item.id];draggingTasks.current=ids;setDragging(true);if(!selectedIds.includes(item.id))setSelected(item.id);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('application/x-slate-tasks',JSON.stringify(ids));}} onDragEnd={endTaskDrag} onClick={e=>{if(e.shiftKey){const anchor=selectionAnchor.current??selected??item.id;setSelection(selectRange(keyboardShown.map(t=>t.id),anchor,item.id));selectionAnchor.current=anchor;setSelectedFocus(item.id);setDetailId(null);}else{setSelected(item.id);setDetailId(current=>current?item.id:null);}setSelectedSection(null);}} onDoubleClick={()=>beginInline(item)}>
-      {view==='trash'?<button className="check-circle restore" title={tr("할 일 복원")} aria-label={tr("{0} 복원", item.title)} onClick={e=>{e.stopPropagation();void mutate(current=>restoreTask(current,item)).then(()=>inform(tr("복원했습니다."))).catch(()=>{});}}><Icon name="upcoming" size={16}/></button>:<button className="check-circle" aria-label={`${item.title} ${item.completedAt?tr("완료 취소"):tr("완료")}`} onClick={e=>{e.stopPropagation();setSelected(item.id);setSelectedSection(null);toggle(item);}}>{item.completedAt&&<Icon name="check" size={14}/>}</button>}
+    return <div key={item.id} data-task-id={item.id} role="option" aria-selected={selectedIds.includes(item.id)} tabIndex={view==='dday'||view==='calendar'||view==='timetable'?0:-1} className={`task-row ${view==='dday'?'dday-task':''} ${selectedIds.includes(item.id)?'selected':''} ${item.completedAt?'done':''}`} draggable={view!=='trash'&&!draft&&!inlineEdit} onDragStart={e=>{if(view==='trash'||draft||inlineEdit){e.preventDefault();return;}const ids=selectedIds.includes(item.id)?keyboardShown.filter(t=>selectedIds.includes(t.id)).map(t=>t.id):[item.id];draggingTasks.current=ids;setDragging(true);if(!selectedIds.includes(item.id))setSelected(item.id);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('application/x-slate-tasks',JSON.stringify(ids));}} onDragEnd={endTaskDrag} onContextMenu={e=>{if(view==='calendar'||view==='timetable'){e.preventDefault();e.stopPropagation();openTaskDetail(item.id);return;}if(view!=='dday')return;e.preventDefault();e.stopPropagation();openDdayMenu(item.id,e.clientX,e.clientY);}} onKeyDown={e=>{if((view==='calendar'||view==='timetable')&&e.target===e.currentTarget&&(e.key==='Enter'||e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'))){e.preventDefault();e.stopPropagation();openTaskDetail(item.id);return;}if(view!=='dday'||!(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')))return;e.preventDefault();e.stopPropagation();const box=e.currentTarget.getBoundingClientRect();openDdayMenu(item.id,box.left+12,box.bottom);}} onClick={e=>{if(view==='dday')e.currentTarget.focus();if(e.shiftKey){const anchor=selectionAnchor.current??selected??item.id;setSelection(selectRange(keyboardShown.map(t=>t.id),anchor,item.id));selectionAnchor.current=anchor;setSelectedFocus(item.id);setDetailId(null);}else{setSelected(item.id);setDetailId(current=>current?item.id:null);}setSelectedSection(null);}} onDoubleClick={()=>beginInline(item)}>
+      {view==='trash'?<button className="check-circle restore" title={tr("할 일 복원")} aria-label={tr("{0} 복원", item.title)} onClick={e=>{e.stopPropagation();void mutate(current=>restoreTask(current,item)).then(()=>inform(tr("복원했습니다."))).catch(()=>{});}}><Icon name="upcoming" size={16}/></button>:view==='dday'?null:<button className="check-circle" aria-label={`${item.title} ${item.completedAt?tr("완료 취소"):tr("완료")}`} onClick={e=>{e.stopPropagation();setSelected(item.id);setSelectedSection(null);toggle(item);}}>{item.completedAt&&<Icon name="check" size={14}/>}</button>}
       <div className="task-text"><span>{item.title}</span>{(item.notes||(view!=='inbox'&&!view.startsWith('category:')))&&<small>{cat?.name}{item.notes&&<> · <Icon name="notes" size={11}/> {tr(" 메모")}</>}</small>}</div>
-      <div className="task-badges">{item.scheduledStartMinute!=null&&item.scheduledEndMinute!=null&&<span className="task-time-label">{formatMinute(item.scheduledStartMinute)}–{formatMinute(item.scheduledEndMinute)}</span>}{item.deadlineDate&&<DeadlineBadge date={item.deadlineDate} today={today}/>}{item.scheduledDate&&(view==='inbox'||view.startsWith('category:'))&&<span className="date-badge"><Icon name="calendar" size={12}/>{item.scheduledDate.slice(5).replace('-','/')}</span>}{day&&<span className={`day-badge ${dayDifference(item.deadlineDate!,today)<=0?'urgent':''}`}>{day}</span>}{view!=='trash'&&<button className={`dday-pin ${item.ddayEnabled?'enabled':''}`} aria-label={`${item.title} D-Day ${item.ddayEnabled?tr("해제"):tr("등록")}`} aria-pressed={!!item.ddayEnabled} title={tr("D-Day 목록에 표시")} onClick={e=>{e.stopPropagation();void patchTask(item.id,{ddayEnabled:!item.ddayEnabled,...(!item.ddayEnabled&&!item.deadlineDate?{deadlineDate:today}:{})}).catch(()=>{});}}><Icon name="flag" size={14}/></button>}<button className="task-detail-shortcut" aria-label={tr("{0} 자세히", item.title)} title={tr("자세히 · Ctrl Enter")} onClick={e=>{e.stopPropagation();setInlineEdit(null);setDetailId(item.id);}}>↗</button></div>
+      <div className="task-badges">{item.scheduledStartMinute!=null&&item.scheduledEndMinute!=null&&<span className="task-time-label">{formatMinute(item.scheduledStartMinute)}–{formatMinute(item.scheduledEndMinute)}</span>}{item.deadlineDate&&<DeadlineBadge date={item.deadlineDate} today={today}/>}{item.scheduledDate&&(view==='inbox'||view.startsWith('category:'))&&<span className="date-badge"><Icon name="calendar" size={12}/>{item.scheduledDate.slice(5).replace('-','/')}</span>}{day&&<span className={`day-badge ${dayDifference(item.deadlineDate!,today)<=0?'urgent':''}`}>{day}</span>}{canUseTaskQuickActions(view)&&<button className={`dday-pin ${item.ddayEnabled?'enabled':''}`} aria-label={`${item.title} D-Day ${item.ddayEnabled?tr("해제"):tr("등록")}`} aria-pressed={!!item.ddayEnabled} title={tr("D-Day 목록에 표시")} onClick={e=>{e.stopPropagation();void patchTask(item.id,{ddayEnabled:!item.ddayEnabled,...(!item.ddayEnabled&&!item.deadlineDate?{deadlineDate:today}:{})}).catch(()=>{});}}><Icon name="flag" size={14}/></button>}{view==='dday'?<button className="task-detail-shortcut dday-menu-button" aria-label={tr('{0} D-Day 항목 메뉴',item.title)} aria-haspopup="menu" aria-expanded={ddayMenu?.id===item.id} title={tr('D-Day 항목은 우클릭 또는 메뉴에서 관리합니다.')} onClick={e=>{e.stopPropagation();const box=e.currentTarget.getBoundingClientRect();openDdayMenu(item.id,box.left,box.bottom);}}>⋯</button>:<button className="task-detail-shortcut" aria-label={tr("{0} 자세히", item.title)} title={tr("자세히 · Ctrl Enter")} onClick={e=>{e.stopPropagation();setInlineEdit(null);setDetailId(item.id);}}>↗</button>}</div>
     </div>;
   }
-  const draftRow=()=>draft&&<QuickTaskInput value={draft.title} onChange={title=>setDraft({...draft,title})} onSubmit={()=>void submitDraft()} onCancel={()=>{setDraft(null);setTimeDraft(false);}} categories={data.categories} today={today} saving={saving>0} context={draft}/>;
+  const draftRow=()=>draft&&(view==='dday'?<DdayCreateInput title={draft.title} deadlineDate={draft.deadlineDate??''} categoryId={draft.categoryId} categories={data.categories} today={today} saving={saving>0} onTitle={title=>setDraft({...draft,title})} onDate={deadlineDate=>setDraft({...draft,deadlineDate})} onSubmit={()=>void submitDraft()} onCancel={()=>setDraft(null)}/>:<QuickTaskInput value={draft.title} onChange={title=>setDraft({...draft,title})} onSubmit={()=>void submitDraft()} onCancel={()=>{setDraft(null);setTimeDraft(false);}} categories={data.categories} today={today} saving={saving>0} context={draft}/>);
   function listGroup(label:string,rows:Task[],sectionId?:string|null,section?:Section,allowDraft=false){
     const matches=draft&&((view==='inbox'||view.startsWith('category:'))?draft.sectionId===sectionId:allowDraft);
     const editing=!!matches||!!(inlineEdit&&rows.some(t=>t.id===inlineEdit.id));
@@ -401,28 +465,41 @@ function App(){
     </section>;
   }
   function taskContent(){
-    if(view==='dday'&&ddayView==='timeline')return <>{draft&&draftRow()}<DdayTimeline tasks={shown} allTasks={allShown} categories={active(data.categories)} group={effectiveDdayGroup} onGroupChange={id=>void closeInline.current().then(saved=>{if(!saved)return;setDdayGroup(id);setSelected(null);setDetailId(null);setDraft(current=>current?{...current,categoryId:id==='all'?'inbox':id,sectionId:null}:null);})} today={today} renderTask={taskRow}/></>;
+    if(view==='recovery')return null;
+    if(view==='dday'){
+      const onGroupChange=(id:string)=>{void closeInline.current().then(saved=>{if(!saved)return;setDdayGroup(id);setSelected(null);setDetailId(null);setDdayMenu(null);setDraft(current=>current?{...current,...ddayCreationContext(dataRef.current.categories,id,today),deadlineDate:current.deadlineDate}:null);});};
+      return <div id="dday-view-panel" role="tabpanel" aria-labelledby={ddayDisplay==='calendar'?'dday-calendar-tab':'dday-timeline-tab'}>{ddayDisplay==='calendar'?<DdayCalendar tasks={shown} allTasks={allDdayTasks} colorTasks={visibleTasks(data,'dday',today,calendarDay,'',completionDisplay)} categories={active(data.categories)} group={effectiveDdayGroup} onGroupChange={onGroupChange} onAdd={beginTask} addDisabled={!!draft||saving>0} composer={draftRow()} today={today} month={ddayCalendarMonth} onMonth={setDdayCalendarMonth} selected={selected} onOpenTask={id=>{setSelected(id);setDetailId(id);setInlineEdit(null);}} onTaskContextMenu={(item,x,y)=>openDdayMenu(item.id,x,y)}/>:<DdayTimeline tasks={shown} allTasks={allDdayTasks} categories={active(data.categories)} group={effectiveDdayGroup} onGroupChange={onGroupChange} onAdd={beginTask} addDisabled={!!draft||saving>0} composer={draftRow()} today={today} renderTask={taskRow} onTaskContextMenu={(item,x,y)=>openDdayMenu(item.id,x,y)}/>}</div>;
+    }
     if(view==='trash'&&!query)return <><TrashGroups data={data} busy={saving>0} onRestore={restoreContainer}/>{listGroup(tr("할 일"),shown)}</>;
     if(query||view==='completed'||view==='trash')return listGroup(query?tr("검색된 할 일"):'',shown);
     if(view==='timetable'||view==='routines')return null;
     if(view==='inbox'||view.startsWith('category:')){const unsectioned=shown.filter(t=>!t.sectionId);const hasUnsectionedDraft=!!draft&&draft.sectionId===null;return <>{(unsectioned.length||hasUnsectionedDraft)&&listGroup('',unsectioned,null)}{active(data.sections).filter(s=>s.categoryId===categoryId).map(s=>listGroup(s.name,shown.filter(t=>t.sectionId===s.id),s.id,s))}</>;}
     if(view==='today')return <>{[...new Set(shown.filter(t=>taskListDate(t,today)!<today).map(t=>taskListDate(t,today)!))].sort().map(day=>listGroup(tr("미뤄진 일 · {0}", new Date(`${day}T12:00:00`).toLocaleDateString(localeTag(),{month:'long',day:'numeric',weekday:'short'})),shown.filter(t=>taskListDate(t,today)===day)))}{listGroup(tr("오늘 할 일"),shown.filter(t=>taskListDate(t,today)===today),undefined,undefined,true)}</>;
     
-    if(view==='dday')return <>{draft&&draftRow()}{shown.some(t=>t.deadlineDate!<today)&&listGroup(tr("기준일이 지난 항목"),shown.filter(t=>t.deadlineDate!<today))}{shown.some(t=>t.deadlineDate===today)&&listGroup(tr("오늘이 D-Day"),shown.filter(t=>t.deadlineDate===today))}{shown.some(t=>t.deadlineDate!>today)&&listGroup(tr("다가오는 날"),shown.filter(t=>t.deadlineDate!>today))}</>;
     if(view==='upcoming')return <>{draft&&draftRow()}{[...new Set(shown.map(t=>t.scheduledDate!))].sort().map(day=>listGroup(new Date(`${day}T12:00:00`).toLocaleDateString(localeTag(),{month:'long',day:'numeric',weekday:'short'}),shown.filter(t=>t.scheduledDate===day)))}</>;
     return <>{listGroup(tr("예정된 일"),shown.filter(t=>t.scheduledDate===calendarDay),undefined,undefined,true)}{listGroup(tr("마감일"),shown.filter(t=>t.deadlineDate===calendarDay&&!shown.some(other=>other.id===t.id&&other.scheduledDate===calendarDay)),undefined)}</>;
   }
-  return <div className="app-shell">
+  return <div className={`app-shell ${appearance==='classic'?'things-appearance':'theme-appearance'}`}>
+    {historyProjectId&&<ProjectHistory data={storedData} projectId={historyProjectId} onClose={()=>setHistoryProjectId(null)}/>}
     <aside className="sidebar">
+      <div className="sidebar-scroll">
       <div className="brand"><div className="brand-mark"><span/><span/><span/></div><strong>Slate</strong></div>
       <MythThemeIdentity id={themeId} onOpen={()=>openSettings('general')}/>
       <button className="search-button" onClick={()=>setSearchOpen(true)}><Icon name="search" size={17}/><span>{tr("빠르게 찾기")}</span><kbd>Ctrl F</kbd></button>
       <nav aria-label={tr("주요 화면")}>{NAV.map(n=><button {...(n.id==='inbox'?dropTarget('inbox',null):{})} key={n.id} className={`nav-item ${view===n.id&&!query?'active':''}`} onClick={()=>{if(n.id==='timetable'){setTimeTableDay(dateKey());setTimeTableNowRequest(true);}navigate(n.id);}}><span className={`nav-icon icon-${n.id}`}><Icon name={n.icon}/></span><span>{tr(n.label)}</span>{navCount(n.id)>0&&<small>{navCount(n.id)}</small>}</button>)}</nav>
       <div className="category-label">{tr("내 카테고리")}<div className="category-label-tools"><button className="icon-button" aria-label={tr("카테고리 찾기")} title={tr("카테고리 찾기")} onClick={()=>setCategorySearch(true)}><Icon name="search" size={15}/></button><button className="icon-button" aria-label={tr("카테고리 만들기")} onClick={()=>setNamed({kind:'category',name:''})}><Icon name="plus" size={16}/></button></div></div>
-      <nav className="categories" aria-label={tr("카테고리")}>{active(data.categories).filter(c=>c.id!=='inbox').map((c,i)=><button {...dropTarget(c.id,null)} key={c.id} className={`nav-item ${view===`category:${c.id}`?'active':''}`} onClick={()=>navigate(`category:${c.id}`)} onContextMenu={e=>{e.preventDefault();setCategoryMenu({id:c.id,x:e.clientX,y:e.clientY});}} onKeyDown={e=>{if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();const box=e.currentTarget.getBoundingClientRect();setCategoryMenu({id:c.id,x:box.right,y:box.top});}}}><span className={`category-dot color-${i%4}`}/><span>{c.name}</span><small>{navCount(`category:${c.id}`)||''}</small></button>)}<button className="add-category" onClick={()=>setNamed({kind:'category',name:''})}><Icon name="plus" size={15}/> {tr(" 카테고리 추가")}</button></nav>
-      <div className="sidebar-bottom"><button className={`nav-item ${view==='completed'?'active':''}`} onClick={()=>navigate('completed')}><Icon name="completed" size={18}/><span>{tr("완료한 일")}</span><small>{navCount('completed')||''}</small></button><button className={`nav-item ${view==='trash'?'active':''}`} onClick={()=>navigate('trash')}><Icon name="trash" size={18}/><span>{tr("휴지통")}</span></button><div className="sidebar-divider"/><button className="sync-indicator" onClick={()=>openSettings('sync')}><span className={`status-dot ${syncStatus?.lastError?'warning':''}`}/><span className="sync-copy"><span>{syncStatus?.busy?tr("동기화 중"):syncStatus?.authenticated?tr("동기화 연결됨"):tr("이 기기에 안전하게 저장")}</span><span className="save-state">{saving?tr("저장 중…"):tr("로컬 저장")}</span></span><Icon name="settings" size={17}/></button></div>
+      <CategorySidebar categories={data.categories} view={view} busy={saving>0} count={id=>navCount(`category:${id}`)} onNavigate={id=>navigate(`category:${id}`)} onMenu={(id,x,y)=>setCategoryMenu({id,x,y})} onReorder={(id,targetId,edge)=>changeCategoryOrder(rows=>reorderCategories(rows,id,targetId,edge))} taskDropTarget={id=>dropTarget(id,null)} onCategoryDragStart={endTaskDrag} onAdd={()=>setNamed({kind:'category',name:''})}/>
+      </div>
+      <div className="sidebar-bottom">
+        <button className={`nav-item ${view==='completed'?'active':''}`} onClick={()=>navigate('completed')}><Icon name="completed" size={18}/><span>{tr("완료한 일")}</span><small>{navCount('completed')||''}</small></button>
+        <button className={`nav-item ${view==='trash'?'active':''}`} onClick={()=>navigate('trash')}><Icon name="trash" size={18}/><span>{tr("휴지통")}</span></button>
+        <button className={`nav-item ${view==='recovery'?'active':''}`} onClick={()=>navigate('recovery')}><Icon name="upcoming" size={18}/><span>{tr('복구함')}</span><small>{recoveryItems(storedData).length||''}</small></button>
+        <button className="nav-item sidebar-settings" onClick={()=>openSettings()}><Icon name="settings" size={18}/><span>{tr("설정")}</span><kbd>{isMacHost?'⌘ ,':'Ctrl ,'}</kbd></button>
+        <div className="sidebar-divider"/>
+        <div className="sync-indicator" role="status"><span className={`status-dot ${(syncStatus?.lastError||syncStatus?.conflictCount)?'warning':''}`}/><span className="sync-copy"><span>{syncStatus?.secureStorageBlocked?tr("동기화 일시 중지"):syncStatus?.busy?tr("동기화 중"):syncStatus?.conflictCount?tr("수정 충돌 {0}건",syncStatus.conflictCount):syncStatus?.authenticated?tr("동기화 연결됨"):tr("이 기기에 안전하게 저장")}</span><span className="save-state">{saving?tr("저장 중…"):tr("로컬 저장")}</span></span></div>
+      </div>
     </aside>
-    <main className={`workspace ${view==='timetable'?'timetable-workspace':''} ${view==='dday'&&ddayView==='timeline'?'dday-timeline-workspace':''}`}>
+    <main className={`workspace ${view==='timetable'?'timetable-workspace':''} ${view==='dday'?'dday-timeline-workspace':''}`}>
       <div className="content-scroll">
         <header className="page-header"><div className="eyebrow">{view==='today'?tr("MAKE ROOM FOR WHAT MATTERS"):view==='calendar'?tr("A LITTLE PLANNING, A LOT OF CLARITY"):tr("ONE THING AT A TIME")}</div><div className="heading-row"><h1 aria-label={title}>{view.startsWith('category:')&&!query?<button className="rename-category-title" aria-label={tr("{0} 이름 변경", title)} title={tr("클릭하여 카테고리 이름 변경")} onClick={()=>setNamed({kind:'category',id:categoryId,name:category?.name??''})}>{title}<span className="title-edit-symbol" aria-hidden="true">✎</span></button>:title}</h1></div></header>
         {searchOpen&&<div className="search-field"><Icon name="search"/><input ref={searchRef} aria-label={tr("할 일 검색")} role="combobox" aria-autocomplete="list" aria-expanded={categoryMatches.length>0} aria-controls={categoryMatches.length?'category-results-list':undefined} aria-activedescendant={activeCategoryResult?'search-category-'+activeCategoryResult.id:undefined} value={query} onChange={e=>{setQuery(e.target.value);setSelected(null);setCategoryResultIndex(0);}} onKeyDown={e=>{
@@ -432,46 +509,38 @@ function App(){
           if(e.key==='Enter'&&activeCategoryResult){e.preventDefault();e.stopPropagation();navigate(activeCategoryResult.id==='inbox'?'inbox':`category:${activeCategoryResult.id}`);}
         }} placeholder={tr("카테고리, 제목, 메모를 검색하세요")}/><button className="icon-button" aria-label={tr("검색 닫기")} onClick={()=>{setSearchOpen(false);setQuery('');}}><Icon name="close"/></button></div>}
         {query&&categoryMatches.length>0&&<section className="category-results"><h2>{tr("카테고리로 바로 이동 ")}<small>{tr("↑ ↓ 선택 · Enter 이동")}</small></h2><div id="category-results-list" role="listbox" aria-label={tr("카테고리 검색 결과")}>{categoryMatches.map((c,i)=><button role="option" aria-selected={activeCategoryResult?.id===c.id} id={'search-category-'+c.id} onMouseEnter={()=>setCategoryResultIndex(i)} style={activeCategoryResult?.id===c.id?{background:'var(--accent-soft)',outline:'2px solid var(--accent)',outlineOffset:-2}:undefined} key={c.id} aria-label={tr("{0} 카테고리로 이동", c.name)} onClick={()=>navigate(c.id==='inbox'?'inbox':`category:${c.id}`)}><Icon name="folder" size={16}/><span>{c.name}</span><Icon name="chevron" size={15}/></button>)}</div></section>}
-        {view.startsWith('category:')&&!query&&<div className="category-toolbar"><button className="text-button" onClick={()=>setNamed({kind:'section',name:''})}><Icon name="plus" size={14}/> {tr(" 섹션 추가")}</button><button className="text-button" onClick={()=>setNamed({kind:'category',id:categoryId,name:category?.name??''})}>{tr("이름 변경")}</button><button className="text-button subtle-danger" onClick={()=>requestDeleteCategory(categoryId)}>{tr("카테고리 삭제")}</button></div>}
+        {view.startsWith('category:')&&!query&&<div className="category-toolbar"><button className="text-button" onClick={()=>setNamed({kind:'section',name:''})}><Icon name="plus" size={14}/> {tr(" 섹션 추가")}</button><button className="text-button" onClick={()=>setNamed({kind:'category',id:categoryId,name:category?.name??''})}>{tr("이름 변경")}</button><button className="text-button" onClick={()=>setHistoryProjectId(categoryId)}>프로젝트 기록</button><button className="text-button subtle-danger" onClick={()=>requestDeleteCategory(categoryId)}>{tr("카테고리 삭제")}</button></div>}
         {loading?<div className="empty-state"><p>{tr("하루를 불러오고 있어요…")}</p></div>:fatal?<div className="error-panel"><h2>{tr("데이터베이스를 열 수 없습니다")}</h2><p>{tr(fatal)}</p><button className="primary" onClick={()=>location.reload()}>{tr("다시 시도")}</button></div>:<>
           {view==='routines'&&<Routines data={storedData} mutate={mutate}/>}
           {view==='attachments'&&<AttachmentManager items={attachments} onDelete={deleteAttachment}/>}
+          {view==='recovery'&&<RecoveryView data={storedData} busy={saving>0} onRestore={restoreRecovery}/>}
           {view==='today'&&!query&&<div className="today-summary"><div className="sun-disc"><Icon name="today" size={29}/></div><div><strong>{unfinishedShown.length?tr("{0}개의 할 일, 하나씩 차근차근.", unfinishedShown.length):tr("오늘은 어떤 하루를 만들까요?")}</strong><p>{unfinishedShown.length?tr("가장 중요한 일부터 시작해 보세요."):tr("새 할 일을 추가해 하루를 시작해 보세요.")}</p></div><div className="summary-number">{String(unfinishedShown.length).padStart(2,'0')}<small>TO DO</small></div></div>}
           {view==='dday'&&!query&&<div className="dday-summary"><div><Icon name="flag" size={25}/><strong>{unfinishedShown.length}{tr("개의 중요한 날")}</strong><p>{tr("할 일의 깃발 버튼을 누르거나 $30으로 빠르게 등록하세요.")}</p></div><div className="dday-stat"><strong>{unfinishedShown.filter(t=>t.deadlineDate===today).length}</strong><span>{tr("오늘 D-Day")}</span></div></div>}
           {view==='calendar'&&!query&&<MonthCalendar onMove={(id,kind,day)=>patchTask(id,kind==='deadline'?{deadlineDate:day}:{scheduledDate:day}).then(()=>inform(tr("날짜를 변경했습니다.")))} data={data} today={today} selected={calendarDay} month={month} onMonth={setMonth} onOpenDay={day=>{setTimeTableDay(day);navigate('timetable');setCalendarReturn({month,day});}} onSelect={day=>{setCalendarDay(day);setDraft(null);setDetailId(null);setSelected(null);setSelectedSection(null);}}/>}
-          {view==='calendar'&&!query&&<div className="selected-date">{new Date(`${calendarDay}T12:00:00`).toLocaleDateString(localeTag(),{month:'long',day:'numeric',weekday:'long'})}</div>}
+          {view==='calendar'&&!query&&<div className="selected-date">{calendarDateLabel(calendarDay,dateDisplay,localeTag())}</div>}
           {view==='timetable'&&calendarReturn&&<button className="secondary" style={{marginBottom:16}} aria-label={tr("캘린더로 돌아가기")} title={tr("캘린더로 돌아가기 · Alt + ←")} onClick={returnToCalendar}>{tr("← 캘린더로 돌아가기 ")}<kbd>Alt ←</kbd></button>}
-          {view==='timetable'&&!query&&<TimeTable externalBusy={googleCalendar.busy} onUpdateExternal={(event,changes)=>googleCalendar.update(event as GoogleDayEvent,changes)} tasks={shown} categories={data.categories} sections={data.sections} date={timeTableDay} nowRequest={timeTableNowRequest} onNowRequestHandled={()=>setTimeTableNowRequest(false)} onDateChange={day=>{setTimeTableDay(day);setSelected(null);setInlineEdit(null);}} completionDisplay={completionDisplay} selectedId={selected} externalEvents={googleCalendar.events} onImportExternal={importGoogleEvent} googleToolbar={<><GoogleCalendarToolbar calendar={googleCalendar}/>{!googleCalendar.status?.connected&&<button className="text-button" onClick={()=>openSettings('calendar')}>{tr("Google Calendar 연결 설정")}</button>}</>} onProperties={id=>{setInlineEdit(null);setSelected(id);setSelectedSection(null);setDetailId(id);}} onCreate={beginTimeTask} onUnplace={id=>patchTask(id,{scheduledStartMinute:null,scheduledEndMinute:null})} onReschedule={(id,start,end)=>patchTask(id,{scheduledDate:timeTableDay,scheduledStartMinute:start,scheduledEndMinute:end})} onSelect={id=>{setSelected(id);setDetailId(null);}} onEdit={id=>{const item=dataRef.current.tasks.find(t=>t.id===id);if(item)beginInline(item);}}/>}
-          {view==='timetable'&&inlineEdit&&<div className="time-inline-editor">{data.tasks.filter(t=>t.id===inlineEdit.id).map(taskRow)}</div>}
-          {view==='dday'&&<div className="dday-view-tabs" role="group" aria-label={tr("D-Day 보기")}><button className={ddayView==='list'?'primary':'secondary'} aria-pressed={ddayView==='list'} onClick={()=>setDdayView('list')}>{tr("목록")}</button><button className={ddayView==='timeline'?'primary':'secondary'} aria-pressed={ddayView==='timeline'} onClick={()=>setDdayView('timeline')}>{tr("타임라인")}</button></div>}
+          {view==='timetable'&&!query&&<TimeTable onDeleteExternal={googleCalendar.status?.canDelete?event=>googleCalendar.remove(event as GoogleDayEvent):undefined} onSendExternal={googleCalendar.canPush?googleCalendar.push:undefined} externalBusy={googleCalendar.busy} onUpdateExternal={(event,changes)=>googleCalendar.update(event as GoogleDayEvent,changes)} tasks={shown} categories={data.categories} sections={data.sections} date={timeTableDay} nowRequest={timeTableNowRequest} onNowRequestHandled={()=>setTimeTableNowRequest(false)} onDateChange={day=>{setTimeTableDay(day);setSelected(null);setInlineEdit(null);}} completionDisplay={completionDisplay} selectedId={selected} externalEvents={googleCalendar.events} onImportExternal={importGoogleEvent} googleToolbar={<><GoogleCalendarToolbar calendar={googleCalendar}/>{!googleCalendar.status?.connected&&<button className="text-button" onClick={()=>openSettings('calendar')}>{tr("Google Calendar 연결 설정")}</button>}</>} onOpenTask={openTaskDetail} onCreate={beginTimeTask} onUnplace={id=>patchTask(id,{scheduledStartMinute:null,scheduledEndMinute:null})} onReschedule={(id,start,end)=>patchTask(id,{scheduledDate:timeTableDay,scheduledStartMinute:start,scheduledEndMinute:end})} onSelect={id=>{setSelected(id);setSelectedSection(null);setDetailId(current=>current&&id?id:null);}}/>}
+          {view==='dday'&&<div className="dday-view-tabs" role="tablist" aria-label={tr("D-Day 보기")} onKeyDown={event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();event.stopPropagation();const next=event.key==='Home'?'timeline':event.key==='End'?'calendar':ddayDisplay==='timeline'?'calendar':'timeline';document.getElementById(next==='calendar'?'dday-calendar-tab':'dday-timeline-tab')?.focus();changeDdayDisplay(next);}}><button id="dday-timeline-tab" role="tab" tabIndex={ddayDisplay==='timeline'?0:-1} className={ddayDisplay==='timeline'?'primary':'secondary'} aria-selected={ddayDisplay==='timeline'} aria-controls="dday-view-panel" onClick={()=>changeDdayDisplay('timeline')}>{tr("타임라인")}</button><button id="dday-calendar-tab" role="tab" tabIndex={ddayDisplay==='calendar'?0:-1} className={ddayDisplay==='calendar'?'primary':'secondary'} aria-selected={ddayDisplay==='calendar'} aria-controls="dday-view-panel" onClick={()=>changeDdayDisplay('calendar')}>{tr("캘린더")}</button></div>}
           {taskContent()}
-          {view!=='timetable'&&view!=='routines'&&!shown.length&&!draft&&!(view==='trash'&&(data.categories.some(c=>c.deletedAt)||data.sections.some(s=>s.deletedAt)))&&!(query&&categoryMatches.length>0)&&<div className="empty-state"><div className="empty-symbol"><Icon name={view==='dday'?'flag':view==='trash'?'trash':view==='completed'?'completed':query?'search':'inbox'} size={35}/></div><h2>{query?tr("일치하는 할 일이 없어요"):view==='dday'?tr("기억하고 싶은 날을 지정해 보세요"):view==='trash'?tr("휴지통이 비어 있어요"):view==='completed'?tr("작은 성취가 쌓이는 곳"):view==='calendar'?tr("아직 비어 있는 하루"):view==='upcoming'?tr("다가올 계획을 담아 보세요"):tr("생각을 내려놓을 공간")}</h2><p>{query?tr("다른 단어로 검색해 보세요."):view==='dday'?tr("할 일 상세에서 D-Day로 사용을 켜면 여기에 표시됩니다."):view==='trash'?tr("보관한 항목은 이곳에서 복원할 수 있어요."):view==='completed'?tr("할 일을 완료하면 이곳에 기록됩니다."):view==='upcoming'?tr("할 일에 예정일을 지정하면 날짜별로 나타납니다."):tr("Ctrl + N으로 첫 번째 할 일을 추가하세요.")}</p></div>}
+          {!(view==='dday'&&ddayDisplay==='calendar')&&view!=='recovery'&&view!=='timetable'&&view!=='routines'&&!shown.length&&!draft&&!(view==='trash'&&(data.categories.some(c=>c.deletedAt)||data.sections.some(s=>s.deletedAt)))&&!(query&&categoryMatches.length>0)&&<div className="empty-state"><div className="empty-symbol"><Icon name={view==='dday'?'flag':view==='trash'?'trash':view==='completed'?'completed':query?'search':'inbox'} size={35}/></div><h2>{query?tr("일치하는 할 일이 없어요"):view==='dday'?tr("기억하고 싶은 날을 지정해 보세요"):view==='trash'?tr("휴지통이 비어 있어요"):view==='completed'?tr("작은 성취가 쌓이는 곳"):view==='calendar'?tr("아직 비어 있는 하루"):view==='upcoming'?tr("다가올 계획을 담아 보세요"):tr("생각을 내려놓을 공간")}</h2><p>{query?tr("다른 단어로 검색해 보세요."):view==='dday'?tr("할 일 상세에서 D-Day로 사용을 켜면 여기에 표시됩니다."):view==='trash'?tr("보관한 항목은 이곳에서 복원할 수 있어요."):view==='completed'?tr("할 일을 완료하면 이곳에 기록됩니다."):view==='upcoming'?tr("할 일에 예정일을 지정하면 날짜별로 나타납니다."):tr("Ctrl + N으로 첫 번째 할 일을 추가하세요.")}</p></div>}
           {view==='inbox'&&<button className="section-add" onClick={()=>setNamed({kind:'section',name:''})}><Icon name="plus" size={16}/> {tr(" 새 섹션 ")}<kbd>Ctrl Shift N</kbd></button>}
         </>}
       </div>
-      <footer className="workspace-footer"><span><kbd>↑</kbd><kbd>↓</kbd> {tr(" 선택 ")}<span className="footer-dot">·</span> <kbd>Ctrl K</kbd> {tr(" 완료 / 해제 ")}<span className="footer-dot">·</span> <kbd>Ctrl Z</kbd> {tr(" 완료 되돌리기 ")}<span className="footer-dot">·</span> <kbd>Enter</kbd> {tr(" 바로 수정 ")}<span className="footer-dot">·</span> <kbd>Ctrl Enter</kbd> {tr(" 자세히")}</span><span>{tr("천천히, 꾸준히.")}</span></footer>
+      <footer className="workspace-footer"><span><kbd>↑</kbd><kbd>↓</kbd> {tr(" 선택 ")}<span className="footer-dot">·</span> {view==='dday'?<span>{tr('우클릭 또는 ⋯ · D-Day 관리')}</span>:<><kbd>{isMacHost?'⌘ K':'Ctrl K'}</kbd> {tr(" 완료 / 해제 ")}</>}<span className="footer-dot">·</span> <kbd>{isMacHost?'⌘ Z':'Ctrl Z'}</kbd> {tr("완료·삭제·D-Day 되돌리기")}<span className="footer-dot">·</span> <kbd>Enter</kbd> {tr(view==='calendar'||view==='timetable'||(view==='dday'&&ddayDisplay==='calendar')?' 자세히 ':" 바로 수정 ")}<span className="footer-dot">·</span> <kbd>Ctrl Enter</kbd> {tr(" 자세히")}</span><span>{tr("천천히, 꾸준히.")}</span></footer>
     </main>
-    {task&&<TaskDetail archived={view==='trash'||!!task.deletedAt} key={task.id} task={task} data={data} today={today} attachments={attachments.filter(a=>a.taskId===task.id)} onAttachment={(file,data)=>addAttachment(task.id,file,data)} onDeleteAttachment={deleteAttachment} onClose={()=>setDetailId(null)} onPatch={patch=>{void patchTask(task.id,patch).catch(()=>{});}} onToggle={()=>toggle(task)} onTrash={()=>trash(task)} onRestore={()=>void mutate(current=>restoreTask(current,task)).then(()=>setDetailId(null)).catch(()=>{})}/>}
+    {task&&<TaskDetail Icon={Icon} remoteState={syncStatus} ddayOnly={view==='dday'} onRemoveDday={()=>requestDdayRemoval(task.id)} archived={view==='trash'||!!task.deletedAt} key={task.id} task={task} data={data} today={today} attachments={attachments.filter(a=>a.taskId===task.id)} onAttachment={(file,data)=>addAttachment(task.id,file,data)} onDeleteAttachment={deleteAttachment} onClose={()=>setDetailId(null)} onPatch={patch=>{if(view==='dday'&&patch.ddayEnabled===false){requestDdayRemoval(task.id);return Promise.resolve();}return patchTask(task.id,patch);}} onToggle={()=>toggle(task)} onTrash={()=>trash(task)} onRestore={()=>void mutate(current=>restoreTask(current,task)).then(()=>setDetailId(null)).catch(()=>{})}/>}
     {timeDraft&&draft&&<div className="overlay"><div className="dialog time-draft-modal" role="dialog" aria-modal="true" aria-label={tr("시간 블록 만들기")}><div className="dialog-heading"><h2>{tr("시간 블록 만들기")}</h2><button className="icon-button" aria-label={tr("시간 블록 취소")} onClick={()=>{setDraft(null);setTimeDraft(false);}}>×</button></div><p className="hint">{draft.scheduledDate} · {formatMinute(draft.scheduledStartMinute??0)}–{formatMinute(draft.scheduledEndMinute??30)}</p>{draftRow()}</div></div>}
-    {categoryMenu&&data.categories.find(c=>c.id===categoryMenu.id&&!c.deletedAt)&&<CategoryContextMenu category={data.categories.find(c=>c.id===categoryMenu.id)!} x={categoryMenu.x} y={categoryMenu.y} onClose={()=>setCategoryMenu(null)} onRename={()=>{const item=data.categories.find(c=>c.id===categoryMenu.id)!;setCategoryMenu(null);setNamed({kind:'category',id:item.id,name:item.name});}} onDelete={()=>requestDeleteCategory(categoryMenu.id)}/>}
+    {ddayMenu&&data.tasks.find(item=>item.id===ddayMenu.id&&item.ddayEnabled&&!item.deletedAt)&&<DdayContextMenu task={data.tasks.find(item=>item.id===ddayMenu.id)!} x={ddayMenu.x} y={ddayMenu.y} onClose={closeDdayMenu} onEdit={()=>{setDetailId(ddayMenu.id);setInlineEdit(null);setDdayMenu(null);}} onRemove={()=>requestDdayRemoval(ddayMenu.id)}/>}
+    {removeDdayId&&data.tasks.find(item=>item.id===removeDdayId)&&<ConfirmDdayRemoval task={data.tasks.find(item=>item.id===removeDdayId)!} busy={ddayRemovalBusy} error={ddayRemovalError} onCancel={cancelDdayRemoval} onConfirm={()=>void removeDday()}/>}
+    {categoryMenu&&data.categories.find(c=>c.id===categoryMenu.id&&!c.deletedAt)&&<CategoryContextMenu category={data.categories.find(c=>c.id===categoryMenu.id)!} x={categoryMenu.x} y={categoryMenu.y} ordering={{busy:saving>0,canMoveUp:sidebarCategories(data.categories).findIndex(row=>row.id===categoryMenu.id)>0,canMoveDown:sidebarCategories(data.categories).findIndex(row=>row.id===categoryMenu.id)<sidebarCategories(data.categories).length-1,manual:hasManualCategoryOrder(data.categories),onMoveUp:()=>moveSidebarCategory(categoryMenu.id,-1),onMoveDown:()=>moveSidebarCategory(categoryMenu.id,1),onReset:resetSidebarCategories}} onClose={()=>setCategoryMenu(null)} onRename={()=>{const item=data.categories.find(c=>c.id===categoryMenu.id)!;setCategoryMenu(null);setNamed({kind:'category',id:item.id,name:item.name});}} onDelete={()=>requestDeleteCategory(categoryMenu.id)}/>}
     {deleteCategoryId&&data.categories.find(c=>c.id===deleteCategoryId&&!c.deletedAt)&&<ConfirmCategoryDelete category={data.categories.find(c=>c.id===deleteCategoryId)!} data={data} busy={saving>0} onCancel={()=>setDeleteCategoryId(null)} onConfirm={()=>void deleteCategory()}/>}
     {named&&<div className="overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setNamed(null);}}><form className="dialog compact" onSubmit={e=>{e.preventDefault();void createName();}}><div className="dialog-heading"><h2>{named.id?tr("이름 변경"):named.kind==='category'?tr("새 카테고리"):tr("새 섹션")}</h2><button className="icon-button" type="button" aria-label={tr("닫기")} onClick={()=>setNamed(null)}><Icon name="close"/></button></div><label>{tr("이름")}<input autoFocus aria-label={named.kind==='category'?tr("카테고리 이름"):tr("섹션 이름")} maxLength={120} value={named.name} onChange={e=>setNamed({...named,name:e.target.value})} placeholder={named.kind==='category'?tr("예: 박사과정, 개인, 쇼핑"):tr("예: 논문, 통계 공부")}/></label><button className="primary full" disabled={!named.name.trim()||saving>0}>{tr("저장")}</button></form></div>}
     {movingSection&&<CategorySearch title={tr("섹션 전체 이동")} categories={data.categories.filter(c=>c.id!==data.sections.find(s=>s.id===movingSection)?.categoryId)} onSelect={id=>void moveWholeSection(id)} onClose={()=>{if(!sectionMoveBusy.current)setMovingSection(null);}}/>}
     {moveIds&&<CategorySearch title={tr("할 일 {0}개 이동", moveIds.length)} categories={data.categories} onSelect={id=>void moveSelected(id)} onClose={()=>setMoveIds(null)}/>}
     {categorySearch&&<CategorySearch categories={data.categories} onSelect={id=>{setCategorySearch(false);navigate(id==='inbox'?'inbox':`category:${id}`);}} onClose={()=>setCategorySearch(false)}/>}
-    {settings&&<Settings tab={settingsTab} onTab={setSettingsTab} themeId={themeId} onTheme={setTheme} themeError={themeError} completionDisplay={completionDisplay} onCompletionDisplay={setCompletionDisplay} completionDisplayError={completionDisplayError} onClose={()=>setSettings(false)} onChanged={()=>{void refreshSync();}} onSync={sync} googleCalendar={googleCalendar} inform={inform}/>}
+    {settings&&<Settings tab={settingsTab} onTab={setSettingsTab} themeId={themeId} onTheme={async id=>{await setTheme(id);changeAppearance('theme');}} themeError={themeError} appearance={appearance} onAppearance={changeAppearance} completionDisplay={completionDisplay} onCompletionDisplay={setCompletionDisplay} completionDisplayError={completionDisplayError} onClose={()=>setSettings(false)} onChanged={()=>{void refreshSync();}} onSync={sync} googleCalendar={googleCalendar} inform={inform}/>}
     {toast&&<div className="toast" role="status"><Icon name="check" size={16}/>{tr(toast)}<button className="icon-button" aria-label={tr("알림 닫기")} onClick={()=>setToast('')}><Icon name="close" size={14}/></button></div>}
   </div>;
-}
-
-function TaskDetail({archived,task,data,today,attachments,onAttachment,onDeleteAttachment,onClose,onPatch,onToggle,onTrash,onRestore}:{archived:boolean;task:Task;data:Snapshot;today:string;attachments:Attachment[];onAttachment:(file:File,data:string)=>void;onDeleteAttachment:(id:string)=>void;onClose:()=>void;onPatch:(patch:Partial<Task>)=>void;onToggle:()=>void;onTrash:()=>void;onRestore:()=>void}){
-  const categories=active(data.categories).sort((a,b)=>a.name.localeCompare(b.name,'ko',{sensitivity:'base'})||a.id.localeCompare(b.id,'en'));
-  const [title,setTitle]=useState(task.title);
-  const editing=useRef<string|null>(null);
-  useEffect(()=>{if(editing.current!=='title')setTitle(task.title);},[task.title]);
-  const commitTitle=()=>{const value=title.trim();if(value&&value!==task.title)onPatch({title:value});if(!value)setTitle(task.title);};
-  const ddayControl=<div className="dday-controls"><button className="dday-toggle" disabled={archived} aria-label={tr("D-Day로 사용")} aria-pressed={!!task.ddayEnabled} onClick={()=>onPatch({ddayEnabled:!task.ddayEnabled,...(!task.ddayEnabled&&!task.deadlineDate?{deadlineDate:today}:{})})}><Icon name="flag" size={17}/><span>{tr("D-Day로 사용")}</span><span className="toggle-track"><i/></span></button><p>{task.ddayEnabled?tr("D-Day 화면에 표시 중입니다. 마감일을 기준으로 계산합니다."):tr("켜면 D-Day 화면에 모아 표시합니다. 기준일이 없으면 오늘로 지정합니다.")}</p></div>;
-  return <aside className="detail-panel"><div className="detail-top"><span>{tr("할 일 자세히")}</span><button className="icon-button" aria-label={tr("상세 패널 닫기")} onClick={onClose}><Icon name="close"/></button></div><div className="detail-body"><div className="detail-title"><button className={`check-circle ${task.completedAt?'checked':''}`} disabled={archived} aria-label={tr("상세 할 일 완료")} onClick={onToggle}>{task.completedAt&&<Icon name="check" size={14}/>}</button><textarea aria-label={tr("할 일 제목 수정")} value={title} maxLength={500} disabled={archived} onChange={e=>{setTitle(e.target.value);if(e.target.value.trim())onPatch({title:e.target.value.trim()});}} onFocus={()=>{editing.current='title';}} onBlur={()=>{editing.current=null;commitTitle();}} rows={3}/></div><TaskNotesEditor value={task.notes} disabled={archived} attachments={attachments} onAttachment={onAttachment} onDeleteAttachment={onDeleteAttachment} onChange={notes=>onPatch({notes})}/><div className="detail-fields">{ddayControl}<label><span><Icon name="calendar" size={16}/> {tr(" 예정일")}</span><input aria-label={tr("예정일")} type="date" value={task.scheduledDate??''} disabled={archived} onChange={e=>onPatch({scheduledDate:e.target.value||null})}/></label><label><span><Icon name="flag" size={16}/> {tr(" 마감일")}</span><input aria-label={tr("마감일")} type="date" value={task.deadlineDate??''} disabled={archived} onChange={e=>onPatch({deadlineDate:e.target.value||null,ddayEnabled:e.target.value?!!task.ddayEnabled:false})}/></label>{dDay(task,today)&&<div className="deadline-summary">{tr("마감까지 ")}<strong>{dDay(task,today)}</strong></div>}<label><span><Icon name="folder" size={16}/> {tr(" 카테고리")}</span><select aria-label={tr("카테고리 선택")} value={task.categoryId} disabled={archived} onChange={e=>onPatch({categoryId:e.target.value,sectionId:null})}>{categories.map(c=><option value={c.id} key={c.id}>{c.name}</option>)}</select></label><label><span>{tr("섹션 / 이동 위치")}</span><select aria-label={tr("섹션 선택")} value={task.sectionId??''} disabled={archived} onChange={e=>{const value=e.target.value;if(!value){onPatch({sectionId:null});return;}const category=active(data.categories).find(c=>`category:${c.id}`===value);if(category){onPatch({categoryId:category.id,sectionId:null});return;}const section=active(data.sections).find(s=>s.id===value&&active(data.categories).some(c=>c.id===s.categoryId));if(section)onPatch({categoryId:section.categoryId,sectionId:section.id});}}><option value="">{tr("현재 카테고리 · 섹션 없음")}</option>{categories.map(c=><optgroup key={c.id} label={c.name}><option value={`category:${c.id}`}>{c.name} {tr(" · 섹션 없이 배치")}</option>{active(data.sections).filter(s=>s.categoryId===c.id).map(s=><option key={s.id} value={s.id}>{c.name} / {s.name}</option>)}</optgroup>)}</select></label></div><p className="hint">{tr("변경 사항은 자동으로 저장됩니다.")}<br/>{tr("다른 카테고리의 섹션을 선택하면 소속도 함께 변경됩니다.")}<br/>{tr("입력란을 비우면 예정일과 마감일을 해제합니다.")}</p></div><div className="detail-bottom"><small>{new Date(task.createdAt).toLocaleDateString(localeTag())}{tr("에 만들었어요")}</small>{archived?<button className="primary" onClick={onRestore}>{tr("복원하기")}</button>:<button className="text-button subtle-danger" onClick={onTrash}><Icon name="trash" size={15}/> {tr(" 휴지통")}</button>}</div></aside>;
 }
 
 function CompletionDisplayPicker({value,onChange}:{value:CompletionDisplay;onChange:(value:CompletionDisplay)=>Promise<void>}){
@@ -481,12 +550,13 @@ function CompletionDisplayPicker({value,onChange}:{value:CompletionDisplay;onCha
   </div>;
 }
 
-function Settings({tab,onTab,themeId,onTheme,themeError,completionDisplay,onCompletionDisplay,completionDisplayError,onClose,onChanged,onSync,googleCalendar,inform}:{tab:SettingsTab;onTab:(tab:SettingsTab)=>void;themeId:ThemeId;onTheme:(id:ThemeId)=>Promise<void>;themeError:string;completionDisplay:CompletionDisplay;onCompletionDisplay:(value:CompletionDisplay)=>Promise<void>;completionDisplayError:string;onClose:()=>void;onChanged:()=>void;onSync:()=>Promise<void>;googleCalendar:ReturnType<typeof useGoogleCalendar>;inform:(text:string)=>void}){
+function Settings({tab,onTab,themeId,onTheme,themeError,appearance,onAppearance,completionDisplay,onCompletionDisplay,completionDisplayError,onClose,onChanged,onSync,googleCalendar,inform}:{tab:SettingsTab;onTab:(tab:SettingsTab)=>void;themeId:ThemeId;onTheme:(id:ThemeId)=>Promise<void>;themeError:string;appearance:Appearance;onAppearance:(value:Appearance)=>void;completionDisplay:CompletionDisplay;onCompletionDisplay:(value:CompletionDisplay)=>Promise<void>;completionDisplayError:string;onClose:()=>void;onChanged:()=>void;onSync:()=>Promise<void>;googleCalendar:ReturnType<typeof useGoogleCalendar>;inform:(text:string)=>void}){
   const [url,setUrl]=useState(''),[key,setKey]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const [status,setStatus]=useState<Awaited<ReturnType<typeof syncEngine.getStatus>>|null>(null),[metadata,setMetadata]=useState<Metadata|null>(null);
-  const refresh=async()=>{setStatus(await syncEngine.getStatus());setMetadata(await bridge<Metadata>('metadata'));onChanged();};
-  useEffect(()=>{void refresh().catch(e=>setError(e.message));void bridge<string|null>('settings.get',{key:'sync.config'}).then(raw=>{if(raw){const config=JSON.parse(raw);setUrl(config.url??'');setKey(config.publishableKey??'');}}).catch(()=>{});},[]);
-  const action=async(fn:()=>Promise<unknown>)=>{setBusy(true);setError('');try{await fn();await refresh();}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}};
+  const refresh=async()=>{const next=await syncEngine.getStatus();setStatus(next);if(next.configured){setUrl(next.url);setKey(next.publishableKey);}setMetadata(await bridge<Metadata>('metadata'));onChanged();};
+  useEffect(()=>{void refresh().catch(e=>setError(e.message));},[]);
+  const action=async(fn:()=>Promise<unknown>)=>{setBusy(true);setError('');try{await fn();}catch(e){setError((e instanceof Error?e.message:String(e)).replace(/^\[SLATE_KEYCHAIN_LOCKED\]\s*/,''));}finally{try{await refresh();}catch(e){setError(e instanceof Error?e.message:String(e));}setBusy(false);}};
+  const retrySecureAccess=()=>action(async()=>{const next=await syncEngine.retrySecureAccess();if(next.authenticated&&!next.secureStorageBlocked)await onSync();});
   const configure=()=>syncEngine.configure({url,publishableKey:key});
   const {language,setLanguage,error:languageError}=useLanguage();
   const tabs:[SettingsTab,string][]=[['general',tr("일반")],['calendar',tr("캘린더")],['sync',tr("동기화")],['shortcuts',tr("단축키")]];
@@ -497,13 +567,15 @@ function Settings({tab,onTab,themeId,onTheme,themeError,completionDisplay,onComp
       {tab==='general'&&<>
         <section className="settings-section language-settings"><label htmlFor="ui-language">{tr("언어")}</label><select id="ui-language" aria-label={tr("언어 선택")} value={language} onChange={e=>void setLanguage(e.target.value as typeof language)}>{LANGUAGES.map(item=><option key={item.id} value={item.id} lang={item.id}>{item.name}</option>)}</select><p className="hint">{tr("메뉴 언어만 바뀝니다. 작성한 내용은 그대로 유지됩니다.")}</p>{languageError&&<p className="inline-error" role="alert">{tr(languageError)}</p>}</section>
         <div className="local-card"><Icon name="completed" size={23}/><div><strong>{tr("인터넷 없이도 언제든")}</strong><p>{tr("모든 할 일은 이 기기의 SQLite에 먼저 저장됩니다.")}</p></div><span>LOCAL</span></div>
-        <section className="settings-section"><h3>{tr("완료한 할 일 표시")}</h3><CompletionDisplayPicker value={completionDisplay} onChange={onCompletionDisplay}/>{completionDisplayError&&<p className="inline-error" role="alert">{tr(completionDisplayError)}</p>}<p className="hint">{tr("Ctrl+Z로 이번 실행의 완료·삭제 작업을 최근 순서대로 되돌립니다.")}<br/>{tr("글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.")}</p></section>
+        <section className="settings-section"><h3>{tr("완료한 할 일 표시")}</h3><CompletionDisplayPicker value={completionDisplay} onChange={onCompletionDisplay}/>{completionDisplayError&&<p className="inline-error" role="alert">{tr(completionDisplayError)}</p>}<p className="hint">{tr("{0}로 이번 실행의 완료·삭제·D-Day 변경을 최근 순서대로 되돌립니다.",isMacHost?'⌘Z':'Ctrl+Z')}<br/>{tr("글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.")}</p></section>
+        <section className="settings-section"><h3>화면 스타일</h3><div className="appearance-options"><button className="secondary" aria-pressed={appearance==='classic'} onClick={()=>onAppearance('classic')}>기본 · Things 스타일</button><button className="secondary" aria-pressed={appearance==='theme'} onClick={()=>onAppearance('theme')}>테마 색상 사용</button></div></section>
         <section className="settings-section"><h3>{tr("신화 테마")}</h3><ThemePicker themeId={themeId} onSelect={onTheme}/>{themeError&&<p className="inline-error" role="alert">{tr(themeError)}</p>}</section>
-        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {isMacHost?'0.7.1 · Mac':'0.6.59 · Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
+        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.0':'0.6.59')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
       </>}
-      {tab==='calendar'&&<GoogleCalendarSettings calendar={googleCalendar}/>}
-      {tab==='sync'&&<div className="settings-section"><h3>{tr("온라인 저장 · 기기 간 동기화")}</h3>{status?.authenticated?<><p className="signed-in">{status.email} {tr(" 계정으로 연결됨")}</p><p className="hint">{tr("변경 사항을 자동으로 보내고 다른 기기의 변경을 주기적으로 가져옵니다.")}<br/>{tr("대기 중인 변경 ")}{status.pendingCount}{tr("개")}<br/>{tr("최근 동기화: ")}{status.lastSyncedAt?new Date(status.lastSyncedAt).toLocaleString(localeTag()):tr("아직 없음")}</p><div className="button-row"><button disabled={busy} className="primary" onClick={()=>void action(onSync)}>{tr("지금 동기화")}</button><button disabled={busy} className="secondary" onClick={()=>void action(()=>syncEngine.signOut())}>{tr("로그아웃")}</button></div></>:<><p className="hint">{tr("같은 서버와 계정으로 연결하면 Windows와 Mac에서 할 일과 시간표를 공유할 수 있습니다.")}<br/>{tr("Windows에서 사용하는 프로젝트 URL과 공개 키를 입력하고 같은 계정으로 로그인하세요. 서버 준비와 연결 검증은 저장소의 Slate/docs/SYNC.md를 참고하세요. 연결 전에는 이 기기에 저장됩니다.")}</p><label>{tr("프로젝트 URL")}<input aria-label="Supabase URL" value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://your-project.supabase.co"/></label><label>{tr("공개용 publishable / anon key")}<input aria-label={tr("Supabase 공개 키")} value={key} onChange={e=>setKey(e.target.value)} placeholder="sb_publishable_…" autoComplete="off"/></label><label>{tr("이메일")}<input aria-label={tr("이메일")} type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username"/></label><label>{tr("비밀번호")}<input aria-label={tr("비밀번호")} type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password"/></label><div className="button-row"><button disabled={busy||!url||!key||!email||!password} className="primary" onClick={()=>void action(async()=>{await configure();await syncEngine.signIn(email,password);setPassword('');await onSync();})}>{busy?tr("연결 중…"):tr("로그인")}</button><button disabled={busy||!url||!key||!email||!password} className="secondary" onClick={()=>void action(async()=>{await configure();const result=await syncEngine.signUp(email,password);setPassword('');inform(result.needsEmailConfirmation?tr("이메일의 가입 확인 링크를 열어 주세요."):tr("가입했습니다."));})}>{tr("회원가입")}</button></div></>}{(error||status?.lastError)&&<p className="inline-error" role="alert">{tr(error||status?.lastError||String())}</p>}</div>}
-      {tab==='shortcuts'&&<><div className="shortcut-list">{SHORTCUTS.map(([keyLabel,description])=><div className="shortcut-line" key={keyLabel}><span>{tr(description)}</span><kbd>{tr(keyLabel)}</kbd></div>)}</div><p className="hint">{tr("목록 단축키는 입력란 밖에서 사용할 수 있습니다. 빠른 입력은 할 일 제목에 #카테고리, @오늘, $30 또는 $20260908을 덧붙이면 됩니다.")}</p></>}
+      {tab==='calendar'&&<><CalendarDateSettings/><GoogleCalendarSettings calendar={googleCalendar}/></>}
+      {tab==='sync'&&<SyncServiceInfo status={status} calendarStatus={googleCalendar.status} onResolved={onSync}/>}
+      {tab==='sync'&&<div className="settings-section"><h3>{tr("온라인 저장 · 기기 간 동기화")}</h3>{status?.secureStorageBlocked?<><p className="signed-in">{tr("동기화 일시 중지")}</p><p className="hint">{tr("저장된 로그인 정보에 접근할 수 없어 자동 동기화를 중지했습니다. 할 일은 이 기기에 계속 저장됩니다.")}<br/>{tr("접근 상태를 다시 확인해도 비밀번호 확인창은 열리지 않습니다.")}</p><button disabled={busy} className="secondary" onClick={()=>void retrySecureAccess()}>{busy?tr("확인 중…"):tr("접근 상태 다시 확인")}</button></>:status?.authenticated?<><p className="signed-in">{status.email} {tr(" 계정으로 연결됨")}</p><p className="hint">{tr("변경 사항을 자동으로 보내고 다른 기기의 변경을 주기적으로 가져옵니다.")}<br/>{tr("대기 중인 변경 ")}{status.pendingCount}{tr("개")}<br/>{tr("최근 동기화: ")}{status.lastSyncedAt?new Date(status.lastSyncedAt).toLocaleString(localeTag()):tr("아직 없음")}</p><div className="button-row"><button disabled={busy} className="primary" onClick={()=>void action(onSync)}>{tr("지금 동기화")}</button><button disabled={busy} className="secondary" onClick={()=>void action(()=>syncEngine.signOut())}>{tr("로그아웃")}</button></div></>:<><p className="hint">{tr("같은 서버와 계정으로 연결하면 Windows와 Mac에서 할 일과 시간표를 공유할 수 있습니다.")}<br/>{tr("Windows에서 사용하는 프로젝트 URL과 공개 키를 입력하고 같은 계정으로 로그인하세요. 서버 준비와 연결 검증은 저장소의 Slate/docs/SYNC.md를 참고하세요. 연결 전에는 이 기기에 저장됩니다.")}</p><label>{tr("프로젝트 URL")}<input aria-label="Supabase URL" value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://your-project.supabase.co"/></label><label>{tr("공개용 publishable / anon key")}<input aria-label={tr("Supabase 공개 키")} value={key} onChange={e=>setKey(e.target.value)} placeholder="sb_publishable_…" autoComplete="off"/></label><label>{tr("이메일")}<input aria-label={tr("이메일")} type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username"/></label><label>{tr("비밀번호")}<input aria-label={tr("비밀번호")} type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password"/></label><div className="button-row"><button disabled={busy||!url||!key||!email||!password} className="primary" onClick={()=>void action(async()=>{await configure();await syncEngine.signIn(email,password);setPassword('');await onSync();})}>{busy?tr("연결 중…"):tr("로그인")}</button><button disabled={busy||!url||!key||!email||!password} className="secondary" onClick={()=>void action(async()=>{await configure();const result=await syncEngine.signUp(email,password);setPassword('');inform(result.needsEmailConfirmation?tr("이메일의 가입 확인 링크를 열어 주세요."):tr("가입했습니다."));})}>{tr("회원가입")}</button></div></>}{(error||status?.lastError)&&<p className="inline-error" role="alert">{tr(error||status?.lastError||String())}</p>}</div>}
+      {tab==='shortcuts'&&<><div className="shortcut-list">{SHORTCUTS.map(([keyLabel,description])=><div className="shortcut-line" key={keyLabel}><span>{tr(description)}</span><kbd>{tr(isMacHost?keyLabel.replaceAll('Ctrl','⌘').replaceAll('Shift','⇧').replaceAll('Backspace','⌫'):keyLabel)}</kbd></div>)}</div><p className="hint">{tr("목록 단축키는 입력란 밖에서 사용할 수 있습니다. 빠른 입력은 할 일 제목에 #카테고리, @오늘, $30 또는 $20260908을 덧붙이면 됩니다.")}</p></>}
     </div>
   </div></div>;
 }

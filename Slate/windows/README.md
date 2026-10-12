@@ -1,4 +1,6 @@
-# Slate Windows 0.6.59
+# Slate Windows 0.7.1
+
+Sync v4 requires the additive server migration in [SYNC.md](../docs/SYNC.md) before installation. On Windows, run `powershell -NoProfile -ExecutionPolicy Bypass -File tests/run-sync-offline.ps1` for synthetic native SQLite baseline/conflict/restart checks; this harness has been prepared but not run on the Mac build host.
 
 React 19 + TypeScript + Vite UI, .NET Framework C# Windows host, WebView2, Windows SQLite. Internet is optional for local tasks; Supabase and Google Calendar are optional connections.
 
