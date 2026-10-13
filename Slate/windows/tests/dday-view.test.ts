@@ -22,7 +22,7 @@ test('D-Day offers timeline and a separate D-Day-only calendar without an itemiz
 
 test('D-Day switches only its own presentation and retains shared category filtering',()=>{
  assert.ok(nodes.some(node=>ts.isIfStatement(node)&&node.expression.getText(ast)==="view==='dday'"&&node.thenStatement.getText(ast).includes('<DdayTimeline')));
- assert.match(source,/const shown=view==='dday'&&effectiveDdayGroup!=='all'\?/);
+ assert.match(source,/const unboundedShown=view==='dday'&&effectiveDdayGroup!=='all'\?/);
  const dday=nodes.find(node=>ts.isIfStatement(node)&&node.expression.getText(ast)==="view==='dday'"&&node.thenStatement.getText(ast).includes('<DdayTimeline'))!;
  assert.match(dday.getText(ast),/<DdayCalendar/);
  assert.doesNotMatch(dday.getText(ast),/<MonthCalendar|googleCalendar|google\./);

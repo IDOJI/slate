@@ -1,4 +1,6 @@
-# Windows 0.6.82 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.83 / Mac 0.9.21 installed-baseline features
+
+- D-Day Timeline has an All / next 30 days / next 90 days / next 365 days / custom end-date filter. Finite ranges run inclusively from today to the cutoff; past and farther references remain available under All. The axis uses only range-matching references, retaining one common scale across category/search tabs. Tab counts reflect the range, empty filters can return to All, keyboard selection follows visible rows, and the device-local preference survives restart. The separate D-Day Calendar and all task dates/data remain unchanged.
 
 - Timetable blocks have separate top/start and bottom/end resize handles. Dragging or using arrows on the top handle keeps the end fixed; the bottom keeps the start fixed. Both snap to 15 minutes, respect day bounds/minimum length and retain stable pointer capture through overlap relayout and edge scrolling. Escape cancels a preview, and body dragging still moves the whole block. Editable Google events share both handles; read-only/recurring events do not.
 
