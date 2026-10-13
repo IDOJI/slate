@@ -28,7 +28,8 @@ export function createTimeRange(minute: number): TimeRange {
   const start = Math.min(DAY_MINUTES - 1, snapMinute(minute));
   return {start, end: Math.min(DAY_MINUTES, start + 30)};
 }
-export function resizeTimeRange(start: number, end: number): TimeRange {
+export function resizeTimeRange(start: number, end: number, edge:'start'|'end'='end'): TimeRange {
+  if(edge==='start')return {start:Math.min(Math.max(0,end-SLOT_MINUTES),snapMinute(start)),end};
   return {start, end: Math.min(DAY_MINUTES, Math.max(Math.min(DAY_MINUTES,start + SLOT_MINUTES), snapMinute(end)))};
 }
 export function tasksForTimeTable(tasks: Task[], date: string, display: CompletionDisplay = 'hide', today = dateKey()): {placed: Task[]; unplaced: Task[]} {

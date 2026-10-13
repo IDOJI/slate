@@ -1,5 +1,7 @@
 # Slate
 
+2026-10-13: Installed Mac **0.9.22** includes Windows **0.6.82** timetable category colors/labels, top-edge time resizing and scheduled-date D-Day defaults from [windows/installed-0.6.82](https://github.com/IDOJI/slate/tree/windows/installed-0.6.82). Installed shared UI is **0.6.82** on Sync v3; integrated source **0.7.11 / Mac 0.10.12** keeps Sync v4 staged. See Mac/shared documentation for verification and deployment boundaries.
+
 Developer: **Ido**.
 
 D-Day category tabs in both Timeline and Calendar include direct creation with a native reference-date field. Cmd/Ctrl+N follows the current category, All uses Inbox, and calendar creation reveals the new reference month. Installed Mac **0.9.17** / shared **0.6.75** preserves existing data/sync/credentials and excludes staged v4/Google extensions.

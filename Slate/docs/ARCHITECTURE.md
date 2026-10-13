@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## Windows UI 0.6.82 → Mac 0.9.22 (2026-10-13)
+
+The Windows installed branch is distinct from main. Compare all branch heads when locating platform changes. This UI-only integration keeps the installed Sync v3 host and frozen credential helper; it does not deploy staged v4. Shared UI source 0.7.11 / Mac source 0.10.12 retains that deployment gate. Tests use an isolated Mac bridge and synthetic Google events, never real tasks/accounts. Local SQLite content hash is checked before/after replacement and restart. The existing app/database/settings and exact installed source are retained for recovery.
+
 ## Sync v4 (shared UI 0.7.1 / Mac 0.10.1)
 
 `syncV4.ts`, Windows `SyncStore.cs` and Mac `SlateSyncStore.h` add field-level three-way merge and delta polling without changing entity IDs, task tables, SQLite user_version 3, or credential storage. Additive `sync_bases` stores the pre-edit row (known null for creation); `sync_cache` holds only the cursor and conflicts. Both use the same database as the transactional outbox. `sync.resolve` validates exact pending IDs, commits the selected value and acknowledgments atomically, creates a new mutation ID for a local choice and resets the cursor to replay rows skipped while pending.

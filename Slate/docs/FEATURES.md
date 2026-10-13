@@ -1,4 +1,6 @@
-# Shared UI 0.7.10 feature baseline
+# Shared UI 0.7.11 feature baseline
+
+- Windows `windows/installed-0.6.82` (5459cfb) UI is backported to installed Mac 0.9.22 / shared UI 0.6.82. Timetable categories use independent readable light/dark colors, matching planning cards and category labels; sections within one category share its color. Task and writable Google blocks have separate top/start and bottom/end handles, 15-minute minimums, keyboard steps and cancellation. D-Day uses an explicit deadline, otherwise its scheduled date, otherwise today, in detail, flag and Cmd/Ctrl+D. Task data, installed Sync v3 and the byte-identical frozen credential helper are preserved. Shared source 0.7.11 / Mac 0.10.12 keeps Sync v4 staged.
 
 - Task Detail groups the D-Day display switch directly below its deadline in Schedule, beside the scheduled date/time controls and deadline summary. Classification contains only category and section. Existing date defaults, D-Day removal confirmation, autosave and archived/standalone D-Day restrictions remain. Installed Mac baseline is 0.9.21 / shared 0.6.78; integrated Mac source 0.10.11 retains the separate Sync v4 deployment gate.
 

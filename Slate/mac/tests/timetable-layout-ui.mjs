@@ -91,7 +91,7 @@ try{
   assert.equal(await page.evaluate(()=>window.fixture.calls.filter(c=>c.method==='mutation'||c.method==='google.update').length),0);
   check('Collapse survives recreation; Enter and Space toggle with accessible names and no task/calendar writes');
   const oldRailTop=(await checkRail(false)).button.top;await page.locator('.timetable-jump-now').click();
-  await page.waitForFunction(()=>{const s=document.querySelector('.timetable-scroll'),d=new Date(),expected=Math.max(0,(d.getHours()*60+d.getMinutes())*1.4-s.clientHeight/3);return Math.abs(s.scrollTop-expected)<2;});
+  await page.waitForFunction(()=>{const s=document.querySelector('.timetable-scroll'),d=new Date(),expected=Math.min(s.scrollHeight-s.clientHeight,Math.max(0,(d.getHours()*60+d.getMinutes())*1.4-s.clientHeight/3));return Math.abs(s.scrollTop-expected)<2;});
   assert.equal((await checkRail(false)).button.top,oldRailTop);await page.locator('.timetable-scroll').evaluate(e=>{e.scrollTop=7*60*1.4;});
   check('Current time remains a separate toolbar action; the long rail stays fixed when the grid scrolls');
   await page.addStyleTag({content:'.timetable-scroll::-webkit-scrollbar{width:17px}.timetable-scroll{overflow-y:scroll!important}'});await aligned();
