@@ -1,4 +1,6 @@
-# Windows 0.6.85 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.86 / Mac 0.9.21 installed-baseline features
+
+- Subtask titles linkify HTTP/HTTPS and www addresses; clicking opens the default browser through a native HTTP-only URL gate. A pencil button switches linked titles back to ordinary editing, preserving keyboard actions and title data. The checklist is a flat list without a visible heading/disclosure/help card; every existing/new item has a rose-tinted input independent of the theme. Task details replace verbose save/sync text with two accessible icon lights: green ready, amber pending, red error, gray inactive, with distinct local/cloud icons and status tooltips. Save retry remains available. No schema or synchronization changes; synthetic UI tests never launch an external browser.
 
 - Ctrl+N inside the subtask editor opens a focused new-subtask input directly after the current item. Enter saves it; Ctrl+N in a nonempty new-subtask input saves it and continues into the next input. Empty inputs and held keys do not create blank/duplicate items. Existing edited titles, completion flags, memo and parent completion are preserved; normal task creation outside the checklist is unchanged. Ctrl+Shift+L remains available for append entry, and settings/checklist help document the contextual shortcut.
 

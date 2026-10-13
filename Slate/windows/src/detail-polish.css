@@ -6,13 +6,13 @@
 [data-theme] .detail-polished .detail-title{gap:12px;align-items:flex-start;margin:0}
 [data-theme] .app-shell .detail-polished .detail-title textarea{font-size:25px;line-height:1.4;font-weight:650;letter-spacing:-.65px;padding:0;min-height:36px;max-height:160px;resize:none;border:0;border-radius:3px;color:var(--text);background:transparent;width:100%;overflow-y:auto}
 .detail-polished .detail-title .check-circle{width:23px;height:23px;margin-top:6px;border-radius:6px;border-width:1.5px}
-.detail-polished .detail-save{display:flex;align-items:center;gap:5px;min-height:25px;margin:7px 0 22px 35px;font-size:10px;color:var(--muted);flex-wrap:wrap}
-.detail-polished .detail-save-dot{width:4px;height:4px;border-radius:50%;background:var(--muted);opacity:.65}
-.detail-polished .detail-save[data-save-state=saving] .detail-save-dot{background:var(--accent);opacity:1}
-.detail-polished .detail-save-dot.error{background:var(--danger);opacity:1}
-.detail-polished .detail-save[data-save-state=error]{color:var(--danger)}
+.detail-polished .detail-save{display:flex;align-items:center;gap:8px;min-height:22px;margin:7px 0 18px 35px;font-size:10px;flex-wrap:wrap}
+.detail-status-light{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;color:#fff;background:#5b6573;box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 25%,transparent);flex-shrink:0}
+.detail-status-light[data-state=ready]{background:#167144}
+.detail-status-light[data-state=pending]{background:#9d6600}
+.detail-status-light[data-state=error]{background:#bb3244}
+.detail-status-light:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .detail-polished .detail-save button{color:var(--accent);text-decoration:underline;font-size:10px;padding:2px}
-.detail-polished .detail-status-separator{margin:0 2px}
 .detail-polished .detail-section{border:0;padding:0;margin:0 0 20px}
 .detail-polished .detail-section h3{font-size:12px;line-height:1.5;font-weight:600;color:var(--muted);margin-bottom:8px}
 [data-theme] .detail-polished .detail-fields>label,.detail-polished .detail-time-row{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:9px;padding:4px 0;margin:2px 0;min-height:38px;font-size:12px;color:var(--text-secondary)}
@@ -69,6 +69,20 @@
 .app-shell .checklist-help summary::-webkit-details-marker{display:none}
 .app-shell .checklist-help p{margin:6px 0 0;padding:0;font-size:10px;line-height:1.8}
 .app-shell .checklist-retry{margin:8px 0 0;font-size:11px;color:var(--danger);text-decoration:underline}
+/* Give every checklist input its own rose tint, independent of the myth palette. */
+.app-shell .subtasks{--subtask-input-bg:color-mix(in srgb,var(--surface) 76%,#e04a65 24%);--subtask-input-line:color-mix(in srgb,var(--surface) 55%,#d64063 45%);margin-top:14px}
+.app-shell .subtasks li:focus-within{background:transparent}
+.app-shell .subtasks li input:not([type=checkbox]){background:var(--subtask-input-bg);border:1px solid var(--subtask-input-line);border-radius:6px;padding:7px 9px;color:var(--text)}
+.app-shell .subtask-title-field{position:relative;flex:1;min-width:0}
+.app-shell .subtask-title-field input{display:block}
+.app-shell .subtask-link-text{position:absolute;inset:0;padding:8px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.5;font-size:12px;color:var(--text);cursor:text}
+.app-shell .subtask-link-text a{color:var(--text);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer}
+.app-shell .subtask-link-text a:hover,.app-shell .subtask-link-text a:focus-visible{color:var(--accent)}
+.app-shell .subtask-title-field.has-links:not(:has(>input:focus)) input{color:transparent;text-decoration:none;opacity:1}
+.app-shell .subtask-title-field:has(>input:focus) .subtask-link-text{display:none}
+.app-shell .subtask-completed .subtask-link-text{text-decoration:line-through;opacity:.7}
+.app-shell .subtask-edit{width:22px;min-height:26px;padding:2px;color:var(--text-secondary);font-size:17px;border-radius:5px}
+.app-shell .subtask-link-error{color:var(--danger);font-size:11px;margin:6px 0}
 /* Calendar color identifies an item; the thin focus ring identifies selection. */
 [data-theme] .app-shell .time-table .timetable-block:not(.google-block){background:var(--task-group-bg);border:1px solid var(--task-group-color);border-left:5px solid var(--task-group-color);border-radius:6px;box-shadow:none;padding-left:5px;padding-right:5px}
 [data-theme] .app-shell .time-table .timetable-block.is-selected{outline:1px solid var(--focus);outline-offset:0;box-shadow:0 2px 7px var(--shadow)}

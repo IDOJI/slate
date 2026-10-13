@@ -1,4 +1,4 @@
-# Slate Windows 0.6.85
+# Slate Windows 0.6.86
 
 This Windows release ports the Mac 0.9.21 installed baseline (`700625a`): compact task details/checklists, category ordering, D-Day calendar/creation, Recovery and resizable timetable lanes. SQLite/Supabase synchronization stays on schema version 3. The staged Sync v4 source on `main` is not installed by this release.
 

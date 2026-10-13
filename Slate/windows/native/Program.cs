@@ -171,6 +171,13 @@ namespace Slate {
                     browser.CoreWebView2.PostWebMessageAsJson(repo.Json.Serialize(new {id=id,result=true}));
                     BeginInvoke(new Action(Close)); return;
                 }
+                if(method=="shell.openUrl") {
+                    object urlValue; Uri url;
+                    if(!args.TryGetValue("url",out urlValue)||!(urlValue is string)||((string)urlValue).Length>4096||!Uri.TryCreate((string)urlValue,UriKind.Absolute,out url)||(url.Scheme!="https"&&url.Scheme!="http")||String.IsNullOrEmpty(url.Host)||!String.IsNullOrEmpty(url.UserInfo)||((string)urlValue).IndexOf('\\')>=0)throw new ArgumentException("HTTP 또는 HTTPS 웹 주소만 열 수 있습니다.");
+                    // Synthetic UI tests validate the same URL gate without launching another app.
+                    if(!uiTest)System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url.AbsoluteUri){UseShellExecute=true});
+                    browser.CoreWebView2.PostWebMessageAsJson(repo.Json.Serialize(new {id=id,result=new {openedUrl=url.AbsoluteUri}}));return;
+                }
                 if(method=="ui.zoom.get"||method=="ui.zoom.step") {
                     if(method=="ui.zoom.step") {
                         object stepValue;
