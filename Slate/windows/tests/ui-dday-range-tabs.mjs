@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {nativeHarness} from './native-ui-harness.mjs';
+process.env.SLATE_UI_RELEASE??='release-v0.6.84';
+const h=await nativeHarness('dday-range-tabs');
+try{
+ let p=await h.boot();
+ const dates=await p.evaluate(()=>{const key=n=>{const d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};return {today:key(0),end:key(22),deadlines:[-100,0,14,22,30,31,1000].map(key)};}),stamp=new Date().toISOString();
+ const categories=['near','far'].map(id=>({id:'range-'+id,name:id==='near'?'가까운 항목':'먼 항목',sortKey:id,createdAt:stamp,updatedAt:stamp,deletedAt:null}));
+ const tasks=[-100,0,14,22,30,31,1000].map((days,i)=>({id:'range-task-'+days,title:days+'일 항목',categoryId:days>30?'range-far':'range-near',sectionId:null,sortKey:String(i).padStart(3,'0'),notes:'Keep notes',scheduledDate:null,scheduledStartMinute:null,scheduledEndMinute:null,deadlineDate:dates.deadlines[i],ddayEnabled:true,completedAt:null,deletedAt:null,createdAt:stamp,updatedAt:stamp}));
+ await h.call('mutation',{changes:[...categories.map(value=>({entity:'categories',value})),...tasks.map(value=>({entity:'tasks',value}))]});
+ await p.evaluate(until=>localStorage.setItem('slate.dday.range.v1',JSON.stringify({mode:'custom',until})),dates.end);
+ await h.close();p=await h.boot();const before=(await h.snapshot()).tasks;
+ const open=()=>p.getByRole('navigation',{name:'주요 화면'}).getByRole('button',{name:/^D-Day/}).click();await open();
+ const tabs=p.getByRole('tablist',{name:'D-Day 보기 기간',exact:true}),rows=p.locator('.timeline-entry');
+ assert.equal(await tabs.getByRole('tab',{name:dates.end,exact:true}).getAttribute('aria-selected'),'true');assert.equal(await rows.count(),3);
+ h.check('Upgrade preserves the existing custom cutoff as a visible selected tab');
+ await tabs.getByRole('tab',{name:'전체 기간',exact:true}).click();await p.waitForFunction(()=>document.querySelectorAll('.timeline-entry').length===7);
+ const width=title=>rows.filter({hasText:title}).locator('.timeline-span').evaluate(e=>parseFloat(e.style.width)),oldWidth=await width('14일 항목');
+ await tabs.getByRole('tab',{name:'앞으로 30일',exact:true}).click();await p.waitForFunction(()=>document.querySelectorAll('.timeline-entry').length===4);
+ assert(await width('14일 항목')>oldWidth*10);assert(Math.abs((await width('30일 항목'))/(await width('14일 항목'))-30/14)<.001);
+ assert.equal(await rows.filter({hasText:'1000일 항목'}).count(),0);assert.equal(await rows.filter({hasText:'-100일 항목'}).count(),0);
+ const groups=p.getByRole('tablist',{name:'타임라인 그룹'});assert.equal(await groups.getByRole('tab',{name:/^먼 항목/}).locator('small').innerText(),'0');
+ await groups.getByRole('tab',{name:/^먼 항목/}).click();await p.getByRole('status').filter({hasText:'선택한 기간의 D-Day가 없습니다.'}).waitFor();await p.getByRole('button',{name:'전체 기간 보기',exact:true}).click();await p.waitForFunction(()=>document.querySelectorAll('.timeline-entry').length===2);await groups.getByRole('tab',{name:/^전체/}).click();
+ h.check('One-click preset tabs rescale the timeline and retain range/category empty-state behavior');
+ const add=p.getByRole('button',{name:'기간 추가',exact:true});await add.click();const form=p.getByRole('form',{name:'사용자 지정 기간'});
+ await form.getByLabel('탭 이름',{exact:true}).fill('45일 안에');await form.getByLabel('일수',{exact:true}).fill('0');assert(await form.getByRole('button',{name:'탭 추가',exact:true}).isDisabled());
+ await form.getByLabel('일수',{exact:true}).fill('45');await form.getByRole('button',{name:'탭 추가',exact:true}).click();await p.waitForFunction(()=>document.querySelectorAll('.timeline-entry').length===5);assert.equal(await tabs.getByRole('tab',{name:'45일 안에',exact:true}).getAttribute('aria-selected'),'true');
+ await add.click();await form.getByLabel('탭 이름',{exact:true}).fill('이번 목표');await form.getByLabel('기간 방식',{exact:true}).selectOption('custom');await form.getByLabel('종료 날짜',{exact:true}).fill(dates.end);await form.getByRole('button',{name:'탭 추가',exact:true}).click();await p.waitForFunction(()=>document.querySelectorAll('.timeline-entry').length===3);
+ assert.equal(await rows.filter({hasText:'22일 항목'}).count(),1);assert.equal(await tabs.getByRole('tab').count(),6);await h.screenshot('saved-tabs');
+ h.check('Named rolling and fixed-date tabs are created, applied immediately and reject invalid day counts');
+ await add.click();await form.getByLabel('탭 이름',{exact:true}).fill('Cancelled');await p.keyboard.press('Escape');assert.equal(await form.count(),0);assert.equal(await tabs.getByRole('tab',{name:'Cancelled'}).count(),0);
+ await tabs.getByRole('tab',{name:'이번 목표',exact:true}).focus();await p.keyboard.press('Home');await p.waitForFunction(()=>document.querySelectorAll('.timeline-entry').length===7);await p.keyboard.press('ArrowRight');await p.waitForFunction(()=>document.querySelectorAll('.timeline-entry').length===4);await p.keyboard.press('End');await p.waitForFunction(()=>document.querySelectorAll('.timeline-entry').length===3);
+ h.check('Range tabs support Home/End/arrows; Escape cancels creation without adding a tab');
+ await p.getByRole('tablist',{name:'D-Day 보기'}).getByRole('tab',{name:'캘린더',exact:true}).click();assert.equal(await tabs.count(),0);assert(await p.locator('[data-dday-bar="range-task-1000"]').count()>0);await p.getByRole('tablist',{name:'D-Day 보기'}).getByRole('tab',{name:'타임라인',exact:true}).click();assert.equal(await rows.count(),3);
+ await tabs.getByRole('tab',{name:'45일 안에',exact:true}).click();await p.waitForFunction(()=>document.querySelectorAll('.timeline-entry').length===5);
+ assert.deepEqual((await h.snapshot()).tasks,before);await h.close();p=await h.boot();await open();assert.equal(await p.getByRole('tablist',{name:'D-Day 보기 기간'}).getByRole('tab',{name:'45일 안에',exact:true}).getAttribute('aria-selected'),'true');assert.equal(await p.locator('.timeline-entry').count(),5);await p.getByRole('tablist',{name:'D-Day 보기 기간'}).getByRole('tab',{name:'이번 목표',exact:true}).click();await p.waitForFunction(()=>document.querySelectorAll('.timeline-entry').length===3);
+ assert.deepEqual((await h.snapshot()).tasks,before);assert.deepEqual(h.errors,[]);h.check('Custom tabs and selected range survive restart without task mutations; Calendar remains unfiltered');await h.close();await h.report();
+}catch(e){try{await h.screenshot('failure');}catch{}await h.report(e);try{await h.close();}catch{}throw e;}

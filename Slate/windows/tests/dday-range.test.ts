@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {addDays} from '../src/domain';
-import {ddayRangeEnd,parseDdayRange,tasksInDdayRange,type DdayRange} from '../src/ddayRange';
+import {ddayRangeEnd,parseDdayRange,parseDdayRangeTabs,tasksInDdayRange,type DdayRange} from '../src/ddayRange';
 import {timelineScale} from '../src/ddayTimeline';
 import type {Task} from '../src/types';
 const today='2026-10-13';
@@ -28,4 +28,20 @@ test('saved choices restore safely and malformed preferences fall back to All',(
  for(const mode of ['all','30','90','365','custom'] as const){const value={mode,until:addDays(today,22)};assert.deepEqual(parseDdayRange(JSON.stringify(value),today),value);}
  for(const raw of [null,'broken','{}','{"mode":"bad"}','{"mode":"custom","until":"2026-02-30"}'])assert.equal(parseDdayRange(raw,today).mode,'all');
  assert.equal(timelineScale([],today).max,7);
+});
+test('saved rolling tabs advance with today while fixed-date tabs retain the cutoff',()=>{
+ const tabs=[{id:'rolling',name:'두 달',range:{mode:'days',days:60,until:today}},{id:'fixed',name:'이번 달',range:{mode:'custom',until:'2026-10-31'}}];
+ const restored=parseDdayRangeTabs(JSON.stringify(tabs),today);
+ assert.equal(restored.length,2);assert.equal(restored[0].range.tabId,'rolling');
+ assert.equal(ddayRangeEnd(restored[0].range,today),addDays(today,60));assert.equal(ddayRangeEnd(restored[0].range,addDays(today,1)),addDays(today,61));
+ assert.equal(ddayRangeEnd(restored[1].range,addDays(today,1)),'2026-10-31');
+ assert.deepEqual(parseDdayRange(JSON.stringify(restored[0].range),today),restored[0].range);
+ assert.deepEqual(tasksInDdayRange(tasks,restored[0].range,today).map(t=>t.id),['0','14','22','30','31']);
+});
+test('custom tab recovery rejects invalid days, dates, duplicate IDs and reserved IDs',()=>{
+ const tab=(id:string,range:unknown)=>({id,name:'Saved',range});
+ const restored=parseDdayRangeTabs(JSON.stringify([tab('valid',{mode:'days',days:45}),tab('valid',{mode:'days',days:90}),tab('all',{mode:'days',days:30}),tab('negative',{mode:'days',days:-1}),tab('decimal',{mode:'days',days:1.5}),tab('huge',{mode:'days',days:36501}),tab('date',{mode:'custom',until:'2026-02-30'})]),today);
+ assert.deepEqual(restored.map(t=>t.id),['valid']);
+ for(const raw of [null,'broken','{}'])assert.deepEqual(parseDdayRangeTabs(raw,today),[]);
+ assert.equal(parseDdayRange('{"mode":"days","days":0}',today).mode,'all');
 });

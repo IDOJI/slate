@@ -1,4 +1,6 @@
-# Windows 0.6.83 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.84 / Mac 0.9.21 installed-baseline features
+
+- D-Day viewing ranges are one-click tabs: All, next 30/90/365 days, plus named custom tabs added at the right. Custom tabs support rolling day counts (1–36500) or a fixed inclusive end date; saved tabs and the active choice survive restart on this device. Existing 0.6.83 fixed-date choices remain visible on upgrade. Arrow keys/Home/End navigate range tabs; Escape cancels the inline add form. Task data, calendar view and server synchronization are unchanged.
 
 - D-Day Timeline has an All / next 30 days / next 90 days / next 365 days / custom end-date filter. Finite ranges run inclusively from today to the cutoff; past and farther references remain available under All. The axis uses only range-matching references, retaining one common scale across category/search tabs. Tab counts reflect the range, empty filters can return to All, keyboard selection follows visible rows, and the device-local preference survives restart. The separate D-Day Calendar and all task dates/data remain unchanged.
 
