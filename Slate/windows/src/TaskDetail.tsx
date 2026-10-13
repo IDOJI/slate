@@ -3,6 +3,7 @@ import {active,dDay} from './domain';
 import {t as tr,localeTag} from './i18n';
 import {TaskNotesEditor} from './TaskNotesEditor';
 import {detailMinute,detailTimePatch} from './taskDetailModel';
+import {ddayTogglePatch} from './ddayActions';
 import type {Attachment} from './attachments';
 import type {Snapshot,Task} from './types';
 
@@ -34,7 +35,7 @@ export function TaskDetail({Icon,ddayOnly,onRemoveDday,archived,task,data,today,
     {!ddayOnly&&task.scheduledDate&&<div className="detail-time-row"><span><Icon name="timetable" size={16}/>{tr('시간')}</span><div><input aria-label={tr('시작 시간')} inputMode="numeric" placeholder="HH:mm" maxLength={5} value={start} disabled={archived} onChange={e=>{setStart(e.target.value);setTimeError('');}} onBlur={e=>{if(!e.currentTarget.parentElement?.contains(e.relatedTarget as Node|null))commitTime();}} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();e.stopPropagation();commitTime();}}}/><span>–</span><input aria-label={tr('종료 시간')} inputMode="numeric" placeholder="HH:mm" maxLength={5} value={end} disabled={archived} onChange={e=>{setEnd(e.target.value);setTimeError('');}} onBlur={e=>{if(!e.currentTarget.parentElement?.contains(e.relatedTarget as Node|null))commitTime();}} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();e.stopPropagation();commitTime();}}}/>{(task.scheduledStartMinute!=null||start||end)&&<button className="icon-button" aria-label={tr('시간 해제')} disabled={archived} onMouseDown={e=>e.preventDefault()} onClick={()=>{setStart('');setEnd('');setTimeError('');request({scheduledStartMinute:null,scheduledEndMinute:null});}}><Icon name="close" size={12}/></button>}</div></div>}
     {timeError&&<p className="detail-field-error" role="alert">{tr(timeError)}</p>}
     <label><span><Icon name={ddayOnly?'calendar':'flag'} size={16}/>{tr(ddayOnly?'기준일':'마감일')}</span><input aria-label={tr(ddayOnly?'기준일':'마감일')} type="date" value={task.deadlineDate??''} disabled={archived} onChange={e=>request({deadlineDate:e.target.value||null,ddayEnabled:e.target.value?!!task.ddayEnabled:false})}/></label>
-    {!ddayOnly&&<div className="dday-controls"><button className="dday-toggle" disabled={archived} aria-label={tr('D-Day로 사용')} aria-pressed={!!task.ddayEnabled} title={task.ddayEnabled?tr('D-Day 화면에 표시 중입니다. 마감일을 기준으로 계산합니다.'):tr('켜면 D-Day 화면에 모아 표시합니다. 기준일이 없으면 오늘로 지정합니다.')} onClick={()=>request({ddayEnabled:!task.ddayEnabled,...(!task.ddayEnabled&&!task.deadlineDate?{deadlineDate:today}:{})})}><Icon name="flag" size={16}/><span>{tr('D-Day로 사용')}</span><span className="toggle-track"><i/></span></button></div>}
+    {!ddayOnly&&<div className="dday-controls"><button className="dday-toggle" disabled={archived} aria-label={tr('D-Day로 사용')} aria-pressed={!!task.ddayEnabled} title={task.ddayEnabled?tr('D-Day 화면에 표시 중입니다. 마감일을 기준으로 계산합니다.'):tr('켜면 D-Day 화면에 모아 표시합니다. 기준일이 없으면 예정일을 사용하고, 예정일도 없으면 오늘로 지정합니다.')} onClick={()=>request(ddayTogglePatch(task,today))}><Icon name="flag" size={16}/><span>{tr('D-Day로 사용')}</span><span className="toggle-track"><i/></span></button></div>}
     {dDay(task,today)&&<div className="deadline-summary">{tr('마감까지 ')}<strong>{dDay(task,today)}</strong></div>}
    </section>
    <section className="detail-section detail-fields detail-classification" aria-label={tr('분류')}><h3>{tr('분류')}</h3>

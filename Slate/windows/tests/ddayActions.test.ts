@@ -1,12 +1,27 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {canUseTaskQuickActions,planDdayRemoval} from '../src/ddayActions';
+import {canUseTaskQuickActions,planDdayRemoval,ddayTogglePatch} from '../src/ddayActions';
 import {CompletionHistory} from '../src/completionHistory';
 import type {Snapshot,Task} from '../src/types';
 
 const stamp='2026-10-09T00:00:00.000Z';
 const task:Task={id:'reference',categoryId:'work',sectionId:null,title:'Reference date',notes:'Keep the notes',sortKey:'a',scheduledDate:'2026-10-10',scheduledStartMinute:600,scheduledEndMinute:660,deadlineDate:'2026-11-01',ddayEnabled:true,completedAt:null,createdAt:stamp,updatedAt:stamp,deletedAt:null};
 const snapshot=():Snapshot=>({categories:[{id:'work',name:'Work',sortKey:'a',createdAt:stamp,updatedAt:stamp,deletedAt:null}],sections:[],tasks:[{...task}]});
+
+test('D-Day default uses a future or past scheduled day, preserving the task and its time',()=>{
+  for(const day of ['2026-10-22','2026-10-01']){
+    const source={...task,ddayEnabled:false,deadlineDate:null,scheduledDate:day},before=structuredClone(source);
+    const patch=ddayTogglePatch(source,'2026-10-12');
+    assert.deepEqual(patch,{ddayEnabled:true,deadlineDate:day});assert.deepEqual(source,before);
+    assert.equal({...source,...patch}.scheduledStartMinute,600);
+  }
+});
+
+test('D-Day toggling preserves an explicit deadline, defaults undated tasks to today and never adds dates when disabling',()=>{
+  assert.deepEqual(ddayTogglePatch({...task,ddayEnabled:false},'2026-10-12'),{ddayEnabled:true});
+  assert.deepEqual(ddayTogglePatch({...task,ddayEnabled:false,deadlineDate:null,scheduledDate:null},'2026-10-12'),{ddayEnabled:true,deadlineDate:'2026-10-12'});
+  assert.deepEqual(ddayTogglePatch({...task,deadlineDate:null},'2026-10-12'),{ddayEnabled:false});
+});
 
 test('D-Day view suppresses fast flag, completion and trash actions without changing ordinary views',()=>{
   for(const view of ['dday','trash','recovery'])assert.equal(canUseTaskQuickActions(view),false);

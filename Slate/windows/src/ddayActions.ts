@@ -1,5 +1,10 @@
 import type {Change,Snapshot,Task} from './types';
 
+/** Keep an explicit deadline; otherwise anchor the reference to the task's day. */
+export function ddayTogglePatch(task:Pick<Task,'ddayEnabled'|'deadlineDate'|'scheduledDate'>,today:string):Partial<Task>{
+  return {ddayEnabled:!task.ddayEnabled,...(!task.ddayEnabled&&!task.deadlineDate?{deadlineDate:task.scheduledDate??today}:{})};
+}
+
 /** D-Day is a date reference view, not a one-click task-action surface. */
 export function canUseTaskQuickActions(view:string):boolean{
   return !['dday','trash','recovery'].includes(view);

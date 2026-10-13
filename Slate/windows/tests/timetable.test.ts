@@ -22,6 +22,14 @@ test('resize keeps the start and produces valid times at both limits',()=>{
   assert.deepEqual(resizeTimeRange(540,500),{start:540,end:555});
   assert.deepEqual(resizeTimeRange(1439,1600),{start:1439,end:1440});
 });
+test('top resize keeps the end while expanding/shrinking in 15-minute steps',()=>{
+  assert.deepEqual(resizeTimeRange(512,600,'start'),{start:510,end:600});
+  assert.deepEqual(resizeTimeRange(578,600,'start'),{start:585,end:600});
+  assert.deepEqual(resizeTimeRange(610,600,'start'),{start:585,end:600});
+  assert.deepEqual(resizeTimeRange(-40,600,'start'),{start:0,end:600});
+  assert.deepEqual(resizeTimeRange(1500,1440,'start'),{start:1425,end:1440});
+  assert.deepEqual(resizeTimeRange(40,10,'start'),{start:0,end:10});
+});
 test('daily task partition respects hidden completion and does not mutate input',()=>{
   const input=[task('placed',{scheduledStartMinute:540,scheduledEndMinute:600}),task('unplaced'),task('done',{completedAt:'2026-09-11T01:00:00Z',scheduledStartMinute:600,scheduledEndMinute:630}),task('other',{scheduledDate:'2026-09-12'}),task('deleted',{deletedAt:'2026-09-11T01:00:00Z'})];
   const before=JSON.stringify(input);

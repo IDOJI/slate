@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## Windows UI 0.6.82 → Mac 0.9.22 (2026-10-13)
+
+The Windows installed branch is distinct from main. Compare all branch heads when locating platform changes. This UI-only integration keeps the installed Sync v3 host and frozen credential helper; it does not deploy staged v4. Shared UI source 0.7.11 / Mac source 0.10.12 retains that deployment gate. Tests use an isolated Mac bridge and synthetic Google events, never real tasks/accounts. Local SQLite content hash is checked before/after replacement and restart. The existing app/database/settings and exact installed source are retained for recovery.
+
 ## Mac host (0.9.1)
 
 Mac reuses Windows 0.6.59 React/TypeScript, including the notes/checklist codec and existing Supabase engine. AppKit/WKWebView supplies the correlated reply bridge; SQLite preserves the transactional outbox. Source lives in mac/native/SlateMac.m with the settings boundary in mac/native/SlateSettings.h. mac/build-app.sh requires a stable `SLATE_SIGNING_IDENTITY` and its certificate fingerprint for installable app bundles; ad-hoc signing is not accepted for credential-helper deployment. A stable identity does not automatically inherit legacy ad-hoc Keychain trust. Command+Q waits for local UI writes before closing. Command+comma opens settings, and standard responder-chain clipboard editing remains available. Windows WebView2 transport remains intact. The immutable project completion/reopening records use reserved category `slate_history_v1`, existing task rows and the same atomic mutation/outbox transaction; ordinary lists filter these metadata rows.

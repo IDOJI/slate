@@ -1,4 +1,6 @@
-# Shared UI 0.6.75 feature baseline
+# Shared UI 0.6.82 feature baseline
+
+- Windows `windows/installed-0.6.82` (5459cfb) UI is backported to installed Mac 0.9.22 / shared UI 0.6.82. Timetable categories use independent readable light/dark colors, matching planning cards and category labels; sections within one category share its color. Task and writable Google blocks have separate top/start and bottom/end handles, 15-minute minimums, keyboard steps and cancellation. D-Day uses an explicit deadline, otherwise its scheduled date, otherwise today, in detail, flag and Cmd/Ctrl+D. Task data, installed Sync v3 and the byte-identical frozen credential helper are preserved. Shared source 0.7.11 / Mac 0.10.12 keeps Sync v4 staged.
 
 0.9.17 D-Day 추가 검증: 신규 순수 함수 7개 포함 설치 기준 공유 검사 276개·최신 공통 소스 282개·타입·웹 빌드, 양쪽 소스의 합성 생성 화면 24개와 기존 D-Day 안전 20·전용 캘린더 26·상세 편집 32개가 통과했습니다. 선택 탭·전체 기본값·이전 섹션 미상속·날짜 선택·IME·빈 항목·검색 0건·작성 중 탭 변경·캘린더 기준일 월 이동·실패 초안/재시도·저장 중 Esc/중복 방지·빈 D-Day·좁은 창·재실행 보존을 확인했습니다. Mac 네이티브·고정 credential helper·no-prompt 설정·아이콘·엄격한 서명 검사도 통과했습니다. 설치된 0.9.17에서 캘린더 하위 탭의 ＋ 버튼과 타임라인 ⌘N이 동일한 카테고리·오늘 기준일·제목 포커스를 가진 입력을 여는 것을 확인하고 취소했습니다. 실제 사용자 항목은 시험용으로 추가·수정하지 않았습니다. 재실행 후 동기화 연결·전송 대기 0·DB 무결성 ok와 카테고리 13/섹션 36/할 일 143 및 설치 전후 내용 해시 동일성을 확인했습니다. Windows 네이티브 앱이나 실제 두 기기의 신규 왕복 동기화 검증을 의미하지 않습니다.
 
