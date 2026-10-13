@@ -39,14 +39,21 @@ export function TaskNotesEditor({value,disabled,onChange,attachments=[],onAttach
   return <div ref={panel} className="task-notes-editor">
     <label className="notes-label">{tr("메모")}<textarea aria-label={tr("메모")} disabled={disabled} value={draft.memo} maxLength={50000} placeholder={tr("아이디어, 참고할 내용, 다음 단계…")} title={tr("Ctrl+V로 파일 붙여넣기")} onPaste={paste} onChange={e=>save({...current.current,memo:e.target.value})}/></label>
     {attachments.length>0&&<div className="task-attachments"><strong>{tr("첨부파일")}</strong>{attachments.map(a=><div className="task-attachment" key={a.id}>{a.mime.startsWith('image/')&&<img src={a.data} alt=""/>}<span>{a.name}</span>{onDeleteAttachment&&<button type="button" aria-label={tr("{0} 삭제", a.name)} onClick={()=>onDeleteAttachment(a.id)}>×</button>}</div>)}</div>}
-    <section className="subtasks" aria-label={tr("하위 할 일")}>
+    <section className="subtasks" aria-label={tr("하위 할 일")} onKeyDown={e=>{
+      if(disabled||e.defaultPrevented||e.nativeEvent.isComposing||e.nativeEvent.keyCode===229||e.altKey||e.shiftKey||!(e.ctrlKey||e.metaKey)||(e.key.toLowerCase()!=='n'&&e.code!=='KeyN'))return;
+      e.preventDefault();e.stopPropagation();if(e.repeat)return;
+      const row=(e.target as HTMLElement).closest<HTMLElement>('[data-subtask-id]'),index=row?current.current.subtasks.findIndex(item=>item.id===row.dataset.subtaskId):-1;
+      if(index>=0)focusComposer(index+1);
+      else if((e.target as HTMLElement).closest('.subtask-add')){if(newTitle.trim())add();else focusComposer(insertAt);}
+      else focusComposer();
+    }}>
       <div className="subtasks-heading"><button ref={toggle} type="button" className="subtasks-disclosure" aria-label={tr(collapsed?'하위 할 일 펼치기':'하위 할 일 접기')} aria-expanded={!collapsed} onClick={()=>setCollapsed(value=>!value)}><span aria-hidden="true" className={collapsed?'':'expanded'}>›</span><strong>{tr("하위 할 일")}</strong><span aria-live="polite">{draft.subtasks.filter(x=>x.completed).length} / {draft.subtasks.length}</span></button>{!disabled&&<button className="subtasks-new" aria-label={tr('하위 할 일 입력 시작')} title={mac?'⌘⇧L':'Ctrl+Shift+L'} onClick={()=>focusComposer()}><span aria-hidden="true">＋</span><kbd>{mac?'⌘⇧L':'Ctrl⇧L'}</kbd></button>}</div>
       {!collapsed&&<><ul>{draft.subtasks.map((item,index)=><React.Fragment key={item.id}>{!disabled&&insertAt===index&&composerRow()}<li className={item.completed?'subtask-completed':''} data-subtask-id={item.id} onKeyDown={e=>navigate(e,index)}>
         <input type="checkbox" aria-label={tr("{0} 완료", item.title||tr("하위 할 일"))} checked={item.completed} disabled={disabled} onChange={e=>save({...current.current,subtasks:current.current.subtasks.map(x=>x.id===item.id?{...x,completed:e.target.checked}:x)})}/>
         <input ref={node=>{if(node)rows.current.set(item.id,node);else rows.current.delete(item.id);}} aria-label={tr("하위 할 일 {0} 제목", index+1)} value={item.title} maxLength={500} disabled={disabled} onChange={e=>save({...current.current,subtasks:current.current.subtasks.map(x=>x.id===item.id?{...x,title:e.target.value}:x)})}/>
         <button type="button" className="subtask-remove" aria-label={tr("하위 할 일 {0} 제거", index+1)} disabled={disabled} onClick={()=>save({...current.current,subtasks:current.current.subtasks.filter(x=>x.id!==item.id)})}>×</button>
       </li></React.Fragment>)}{!disabled&&(insertAt==null||insertAt>=draft.subtasks.length)&&composerRow()}</ul>
-      <details className="checklist-help"><summary>{tr('체크리스트 단축키')}</summary><p>{mac?'⌘⇧L':'Ctrl+Shift+L'} · {tr('하위 할 일 입력 시작')}<br/>Enter · {tr('추가하고 계속 입력')}<br/>{mac?'⌘K':'Ctrl+K'} · {tr('완료 / 완료 해제')}<br/>↑ ↓ · {tr('항목 이동')} · {mac?'⌘⇧↑ ↓':'Ctrl+Shift+↑ ↓'} · {tr('순서 변경')}<br/>{tr('부모 할 일의 완료 상태는 별도로 관리합니다.')}</p></details></>}
+      <details className="checklist-help"><summary>{tr('체크리스트 단축키')}</summary><p>{mac?'⌘N':'Ctrl+N'} · {tr('현재 항목 아래에 하위 할 일 입력')}<br/>{mac?'⌘⇧L':'Ctrl+Shift+L'} · {tr('하위 할 일 입력 시작')}<br/>Enter · {tr('추가하고 계속 입력')}<br/>{mac?'⌘K':'Ctrl+K'} · {tr('완료 / 완료 해제')}<br/>↑ ↓ · {tr('항목 이동')} · {mac?'⌘⇧↑ ↓':'Ctrl+Shift+↑ ↓'} · {tr('순서 변경')}<br/>{tr('부모 할 일의 완료 상태는 별도로 관리합니다.')}</p></details></>}
       {saveError&&<button className="checklist-retry" onClick={()=>save(current.current)}>{tr('저장하지 못했습니다. 다시 저장')}</button>}
     </section>
   </div>;

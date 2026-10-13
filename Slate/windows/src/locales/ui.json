@@ -2924,5 +2924,7 @@
   "종료 날짜": ["End date","終了日","结束日期"],
   "일수": ["Number of days","日数","天数"],
   "탭 추가": ["Add tab","タブを追加","添加标签"],
-  "기간을 저장하지 못했습니다. 다시 시도해 주세요.": ["Could not save the range. Please try again.","期間を保存できませんでした。再試行してください。","无法保存范围，请重试。"]
+  "기간을 저장하지 못했습니다. 다시 시도해 주세요.": ["Could not save the range. Please try again.","期間を保存できませんでした。再試行してください。","无法保存范围，请重试。"],
+  "현재 항목 아래에 하위 할 일 입력": ["Add a subtask below the current item","現在の項目の下にサブタスクを入力","在当前项目下添加子任务"],
+  "새 할 일 만들기 / 하위 할 일 편집 중에는 하위 항목 추가": ["New task / new subtask while editing subtasks","新規タスク / サブタスク編集中は新規サブタスク","新建任务 / 编辑子任务时添加子任务"]
 }

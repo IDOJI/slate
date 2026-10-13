@@ -1,4 +1,6 @@
-# Windows 0.6.84 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.85 / Mac 0.9.21 installed-baseline features
+
+- Ctrl+N inside the subtask editor opens a focused new-subtask input directly after the current item. Enter saves it; Ctrl+N in a nonempty new-subtask input saves it and continues into the next input. Empty inputs and held keys do not create blank/duplicate items. Existing edited titles, completion flags, memo and parent completion are preserved; normal task creation outside the checklist is unchanged. Ctrl+Shift+L remains available for append entry, and settings/checklist help document the contextual shortcut.
 
 - D-Day viewing ranges are one-click tabs: All, next 30/90/365 days, plus named custom tabs added at the right. Custom tabs support rolling day counts (1–36500) or a fixed inclusive end date; saved tabs and the active choice survive restart on this device. Existing 0.6.83 fixed-date choices remain visible on upgrade. Arrow keys/Home/End navigate range tabs; Escape cancels the inline add form. Task data, calendar view and server synchronization are unchanged.
 
