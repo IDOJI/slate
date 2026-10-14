@@ -1,4 +1,8 @@
-# Windows 0.6.88 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.89 / Mac 0.9.21 installed-baseline features
+
+- The workspace refresh introduces one compact spacing/type system across navigation, category lists, timetable, details and dialogs. Category overviews show incomplete/overdue counts and completion progress, with scrollable section jump buttons; the active category exposes nested section navigation and task drop targets in the sidebar. Section headings are thin separators with small progress indicators and icon actions revealed on hover/focus. Category rename/history/delete live in a compact accessible action menu. Task lists use flat 40-pixel rows, stable selection, inline notes/checklist markers and no repeated category subtitle; other views retain category/section context. All mythology palettes and existing appearance choices, shortcuts, manual ordering, completion/undo, subtask links and storage/sync protocol v3 are retained.
+
+- Timetable category colors now use calmer light/dark fills and clearer colored edges. Stable category hues and matching planning cards are retained; native rendering tests check text contrast and stripe separation across all 26 themes.
 
 - Time-block creation includes alphabetically ordered category and section pickers for slot clicks, the planning-list add button and Ctrl+N. Section choices belong to the effective category; changing category resets the section. Valid #category directives update the picker preview, and a picker selection supersedes only category metadata while retaining @dates, $D-Day, literal escapes and time placement. New #categories remain available through quick entry; cancelled drafts do not create tasks/categories. The selected classification is saved with the same atomic task creation.
 

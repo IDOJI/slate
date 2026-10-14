@@ -9,9 +9,9 @@ export function timetableTone(surface:string):TimetableTone{
 }
 export function timetableCategoryColor(hue:number,tone:TimetableTone){
   const dark=tone==='dark';
-  return {'--task-group-color':`hsl(${hue} 80% ${dark?70:28}%)`,
-    '--task-group-bg':`hsl(${hue} ${dark?52:70}% ${dark?23:83}%)`,
-    '--task-group-hover':`hsl(${hue} ${dark?52:70}% ${dark?28:78}%)`,
+  return {'--task-group-color':`hsl(${hue} 65% ${dark?68:28}%)`,
+    '--task-group-bg':`hsl(${hue} ${dark?24:42}% ${dark?21:90}%)`,
+    '--task-group-hover':`hsl(${hue} ${dark?28:45}% ${dark?26:85}%)`,
     '--task-group-ink':dark?'#ffffff':'#172236'};
 }
 export function timetableCategoryColors(categories:Category[],tone:TimetableTone){
