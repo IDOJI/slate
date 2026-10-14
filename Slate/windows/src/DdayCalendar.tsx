@@ -9,8 +9,8 @@ import './ddayCalendar.css';
 
 export function DdayCalendar({tasks,allTasks,colorTasks,categories,group,onGroupChange,onAdd,addDisabled,composer,today,month,onMonth,selected,onOpenTask,onTaskContextMenu}:{tasks:Task[];allTasks:Task[];colorTasks:Task[];categories:Category[];group:string;onGroupChange:(id:string)=>void;onAdd:()=>void;addDisabled:boolean;composer:ReactNode;today:string;month:string;onMonth:(month:string)=>void;selected:string|null;onOpenTask:(id:string)=>void;onTaskContextMenu:(task:Task,x:number,y:number)=>void}){
   const dateDisplay=useCalendarDateDisplay(),colors=ddayCalendarColors(colorTasks),layout=ddayCalendarLayout(tasks,month,today),[year,number]=month.split('-').map(Number);
-  return <section className="dday-calendar dday-timeline" aria-label={tr('D-Day 전용 캘린더')}>
-    <DdayGroupTabs tasks={allTasks} categories={categories} group={group} onChange={onGroupChange} controls="dday-calendar-grid" onAdd={onAdd} addDisabled={addDisabled}/>{composer}
+  return <section className="dday-calendar dday-timeline" aria-label={tr('D-Day 전용 캘린더')}><div className="dday-layout"><div className="dday-main">
+    {composer}
     <div className="dday-calendar-toolbar"><h2>{new Date(year,number-1,1,12).toLocaleDateString(localeTag(),{year:'numeric',month:'long'})}</h2><div><button className="text-button" onClick={()=>onMonth(today.slice(0,7))}>{tr('오늘')}</button><button className="icon-button" aria-label={tr('D-Day 이전 달')} onClick={()=>onMonth(shiftDdayMonth(month,-1))}>‹</button><button className="icon-button" aria-label={tr('D-Day 다음 달')} onClick={()=>onMonth(shiftDdayMonth(month,1))}>›</button></div></div>
     <p className="dday-calendar-hint">{tr('오늘부터 기준일까지 같은 색으로 이어집니다. 기준일이 지난 항목은 점선으로 표시합니다.')}</p>
     <div className="dday-calendar-legend" aria-label={tr('D-Day 기준일로 이동')}>{tasks.map(task=><button key={task.id} className={`dday-calendar-key ${selected===task.id?'selected':''}`} style={{'--dday-item-color':colors.get(task.id)} as CSSProperties} aria-label={tr('{0} 기준일 달로 이동',task.title)} title={`${task.title}\n${calendarDateLabel(task.deadlineDate!,dateDisplay,localeTag())}`} onClick={()=>onMonth(task.deadlineDate!.slice(0,7))}><i aria-hidden="true"/><span>{task.title}</span><small>{formatCalendarDate(task.deadlineDate!,dateDisplay.format,localeTag())} · {ddayCalendarLabel(task.deadlineDate!,today)}</small></button>)}</div>
@@ -27,5 +27,5 @@ export function DdayCalendar({tasks,allTasks,colorTasks,categories,group,onGroup
       </div>)}
     </div></div>
     {!layout.items.length&&<p className="dday-calendar-no-period">{tr('이 달에 이어지는 D-Day 기간이 없습니다. 위 항목을 누르면 기준일의 달로 이동합니다.')}</p>}
-  </section>;
+  </div><DdayGroupTabs tasks={allTasks} categories={categories} group={group} onChange={onGroupChange} controls="dday-calendar-grid" onAdd={onAdd} addDisabled={addDisabled}/></div></section>;
 }

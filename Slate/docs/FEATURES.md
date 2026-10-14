@@ -1,4 +1,6 @@
-# Windows 0.6.93 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.94 / Mac 0.9.21 installed-baseline features
+
+- D-Day group tabs occupy a vertical right-hand rail in both Timeline and Calendar. All stays at the top; categories with D-Day references follow locale-aware alphabetical/natural name order independently of manual sidebar ranks. Long names have tooltips, large lists scroll within the rail, and group colors/counts remain intact. Up/Down, Home/End and existing Left/Right navigation select groups. The add button stays with the group rail and creates in the selected category. Adaptive axes, viewing ranges, renaming and task data are retained.
 
 - D-Day timeline axes adapt to the references currently visible in the selected category/search/range. Other categories no longer compress nearby bars. A sole D-6 reference spans today through its actual day 6; past-only references end at today, and today-only/empty views use safe short fallback axes with unique ticks. All visible bars retain one proportional day scale. An automatic-range badge shows the actual axis dates. Existing viewing-period filters, tab names/order, group counts, Calendar and task data are unchanged.
 
