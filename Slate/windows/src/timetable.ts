@@ -1,4 +1,4 @@
-import type {CompletionDisplay, Task} from './types';
+import type {CompletionDisplay, Snapshot, Task} from './types';
 import {dateKey} from './domain';
 import {earliestTaskDate,taskMatchesDay} from './taskDates';
 
@@ -47,8 +47,14 @@ export function tasksForUnplacedDay(tasks:Task[],date:string):Task[]{
 }
 
 export function tasksForCarryOver(tasks:Task[],today=dateKey()):Task[]{
-  return tasks.filter(task=>!task.deletedAt&&!task.completedAt&&!!earliestTaskDate(task)&&earliestTaskDate(task)!<today&&!(task.scheduledDate===today&&validTimeRange(task.scheduledStartMinute,task.scheduledEndMinute)))
+  return tasks.filter(task=>!task.deletedAt&&!task.completedAt&&!!earliestTaskDate(task)&&earliestTaskDate(task)!<today)
     .sort((a,b)=>earliestTaskDate(a)!.localeCompare(earliestTaskDate(b)!)||(validTimeRange(a.scheduledStartMinute,a.scheduledEndMinute)?a.scheduledStartMinute!:DAY_MINUTES)-(validTimeRange(b.scheduledStartMinute,b.scheduledEndMinute)?b.scheduledStartMinute!:DAY_MINUTES)||a.title.localeCompare(b.title,'ko'));
+}
+
+/** Supply the planner with all available tasks, before its independent day/backlog filters. */
+export function timetableCandidates(data:Snapshot):Task[]{
+  const categories=new Set(data.categories.filter(c=>!c.deletedAt).map(c=>c.id)),sections=new Map(data.sections.filter(s=>!s.deletedAt).map(s=>[s.id,s.categoryId]));
+  return data.tasks.filter(task=>!task.deletedAt&&categories.has(task.categoryId)&&(!task.sectionId||sections.get(task.sectionId)===task.categoryId));
 }
 
 /** Interval partitioning per connected overlap group; touching endpoints do not overlap. */

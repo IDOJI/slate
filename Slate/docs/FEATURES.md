@@ -1,4 +1,6 @@
-# Windows 0.6.86 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.87 / Mac 0.9.21 installed-baseline features
+
+- Previous incomplete uses all live ordinary tasks with a past scheduled date or deadline, regardless of time placement. A task with an overdue deadline remains visible even if it has a valid block today; a compact scheduled-today time label identifies it. Completed/deleted/unavailable-parent tasks remain excluded. The planner receives the full available task pool before its independent day/backlog filters, while Today unplaced and the grid still use the selected day. Dragging updates the same task and preserves deadline/category/notes; completion removes the overdue row, and undo restores it.
 
 - Subtask titles linkify HTTP/HTTPS and www addresses; clicking opens the default browser through a native HTTP-only URL gate. A pencil button switches linked titles back to ordinary editing, preserving keyboard actions and title data. The checklist is a flat list without a visible heading/disclosure/help card; every existing/new item has a rose-tinted input independent of the theme. Task details replace verbose save/sync text with two accessible icon lights: green ready, amber pending, red error, gray inactive, with distinct local/cloud icons and status tooltips. Save retry remains available. No schema or synchronization changes; synthetic UI tests never launch an external browser.
 
