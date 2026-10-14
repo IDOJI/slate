@@ -96,7 +96,7 @@
   "하위 할 일 {0} 수정": ["Edit subtask {0}","サブタスク {0} を編集","编辑子任务 {0}"],
   "링크를 열지 못했습니다. 다시 시도해 주세요.": ["Could not open the link. Please try again.","リンクを開けませんでした。再試行してください。","无法打开链接，请重试。"],
   "오늘 {0} 배치됨": ["Scheduled today at {0}","今日 {0} に配置済み","今天已安排在 {0}"],
-  "과거 예정일·마감일이 있는 미완료 항목입니다. 오늘 배치된 항목도 포함합니다.": ["Incomplete tasks with a past planned date or deadline, including tasks scheduled today.","過去の予定日・期限がある未完了項目です。今日配置した項目も含みます。","计划日期或截止日期已过的未完成任务，包括今天已安排的任务。"],
+  "과거 예정일·마감일이 있는 미완료 중 오늘 시간표에 배치하지 않은 항목입니다.": ["Incomplete tasks with a past planned date or deadline that are not placed on the timetable for today.","過去の予定日・期限がある未完了のうち、今日の時間割に未配置の項目です。","计划日期或截止日期已过且尚未安排在今天时间表上的未完成任务。"],
   "시간 블록 카테고리": ["Time block category","時間ブロックのカテゴリー","时间块分类"],
   "시간 블록 섹션": ["Time block section","時間ブロックのセクション","时间块分区"],
   "카테고리 개요": ["Category overview","カテゴリー概要","分类概览"],
