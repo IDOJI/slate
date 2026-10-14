@@ -1,4 +1,6 @@
-# Windows 0.6.90 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.91 / Mac 0.9.21 installed-baseline features
+
+- Clicking the backdrop of the time-block creation dialog cancels the unsaved draft. Clicks inside the dialog keep it open; an in-flight save is not interrupted. Existing close-button and Escape cancellation remain available. Cancellation does not create a task or a previewed new category.
 
 - The workspace refresh introduces one compact spacing/type system across navigation, category lists, timetable, details and dialogs. Category overviews show incomplete/overdue counts and completion progress, with scrollable section jump buttons; the active category exposes nested section navigation and task drop targets in the sidebar. Section headings are thin separators with small progress indicators and icon actions revealed on hover/focus. Category rename/history/delete live in a compact accessible action menu. Task lists use flat 40-pixel rows, stable selection, inline notes/checklist markers and no repeated category subtitle; other views retain category/section context. All mythology palettes and existing appearance choices, shortcuts, manual ordering, completion/undo, subtask links and storage/sync protocol v3 are retained.
 
