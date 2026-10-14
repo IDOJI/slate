@@ -1,4 +1,6 @@
-# Windows 0.6.87 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.88 / Mac 0.9.21 installed-baseline features
+
+- Time-block creation includes alphabetically ordered category and section pickers for slot clicks, the planning-list add button and Ctrl+N. Section choices belong to the effective category; changing category resets the section. Valid #category directives update the picker preview, and a picker selection supersedes only category metadata while retaining @dates, $D-Day, literal escapes and time placement. New #categories remain available through quick entry; cancelled drafts do not create tasks/categories. The selected classification is saved with the same atomic task creation.
 
 - Previous incomplete uses all live ordinary tasks with a past scheduled date or deadline, regardless of time placement. A task with an overdue deadline remains visible even if it has a valid block today; a compact scheduled-today time label identifies it. Completed/deleted/unavailable-parent tasks remain excluded. The planner receives the full available task pool before its independent day/backlog filters, while Today unplaced and the grid still use the selected day. Dragging updates the same task and preserves deadline/category/notes; completion removes the overdue row, and undo restores it.
 
