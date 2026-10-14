@@ -1,4 +1,6 @@
-# Windows 0.6.91 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.92 / Mac 0.9.21 installed-baseline features
+
+- D-Day range tabs sort by their actual cutoff from today, shortest first, with All at the left and stable ties. Defaults are D-30 / D-90 / D-365; unnamed rolling tabs use D-N. Both preset and saved tab names can be edited by double-click, right-click, F2 or the selected-tab pencil button. Names persist on this device independently of the selected range and saved cutoff; renaming does not change duration, category, ordering or task data. Existing named custom tabs remain intact.
 
 - Clicking the backdrop of the time-block creation dialog cancels the unsaved draft. Clicks inside the dialog keep it open; an in-flight save is not interrupted. Existing close-button and Escape cancellation remain available. Cancellation does not create a task or a previewed new category.
 
@@ -14,7 +16,7 @@
 
 - Ctrl+N inside the subtask editor opens a focused new-subtask input directly after the current item. Enter saves it; Ctrl+N in a nonempty new-subtask input saves it and continues into the next input. Empty inputs and held keys do not create blank/duplicate items. Existing edited titles, completion flags, memo and parent completion are preserved; normal task creation outside the checklist is unchanged. Ctrl+Shift+L remains available for append entry, and settings/checklist help document the contextual shortcut.
 
-- D-Day viewing ranges are one-click tabs: All, next 30/90/365 days, plus named custom tabs added at the right. Custom tabs support rolling day counts (1–36500) or a fixed inclusive end date; saved tabs and the active choice survive restart on this device. Existing 0.6.83 fixed-date choices remain visible on upgrade. Arrow keys/Home/End navigate range tabs; Escape cancels the inline add form. Task data, calendar view and server synchronization are unchanged.
+- D-Day viewing ranges are one-click tabs: All, D-30 / D-90 / D-365, plus named custom tabs sorted by duration. The add button stays at the right. Custom tabs support rolling day counts (1–36500) or a fixed inclusive end date; saved tabs and the active choice survive restart on this device. Existing 0.6.83 fixed-date choices remain visible on upgrade. Arrow keys/Home/End navigate range tabs; Escape cancels the inline add/rename form. Task data, calendar view and server synchronization are unchanged.
 
 - D-Day Timeline has an All / next 30 days / next 90 days / next 365 days / custom end-date filter. Finite ranges run inclusively from today to the cutoff; past and farther references remain available under All. The axis uses only range-matching references, retaining one common scale across category/search tabs. Tab counts reflect the range, empty filters can return to All, keyboard selection follows visible rows, and the device-local preference survives restart. The separate D-Day Calendar and all task dates/data remain unchanged.
 

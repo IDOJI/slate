@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {addDays} from '../src/domain';
-import {ddayRangeEnd,parseDdayRange,parseDdayRangeTabs,tasksInDdayRange,type DdayRange} from '../src/ddayRange';
+import {ddayRangeEnd,parseDdayRange,parseDdayRangeTabs,parseDdayRangeNames,sortDdayRangeTabs,tasksInDdayRange,type DdayRange,type DdayRangeTab} from '../src/ddayRange';
 import {timelineScale} from '../src/ddayTimeline';
 import type {Task} from '../src/types';
 const today='2026-10-13';
@@ -44,4 +44,18 @@ test('custom tab recovery rejects invalid days, dates, duplicate IDs and reserve
  assert.deepEqual(restored.map(t=>t.id),['valid']);
  for(const raw of [null,'broken','{}'])assert.deepEqual(parseDdayRangeTabs(raw,today),[]);
  assert.equal(parseDdayRange('{"mode":"days","days":0}',today).mode,'all');
+});
+
+test('range tabs sort by cutoff, keep All first and preserve equal-duration order without changing saved data',()=>{
+ const tab=(id:string,range:DdayRange):DdayRangeTab=>({id,name:id,range});
+ const tabs=[tab('90',{mode:'90',until:today}),tab('all',{mode:'all',until:today}),tab('30',{mode:'30',until:today}),tab('ten',{mode:'days',days:10,until:today,tabId:'ten'}),tab('fixed',{mode:'custom',until:addDays(today,20),tabId:'fixed'}),tab('thirty',{mode:'days',days:30,until:today,tabId:'thirty'})],before=structuredClone(tabs);
+ assert.deepEqual(sortDdayRangeTabs(tabs,today).map(t=>t.id),['all','ten','fixed','30','thirty','90']);assert.deepEqual(tabs,before);
+ assert.deepEqual(sortDdayRangeTabs(tabs,addDays(today,15)).map(t=>t.id),['all','fixed','ten','30','thirty','90']);
+});
+
+test('tab name preferences recover both built-in and custom labels safely and do not alter period identity',()=>{
+ const names=parseDdayRangeNames('{"30":"  한 달 계획  ","saved":"열흘 집중","empty":"  ","bad":123,"__proto__":"no","constructor":"no"}');
+ assert.deepEqual(names,{'30':'한 달 계획',saved:'열흘 집중'});assert.equal(Object.getPrototypeOf(names),Object.prototype);
+ for(const raw of [null,'broken','[]','{}','42'])assert.deepEqual(parseDdayRangeNames(raw),{});
+ assert.equal(parseDdayRangeNames(JSON.stringify({all:'x'.repeat(40)})).all.length,32);
 });

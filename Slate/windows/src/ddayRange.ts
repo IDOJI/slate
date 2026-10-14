@@ -4,6 +4,16 @@ export type DdayRange={mode:'all'|'30'|'90'|'365'|'custom'|'days';until:string;d
 export type DdayRangeTab={id:string;name:string;range:DdayRange};
 export const ddayRangeKey='slate.dday.range.v1';
 export const ddayRangeTabsKey='slate.dday.range-tabs.v1';
+export const ddayRangeNamesKey='slate.dday.range-names.v1';
+export function parseDdayRangeNames(raw:string|null):Record<string,string>{
+  try{const value=JSON.parse(raw??'null');if(!value||typeof value!=='object'||Array.isArray(value))return {};
+    return Object.fromEntries(Object.entries(value).filter(([id,name])=>!!id&&id.length<=128&&!['__proto__','constructor','prototype'].includes(id)&&typeof name==='string'&&!!name.trim()).map(([id,name])=>[id,(name as string).trim().slice(0,32)]));
+  }catch{return {};}
+}
+/** All stays first; finite ranges follow their actual cutoff, with stable equal-duration order. */
+export function sortDdayRangeTabs(tabs:DdayRangeTab[],today:string):DdayRangeTab[]{
+  return [...tabs].sort((a,b)=>a.range.mode==='all'?(b.range.mode==='all'?0:-1):b.range.mode==='all'?1:ddayRangeEnd(a.range,today)!.localeCompare(ddayRangeEnd(b.range,today)!));
+}
 export const validRangeDays=(days:number)=>Number.isInteger(days)&&days>=1&&days<=36500;
 export const validRangeDate=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(new Date(value+'T12:00:00Z').getTime())&&new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value;
 export function parseDdayRange(raw:string|null,today:string):DdayRange{
