@@ -114,5 +114,8 @@
   "신화 테마 색상": ["Myth theme colors","神話テーマの色","神话主题配色"],
   "더블클릭 또는 우클릭하여 탭 이름 변경": ["Double-click or right-click to rename this tab","ダブルクリックまたは右クリックでタブ名を変更","双击或右键点击以重命名标签"],
   "선택한 기간 이름 변경": ["Rename selected range","選択した期間の名前を変更","重命名选中的范围"],
-  "기간 이름 변경": ["Rename range","期間名を変更","重命名范围"]
+  "기간 이름 변경": ["Rename range","期間名を変更","重命名范围"],
+  "자동 범위": ["Auto scale","自動範囲","自动范围"],
+  "자동 표시 범위: {0} ~ {1}": ["Automatic display range: {0} to {1}","自動表示範囲: {0} ～ {1}","自动显示范围：{0} 至 {1}"],
+  "현재 탭의 D-Day 날짜에 맞춰 눈금을 자동 조절합니다.": ["The axis automatically fits the D-Day dates visible in this tab.","現在のタブに表示されるD-Dayの日付に合わせて目盛りを自動調整します。","刻度自动适应当前标签中显示的D-Day日期。"]
 }

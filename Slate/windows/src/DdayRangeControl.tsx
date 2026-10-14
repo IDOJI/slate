@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {t as tr} from './i18n';
 import {ddayRangeTabsKey,ddayRangeNamesKey,parseDdayRangeNames,parseDdayRangeTabs,sortDdayRangeTabs,validRangeDate,validRangeDays,type DdayRange,type DdayRangeTab} from './ddayRange';
 
-export function DdayRangeControl({range,today,hiddenCount,onChange}:{range:DdayRange;today:string;hiddenCount:number;onChange:(range:DdayRange)=>void}){
+export function DdayRangeControl({range,today,hiddenCount,onChange,displayRange}:{range:DdayRange;today:string;hiddenCount:number;onChange:(range:DdayRange)=>void;displayRange?:{start:string;end:string}}){
  const [savedTabs,setSavedTabs]=useState<DdayRangeTab[]>(()=>{try{return parseDdayRangeTabs(localStorage.getItem(ddayRangeTabsKey),today);}catch{return [];}});
  const [names,setNames]=useState<Record<string,string>>(()=>{try{return parseDdayRangeNames(localStorage.getItem(ddayRangeNamesKey));}catch{return {};}});
  const [renaming,setRenaming]=useState<{id:string;name:string}|null>(null);
@@ -30,6 +30,7 @@ export function DdayRangeControl({range,today,hiddenCount,onChange}:{range:DdayR
    <button type="button" className="dday-range-rename" aria-label={tr('선택한 기간 이름 변경')} title={tr('선택한 기간 이름 변경')} onClick={()=>{const tab=tabs.find(tab=>tab.id===selected);if(tab)startRename(tab);}}><span aria-hidden="true">✎</span></button>
    <button ref={addButton} type="button" className="dday-range-add" aria-expanded={adding} aria-controls="dday-range-create" onClick={()=>{setRenaming(null);setAdding(!adding);setError('');}}><span aria-hidden="true">＋</span>{tr('기간 추가')}</button>
    {range.mode!=='all'&&<small>{tr('범위 밖 {0}개',hiddenCount)}</small>}
+   {displayRange&&<span className="dday-auto-range" aria-label={tr('자동 표시 범위: {0} ~ {1}',displayRange.start,displayRange.end)} title={tr('현재 탭의 D-Day 날짜에 맞춰 눈금을 자동 조절합니다.')}><span>{tr('자동 범위')}</span><time dateTime={displayRange.start}>{displayRange.start.slice(5)}</time><span aria-hidden="true">→</span><time dateTime={displayRange.end}>{displayRange.end.slice(5)}</time></span>}
   </div>
   {adding&&<form id="dday-range-create" className="dday-range-create" aria-label={tr('사용자 지정 기간')} onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();cancel();}}} onSubmit={event=>{
    event.preventDefault();if(!valid)return;

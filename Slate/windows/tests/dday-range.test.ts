@@ -59,3 +59,12 @@ test('tab name preferences recover both built-in and custom labels safely and do
  for(const raw of [null,'broken','[]','{}','42'])assert.deepEqual(parseDdayRangeNames(raw),{});
  assert.equal(parseDdayRangeNames(JSON.stringify({all:'x'.repeat(40)})).all.length,32);
 });
+
+test('adaptive axes fit visible near, far, past and today-only references with unique date ticks',()=>{
+ const near=[{deadlineDate:addDays(today,6)}] as Task[],before=structuredClone(near);
+ const six=timelineScale(near,today);assert.equal(six.min,0);assert.equal(six.max,6);assert.equal(six.position(6)-six.zero,88);assert.deepEqual(near,before);
+ const far=timelineScale([{deadlineDate:addDays(today,30)},{deadlineDate:addDays(today,90)}] as Task[],today);assert.equal(far.max,90);assert(Math.abs((far.position(90)-far.zero)/(far.position(30)-far.zero)-3)<1e-10);
+ const past=timelineScale([{deadlineDate:addDays(today,-4)}] as Task[],today);assert.equal(past.min,-4);assert.equal(past.max,0);assert.equal(past.zero-past.position(-4),88);
+ for(const days of [0,1,2]){const scale=timelineScale([{deadlineDate:addDays(today,days)}] as Task[],today);assert.equal(scale.max,Math.max(1,days));assert.equal(new Set(scale.ticks.map(t=>t.days)).size,scale.ticks.length);assert(scale.ticks.every(t=>Number.isFinite(t.position)));}
+ assert.equal(timelineScale([],today).max,7);
+});

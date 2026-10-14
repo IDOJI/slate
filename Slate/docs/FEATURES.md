@@ -1,4 +1,6 @@
-# Windows 0.6.92 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.93 / Mac 0.9.21 installed-baseline features
+
+- D-Day timeline axes adapt to the references currently visible in the selected category/search/range. Other categories no longer compress nearby bars. A sole D-6 reference spans today through its actual day 6; past-only references end at today, and today-only/empty views use safe short fallback axes with unique ticks. All visible bars retain one proportional day scale. An automatic-range badge shows the actual axis dates. Existing viewing-period filters, tab names/order, group counts, Calendar and task data are unchanged.
 
 - D-Day range tabs sort by their actual cutoff from today, shortest first, with All at the left and stable ties. Defaults are D-30 / D-90 / D-365; unnamed rolling tabs use D-N. Both preset and saved tab names can be edited by double-click, right-click, F2 or the selected-tab pencil button. Names persist on this device independently of the selected range and saved cutoff; renaming does not change duration, category, ordering or task data. Existing named custom tabs remain intact.
 
@@ -18,7 +20,7 @@
 
 - D-Day viewing ranges are one-click tabs: All, D-30 / D-90 / D-365, plus named custom tabs sorted by duration. The add button stays at the right. Custom tabs support rolling day counts (1–36500) or a fixed inclusive end date; saved tabs and the active choice survive restart on this device. Existing 0.6.83 fixed-date choices remain visible on upgrade. Arrow keys/Home/End navigate range tabs; Escape cancels the inline add/rename form. Task data, calendar view and server synchronization are unchanged.
 
-- D-Day Timeline has an All / next 30 days / next 90 days / next 365 days / custom end-date filter. Finite ranges run inclusively from today to the cutoff; past and farther references remain available under All. The axis uses only range-matching references, retaining one common scale across category/search tabs. Tab counts reflect the range, empty filters can return to All, keyboard selection follows visible rows, and the device-local preference survives restart. The separate D-Day Calendar and all task dates/data remain unchanged.
+- D-Day Timeline has an All / next 30 days / next 90 days / next 365 days / custom end-date filter. Finite ranges run inclusively from today to the cutoff; past and farther references remain available under All. Each category/search view fits its own visible references while retaining one proportional scale within the view. Tab counts reflect the range, empty filters can return to All, keyboard selection follows visible rows, and the device-local preference survives restart. The separate D-Day Calendar and all task dates/data remain unchanged.
 
 - Timetable blocks have separate top/start and bottom/end resize handles. Dragging or using arrows on the top handle keeps the end fixed; the bottom keeps the start fixed. Both snap to 15 minutes, respect day bounds/minimum length and retain stable pointer capture through overlap relayout and edge scrolling. Escape cancels a preview, and body dragging still moves the whole block. Editable Google events share both handles; read-only/recurring events do not.
 
