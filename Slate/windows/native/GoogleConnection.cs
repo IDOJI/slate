@@ -8,7 +8,7 @@ namespace Slate {
     // Preserve the existing iCal connection while offering an explicit account mode.
     internal sealed class GoogleConnection : IDisposable {
         private readonly Repository repo;private readonly IcalCalendarService ical;private readonly GoogleCalendarService oauth;
-        internal GoogleConnection(Repository repository){repo=repository;ical=new IcalCalendarService(repo);oauth=new GoogleCalendarService(repo);}
+        internal GoogleConnection(Repository repository,Func<string,Task<string>> icalTransport=null,IGoogleTokenStore tokenStore=null){repo=repository;ical=new IcalCalendarService(repo,icalTransport);oauth=new GoogleCalendarService(repo,null,tokenStore);}
         private bool AccountMode(){return (repo.Call("settings.get",new Dictionary<string,object>{{"key","google.connectionMode"}}) as string)=="oauth";}
         private void Mode(string value){repo.Call("settings.set",new Dictionary<string,object>{{"key","google.connectionMode"},{"value",value}});}
         internal async Task<object> Handle(string method,Dictionary<string,object> args){
@@ -25,13 +25,15 @@ namespace Slate {
                 return await Handle("google.status",args);
             }
             if(method=="google.oauth.connect"){var result=await oauth.Handle("google.connect",args);Mode("oauth");return result;}
-            if(method=="google.oauth.cancel"){await oauth.Handle("google.cancel",args);return await Handle("google.status",args);}
-            if(method=="google.useIcal"){await oauth.Handle("google.cancel",args);Mode("ical");return await Handle("google.status",args);}
+            if(method=="google.oauth.cancel"){oauth.CancelConnection();return await Handle("google.status",args);}
+            if(method=="google.useIcal"){oauth.CancelConnection();Mode("ical");return await Handle("google.status",args);}
             if(method=="google.status"){
-                var account=await oauth.Handle(method,args);var state=AccountMode()?account:await ical.Handle(method,args);
+                object account;
+                try{account=await oauth.Handle(method,args);}catch{account=new {mode="oauth",configured=false,connected=false,connecting=false,developerSettings=Environment.GetEnvironmentVariable("SLATE_DEVELOPER_SETTINGS")=="1",lastError="Google 계정 연결 정보를 읽지 못했습니다. 비공개 iCal 주소 연결은 사용할 수 있습니다."};}
+                var state=AccountMode()?account:await ical.Handle(method,args);
                 var combined=Repository.Obj(repo.Json.DeserializeObject(repo.Json.Serialize(state)));combined["oauth"]=account;return combined;
             }
-            if(method=="google.connect"){var result=await ical.Handle(method,args);Mode("ical");return result;}
+            if(method=="google.connect"){await ical.Handle(method,args);oauth.CancelConnection();Mode("ical");return await Handle("google.status",args);}
             return AccountMode()?await oauth.Handle(method,args):await ical.Handle(method,args);
         }
         public void Dispose(){ical.Dispose();oauth.Dispose();}

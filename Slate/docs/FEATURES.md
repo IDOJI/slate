@@ -1,4 +1,6 @@
-# Windows 0.6.94 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.95 / Mac 0.9.21 installed-baseline features
+
+- Google Calendar setup opens directly to a masked private iCal URL field and Connect button. No OAuth configuration is needed for read-only fixed/recurring event import and periodic refresh. Connected state shows the calendar name, sync time, address replacement and disconnect; failures are visible and failed replacement preserves the old feed. Optional Google account editing is in its own disclosure. Windows now matches Mac's isolation of unreadable OAuth settings from iCal status, and cancels pending OAuth work only after a successful address connection. Private addresses/cache stay encrypted locally and out of source uploads; real account connection still requires entering the address in the app.
 
 - D-Day group tabs occupy a vertical right-hand rail in both Timeline and Calendar. All stays at the top; categories with D-Day references follow locale-aware alphabetical/natural name order independently of manual sidebar ranks. Long names have tooltips, large lists scroll within the rail, and group colors/counts remain intact. Up/Down, Home/End and existing Left/Right navigation select groups. The add button stays with the group rail and creates in the selected category. Adaptive axes, viewing ranges, renaming and task data are retained.
 
