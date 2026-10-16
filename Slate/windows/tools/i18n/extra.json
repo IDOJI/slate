@@ -179,5 +179,21 @@
   "파일이나 이미지를 복사한 뒤 여기에 붙여넣으세요.": ["Copy a file or image, then paste it here.", "ファイルや画像をコピーして、ここに貼り付けてください。", "请复制文件或图片，然后粘贴到此处。"],
   "{0}: 파일당 10MB까지 첨부할 수 있습니다.": ["{0}: Each attachment must be 10 MB or smaller.", "{0}: 添付ファイルは1件につき10MBまでです。", "{0}：单个附件不能超过 10MB。"],
   "{0}: 첨부파일을 읽거나 저장하지 못했습니다.": ["{0}: Could not read or save this attachment.", "{0}: 添付ファイルを読み込むか保存できませんでした。", "{0}：无法读取或保存此附件。"],
-  "첨부 중…": ["Attaching…", "添付中…", "正在添加附件…"]
+  "첨부 중…": ["Attaching…", "添付中…", "正在添加附件…"],
+  "{0} PDF 미리보기": ["PDF preview: {0}", "{0}のPDFプレビュー", "PDF 预览：{0}"],
+  "PDF 미리보기 닫기": ["Close PDF preview", "PDFプレビューを閉じる", "关闭 PDF 预览"],
+  "PDF 보기 도구": ["PDF controls", "PDF表示ツール", "PDF 工具"],
+  "이전 페이지": ["Previous page", "前のページ", "上一页"],
+  "다음 페이지": ["Next page", "次のページ", "下一页"],
+  "PDF 페이지": ["PDF page", "PDFページ", "PDF 页码"],
+  "PDF 확대 배율": ["PDF zoom", "PDFズーム", "PDF 缩放"],
+  "페이지에 맞춤": ["Fit page", "ページに合わせる", "适合页面"],
+  "너비에 맞춤": ["Fit width", "幅に合わせる", "适合宽度"],
+  "PDF 비밀번호": ["PDF password", "PDFのパスワード", "PDF 密码"],
+  "PDF 열기": ["Open PDF", "PDFを開く", "打开 PDF"],
+  "비밀번호가 올바르지 않습니다.": ["Incorrect password.", "パスワードが正しくありません。", "密码不正确。"],
+  "PDF 문서": ["PDF document", "PDF文書", "PDF 文档"],
+  "PDF를 표시할 수 없습니다. 파일을 확인해 주세요.": ["Could not display this PDF. Check the file.", "PDFを表示できません。ファイルを確認してください。", "无法显示此 PDF，请检查文件。"],
+  "PDF 불러오는 중…": ["Loading PDF…", "PDFを読み込み中…", "正在加载 PDF…"],
+  "PDF {0}페이지": ["PDF page {0}", "PDF {0}ページ", "PDF 第 {0} 页"]
 }

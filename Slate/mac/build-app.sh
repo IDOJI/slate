@@ -183,7 +183,7 @@ const html = fs.readFileSync(file, 'utf8');
 if (html.split('<head>').length !== 2 || /http-equiv\s*=\s*["']Content-Security-Policy/i.test(html)) {
   throw new Error('Expected one unmodified web document head for the Mac CSP');
 }
-const policy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+const policy = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src https:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
 fs.writeFileSync(file, html.replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${policy}">`));
 SLATE_CSP
 cp -R "$helper_cache" "$staged_app/Contents/XPCServices/$helper_name"

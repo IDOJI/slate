@@ -1,4 +1,6 @@
 export type Attachment={id:string;taskId:string;name:string;mime:string;size:number;createdAt:string;data:string};
+export const isPdfAttachment=(item:Attachment)=>['application/pdf','application/x-pdf'].includes(item.mime.split(';')[0].trim().toLowerCase())||/\.pdf$/i.test(item.name);
+export const canPreviewAttachment=(item:Attachment)=>item.mime.startsWith('image/')||isPdfAttachment(item);
 const KEY='slate.attachments.v1';
 export function loadAttachments():Attachment[]{try{return typeof localStorage==='undefined'?[]:JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return[]}}
 export function saveAttachments(items:Attachment[]){if(typeof localStorage!=='undefined')localStorage.setItem(KEY,JSON.stringify(items));}

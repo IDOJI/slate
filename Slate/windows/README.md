@@ -1,4 +1,6 @@
-# Slate Windows 0.6.108
+# Slate Windows 0.6.109
+
+PDF attachments open in the same local preview dialog as images. Navigate pages, fit to the page/width, choose 50–300% zoom, select text and unlock password-protected files without saving the password. PDF.js, CMaps, standard fonts and image decoders are bundled; no document uploads, CDN, new credential, DB or sync schema are required.
 
 Task details always show an Add attachment field while editable, even when empty. Focus it and paste copied images/documents; the rose-tinted field remains ready for the next paste. Multi-file batches stay ordered, existing 10 MB limits and read/save failures are visible, and memo/checklist content is preserved.
 
@@ -18,7 +20,7 @@ Google Calendar offers a read-only private iCal connection and optional bidirect
 
 ## Build on Windows
 
-Use a checkout on **C:**. Install Node.js 22.12+ (baseline tested with Node 24), pnpm 11.19.0, .NET Framework 4.7.2+, and Microsoft Edge WebView2 Evergreen Runtime.
+Use a checkout on **C:**. Install Node.js 22.13+ (baseline tested with Node 24), pnpm 11.19.0, .NET Framework 4.7.2+, and Microsoft Edge WebView2 Evergreen Runtime.
 
 ```powershell
 cd Slate/windows
@@ -45,6 +47,10 @@ node tests/ui-timetable-list.mjs
 node tests/ui-delete-undo.mjs
 node tests/ui-task-drag.mjs
 ```
+
+The PDF preview suite (`tests/ui-pdf-attachment-preview.mjs`) generates only synthetic PDFs through `tests/pdf-preview-fixtures.py`. Set `SLATE_PYTHON` to a Python installation with ReportLab, pypdf, Pillow and AES support. It covers Korean/CJK fonts, JPEG2000, encrypted and invalid documents, page/zoom/text selection, light/dark/narrow layouts, all languages, both preview entry points and restart preservation. Existing image-preview and attachment-paste suites remain regression checks.
+
+Windows 0.6.109 validation: 325 domain checks, 92 isolated native checks, 9 PDF UI checks and 15 image/paste UI checks; TypeScript and classic-script bundle parsing pass. Synthetic profiles and document bytes stay under ignored test directories. The single embedded `app.js` grows to about 5.36 MB (2.53 MB gzip) to keep the worker, fonts/CMaps and decoders available offline. Only the current page is rendered; this is a viewer, with no PDF editing, forms or annotation actions. Mac source includes the matching content policy, but its binary was not built or installed on Windows.
 
 Run UI suites sequentially: they share port 19371. Some older standalone suites are historical and reference earlier release folders; the shared native harness and newer suites accept `SLATE_UI_RELEASE`. Test output is ignored by Git. Do not run tests against the real user data folder.
 
