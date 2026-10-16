@@ -1,4 +1,6 @@
-# Windows 0.6.104 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.105 / Mac 0.9.21 installed-baseline features
+
+- Category pickers in time-block creation and task details use shared pastel family backgrounds, including cross-category section destinations. Names sharing a leading component before underscore/slash/whitespace receive the same color (for example 업무 and 업무_스킨메드 share blue; 개인 and 개인_기타 share peach). The selected category field uses the same fill with contrasting dark text in light/dark themes. Category identities, ordering, names, task ownership and timetable block colors remain unchanged.
 
 - The upper-left mythology identity opens a dedicated Theme Settings dialog containing appearance mode and theme choices only. The lower-left Settings entry, Ctrl/Cmd+comma and native Settings action open general/calendar/sync/shortcut preferences without theme controls. Only one dialog opens at a time; theme dialog size remains stable across classic/light/dark appearances, Escape/backdrop close it, and theme choices persist through existing local settings.
 
