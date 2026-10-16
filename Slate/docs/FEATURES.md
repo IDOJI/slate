@@ -1,4 +1,4 @@
-# Windows 0.6.102 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.103 / Mac 0.9.21 installed-baseline features
 
 - Today view gives its Today tasks header a light mint background, green edge, dark text and a clear count badge. The overdue headers retain their lavender treatment. Both stay compact and legible across minimal/light/dark appearances, without changing task rows, dates or ordering.
 
@@ -6,7 +6,7 @@
 
 - D-Day viewing periods include a D-Day tab immediately after All. It shows only references dated today or earlier, recomputes against the current day and remembers selection. Overdue bars extend left from the shared zero/today axis, with proportional lengths, signed date ticks and D+N labels; today remains at zero. Category counts and adaptive axes use the filtered items; future-range tabs and task data remain intact.
 
-- D-Day range tabs open the existing name editor directly on either mouse left-click or right-click. Left-click also selects that viewing period; right-click edits the targeted tab without switching the current period. The standalone pencil is removed. Arrow-key navigation still selects periods without moving focus into the name field; F2 and keyboard context actions open the editor. Changes only save with Save/Enter; Escape cancels. Renaming preserves the cutoff, tab order and task data.
+- D-Day range tabs use left-click only to select the period, closing any unsaved name editor. Right-click opens the existing editor for that exact tab without changing the selected period; the keyboard context-menu equivalent remains available. Double-click and F2 do not start renaming. The pencil remains removed. Save/Enter persists names, Escape cancels, and period cutoffs/order/task data remain intact.
 
 - Removed the visible viewing-period caption above D-Day timelines. Range tabs, custom periods and accessible tab-list naming remain available.
 
@@ -20,7 +20,7 @@
 
 - D-Day timeline axes adapt to the references currently visible in the selected category/search/range. Other categories no longer compress nearby bars. A sole D-6 reference spans today through its actual day 6; past-only references end at today, and today-only/empty views use safe short fallback axes with unique ticks. All visible bars retain one proportional day scale. An automatic-range badge shows the actual axis dates. Existing viewing-period filters, tab names/order, group counts, Calendar and task data are unchanged.
 
-- D-Day range tabs sort by their actual cutoff from today, shortest first, with All at the left and stable ties. Defaults are D-30 / D-90 / D-365; unnamed rolling tabs use D-N. Both preset and saved tab names can be edited by double-click, right-click, F2 or the selected-tab pencil button. Names persist on this device independently of the selected range and saved cutoff; renaming does not change duration, category, ordering or task data. Existing named custom tabs remain intact.
+- D-Day range tabs sort by their actual cutoff from today, shortest first, with All at the left and stable ties. Defaults are D-30 / D-90 / D-365; unnamed rolling tabs use D-N. Both preset and saved tab names can be edited by right-clicking the tab. Names persist on this device independently of the selected range and saved cutoff; renaming does not change duration, category, ordering or task data. Existing named custom tabs remain intact.
 
 - Clicking the backdrop of the time-block creation dialog cancels the unsaved draft. Clicks inside the dialog keep it open; an in-flight save is not interrupted. Existing close-button and Escape cancellation remain available. Cancellation does not create a task or a previewed new category.
 

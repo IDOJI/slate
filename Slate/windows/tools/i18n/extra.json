@@ -139,5 +139,6 @@
   "Google Calendar 설정을 열지 못했습니다. 브라우저에서 열어 주세요.": ["Could not open Google Calendar settings. Open them in your browser.","Google Calendarの設定を開けませんでした。ブラウザーで開いてください。","无法打开 Google 日历设置。请在浏览器中打开。"],
   "Google Calendar의 iCal 형식 비공개 주소를 붙여 넣어 주세요. 공유 페이지 주소와 공개 주소는 사용할 수 없습니다.": ["Paste the private iCal address from Google Calendar. Sharing pages and public addresses are not supported.","Google CalendarのiCal形式の非公開URLを貼り付けてください。共有ページや公開URLは使用できません。","请粘贴 Google 日历的私密 iCal 地址。不支持共享页面或公开地址。"],
   "iCal · 읽기 전용": ["iCal · read-only","iCal · 読み取り専用","iCal · 只读"],
-  "개발자 설정": ["Developer settings","開発者設定","开发者设置"]
+  "개발자 설정": ["Developer settings","開発者設定","开发者设置"],
+  "우클릭하여 탭 이름 변경": ["Right-click to rename this tab","右クリックでタブ名を変更","右键点击以重命名标签"]
 }
