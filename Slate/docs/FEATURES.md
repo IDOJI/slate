@@ -1,4 +1,6 @@
-# Windows 0.6.98 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.99 / Mac 0.9.21 installed-baseline features
+
+- D-Day range tabs open the existing name editor directly on either mouse left-click or right-click. Left-click also selects that viewing period; right-click edits the targeted tab without switching the current period. The standalone pencil is removed. Arrow-key navigation still selects periods without moving focus into the name field; F2 and keyboard context actions open the editor. Changes only save with Save/Enter; Escape cancels. Renaming preserves the cutoff, tab order and task data.
 
 - Removed the visible viewing-period caption above D-Day timelines. Range tabs, custom periods and accessible tab-list naming remain available.
 
