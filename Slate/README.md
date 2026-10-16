@@ -2,7 +2,7 @@
 
 Developer: **Ido**.
 
-Windows installed-baseline release: **0.6.96**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+Windows installed-baseline release: **0.6.97**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
 
 D-Day category tabs in both Timeline and Calendar include direct creation with a native reference-date field. Cmd/Ctrl+N follows the current category, All uses Inbox, and calendar creation reveals the new reference month. Installed Mac **0.9.17** / shared **0.6.75** preserves existing data/sync/credentials and excludes staged v4/Google extensions.
 
