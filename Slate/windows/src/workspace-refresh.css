@@ -133,3 +133,6 @@
 [data-theme] .refined-workspace .today-group>.group-heading{background:#dcf1e8;border:1px solid #add1bf;border-left:3px solid #4f9275;border-radius:6px;padding:6px 10px;min-height:32px;margin-bottom:6px}
 [data-theme] .refined-workspace .today-group>.group-heading h2{color:#264b3b}
 [data-theme] .refined-workspace .today-group>.group-heading h2>span{background:#ffffffb3;color:#264b3b;font-weight:650}
+
+/* Theme selection is its own fixed-size dialog, independent of appearance mode. */
+[data-theme] .app-shell .theme-settings-dialog{width:640px;max-width:calc(100vw - 48px);height:min(680px,90vh);max-height:90vh;padding:26px;border-radius:14px}

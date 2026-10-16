@@ -1,4 +1,6 @@
-# Windows 0.6.103 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.104 / Mac 0.9.21 installed-baseline features
+
+- The upper-left mythology identity opens a dedicated Theme Settings dialog containing appearance mode and theme choices only. The lower-left Settings entry, Ctrl/Cmd+comma and native Settings action open general/calendar/sync/shortcut preferences without theme controls. Only one dialog opens at a time; theme dialog size remains stable across classic/light/dark appearances, Escape/backdrop close it, and theme choices persist through existing local settings.
 
 - Today view gives its Today tasks header a light mint background, green edge, dark text and a clear count badge. The overdue headers retain their lavender treatment. Both stay compact and legible across minimal/light/dark appearances, without changing task rows, dates or ordering.
 

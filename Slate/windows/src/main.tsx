@@ -49,7 +49,8 @@ import {parseTaskNotes} from './subtasks';
 import {useGoogleCalendar,flushGoogleCalendarSettings,type GoogleDayEvent} from './googleCalendar';
 import {GoogleCalendarSettings,GoogleCalendarToolbar} from './GoogleCalendarSettings';
 import {googleTaskId,prepareGoogleTask} from './googleImport';
-import {useTheme,ThemePicker,MythThemeIdentity,flushThemeSettings,type ThemeId} from './themes';
+import {useTheme,MythThemeIdentity,flushThemeSettings} from './themes';
+import {ThemeSettings} from './ThemeSettings';
 import {useCompletionDisplay,flushCompletionDisplaySettings} from './completionPreferences';
 import {CompletionHistory,type CompletionEntry} from './completionHistory';
 import type {Category,Change,CompletionDisplay,Metadata,Section,Snapshot,Task,View} from './types';
@@ -155,10 +156,10 @@ function App(){
   const [categoryResultIndex,setCategoryResultIndex]=useState(0);
   const [categorySearch,setCategorySearch]=useState(false);
   const [today,setToday]=useState(dateKey()),[calendarDay,setCalendarDay]=useState(dateKey()),[month,setMonth]=useState(dateKey().slice(0,7));
-  const [toast,setToast]=useState(''),[saving,setSaving]=useState(0),[settings,setSettings]=useState(false),[settingsTab,setSettingsTab]=useState<SettingsTab>('general');
+  const [toast,setToast]=useState(''),[saving,setSaving]=useState(0),[settings,setSettings]=useState(false),[settingsSurface,setSettingsSurface]=useState<'general'|'theme'>('general'),[settingsTab,setSettingsTab]=useState<SettingsTab>('general');
   const [historyProjectId,setHistoryProjectId]=useState<string|null>(null);
-  const openSettings=(tab:SettingsTab='general')=>{setHistoryProjectId(null);setSettingsTab(tab);setSettings(true);};
-  useEffect(()=>{const open=()=>{setHistoryProjectId(null);setSettingsTab('general');setSettings(true);};window.addEventListener('slate-settings',open);return()=>window.removeEventListener('slate-settings',open);},[]);
+  const openSettings=(tab:SettingsTab='general')=>{setSettingsSurface('general');setHistoryProjectId(null);setSettingsTab(tab);setSettings(true);};
+  useEffect(()=>{const open=()=>{setSettingsSurface('general');setHistoryProjectId(null);setSettingsTab('general');setSettings(true);};window.addEventListener('slate-settings',open);return()=>window.removeEventListener('slate-settings',open);},[]);
   const [syncStatus,setSyncStatus]=useState<Awaited<ReturnType<typeof syncEngine.getStatus>>|null>(null);
   const queue=useRef(Promise.resolve());
   const draftSubmission=useRef(false);
@@ -501,7 +502,7 @@ function App(){
     <aside className="sidebar">
       <div className="sidebar-scroll">
       <div className="brand"><div className="brand-mark"><span/><span/><span/></div><strong>Slate</strong></div>
-      <MythThemeIdentity id={themeId} onOpen={()=>openSettings('general')}/>
+      <MythThemeIdentity id={themeId} onOpen={()=>{setHistoryProjectId(null);setSettingsSurface('theme');setSettings(true);}}/>
       <button className="search-button" onClick={()=>setSearchOpen(true)}><Icon name="search" size={17}/><span>{tr("빠르게 찾기")}</span><kbd>Ctrl F</kbd></button>
       <nav aria-label={tr("주요 화면")}>{NAV.map(n=><button {...(n.id==='inbox'?dropTarget('inbox',null):{})} key={n.id} className={`nav-item ${view===n.id&&!query?'active':''}`} onClick={()=>{if(n.id==='timetable'){setTimeTableDay(dateKey());setTimeTableNowRequest(true);}navigate(n.id);}}><span className={`nav-icon icon-${n.id}`}><Icon name={n.icon}/></span><span>{tr(n.label)}</span>{navCount(n.id)>0&&<small>{navCount(n.id)}</small>}</button>)}</nav>
       <div className="category-label">{tr("내 카테고리")}<div className="category-label-tools"><button className="icon-button" aria-label={tr("카테고리 찾기")} title={tr("카테고리 찾기")} onClick={()=>setCategorySearch(true)}><Icon name="search" size={15}/></button><button className="icon-button" aria-label={tr("카테고리 만들기")} onClick={()=>setNamed({kind:'category',name:''})}><Icon name="plus" size={16}/></button></div></div>
@@ -555,7 +556,8 @@ function App(){
     {movingSection&&<CategorySearch title={tr("섹션 전체 이동")} categories={data.categories.filter(c=>c.id!==data.sections.find(s=>s.id===movingSection)?.categoryId)} onSelect={id=>void moveWholeSection(id)} onClose={()=>{if(!sectionMoveBusy.current)setMovingSection(null);}}/>}
     {moveIds&&<CategorySearch title={tr("할 일 {0}개 이동", moveIds.length)} categories={data.categories} onSelect={id=>void moveSelected(id)} onClose={()=>setMoveIds(null)}/>}
     {categorySearch&&<CategorySearch categories={data.categories} onSelect={id=>{setCategorySearch(false);navigate(id==='inbox'?'inbox':`category:${id}`);}} onClose={()=>setCategorySearch(false)}/>}
-    {settings&&<Settings tab={settingsTab} onTab={setSettingsTab} themeId={themeId} onTheme={async id=>{await setTheme(id);changeAppearance('theme');}} themeError={themeError} appearance={appearance} onAppearance={changeAppearance} completionDisplay={completionDisplay} onCompletionDisplay={setCompletionDisplay} completionDisplayError={completionDisplayError} onClose={()=>setSettings(false)} onChanged={()=>{void refreshSync();}} onSync={sync} googleCalendar={googleCalendar} inform={inform}/>}
+    {settings&&settingsSurface==='theme'&&<ThemeSettings themeId={themeId} onTheme={async id=>{await setTheme(id);changeAppearance('theme');}} themeError={themeError} appearance={appearance} onAppearance={changeAppearance} onClose={()=>setSettings(false)}/>}
+    {settings&&settingsSurface==='general'&&<Settings tab={settingsTab} onTab={setSettingsTab} completionDisplay={completionDisplay} onCompletionDisplay={setCompletionDisplay} completionDisplayError={completionDisplayError} onClose={()=>setSettings(false)} onChanged={()=>{void refreshSync();}} onSync={sync} googleCalendar={googleCalendar} inform={inform}/>}
     {toast&&<div className="toast" role="status"><Icon name="check" size={16}/>{tr(toast)}<button className="icon-button" aria-label={tr("알림 닫기")} onClick={()=>setToast('')}><Icon name="close" size={14}/></button></div>}
   </div>;
 }
@@ -567,7 +569,7 @@ function CompletionDisplayPicker({value,onChange}:{value:CompletionDisplay;onCha
   </div>;
 }
 
-function Settings({tab,onTab,themeId,onTheme,themeError,appearance,onAppearance,completionDisplay,onCompletionDisplay,completionDisplayError,onClose,onChanged,onSync,googleCalendar,inform}:{tab:SettingsTab;onTab:(tab:SettingsTab)=>void;themeId:ThemeId;onTheme:(id:ThemeId)=>Promise<void>;themeError:string;appearance:Appearance;onAppearance:(value:Appearance)=>void;completionDisplay:CompletionDisplay;onCompletionDisplay:(value:CompletionDisplay)=>Promise<void>;completionDisplayError:string;onClose:()=>void;onChanged:()=>void;onSync:()=>Promise<void>;googleCalendar:ReturnType<typeof useGoogleCalendar>;inform:(text:string)=>void}){
+function Settings({tab,onTab,completionDisplay,onCompletionDisplay,completionDisplayError,onClose,onChanged,onSync,googleCalendar,inform}:{tab:SettingsTab;onTab:(tab:SettingsTab)=>void;completionDisplay:CompletionDisplay;onCompletionDisplay:(value:CompletionDisplay)=>Promise<void>;completionDisplayError:string;onClose:()=>void;onChanged:()=>void;onSync:()=>Promise<void>;googleCalendar:ReturnType<typeof useGoogleCalendar>;inform:(text:string)=>void}){
   const [url,setUrl]=useState(''),[key,setKey]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const [status,setStatus]=useState<Awaited<ReturnType<typeof syncEngine.getStatus>>|null>(null),[metadata,setMetadata]=useState<Metadata|null>(null);
   const refresh=async()=>{const next=await syncEngine.getStatus();setStatus(next);if(next.configured){setUrl(next.url);setKey(next.publishableKey);}setMetadata(await bridge<Metadata>('metadata'));onChanged();};
@@ -585,9 +587,7 @@ function Settings({tab,onTab,themeId,onTheme,themeError,appearance,onAppearance,
         <section className="settings-section language-settings"><label htmlFor="ui-language">{tr("언어")}</label><select id="ui-language" aria-label={tr("언어 선택")} value={language} onChange={e=>void setLanguage(e.target.value as typeof language)}>{LANGUAGES.map(item=><option key={item.id} value={item.id} lang={item.id}>{item.name}</option>)}</select><p className="hint">{tr("메뉴 언어만 바뀝니다. 작성한 내용은 그대로 유지됩니다.")}</p>{languageError&&<p className="inline-error" role="alert">{tr(languageError)}</p>}</section>
         <div className="local-card"><Icon name="completed" size={23}/><div><strong>{tr("인터넷 없이도 언제든")}</strong><p>{tr("모든 할 일은 이 기기의 SQLite에 먼저 저장됩니다.")}</p></div><span>LOCAL</span></div>
         <section className="settings-section"><h3>{tr("완료한 할 일 표시")}</h3><CompletionDisplayPicker value={completionDisplay} onChange={onCompletionDisplay}/>{completionDisplayError&&<p className="inline-error" role="alert">{tr(completionDisplayError)}</p>}<p className="hint">{tr("{0}로 이번 실행의 완료·삭제·D-Day 변경을 최근 순서대로 되돌립니다.",isMacHost?'⌘Z':'Ctrl+Z')}<br/>{tr("글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.")}</p></section>
-        <section className="settings-section"><h3>{tr("화면 스타일")}</h3><div className="appearance-options"><button className="secondary" aria-pressed={appearance==='classic'} onClick={()=>onAppearance('classic')}>{tr("기본 · 미니멀")}</button><button className="secondary" aria-pressed={appearance==='theme'} onClick={()=>onAppearance('theme')}>{tr("신화 테마 색상")}</button></div></section>
-        <section className="settings-section"><h3>{tr("신화 테마")}</h3><ThemePicker themeId={themeId} onSelect={onTheme}/>{themeError&&<p className="inline-error" role="alert">{tr(themeError)}</p>}</section>
-        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.103')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
+        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.104')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
       </>}
       {tab==='calendar'&&<><GoogleCalendarSettings calendar={googleCalendar}/><CalendarDateSettings/></>}
       {tab==='sync'&&<SyncServiceInfo status={status} calendarStatus={googleCalendar.status}/>}
