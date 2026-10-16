@@ -5,9 +5,14 @@ export function ddayTogglePatch(task:Pick<Task,'ddayEnabled'|'deadlineDate'|'sch
   return {ddayEnabled:!task.ddayEnabled,...(!task.ddayEnabled&&!task.deadlineDate?{deadlineDate:task.scheduledDate??today}:{})};
 }
 
-/** D-Day is a date reference view, not a one-click task-action surface. */
+/** D-Day membership changes still use the explicit removal confirmation. */
 export function canUseTaskQuickActions(view:string):boolean{
   return !['dday','trash','recovery'].includes(view);
+}
+
+/** Completion changes task state without removing its D-Day date or membership. */
+export function canCompleteTask(view:string):boolean{
+  return !['trash','recovery'].includes(view);
 }
 
 export interface DdayRemovalPlan {before:Task;after:Task;changes:Change[]}

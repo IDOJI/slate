@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {canUseTaskQuickActions,planDdayRemoval,ddayTogglePatch} from '../src/ddayActions';
+import {canCompleteTask,canUseTaskQuickActions,planDdayRemoval,ddayTogglePatch} from '../src/ddayActions';
 import {CompletionHistory} from '../src/completionHistory';
 import type {Snapshot,Task} from '../src/types';
 
@@ -23,7 +23,7 @@ test('D-Day toggling preserves an explicit deadline, defaults undated tasks to t
   assert.deepEqual(ddayTogglePatch({...task,deadlineDate:null},'2026-10-12'),{ddayEnabled:false});
 });
 
-test('D-Day view suppresses fast flag, completion and trash actions without changing ordinary views',()=>{
+test('D-Day view keeps flag-removal protection separate from completion actions',()=>{
   for(const view of ['dday','trash','recovery'])assert.equal(canUseTaskQuickActions(view),false);
   for(const view of ['inbox','today','upcoming','calendar','category:work'])assert.equal(canUseTaskQuickActions(view),true);
 });
@@ -53,4 +53,10 @@ test('record after successful save supports Command+Z and preserves later edits;
   const retry=history.planUndo(data)!;assert.deepEqual(retry.entry,failed.entry);
   assert.deepEqual(retry.changes[0].value,{...data.tasks[0],ddayEnabled:true,updatedAt:(retry.changes[0].value as Task).updatedAt});
   history.commitUndo(retry.entry);assert.equal(history.size,0);
+});
+
+test('D-Day supports completion while trash and recovery remain protected',()=>{
+ for(const view of ['dday','inbox','today','upcoming','calendar','timetable','category:work','completed'])assert.equal(canCompleteTask(view),true);
+ for(const view of ['trash','recovery'])assert.equal(canCompleteTask(view),false);
+ assert.equal(canUseTaskQuickActions('dday'),false);
 });

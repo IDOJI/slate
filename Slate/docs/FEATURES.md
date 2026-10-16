@@ -1,4 +1,6 @@
-# Windows 0.6.100 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.101 / Mac 0.9.21 installed-baseline features
+
+- D-Day references support the same completion state as regular tasks: timeline checkboxes, detail-editor checkboxes (including Calendar), Ctrl/Cmd+K and Space can complete/uncomplete. Inline editing also keeps completion available. Ctrl/Cmd+Z restores completion using existing history, and the global hide/strike preference applies. Completion preserves the D-Day flag, reference date, notes and classification; D-Day removal still requires its existing confirmation.
 
 - D-Day viewing periods include a D-Day tab immediately after All. It shows only references dated today or earlier, recomputes against the current day and remembers selection. Overdue bars extend left from the shared zero/today axis, with proportional lengths, signed date ticks and D+N labels; today remains at zero. Category counts and adaptive axes use the filtered items; future-range tabs and task data remain intact.
 
