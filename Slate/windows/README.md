@@ -1,4 +1,4 @@
-# Slate Windows 0.6.95
+# Slate Windows 0.6.96
 
 The refreshed workspace keeps the category → section hierarchy while making lists compact and navigation direct. Category pages show unfinished/overdue counts, completion progress and section jump buttons; the active category also exposes its sections in the sidebar. Thin section headings replace large blocks, and notes/checklist progress sit beside task dates. Timetable category colors use quieter fills with distinct colored edges. Existing shortcuts, manual ordering, completion undo and task data stay compatible.
 

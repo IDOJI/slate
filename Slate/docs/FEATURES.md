@@ -1,4 +1,6 @@
-# Windows 0.6.95 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.96 / Mac 0.9.21 installed-baseline features
+
+- Today view marks each overdue date-group heading with a light lavender background, contrasting dark text, a purple edge and a clear count badge. The treatment stays legible in light/dark mythology and minimal appearances without changing task rows, grouping or ordering.
 
 - Google Calendar setup opens directly to a masked private iCal URL field and Connect button. No OAuth configuration is needed for read-only fixed/recurring event import and periodic refresh. Connected state shows the calendar name, sync time, address replacement and disconnect; failures are visible and failed replacement preserves the old feed. Optional Google account editing is in its own disclosure. Windows now matches Mac's isolation of unreadable OAuth settings from iCal status, and cancels pending OAuth work only after a successful address connection. Private addresses/cache stay encrypted locally and out of source uploads; real account connection still requires entering the address in the app.
 

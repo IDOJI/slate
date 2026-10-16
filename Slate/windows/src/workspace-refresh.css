@@ -123,3 +123,8 @@
 @media(max-height:700px){[data-theme] .refined-workspace .sidebar{padding-top:12px}[data-theme] .refined-workspace .brand{margin-bottom:9px}[data-theme] .refined-workspace .myth-identity{margin-bottom:10px;min-height:33px}.refined-workspace .myth-identity-caption small{display:none}[data-theme] .refined-workspace .nav-item{min-height:29px;padding-top:5px;padding-bottom:5px}[data-theme] .refined-workspace .category-label{margin-top:12px}}
 @media(max-width:640px){[data-theme] .refined-workspace .sidebar{width:64px;padding-left:7px;padding-right:7px}[data-theme] .refined-workspace .brand{margin-left:0;margin-right:0}.refined-workspace .myth-identity-caption,.refined-workspace .category-section-tree{display:none}[data-theme] .refined-workspace .myth-identity{padding:5px;justify-content:center;margin-left:0;margin-right:0}[data-theme] .refined-workspace .content-scroll{padding-left:18px;padding-right:18px}.refined-workspace .project-completion{display:none}}
 @media(prefers-reduced-motion:reduce){.refined-workspace *{scroll-behavior:auto;transition:none}}
+
+/* Past-date headings stay visible in light/dark palettes without enlarging task rows. */
+[data-theme] .refined-workspace .overdue-group>.group-heading{background:#e9dff6;border:1px solid #c9b4df;border-left:3px solid #9874b7;border-radius:6px;padding:6px 10px;min-height:32px;margin-bottom:6px}
+[data-theme] .refined-workspace .overdue-group>.group-heading h2{color:#403252}
+[data-theme] .refined-workspace .overdue-group>.group-heading h2>span{background:#ffffffb3;color:#403252;font-weight:650}
