@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {ddayCalendarColors,ddayCalendarLabel,ddayCalendarLayout,parseDdayDisplay,shiftDdayMonth} from '../src/ddayCalendarModel';
-import type {Task} from '../src/types';
+import {ddayCalendarColors,ddayCategoryColors,ddayCalendarLabel,ddayCalendarLayout,ddayDeadlineGroups,ddayCalendarSummary,ddayUpcomingItems,parseDdayCalendarMode,parseDdayDisplay,shiftDdayMonth} from '../src/ddayCalendarModel';
+import type {Category,Task} from '../src/types';
 const stamp='2026-10-09T00:00:00.000Z',today='2026-10-09';
 const item=(id:string,deadlineDate:string|null,patch:Partial<Task>={}):Task=>({id,title:id,notes:'Preserve',categoryId:'inbox',sectionId:null,sortKey:'a',scheduledDate:null,scheduledStartMinute:null,scheduledEndMinute:null,deadlineDate,ddayEnabled:true,completedAt:null,createdAt:stamp,updatedAt:stamp,deletedAt:null,...patch});
 
@@ -10,10 +10,60 @@ test('future periods are inclusive, continuous and clipped to week boundaries',(
   assert.equal(layout.weeks.length,5);assert.deepEqual(segments.map(segment=>[segment.start,segment.end,segment.column,segment.span]),[['2026-10-09','2026-10-11',4,3],['2026-10-12','2026-10-18',0,7],['2026-10-19','2026-10-22',0,4]]);
   assert.equal(segments.reduce((sum,segment)=>sum+segment.span,0),14);assert.equal(segments[0].starts,true);assert.equal(segments.at(-1)!.ends,true);assert.equal(segments.filter(segment=>segment.deadline).length,1);assert.deepEqual(data,original);
 });
-test('a today reference occupies exactly one day and a past reference reaches today',()=>{
-  const layout=ddayCalendarLayout([item('today',today),item('past','2026-10-01')],'2026-10',today),segments=layout.weeks.flatMap(week=>week.segments);
-  const same=segments.filter(segment=>segment.task.id==='today');assert.equal(same.length,1);assert.equal(same[0].span,1);assert.equal(same[0].starts,true);assert.equal(same[0].ends,true);assert.equal(same[0].deadline,true);
-  const past=segments.filter(segment=>segment.task.id==='past');assert.equal(past[0].start,'2026-10-01');assert.equal(past.at(-1)!.end,today);assert.equal(past.every(segment=>segment.past),true);assert.equal(past[0].deadline,true);assert.equal(past.at(-1)!.deadline,false);
+test('today and past deadlines remain accessible without default periods; only selected past reaches today',()=>{
+  const tasks=[item('today',today),item('past','2026-10-01')],layout=ddayCalendarLayout(tasks,'2026-10',today);
+  assert.equal(layout.weeks.flatMap(w=>w.segments).length,0);assert.equal(layout.deadlines.get(today)?.length,1);assert.equal(layout.deadlines.get('2026-10-01')?.length,1);
+  const past=ddayCalendarLayout(tasks,'2026-10',today,'past').weeks.flatMap(w=>w.segments);assert.equal(past[0].start,'2026-10-01');assert.equal(past.at(-1)!.end,today);assert.equal(past.every(segment=>segment.past),true);assert.equal(past[0].deadline,true);assert.equal(past.at(-1)!.deadline,false);
+});
+
+test('deadline grouping is independent of capped periods and respects selected/manual/ID order',()=>{
+ const tasks=Array.from({length:10},(_,i)=>item(`item-${i}`,'2026-10-20',{sortKey:String(9-i)})),before=structuredClone(tasks);
+ const groups=ddayDeadlineGroups(tasks,'item-5');assert.equal(groups.get('2026-10-20')!.length,10);assert.deepEqual(groups.get('2026-10-20')!.slice(0,3).map(t=>t.id),['item-5','item-9','item-8']);
+ const layout=ddayCalendarLayout(tasks,'2026-10','2026-10-16');for(const week of layout.weeks.filter(w=>w.candidateCount)){assert.equal(week.segments.length,3);assert.equal(week.hiddenPeriods.length,7);assert.equal(new Set([...week.segments.map(s=>s.task.id),...week.hiddenPeriods.map(t=>t.id)]).size,10);}
+ assert.equal(layout.deadlines.get('2026-10-20')!.length,10);assert.deepEqual(tasks,before);
+});
+
+test('hidden selection is promoted in every intersecting week and continuing items retain lanes',()=>{
+ const tasks=Array.from({length:10},(_,i)=>item(`long-${i}`,'2026-11-20'));
+ const layout=ddayCalendarLayout(tasks,'2026-10','2026-10-16','long-9'),active=layout.weeks.filter(w=>w.candidateCount);
+ for(const week of active){assert.equal(week.segments.length,3);assert(week.segments.some(s=>s.task.id==='long-9'));assert.equal(week.hiddenPeriods.length,7);}
+ for(const segment of active[0].segments)assert(active.every(w=>w.segments.find(s=>s.task.id===segment.task.id)?.lane===segment.lane));
+ assert.equal(active.flatMap(w=>w.segments).some(s=>s.deadline),false);
+ const next=ddayCalendarLayout(tasks,'2026-11','2026-10-16','long-9');assert.equal(next.weeks.flatMap(w=>w.segments).filter(s=>s.task.id==='long-9'&&s.deadline).length,1);
+});
+
+test('deadline-only mode changes no deadlines, cells, order or selected item',()=>{
+ const tasks=[item('a','2026-10-20'),item('b','2026-10-20'),item('c','2026-10-20'),item('past','2026-09-28')];
+ const both=ddayCalendarLayout(tasks,'2026-10','2026-10-16','c'),deadlines=ddayCalendarLayout(tasks,'2026-10','2026-10-16','c',false);
+ assert.deepEqual(both.deadlines,deadlines.deadlines);assert.deepEqual(both.weeks.map(w=>w.days),deadlines.weeks.map(w=>w.days));assert.equal(deadlines.weeks.flatMap(w=>w.segments).length,0);assert.equal(deadlines.weeks.flatMap(w=>w.hiddenPeriods).length,0);assert.equal(deadlines.deadlines.get('2026-09-28')?.[0].id,'past');
+ assert.equal(parseDdayCalendarMode('deadlines'),'deadlines');for(const value of [undefined,null,{},'corrupt'])assert.equal(parseDdayCalendarMode(value),'periods');
+});
+
+test('summary includes today through D-7, exact month totals and host completion policy',()=>{
+ const tasks=[item('past','2026-10-13'),item('today','2026-10-16'),item('four','2026-10-20'),item('seven','2026-10-23'),item('eight','2026-10-24'),item('next','2026-11-01'),item('done','2026-10-16',{completedAt:stamp})];
+ assert.deepEqual(ddayCalendarSummary(tasks,'2026-10-16','2026-10'),{today:2,week:4,month:6,total:7});assert.deepEqual(ddayCalendarSummary(tasks.filter(t=>!t.completedAt),'2026-10-16','2026-10'),{today:1,week:3,month:5,total:6});
+ assert.deepEqual(ddayUpcomingItems(tasks,'2026-10-16').map(t=>t.id),['done','today','four','seven','eight','next']);
+ assert.equal(ddayCalendarLabel('2026-10-20','2026-10-16'),'D-4');assert.equal(ddayCalendarLabel('2026-10-13','2026-10-16'),'D+3');assert.equal(ddayCalendarLabel('2026-10-20','2026-10-17'),'D-3');
+});
+
+test('local calendar arithmetic crosses leap days, New Year and DST without shifted dates',()=>{
+ for(const [date,reference,label] of [['2024-03-01','2024-02-28','D-2'],['2027-01-01','2026-12-31','D-1'],['2026-03-09','2026-03-07','D-2'],['2026-11-02','2026-10-31','D-2']])assert.equal(ddayCalendarLabel(date,reference),label);
+ const layout=ddayCalendarLayout([item('leap','2024-03-01')],'2024-02','2024-02-28');assert.deepEqual(layout.weeks.at(-1)!.segments.map(s=>[s.start,s.end,s.span]),[['2024-02-28','2024-03-01',3]]);
+});
+
+test('category colors match timeline identity across input order, selection and months',()=>{
+ const categories=['b','a'].map((id,i)=>({id,name:id,sortKey:String(i),createdAt:stamp,updatedAt:stamp,deletedAt:null})) as Category[],tasks=[item('one','2026-10-20',{categoryId:'a'}),item('two','2027-01-01',{categoryId:'a'}),item('three','2026-11-01',{categoryId:'b'})],colors=ddayCalendarColors(tasks,categories);
+ assert.equal(colors.get('one'),colors.get('two'));assert.notEqual(colors.get('one'),colors.get('three'));assert.equal(colors.get('one'),ddayCategoryColors(categories).get('a'));assert.deepEqual(colors,ddayCalendarColors(tasks.reverse(),categories.reverse()));
+});
+
+test('14/50/100/500 deadlines stay accessible with bounded week geometry and period DOM',()=>{
+ const measurements=[];
+ for(const count of [14,50,100,500]){const tasks=Array.from({length:count},(_,i)=>item(`load-${String(i).padStart(4,'0')}`,'2026-10-20')),samples=[];
+  for(let run=0;run<30;run++){const start=performance.now(),layout=ddayCalendarLayout(tasks,'2026-10','2026-10-16');samples.push(performance.now()-start);assert.equal(layout.deadlines.get('2026-10-20')!.length,count);assert.equal(layout.weeks.length,5);assert.equal(layout.lanes,3);assert(layout.weeks.every(w=>w.segments.length<=3));assert(layout.weeks.flatMap(w=>w.segments).length<=15);}
+  samples.sort((a,b)=>a-b);measurements.push({count,medianMs:+samples[15].toFixed(3),p95Ms:+samples[28].toFixed(3)});
+ }
+ console.log('D-Day calendar model benchmark',JSON.stringify({node:process.version,platform:process.platform,measurements}));
+ assert(measurements.at(-1)!.p95Ms<100,'500-item layout p95 must remain below 100ms on this runtime');
 });
 test('long intervals continue through every week of intervening months with a stable lane',()=>{
   const tasks=[item('long','2027-09-29'),item('short','2026-10-22')],layout=ddayCalendarLayout(tasks,'2027-01',today);

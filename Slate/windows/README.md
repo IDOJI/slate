@@ -1,4 +1,6 @@
-# Slate Windows 0.6.105
+# Slate Windows 0.6.106
+
+D-Day Calendar now separates deadline chips from bounded weekly date spans. Each date shows at most two chips plus a full-date list; each week shows at most three spans plus a separate hidden-span list. Display modes, summary counts, a three-upcoming legend and a collapsible category rail preserve existing editing, completion and undo. See [UX requirements and validation](../docs/DDAY_CALENDAR_UX.md).
 
 The refreshed workspace keeps the category → section hierarchy while making lists compact and navigation direct. Category pages show unfinished/overdue counts, completion progress and section jump buttons; the active category also exposes its sections in the sidebar. Thin section headings replace large blocks, and notes/checklist progress sit beside task dates. Timetable category colors use quieter fills with distinct colored edges. Existing shortcuts, manual ordering, completion undo and task data stay compatible.
 

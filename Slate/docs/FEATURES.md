@@ -1,4 +1,6 @@
-# Windows 0.6.105 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.106 / Mac 0.9.21 installed-baseline features
+
+- D-Day Calendar is deadline-first: fixed-height Monday-first weeks show up to two deadline chips per date and an independent +N deadline popover. Weekly date spans are capped at three distinct references, retain lanes where possible, prioritize selection, and expose hidden spans separately. Today has no span; overdue references only draw a selected dotted span. Display modes, a compressed three-upcoming legend, category-aware summary, shared timeline colors, collapsible category rail and keyboard-accessible lists preserve the existing task details/completion/undo/data model. See DDAY_CALENDAR_UX.md for the supplied requirements and validation notes.
 
 - Category pickers in time-block creation and task details use shared pastel family backgrounds, including cross-category section destinations. Names sharing a leading component before underscore/slash/whitespace receive the same color (for example 업무 and 업무_스킨메드 share blue; 개인 and 개인_기타 share peach). The selected category field uses the same fill with contrasting dark text in light/dark themes. Category identities, ordering, names, task ownership and timetable block colors remain unchanged.
 

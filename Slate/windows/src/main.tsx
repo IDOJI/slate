@@ -168,7 +168,7 @@ function App(){
   const category=data.categories.find(c=>c.id===categoryId),task=data.tasks.find(t=>t.id===detailId);
   const allShown=visibleTasks(data,view,today,view==='timetable'?timeTableDay:calendarDay,query,completionDisplay);
   const allDdayTasks=visibleTasks(data,'dday',today,calendarDay,'',completionDisplay);
-  const effectiveDdayGroup=allDdayTasks.some(task=>task.categoryId===ddayGroup)?ddayGroup:'all';
+  const effectiveDdayGroup=ddayGroup==='all'||data.categories.some(category=>category.id===ddayGroup&&!category.deletedAt)?ddayGroup:'all';
   const unboundedShown=view==='dday'&&effectiveDdayGroup!=='all'?allShown.filter(task=>task.categoryId===effectiveDdayGroup):allShown;
   const shown=view==='dday'&&ddayDisplay==='timeline'?tasksInDdayRange(unboundedShown,ddayRange,today):unboundedShown;
   const ddayRangeTasks=tasksInDdayRange(allDdayTasks,ddayRange,today);
@@ -587,7 +587,7 @@ function Settings({tab,onTab,completionDisplay,onCompletionDisplay,completionDis
         <section className="settings-section language-settings"><label htmlFor="ui-language">{tr("언어")}</label><select id="ui-language" aria-label={tr("언어 선택")} value={language} onChange={e=>void setLanguage(e.target.value as typeof language)}>{LANGUAGES.map(item=><option key={item.id} value={item.id} lang={item.id}>{item.name}</option>)}</select><p className="hint">{tr("메뉴 언어만 바뀝니다. 작성한 내용은 그대로 유지됩니다.")}</p>{languageError&&<p className="inline-error" role="alert">{tr(languageError)}</p>}</section>
         <div className="local-card"><Icon name="completed" size={23}/><div><strong>{tr("인터넷 없이도 언제든")}</strong><p>{tr("모든 할 일은 이 기기의 SQLite에 먼저 저장됩니다.")}</p></div><span>LOCAL</span></div>
         <section className="settings-section"><h3>{tr("완료한 할 일 표시")}</h3><CompletionDisplayPicker value={completionDisplay} onChange={onCompletionDisplay}/>{completionDisplayError&&<p className="inline-error" role="alert">{tr(completionDisplayError)}</p>}<p className="hint">{tr("{0}로 이번 실행의 완료·삭제·D-Day 변경을 최근 순서대로 되돌립니다.",isMacHost?'⌘Z':'Ctrl+Z')}<br/>{tr("글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.")}</p></section>
-        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.105')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
+        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.106')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
       </>}
       {tab==='calendar'&&<><GoogleCalendarSettings calendar={googleCalendar}/><CalendarDateSettings/></>}
       {tab==='sync'&&<SyncServiceInfo status={status} calendarStatus={googleCalendar.status}/>}

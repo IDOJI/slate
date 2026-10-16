@@ -3,7 +3,7 @@ import {nativeHarness} from './native-ui-harness.mjs';
 process.env.SLATE_UI_RELEASE??='release-v0.6.101';
 const h=await nativeHarness('dday-completion');
 try{
- let p=await h.boot();assert.equal((await h.call('metadata')).version,'0.6.101');
+ let p=await h.boot();assert.equal((await h.call('metadata')).version,process.env.SLATE_UI_RELEASE.replace('release-v',''));
  const today=await p.evaluate(()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}),now=new Date().toISOString();
  const tasks=['alpha','beta'].map((id,i)=>({id,title:`Reference ${id}`,notes:`Notes ${id}`,categoryId:'inbox',sectionId:null,sortKey:String(i+1).padStart(30,'0'),scheduledDate:today,scheduledStartMinute:600,scheduledEndMinute:630,deadlineDate:today,ddayEnabled:true,completedAt:null,deletedAt:null,createdAt:now,updatedAt:now}));
  await h.call('mutation',{changes:tasks.map(value=>({entity:'tasks',value}))});await h.close();p=await h.boot();
