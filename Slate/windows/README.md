@@ -1,4 +1,6 @@
-# Slate Windows 0.6.106
+# Slate Windows 0.6.107
+
+Image attachments now open an in-app preview from task details and Attachment Manager. Fit-to-window and actual-size scrolling preserve the original image; keyboard opening, Escape/backdrop/close dismissal and focus restoration keep the underlying task editor intact. Attachments remain in the existing local store.
 
 D-Day Calendar now separates deadline chips from bounded weekly date spans. Each date shows at most two chips plus a full-date list; each week shows at most three spans plus a separate hidden-span list. Display modes, summary counts, a three-upcoming legend and a collapsible category rail preserve existing editing, completion and undo. See [UX requirements and validation](../docs/DDAY_CALENDAR_UX.md).
 

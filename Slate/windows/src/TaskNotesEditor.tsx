@@ -3,6 +3,7 @@ import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {formatTaskNotes,parseTaskNotes,type TaskNotes} from './subtasks';
 import './subtasks.css';
 import type {Attachment} from './attachments';
+import {AttachmentPreview} from './AttachmentPreview';
 import {insertChecklistItem,moveChecklistItem} from './checklistEditing';
 import {subtaskLinks} from './subtaskLinks';
 import {bridge} from './bridge';
@@ -11,6 +12,7 @@ export function TaskNotesEditor({value,disabled,onChange,attachments=[],onAttach
   const [draft,setDraft]=useState(()=>parseTaskNotes(value)),[newTitle,setNewTitle]=useState(''),[insertAt,setInsertAt]=useState<number|null>(null),[saveError,setSaveError]=useState(false),[linkError,setLinkError]=useState('');
   const current=useRef(draft),panel=useRef<HTMLDivElement>(null),composer=useRef<HTMLInputElement>(null),rows=useRef(new Map<string,HTMLInputElement>()),pending=useRef(0),version=useRef(0),dirty=useRef(false);
   const [focusTick,setFocusTick]=useState(0),focusTarget=useRef<string|null>(null);
+  const [previewId,setPreviewId]=useState<string|null>(null),preview=attachments.find(item=>item.id===previewId);
   const focusAfterRender=(id:string)=>{focusTarget.current=id;setFocusTick(value=>value+1);};
   useLayoutEffect(()=>{const id=focusTarget.current;if(id){if(id==='composer')composer.current?.focus();else rows.current.get(id)?.focus();focusTarget.current=null;}},[focusTick,draft,insertAt]);
   const focusComposer=(index:number|null=null)=>{setInsertAt(index);focusAfterRender('composer');};
@@ -39,7 +41,8 @@ export function TaskNotesEditor({value,disabled,onChange,attachments=[],onAttach
   function paste(e:React.ClipboardEvent){const file=Array.from(e.clipboardData.files)[0];if(!file||!onAttachment||disabled)return;if(file.size>10*1024*1024){e.preventDefault();return;}e.preventDefault();const reader=new FileReader();reader.onload=()=>onAttachment(file,String(reader.result));reader.readAsDataURL(file);}
   return <div ref={panel} className="task-notes-editor">
     <label className="notes-label">{tr("메모")}<textarea aria-label={tr("메모")} disabled={disabled} value={draft.memo} maxLength={50000} placeholder={tr("아이디어, 참고할 내용, 다음 단계…")} title={tr("Ctrl+V로 파일 붙여넣기")} onPaste={paste} onChange={e=>save({...current.current,memo:e.target.value})}/></label>
-    {attachments.length>0&&<div className="task-attachments"><strong>{tr("첨부파일")}</strong>{attachments.map(a=><div className="task-attachment" key={a.id}>{a.mime.startsWith('image/')&&<img src={a.data} alt=""/>}<span>{a.name}</span>{onDeleteAttachment&&<button type="button" aria-label={tr("{0} 삭제", a.name)} onClick={()=>onDeleteAttachment(a.id)}>×</button>}</div>)}</div>}
+    {attachments.length>0&&<div className="task-attachments"><strong>{tr("첨부파일")}</strong>{attachments.map(a=><div className="task-attachment" key={a.id}>{a.mime.startsWith('image/')?<button type="button" className="task-attachment-open" aria-label={tr('{0} 미리보기',a.name)} title={tr('{0} 미리보기',a.name)} onClick={()=>setPreviewId(a.id)}><img src={a.data} alt=""/><span>{a.name}</span></button>:<span>{a.name}</span>}{onDeleteAttachment&&<button type="button" aria-label={tr("{0} 삭제", a.name)} onClick={()=>onDeleteAttachment(a.id)}>×</button>}</div>)}</div>}
+    {preview&&<AttachmentPreview key={preview.id} item={preview} onClose={()=>setPreviewId(null)}/>}
     <section className="subtasks" aria-label={tr("하위 할 일")} onKeyDown={e=>{
       if(disabled||e.defaultPrevented||e.nativeEvent.isComposing||e.nativeEvent.keyCode===229||e.altKey||e.shiftKey||!(e.ctrlKey||e.metaKey)||(e.key.toLowerCase()!=='n'&&e.code!=='KeyN'))return;
       e.preventDefault();e.stopPropagation();if(e.repeat)return;

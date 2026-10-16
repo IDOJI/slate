@@ -2,7 +2,9 @@
 
 Developer: **Ido**.
 
-Windows installed-baseline release: **0.6.106**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+Windows installed-baseline release: **0.6.107**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+
+Windows **0.6.107** adds an in-app image attachment preview to task details and Attachment Manager. Click a thumbnail or filename to fit the image to the window or inspect its actual size; Escape, the close button and the backdrop dismiss it. Existing attachment data and local storage are preserved.
 
 Windows **0.6.106** makes the D-Day Calendar deadline-first: two deadline chips per date with a full-date list, three date spans per week with a separate hidden-span list, two display modes, compact upcoming legend and category-filtered summaries. Colors match the Timeline and the existing detail/completion/undo flow is retained. See [requirements and validation](docs/DDAY_CALENDAR_UX.md).
 
