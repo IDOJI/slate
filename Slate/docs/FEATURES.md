@@ -1,4 +1,6 @@
-# Windows 0.6.101 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.102 / Mac 0.9.21 installed-baseline features
+
+- Today view gives its Today tasks header a light mint background, green edge, dark text and a clear count badge. The overdue headers retain their lavender treatment. Both stay compact and legible across minimal/light/dark appearances, without changing task rows, dates or ordering.
 
 - D-Day references support the same completion state as regular tasks: timeline checkboxes, detail-editor checkboxes (including Calendar), Ctrl/Cmd+K and Space can complete/uncomplete. Inline editing also keeps completion available. Ctrl/Cmd+Z restores completion using existing history, and the global hide/strike preference applies. Completion preserves the D-Day flag, reference date, notes and classification; D-Day removal still requires its existing confirmation.
 
