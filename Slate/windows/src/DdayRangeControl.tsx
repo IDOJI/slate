@@ -22,7 +22,7 @@ export function DdayRangeControl({range,today,hiddenCount,onChange,displayRange}
  const valid=kind==='days'?validRangeDays(Number(days)):validRangeDate(until)&&until>=today;
  const cancel=()=>{setAdding(false);setError('');addButton.current?.focus();};
  return <div className="dday-range-toolbar">
-  <div className="dday-range-control"><span className="dday-range-label">{tr('보기 기간')}</span><div ref={tabList} className="dday-range-tabs" role="tablist" aria-label={tr('D-Day 보기 기간')} onKeyDown={event=>{
+  <div className="dday-range-control"><div ref={tabList} className="dday-range-tabs" role="tablist" aria-label={tr('D-Day 보기 기간')} onKeyDown={event=>{
    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
    event.preventDefault();event.stopPropagation();const buttons=[...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role=tab]')],index=buttons.indexOf(document.activeElement as HTMLButtonElement),next=event.key==='Home'?0:event.key==='End'?buttons.length-1:(index+(event.key==='ArrowLeft'?-1:1)+buttons.length)%buttons.length;
    buttons[next]?.focus();buttons[next]?.click();

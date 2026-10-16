@@ -1,4 +1,6 @@
-# Windows 0.6.97 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.98 / Mac 0.9.21 installed-baseline features
+
+- Removed the visible viewing-period caption above D-Day timelines. Range tabs, custom periods and accessible tab-list naming remain available.
 
 - Right-clicking a D-Day item opens its detail editor directly in Timeline and Calendar, including the title, timeline bar and reference date. Context-menu key / Shift+F10 follows the same edit action. The explicit ellipsis menu retains edit and removal confirmation. Task data, D-Day state, view filters and dates remain unchanged until edited.
 
