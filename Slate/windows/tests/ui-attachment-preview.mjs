@@ -4,7 +4,7 @@ import catalog from '../src/locales/ui.json' with {type:'json'};
 process.env.SLATE_UI_RELEASE??='release-v0.6.107';
 const h=await nativeHarness('attachment-preview');
 try{
- let p=await h.boot();assert.equal((await h.call('metadata')).version,'0.6.107');const stamp=new Date().toISOString(),task={id:'preview-task',title:'Synthetic preview task',notes:'Original notes stay intact',categoryId:'inbox',sectionId:null,sortKey:'000000000000000000000000001000',scheduledDate:null,scheduledStartMinute:null,scheduledEndMinute:null,deadlineDate:null,ddayEnabled:false,completedAt:null,deletedAt:null,createdAt:stamp,updatedAt:stamp};
+ let p=await h.boot();assert.equal((await h.call('metadata')).version,process.env.SLATE_UI_RELEASE.replace('release-v',''));const stamp=new Date().toISOString(),task={id:'preview-task',title:'Synthetic preview task',notes:'Original notes stay intact',categoryId:'inbox',sectionId:null,sortKey:'000000000000000000000000001000',scheduledDate:null,scheduledStartMinute:null,scheduledEndMinute:null,deadlineDate:null,ddayEnabled:false,completedAt:null,deletedAt:null,createdAt:stamp,updatedAt:stamp};
  await h.call('mutation',{changes:[{entity:'tasks',value:task}]});await h.close();p=await h.boot();const before=(await h.snapshot()).tasks,requests=[];p.on('request',request=>requests.push(request.url()));
  await p.getByRole('navigation',{name:'주요 화면'}).getByRole('button',{name:/^수집함/}).click();await p.locator('[data-task-id="preview-task"]').click();await p.keyboard.press('Control+Enter');const memo=p.getByRole('textbox',{name:'메모',exact:true});await memo.waitFor();
  async function paste(name,width,height,mime='image/png'){

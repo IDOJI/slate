@@ -1,4 +1,6 @@
-# Slate Windows 0.6.107
+# Slate Windows 0.6.108
+
+Task details always show an Add attachment field while editable, even when empty. Focus it and paste copied images/documents; the rose-tinted field remains ready for the next paste. Multi-file batches stay ordered, existing 10 MB limits and read/save failures are visible, and memo/checklist content is preserved.
 
 Image attachments now open an in-app preview from task details and Attachment Manager. Fit-to-window and actual-size scrolling preserve the original image; keyboard opening, Escape/backdrop/close dismissal and focus restoration keep the underlying task editor intact. Attachments remain in the existing local store.
 
