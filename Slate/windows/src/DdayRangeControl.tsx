@@ -10,7 +10,7 @@ export function DdayRangeControl({range,today,hiddenCount,onChange,displayRange}
  const nameInput=useRef<HTMLInputElement>(null),renameInput=useRef<HTMLInputElement>(null),tabList=useRef<HTMLDivElement>(null),addButton=useRef<HTMLButtonElement>(null);
  useEffect(()=>{if(adding)nameInput.current?.focus();},[adding]);
  useEffect(()=>{if(renaming){renameInput.current?.focus();renameInput.current?.select();}},[renaming?.id]);
- const builtin=[{id:'all',name:tr('전체 기간')},{id:'30',name:'D-30'},{id:'90',name:'D-90'},{id:'365',name:'D-365'}];
+ const builtin=[{id:'all',name:tr('전체 기간')},{id:'due',name:'D-Day'},{id:'30',name:'D-30'},{id:'90',name:'D-90'},{id:'365',name:'D-365'}];
  const available:DdayRangeTab[]=[...builtin.map(tab=>({...tab,range:{mode:tab.id as DdayRange['mode'],until:range.until}})),...savedTabs];
  // Keep a previously chosen fixed date visible when upgrading from the dropdown.
  const selected=(range.mode==='custom'||range.mode==='days')?range.tabId??range.mode:range.mode;

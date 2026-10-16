@@ -68,3 +68,20 @@ test('adaptive axes fit visible near, far, past and today-only references with u
  for(const days of [0,1,2]){const scale=timelineScale([{deadlineDate:addDays(today,days)}] as Task[],today);assert.equal(scale.max,Math.max(1,days));assert.equal(new Set(scale.ticks.map(t=>t.days)).size,scale.ticks.length);assert(scale.ticks.every(t=>Number.isFinite(t.position)));}
  assert.equal(timelineScale([],today).max,7);
 });
+
+test('D-Day period includes all past and today dates only, stays dynamic across midnight and restores its mode',()=>{
+ const range:DdayRange={mode:'due',until:today},source=[...tasks,{id:'no-date',deadlineDate:null} as Task],before=structuredClone(source);
+ assert.deepEqual(tasksInDdayRange(source,range,today).map(t=>t.id),['-100','0']);
+ assert.equal(ddayRangeEnd(range,today),today);assert.equal(ddayRangeEnd(range,addDays(today,14)),addDays(today,14));
+ assert.deepEqual(tasksInDdayRange(source,range,addDays(today,14)).map(t=>t.id),['-100','0','14']);
+ assert.deepEqual(parseDdayRange(JSON.stringify(range),today),range);assert.deepEqual(source,before);
+ const invalid=parseDdayRangeTabs(JSON.stringify([{id:'due',name:'Collision',range:{mode:'days',days:5}}]),today);assert.deepEqual(invalid,[]);
+});
+
+test('D-Day tab follows All; overdue bars extend left from today zero on one proportional scale',()=>{
+ const ranges:DdayRangeTab[]=[{id:'30',name:'Month',range:{mode:'30',until:today}},{id:'due',name:'D-Day',range:{mode:'due',until:today}},{id:'all',name:'All',range:{mode:'all',until:today}}];
+ assert.deepEqual(sortDdayRangeTabs(ranges,today).map(t=>t.id),['all','due','30']);
+ const past=[-10,-3,0].map(days=>({deadlineDate:addDays(today,days)}) as Task),scale=timelineScale(past,today);
+ assert.equal(scale.min,-10);assert.equal(scale.max,0);assert.equal(scale.position(0),scale.zero);assert(scale.position(-10)<scale.position(-3)&&scale.position(-3)<scale.zero);
+ assert(Math.abs((scale.zero-scale.position(-10))/(scale.zero-scale.position(-3))-10/3)<1e-10);
+});

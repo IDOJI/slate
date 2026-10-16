@@ -1,4 +1,6 @@
-# Windows 0.6.99 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.100 / Mac 0.9.21 installed-baseline features
+
+- D-Day viewing periods include a D-Day tab immediately after All. It shows only references dated today or earlier, recomputes against the current day and remembers selection. Overdue bars extend left from the shared zero/today axis, with proportional lengths, signed date ticks and D+N labels; today remains at zero. Category counts and adaptive axes use the filtered items; future-range tabs and task data remain intact.
 
 - D-Day range tabs open the existing name editor directly on either mouse left-click or right-click. Left-click also selects that viewing period; right-click edits the targeted tab without switching the current period. The standalone pencil is removed. Arrow-key navigation still selects periods without moving focus into the name field; F2 and keyboard context actions open the editor. Changes only save with Save/Enter; Escape cancels. Renaming preserves the cutoff, tab order and task data.
 
