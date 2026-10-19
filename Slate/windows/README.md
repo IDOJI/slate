@@ -1,4 +1,6 @@
-# Slate Windows 0.6.118
+# Slate Windows 0.6.119
+
+Long matrix Unassigned queues scroll within the matrix height; on narrow windows the stacked queue remains compact.
 
 Eisenhower cards show titles only; double-click or Enter/Space opens the shared editor. Empty-zone instructions, category/tag metadata and per-card selectors are removed. Inbox → Unassigned flattens unfinished Inbox tasks across sections/dates, with compact category targets for single/multiple task drops or selection plus click. Assigned tasks disappear immediately without leaving the queue; ordinary Inbox list/sections stay available.
 
