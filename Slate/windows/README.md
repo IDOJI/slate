@@ -1,4 +1,6 @@
-# Slate Windows 0.6.119
+# Slate Windows 0.6.120
+
+Product v2 adds area/list navigation, explicit ownership application, neutral matrix/quick classification and durable local command Undo/Redo. Existing data and Supabase v3 compatibility remain; server-atomic list movement, merging and transactional file references are gated. See [implementation and validation](../docs/PRODUCT_V2_IMPLEMENTATION.md).
 
 Long matrix Unassigned queues scroll within the matrix height; on narrow windows the stacked queue remains compact.
 
@@ -13,6 +15,8 @@ Time Table is the first sidebar destination, directly above Inbox. The existing 
 The sidebar footer is one compact row: sync/local-save status and an icon-only Settings gear. Completed tasks, Trash and Recovery move to Settings → History with live counts and links to their existing views. Navigation/categories receive the reclaimed vertical space. An open task draft blocks History navigation to preserve unsaved text. Settings keeps its fixed position across all five tabs; theme preferences remain separate.
 
 Eisenhower Matrix is a standalone sidebar screen immediately before Routines. Click it directly to classify tasks; Routines contains routine management only. Existing task tags/classification remain unchanged.
+
+Subtasks have compact up/down buttons and Ctrl+Up/Down reordering while editing. Ctrl+Shift+Up/Down remains supported; plain arrows still change the focused subtask. Boundary moves are disabled, archived tasks are read-only, and moving a row keeps its new-subtask draft attached without changing the text. Order, IDs, completed flags, memo, tags and parent dates/classification retain the existing notes/sync storage.
 
 Task creation supports `#tags` and `##category`, with independent metadata, autocomplete, tag search and add/remove in task details. The sidebar Tags popup lists existing tags and four predefined urgency/importance tags without assigning them. The sidebar Eisenhower Matrix classifies unfinished tasks by dragging cards between four quadrants or Unassigned, preserving their ordinary category/section and schedule. A selector and common task editor remain available. Startup opens today’s Time Table; Ctrl+Shift+T returns there and scrolls to now. See [usage and storage](../docs/TAGS_PRIORITY.md).
 

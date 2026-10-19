@@ -5,4 +5,5 @@ export const PRIORITY_TAGS=[
  {id:'not-urgent-not-important',tag:'급X중X',urgent:false,important:false,title:'나중에 검토',description:'급하지 않고 중요도가 낮은 일',color:'#6d7a81'},
 ] as const;
 export type PriorityId=typeof PRIORITY_TAGS[number]['id'];
-export const DEFAULT_TAGS=PRIORITY_TAGS.map(q=>q.tag);
+// Existing priority tags are read-only compatibility input, never new task tags.
+export const DEFAULT_TAGS:string[]=[];

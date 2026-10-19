@@ -33,7 +33,7 @@ export function visibleTasks(data:Snapshot,view:View,today=dateKey(),calendarDay
   if(view==='recovery'||(view==='matrix'&&!query))return [];
   const liveCategories=new Set(active(data.categories).map(c=>c.id));
   const liveSections=new Map(active(data.sections).map(s=>[s.id,s.categoryId]));
-  const matchesQuery=(task:Task)=>matchesTagQuery(task,query)??`${task.title}\n${task.notes}`.toLocaleLowerCase().includes(query.toLocaleLowerCase());
+  const matchesQuery=(task:Task)=>matchesTagQuery(task,query)??[task.title,task.notes,data.categories.find(c=>c.id===task.categoryId)?.name??'',data.sections.find(s=>s.id===task.sectionId)?.name??''].join('\n').toLocaleLowerCase().includes(query.toLocaleLowerCase());
   const sectionOrder=new Map(orderedGroups(data,view==='inbox'?'inbox':view.slice(9)).map((id,index)=>[id,index]));
   return data.tasks.filter(t=>{
     const availableParent=liveCategories.has(t.categoryId)&&(!t.sectionId||liveSections.get(t.sectionId)===t.categoryId);

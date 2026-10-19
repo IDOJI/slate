@@ -8,3 +8,35 @@
 
 [data-theme] .refined-workspace .category-label-tools .category-sort-button{font-size:10px;font-weight:700;padding:0;letter-spacing:-.6px;line-height:1}
 [data-theme] .refined-workspace .category-sort-button[data-order="name"]{color:var(--accent);background:var(--accent-soft)}
+
+.categories.organization-tree .organization-area{position:relative;margin:2px 0 6px}
+.categories.organization-tree .organization-area-row{display:flex;align-items:center;gap:0;min-height:32px}
+.categories.organization-tree .organization-area-row>.nav-item{flex:1;min-width:0;width:auto;padding:5px 3px;gap:5px;margin:0;min-height:32px}
+.categories.organization-tree .organization-area-row>.nav-item .category-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.categories.organization-tree .organization-area-row>.nav-item .category-dot{width:6px;height:6px;margin:0 2px;flex-shrink:0}
+.categories.organization-tree .organization-area-row>.nav-item small{margin-left:auto}
+.categories.organization-tree .organization-disclosure,.categories.organization-tree .organization-tool,.categories.organization-tree .organization-handle{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:24px;width:24px;min-height:28px;padding:0;border-radius:5px;font-size:13px;color:var(--muted);touch-action:none}
+.categories.organization-tree .organization-handle{cursor:grab;min-width:24px;width:24px;font-size:15px;opacity:.55}
+.categories.organization-tree .organization-handle:active{cursor:grabbing}
+.categories.organization-tree .organization-tool{font-size:14px}
+.categories.organization-tree .organization-area-row .organization-tool,.categories.organization-tree .organization-list-row .organization-tool{opacity:0}
+.categories.organization-tree .organization-area:hover>.organization-area-row .organization-tool,.categories.organization-tree .organization-list-row:hover .organization-tool,.categories.organization-tree .organization-area-row:focus-within .organization-tool,.categories.organization-tree .organization-list-row:focus-within .organization-tool{opacity:1}
+.categories.organization-tree .category-section-tree{margin:1px 0 5px 13px;padding-left:10px;border-left:1px solid var(--line)}
+.categories.organization-tree .organization-list-row{position:relative;display:flex;align-items:center;gap:0;min-height:30px}
+.categories.organization-tree .category-section-tree .organization-list-row>button{margin:0;padding:3px;min-height:28px;border-radius:5px}
+.categories.organization-tree .category-section-tree .organization-list-row>button::before{display:none}
+.categories.organization-tree .category-section-tree .organization-list-row>.organization-handle{display:inline-flex;flex:0 0 24px;width:24px;min-width:24px;justify-content:center;padding:0}
+.categories.organization-tree .category-section-tree .organization-list-row>.organization-tool{display:inline-flex;flex:0 0 24px;width:24px;min-width:24px;justify-content:center;padding:0}
+.categories.organization-tree .category-section-tree .organization-list-name{display:flex;flex:1;align-items:center;gap:7px;min-width:0;width:auto;text-align:left;font-size:12px;color:var(--text-secondary,var(--muted))}
+.categories.organization-tree .category-section-tree .organization-list-name>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.categories.organization-tree .category-section-tree .organization-list-name>small{margin-left:auto;font-size:10px;font-variant-numeric:tabular-nums}
+.categories.organization-tree .category-section-tree .organization-list-name[aria-current=page]{background:var(--accent-soft);color:var(--accent);font-weight:650}
+.categories.organization-tree .organization-empty-list{width:auto;min-height:28px;font-size:11px;padding:3px 8px;color:var(--muted)}
+.categories.organization-tree .organization-empty-list::before{display:none}
+.categories.organization-tree .organization-lifted{outline:2px solid var(--accent);outline-offset:0;border-radius:6px;background:var(--accent-soft)}
+.categories.organization-tree .category-drag-source{opacity:.38;outline:1px dashed var(--accent);outline-offset:-1px;border-radius:6px}
+.categories.organization-tree[data-reorder-invalid=true]{cursor:not-allowed}
+.organization-announcement{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(prefers-reduced-motion:reduce){.categories.organization-tree button{transition:none}}
+
+.categories.organization-tree .organization-reorder-help{position:sticky;bottom:0;border:1px solid var(--accent);border-radius:6px;padding:8px;font-size:11px;line-height:1.5;color:var(--text);background:var(--surface);box-shadow:0 2px 8px #0002}

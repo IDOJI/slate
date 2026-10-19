@@ -1,0 +1,3 @@
+.organization-detail .organization-apply{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:10px 0 0}
+.organization-detail .organization-apply button{min-height:32px;font-size:11px;padding:6px 12px}
+.organization-detail .detail-field-error{margin-top:8px}

@@ -8,7 +8,7 @@ using System.Text;
 using System.Web.Script.Serialization;
 
 namespace Slate {
-    internal static class SelfTest {
+    internal static partial class SelfTest {
         private static readonly List<string> Passed=new List<string>();
         private static Dictionary<string,object> D(params object[] pairs) { var d=new Dictionary<string,object>(); for(int i=0;i<pairs.Length;i+=2)d[(string)pairs[i]]=pairs[i+1]; return d; }
         private static Dictionary<string,object> Category(string id,string name) { return D("id",id,"name",name,"sortKey","a1","createdAt",Repository.Now(),"updatedAt",Repository.Now(),"deletedAt",null); }
@@ -149,6 +149,7 @@ namespace Slate {
                 MigrationTests(outputDirectory,2);
                 ScheduleTimeTests(outputDirectory);
                 DdayTests(outputDirectory);
+                CommandTests(outputDirectory);
                 string backupPath;
                 using(var r=new Repository(databaseFolder)) {
                     Assert(Rows(r,"categories").Count==1 && (string)Rows(r,"categories")[0]["id"]=="inbox","deterministic inbox seed");

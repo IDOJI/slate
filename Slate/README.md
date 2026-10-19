@@ -2,7 +2,9 @@
 
 Developer: **Ido**.
 
-Windows installed-baseline release: **0.6.119**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+Windows **0.6.120** applies the compatible Product v2 workspace: areas/lists, atomic ownership drafts, compact matrix and quick classification, parent/checklist completion confirmation, field-checked commands and persistent local Undo/Redo. IDs and existing data remain. Server-atomic moves/merges and blob migration are gated rather than simulated; see [implementation and release gates](docs/PRODUCT_V2_IMPLEMENTATION.md).
+
+Windows installed-baseline release: **0.6.120**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
 
 Windows **0.6.119** keeps the matrix Unassigned column within the visible matrix height, scrolling long queues internally while retaining the title-only cards and Inbox category assignment from 0.6.118.
 
@@ -17,6 +19,8 @@ Windows **0.6.115** places Time Table first in the sidebar, directly above Inbox
 Windows **0.6.114** frees sidebar space by placing a single icon-only Settings button beside sync status. Completed tasks, Trash and Recovery are available with counts under Settings → History; existing task/restore screens and data are preserved.
 
 Windows **0.6.113** moves Eisenhower Matrix into its own sidebar destination directly between Time Table and Routines. It opens with one click; the nested Routines tab is removed. Existing classifications, tags and tasks are preserved.
+
+Windows **0.6.112** adds compact up/down controls to each editable subtask and supports Ctrl+Up/Down (Cmd on Mac shared source) while retaining Ctrl+Shift+Up/Down. Moves preserve completion, memo, tags, task placement and a partially entered subtask draft; the chosen order survives restart. No database/sync schema change or Mac binary build/install.
 
 Windows **0.6.111** adds `#tag` task metadata, a dedicated Tags popup with predefined priority tags, and drag-and-drop Eisenhower planning under Routines. Default tags are never assigned automatically. Startup opens today’s Time Table; Ctrl+Shift+T returns to today and the current time. Category quick entry now uses `##category`. Existing notes/checklists, placements and schema v3 are preserved. See [tags and priority planning](docs/TAGS_PRIORITY.md). No Mac binary was built or installed.
 
