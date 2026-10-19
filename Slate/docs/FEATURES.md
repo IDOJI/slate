@@ -1,8 +1,10 @@
-# Windows 0.6.114 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.115 / Mac 0.9.21 installed-baseline features
+
+- Time Table is the first sidebar destination, directly above Inbox. Clicking it still opens today/current time, and Eisenhower Matrix remains independently accessible immediately before Routines. Only menu order changes; task data and preferences are preserved.
 
 - The sidebar footer contains only sync/local-save status and an accessible icon-only Settings button on one row. Completed tasks, Trash and Recovery are grouped under Settings → History with live counts and direct links to the existing screens. Removing the four tall navigation rows gives categories more space. The gear retains its tooltip/keyboard access, Settings → History blocks navigation while a task draft is open, and all five preference tabs keep the same dialog bounds. Existing recovery behavior, theme-only preferences and task/sync storage remain intact. Windows 0.6.114 validation: TypeScript, five language checks, 92 native checks and six isolated footer/history UI checks passed; light/dark and short-window screenshots were inspected. Synthetic tasks only; no Mac binary was built/installed.
 
-- Eisenhower Matrix has its own sidebar destination ordered Time Table → Eisenhower Matrix → Routines. The nested Routines tab is removed. Global search, Ctrl/Cmd+Shift+T, shared task details and all priority-tag mutations retain their behavior; no task data migration is needed.
+- Eisenhower Matrix has its own sidebar destination immediately before Routines. The nested Routines tab is removed. Global search, Ctrl/Cmd+Shift+T, shared task details and all priority-tag mutations retain their behavior; no task data migration is needed.
 
 - Task hashtags are separate case-insensitive Unicode metadata with autocomplete, exact AND search, compact chips and detail add/remove. The independent Tags popup includes four predefined urgency/importance tags but never assigns them automatically. The sidebar Eisenhower Matrix shows unfinished live tasks in four quadrants plus Unassigned; native drag/drop or a selector changes only priority tags while preserving other metadata. Task editing, completion and ordinary routine steps remain available. Startup opens today’s Time Table and Ctrl/Cmd+Shift+T returns to today/now without discarding a draft. Category directives now use `##category`; existing tasks are not rewritten. Tags use a versioned suffix in notes and retain schema v3. No Mac binary was built/installed. See [tags and priority planning](TAGS_PRIORITY.md).
 

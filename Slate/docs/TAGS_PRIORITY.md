@@ -13,7 +13,7 @@ The sidebar **Tags** button opens a dedicated searchable popup with tag counts a
 | `급O중X` | Yes | No | Consider delegating |
 | `급X중X` | No | No | Review later |
 
-Open **Eisenhower Matrix** in the sidebar, directly between **Time Table** and **Routines** (Windows 0.6.113). Drag unfinished tasks from Unassigned into a quadrant, between quadrants, or back to Unassigned. Each move replaces only the priority tags; unrelated tags, category/section, task identity, schedule, deadline, memo and checklist remain intact. A per-card selector provides a keyboard alternative. Double-click a card or press Enter on it to open the common task detail editor. Completed/deleted tasks and unavailable parents are excluded from the matrix. Tag counts include completed live tasks.
+Open **Eisenhower Matrix** in the sidebar, immediately before **Routines**. **Time Table** is the first sidebar destination above **Inbox** (Windows 0.6.115). Drag unfinished tasks from Unassigned into a quadrant, between quadrants, or back to Unassigned. Each move replaces only the priority tags; unrelated tags, category/section, task identity, schedule, deadline, memo and checklist remain intact. A per-card selector provides a keyboard alternative. Double-click a card or press Enter on it to open the common task detail editor. Completed/deleted tasks and unavailable parents are excluded from the matrix. Tag counts include completed live tasks.
 
 If multiple priority tags were manually assigned, the first stored tag determines the displayed quadrant; the next matrix move makes the classification exclusive. Changes use the latest task snapshot and the existing queued mutation path.
 
