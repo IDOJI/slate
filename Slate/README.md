@@ -2,7 +2,9 @@
 
 Developer: **Ido**.
 
-Windows installed-baseline release: **0.6.111**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+Windows installed-baseline release: **0.6.113**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+
+Windows **0.6.113** moves Eisenhower Matrix into its own sidebar destination directly between Time Table and Routines. It opens with one click; the nested Routines tab is removed. Existing classifications, tags and tasks are preserved.
 
 Windows **0.6.111** adds `#tag` task metadata, a dedicated Tags popup with predefined priority tags, and drag-and-drop Eisenhower planning under Routines. Default tags are never assigned automatically. Startup opens today’s Time Table; Ctrl+Shift+T returns to today and the current time. Category quick entry now uses `##category`. Existing notes/checklists, placements and schema v3 are preserved. See [tags and priority planning](docs/TAGS_PRIORITY.md). No Mac binary was built or installed.
 

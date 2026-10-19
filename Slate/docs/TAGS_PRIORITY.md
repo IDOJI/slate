@@ -13,7 +13,7 @@ The sidebar **Tags** button opens a dedicated searchable popup with tag counts a
 | `급O중X` | Yes | No | Consider delegating |
 | `급X중X` | No | No | Review later |
 
-Open **Routines → Eisenhower Matrix**. Drag unfinished tasks from Unassigned into a quadrant, between quadrants, or back to Unassigned. Each move replaces only the priority tags; unrelated tags, category/section, task identity, schedule, deadline, memo and checklist remain intact. A per-card selector provides a keyboard alternative. Double-click a card or press Enter on it to open the common task detail editor. Completed/deleted tasks and unavailable parents are excluded from the matrix. Tag counts include completed live tasks.
+Open **Eisenhower Matrix** in the sidebar, directly between **Time Table** and **Routines** (Windows 0.6.113). Drag unfinished tasks from Unassigned into a quadrant, between quadrants, or back to Unassigned. Each move replaces only the priority tags; unrelated tags, category/section, task identity, schedule, deadline, memo and checklist remain intact. A per-card selector provides a keyboard alternative. Double-click a card or press Enter on it to open the common task detail editor. Completed/deleted tasks and unavailable parents are excluded from the matrix. Tag counts include completed live tasks.
 
 If multiple priority tags were manually assigned, the first stored tag determines the displayed quadrant; the next matrix move makes the classification exclusive. Changes use the latest task snapshot and the existing queued mutation path.
 
@@ -26,3 +26,5 @@ Tags use a versioned `<!-- slate-tags:v1 -->` JSON suffix in the existing notes 
 Windows validation uses synthetic task data and isolated native profiles. No real task database, calendar credentials or attachments are used by these tests. See `windows/tests/task-tags.test.ts`, `eisenhower.test.ts`, `ui-task-tags-timetable.mjs` and `ui-eisenhower-tags.mjs`.
 
 Validation for Windows 0.6.111: TypeScript, classic-script bundle parsing, 337 domain checks, 92 native checks and 32 isolated UI checks passed (11 tags/startup/shortcut, 8 matrix/library/routines, 8 attachment paste and 5 checklist shortcut). Light/dark/narrow screenshots were inspected. Only synthetic data was used; no Mac binary was built or installed.
+
+Windows 0.6.113 navigation validation: TypeScript, classic-script bundle parsing, 337 domain tests, 92 native tests and eight matrix/library/routine UI checks passed. UI checks assert the sidebar order, one-click entry, absence of the nested tab/duplicate task list, Ctrl+Shift+T from the matrix, priority drag/drop, task details, translations, narrow/dark layouts and restart preservation. Seven existing subtask-reorder regression checks also passed with synthetic data.
