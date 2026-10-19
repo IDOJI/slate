@@ -2,7 +2,9 @@
 
 Developer: **Ido**.
 
-Windows installed-baseline release: **0.6.109**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+Windows installed-baseline release: **0.6.110**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+
+Windows **0.6.110** distinguishes attachment paste fields with blue fills, dashed borders and paperclip icons from rose checklist inputs. Keyboard/paste behavior and existing data are preserved.
 
 Windows **0.6.109** adds local PDF attachment preview to task details and Attachment Manager. Page navigation, fit/percentage zoom, selectable text and password-protected documents use bundled PDF.js with no online document viewer or CDN. Existing attachment bytes and task data remain unchanged.
 

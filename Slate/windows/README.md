@@ -1,8 +1,10 @@
-# Slate Windows 0.6.109
+# Slate Windows 0.6.110
+
+Attachment paste fields use a cool blue fill, dashed border and paperclip icon. Checklist fields retain their rose fill, solid border and plus marker so the two entry points remain distinct in light and dark themes. Clipboard, keyboard and storage behavior is unchanged.
 
 PDF attachments open in the same local preview dialog as images. Navigate pages, fit to the page/width, choose 50–300% zoom, select text and unlock password-protected files without saving the password. PDF.js, CMaps, standard fonts and image decoders are bundled; no document uploads, CDN, new credential, DB or sync schema are required.
 
-Task details always show an Add attachment field while editable, even when empty. Focus it and paste copied images/documents; the rose-tinted field remains ready for the next paste. Multi-file batches stay ordered, existing 10 MB limits and read/save failures are visible, and memo/checklist content is preserved.
+Task details always show an Add attachment field while editable, even when empty. Focus it and paste copied images/documents; the blue paste field remains ready for the next paste. Multi-file batches stay ordered, existing 10 MB limits and read/save failures are visible, and memo/checklist content is preserved.
 
 Image attachments now open an in-app preview from task details and Attachment Manager. Fit-to-window and actual-size scrolling preserve the original image; keyboard opening, Escape/backdrop/close dismissal and focus restoration keep the underlying task editor intact. Attachments remain in the existing local store.
 
