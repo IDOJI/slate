@@ -1,4 +1,6 @@
-# Slate Windows 0.6.116
+# Slate Windows 0.6.117
+
+The Eisenhower Matrix vertical axis uses upright vertical text without rotating the glyphs, so Korean labels are readable from top to bottom.
 
 My Categories has a compact A–Z sort button beside search/create. It restores the existing locale-aware name order (Korean 가나다, case-insensitive Latin and natural numbers) by clearing manual category ranks. Already sorted lists are a no-op; manual dragging remains available. Category IDs, names, task placement and sections are preserved.
 
