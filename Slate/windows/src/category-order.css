@@ -5,3 +5,6 @@
 .categories .category-drop-after::after{bottom:-2px}
 .category-context-menu .context-order{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
 .category-context-menu button:disabled{opacity:.45;cursor:default}
+
+[data-theme] .refined-workspace .category-label-tools .category-sort-button{font-size:10px;font-weight:700;padding:0;letter-spacing:-.6px;line-height:1}
+[data-theme] .refined-workspace .category-sort-button[data-order="name"]{color:var(--accent);background:var(--accent-soft)}

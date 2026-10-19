@@ -1,4 +1,6 @@
-# Windows 0.6.115 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.116 / Mac 0.9.21 installed-baseline features
+
+- My Categories exposes an A–Z button before search/create. It invokes the existing reset-to-name-order action, clears manual markers including tombstones and leaves Inbox/internal categories and all task/section content untouched. The active name-order state is subtly highlighted, saving temporarily disables the button, and repeated clicks in name mode do not write changes. Manual moves remain available afterward and name order survives restart through the existing category/sync fields. Windows 0.6.116 validation: TypeScript, 18 category-order/language tests, 92 native checks and three isolated UI checks passed. Light/dark and short-window screenshots were inspected; tests used synthetic data only.
 
 - Time Table is the first sidebar destination, directly above Inbox. Clicking it still opens today/current time, and Eisenhower Matrix remains independently accessible immediately before Routines. Only menu order changes; task data and preferences are preserved.
 

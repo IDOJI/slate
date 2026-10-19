@@ -2,7 +2,9 @@
 
 Developer: **Ido**.
 
-Windows installed-baseline release: **0.6.115**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+Windows installed-baseline release: **0.6.116**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+
+Windows **0.6.116** adds an A–Z button beside My Categories to restore name order directly. It reuses the existing category-order mutation, preserves task/section data and still allows manual dragging afterward.
 
 Windows **0.6.115** places Time Table first in the sidebar, directly above Inbox. Eisenhower Matrix remains a separate destination before Routines; navigation behavior and task data are unchanged.
 

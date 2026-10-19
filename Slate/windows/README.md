@@ -1,4 +1,6 @@
-# Slate Windows 0.6.115
+# Slate Windows 0.6.116
+
+My Categories has a compact A–Z sort button beside search/create. It restores the existing locale-aware name order (Korean 가나다, case-insensitive Latin and natural numbers) by clearing manual category ranks. Already sorted lists are a no-op; manual dragging remains available. Category IDs, names, task placement and sections are preserved.
 
 Time Table is the first sidebar destination, directly above Inbox. The existing today/current-time navigation and startup behavior remain intact.
 

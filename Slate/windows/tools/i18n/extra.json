@@ -247,5 +247,6 @@
   "보관한 할 일을 확인하고 복원합니다.": ["Review and restore tasks in Trash.", "ゴミ箱のタスクを確認して復元します。", "查看并恢复回收站中的任务。"],
   "완료·삭제·D-Day 변경 기록에서 항목을 복원합니다.": ["Restore items from completion, deletion and D-Day history.", "完了・削除・D-Dayの変更履歴から項目を復元します。", "从完成、删除和 D-Day 变更记录中恢复项目。"],
   "지난 할 일과 복원 기록을 한곳에서 확인하세요.": ["Find past tasks and recovery history in one place.", "過去のタスクと復元履歴を一か所で確認できます。", "在一个位置查看历史任务和恢复记录。"],
-  "작성 중인 할 일을 저장하거나 취소한 뒤 이동할 수 있습니다.": ["Save or cancel the current task draft before opening a history view.", "編集中のタスクを保存またはキャンセルしてから移動できます。", "请先保存或取消正在编辑的任务，再打开记录视图。"]
+  "작성 중인 할 일을 저장하거나 취소한 뒤 이동할 수 있습니다.": ["Save or cancel the current task draft before opening a history view.", "編集中のタスクを保存またはキャンセルしてから移動できます。", "请先保存或取消正在编辑的任务，再打开记录视图。"],
+  "카테고리 이름순 정렬": ["Sort categories by name", "カテゴリを名前順に並べ替え", "按名称排序分类"]
 }
