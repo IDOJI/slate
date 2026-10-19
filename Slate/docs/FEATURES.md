@@ -1,4 +1,6 @@
-# Windows 0.6.113 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.114 / Mac 0.9.21 installed-baseline features
+
+- The sidebar footer contains only sync/local-save status and an accessible icon-only Settings button on one row. Completed tasks, Trash and Recovery are grouped under Settings → History with live counts and direct links to the existing screens. Removing the four tall navigation rows gives categories more space. The gear retains its tooltip/keyboard access, Settings → History blocks navigation while a task draft is open, and all five preference tabs keep the same dialog bounds. Existing recovery behavior, theme-only preferences and task/sync storage remain intact. Windows 0.6.114 validation: TypeScript, five language checks, 92 native checks and six isolated footer/history UI checks passed; light/dark and short-window screenshots were inspected. Synthetic tasks only; no Mac binary was built/installed.
 
 - Eisenhower Matrix has its own sidebar destination ordered Time Table → Eisenhower Matrix → Routines. The nested Routines tab is removed. Global search, Ctrl/Cmd+Shift+T, shared task details and all priority-tag mutations retain their behavior; no task data migration is needed.
 

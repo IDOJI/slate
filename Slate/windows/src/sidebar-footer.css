@@ -1,0 +1,20 @@
+[data-theme] .app-shell.refined-workspace .sidebar .sidebar-bottom{display:flex;align-items:center;gap:5px;padding:6px 2px 0}
+.app-shell .sidebar .sidebar-bottom .sync-indicator{flex:1;min-width:0;width:auto;padding:3px 4px;gap:6px;min-height:30px}
+.app-shell .sidebar .sidebar-bottom .sync-indicator .status-dot{align-self:center;margin:0;flex-shrink:0}
+.app-shell .sidebar .sidebar-bottom .sync-copy{flex:1;min-width:0;display:flex;flex-flow:row nowrap;align-items:center;gap:4px;overflow:hidden;font-size:9px;line-height:1.4;white-space:nowrap}
+.sidebar-bottom .sync-copy>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.app-shell .sidebar .sidebar-bottom .sync-copy .save-state{flex-shrink:0;font-size:9px;letter-spacing:0;color:var(--muted)}
+.sidebar-bottom .sync-copy .save-state::before{margin-right:4px}
+[data-theme] .app-shell .sidebar .sidebar-bottom .sidebar-settings{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;min-height:30px;margin:0;padding:0;border-radius:7px;color:var(--muted)}
+.sidebar-bottom .sidebar-settings:hover{background:var(--accent-soft);color:var(--accent)}
+.sidebar-bottom .sidebar-settings:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.settings-history>p{font-size:12px;color:var(--muted);line-height:1.6;margin:7px 0 18px}
+.settings-history>div{display:grid;gap:10px}
+.settings-history button{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:16px 14px;background:var(--field);border:1px solid var(--line);border-radius:9px;color:var(--text)}
+.settings-history button:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
+.history-entry-icon{display:grid;place-items:center;width:36px;height:36px;flex-shrink:0;border-radius:8px;background:var(--surface);color:var(--accent);border:1px solid var(--line)}
+.history-entry-copy{flex:1;min-width:0}.history-entry-copy strong{font-size:13px;font-weight:600}.history-entry-copy small{display:block;font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+.history-entry-count{font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted);padding:3px 7px;border-radius:5px;background:var(--surface)}
+.history-entry-arrow{font-size:20px;color:var(--muted)}
+.settings-history .history-entry-hint{font-size:11px;margin-top:14px}
+@media(max-width:640px){[data-theme] .app-shell.refined-workspace .sidebar .sidebar-bottom{gap:1px}.app-shell .sidebar .sidebar-bottom .sync-indicator{flex:0 0 8px;padding:0;min-height:30px}.app-shell .sidebar .sidebar-bottom .sync-copy{display:none}.app-shell .sidebar .sidebar-bottom .sync-indicator .status-dot{display:block}[data-theme] .app-shell .sidebar .sidebar-bottom .sidebar-settings{flex-basis:27px;width:27px}.settings-history button{padding:12px 9px;gap:9px}.history-entry-icon{width:30px;height:30px}.history-entry-copy small{font-size:10px}}

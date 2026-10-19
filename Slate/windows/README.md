@@ -1,4 +1,6 @@
-# Slate Windows 0.6.113
+# Slate Windows 0.6.114
+
+The sidebar footer is one compact row: sync/local-save status and an icon-only Settings gear. Completed tasks, Trash and Recovery move to Settings → History with live counts and links to their existing views. Navigation/categories receive the reclaimed vertical space. An open task draft blocks History navigation to preserve unsaved text. Settings keeps its fixed position across all five tabs; theme preferences remain separate.
 
 Eisenhower Matrix is a standalone sidebar screen between Time Table and Routines. Click it directly to classify tasks; Routines contains routine management only. Existing task tags/classification remain unchanged.
 

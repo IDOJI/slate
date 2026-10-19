@@ -1,4 +1,5 @@
 import {TaskTags} from './TaskTags';
+import {SettingsHistory,type HistoryView} from './SettingsHistory';
 import {TagLibrary} from './TagLibrary';
 import {knownTaskTags} from './taskTagModel';
 import {isTodayTimeTableShortcut} from './timetableShortcut';
@@ -70,6 +71,7 @@ import './timetable-refinement.css';
 import './sidebar-layout.css';
 import './detail-polish.css';
 import './workspace-refresh.css';
+import './sidebar-footer.css';
 
 const isMacHost=!!window.webkit?.messageHandlers?.slate;
 function Icon({name,size=20}:{name:string;size?:number}){
@@ -96,7 +98,7 @@ function Icon({name,size=20}:{name:string;size?:number}){
 }
 const formatMinute=(minute:number)=>`${String(Math.floor(minute/60)).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`;
 const EMPTY:Snapshot={categories:[],sections:[],tasks:[]};
-type SettingsTab='general'|'calendar'|'sync'|'shortcuts';
+type SettingsTab='general'|'calendar'|'sync'|'shortcuts'|'history';
 const SHORTCUTS:[string,string][]=[
   [isMacHost?'⌘ ,':'Ctrl + ,','설정 열기'],
   ['Ctrl + Shift + T','오늘 타임테이블의 현재 시간으로 이동'],
@@ -521,12 +523,8 @@ function App(){
       <CategorySidebar categories={data.categories} view={view} busy={saving>0} count={id=>navCount(`category:${id}`)} onNavigate={id=>navigate(`category:${id}`)} onMenu={(id,x,y)=>setCategoryMenu({id,x,y})} onReorder={(id,targetId,edge)=>changeCategoryOrder(rows=>reorderCategories(rows,id,targetId,edge))} taskDropTarget={id=>dropTarget(id,null)} onCategoryDragStart={endTaskDrag} onAdd={()=>setNamed({kind:'category',name:''})} sections={active(data.sections)} selectedSection={navigationSection} sectionCount={id=>data.tasks.filter(t=>t.sectionId===id&&!t.deletedAt&&!t.completedAt).length} onSection={jumpToProjectSection} sectionDropTarget={dropTarget} sectionDisabled={!!draft||saving>0}/>
       </div>
       <div className="sidebar-bottom">
-        <button className={`nav-item ${view==='completed'?'active':''}`} onClick={()=>navigate('completed')}><Icon name="completed" size={18}/><span>{tr("완료한 일")}</span><small>{navCount('completed')||''}</small></button>
-        <button className={`nav-item ${view==='trash'?'active':''}`} onClick={()=>navigate('trash')}><Icon name="trash" size={18}/><span>{tr("휴지통")}</span></button>
-        <button className={`nav-item ${view==='recovery'?'active':''}`} onClick={()=>navigate('recovery')}><Icon name="upcoming" size={18}/><span>{tr('복구함')}</span><small>{recoveryItems(storedData).length||''}</small></button>
-        <button className="nav-item sidebar-settings" onClick={()=>openSettings()}><Icon name="settings" size={18}/><span>{tr("설정")}</span><kbd>{isMacHost?'⌘ ,':'Ctrl ,'}</kbd></button>
-        <div className="sidebar-divider"/>
         <div className="sync-indicator" role="status"><span className={`status-dot ${syncStatus?.lastError?'warning':''}`}/><span className="sync-copy"><span>{syncStatus?.secureStorageBlocked?tr("동기화 일시 중지"):syncStatus?.busy?tr("동기화 중"):syncStatus?.authenticated?tr("동기화 연결됨"):tr("이 기기에 안전하게 저장")}</span><span className="save-state">{saving?tr("저장 중…"):tr("로컬 저장")}</span></span></div>
+        <button className="icon-button sidebar-settings" aria-label={tr("설정")} title={tr("설정")+" · "+(isMacHost?"⌘ ,":"Ctrl ,")} onClick={()=>openSettings()}><Icon name="settings" size={18}/></button>
       </div>
     </aside>
     <main className={`workspace ${(!['timetable','calendar','dday','routines','matrix','attachments','recovery'].includes(view)||query)?'list-workspace':''} ${view==='timetable'?'timetable-workspace':''} ${view==='dday'?'dday-timeline-workspace':''}`}>
@@ -571,7 +569,7 @@ function App(){
     {categorySearch&&<CategorySearch categories={data.categories} onSelect={id=>{setCategorySearch(false);navigate(id==='inbox'?'inbox':`category:${id}`);}} onClose={()=>setCategorySearch(false)}/>}
     {tagLibrary&&<TagLibrary data={data} canSelect={!draft&&!inlineEdit} onClose={()=>setTagLibrary(false)} onSelect={searchTag}/>}
     {settings&&settingsSurface==='theme'&&<ThemeSettings themeId={themeId} onTheme={async id=>{await setTheme(id);changeAppearance('theme');}} themeError={themeError} appearance={appearance} onAppearance={changeAppearance} onClose={()=>setSettings(false)}/>}
-    {settings&&settingsSurface==='general'&&<Settings tab={settingsTab} onTab={setSettingsTab} completionDisplay={completionDisplay} onCompletionDisplay={setCompletionDisplay} completionDisplayError={completionDisplayError} onClose={()=>setSettings(false)} onChanged={()=>{void refreshSync();}} onSync={sync} googleCalendar={googleCalendar} inform={inform}/>}
+    {settings&&settingsSurface==='general'&&<Settings historyCounts={{completed:navCount('completed'),trash:navCount('trash'),recovery:recoveryItems(storedData).length}} historyDisabled={!!draft||!!inlineEdit||!!document.querySelector('.routine-editor')} onOpenHistory={next=>{setSettings(false);navigate(next);}} tab={settingsTab} onTab={setSettingsTab} completionDisplay={completionDisplay} onCompletionDisplay={setCompletionDisplay} completionDisplayError={completionDisplayError} onClose={()=>setSettings(false)} onChanged={()=>{void refreshSync();}} onSync={sync} googleCalendar={googleCalendar} inform={inform}/>}
     {toast&&<div className="toast" role="status"><Icon name="check" size={16}/>{tr(toast)}<button className="icon-button" aria-label={tr("알림 닫기")} onClick={()=>setToast('')}><Icon name="close" size={14}/></button></div>}
   </div>;
 }
@@ -583,7 +581,7 @@ function CompletionDisplayPicker({value,onChange}:{value:CompletionDisplay;onCha
   </div>;
 }
 
-function Settings({tab,onTab,completionDisplay,onCompletionDisplay,completionDisplayError,onClose,onChanged,onSync,googleCalendar,inform}:{tab:SettingsTab;onTab:(tab:SettingsTab)=>void;completionDisplay:CompletionDisplay;onCompletionDisplay:(value:CompletionDisplay)=>Promise<void>;completionDisplayError:string;onClose:()=>void;onChanged:()=>void;onSync:()=>Promise<void>;googleCalendar:ReturnType<typeof useGoogleCalendar>;inform:(text:string)=>void}){
+function Settings({historyCounts,historyDisabled,onOpenHistory,tab,onTab,completionDisplay,onCompletionDisplay,completionDisplayError,onClose,onChanged,onSync,googleCalendar,inform}: {historyCounts:Record<HistoryView,number>;historyDisabled:boolean;onOpenHistory:(view:HistoryView)=>void;tab:SettingsTab;onTab:(tab:SettingsTab)=>void;completionDisplay:CompletionDisplay;onCompletionDisplay:(value:CompletionDisplay)=>Promise<void>;completionDisplayError:string;onClose:()=>void;onChanged:()=>void;onSync:()=>Promise<void>;googleCalendar:ReturnType<typeof useGoogleCalendar>;inform:(text:string)=>void}){
   const [url,setUrl]=useState(''),[key,setKey]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const [status,setStatus]=useState<Awaited<ReturnType<typeof syncEngine.getStatus>>|null>(null),[metadata,setMetadata]=useState<Metadata|null>(null);
   const refresh=async()=>{const next=await syncEngine.getStatus();setStatus(next);if(next.configured){setUrl(next.url);setKey(next.publishableKey);}setMetadata(await bridge<Metadata>('metadata'));onChanged();};
@@ -592,17 +590,18 @@ function Settings({tab,onTab,completionDisplay,onCompletionDisplay,completionDis
   const retrySecureAccess=()=>action(async()=>{const next=await syncEngine.retrySecureAccess();if(next.authenticated&&!next.secureStorageBlocked)await onSync();});
   const configure=()=>syncEngine.configure({url,publishableKey:key});
   const {language,setLanguage,error:languageError}=useLanguage();
-  const tabs:[SettingsTab,string][]=[['general',tr("일반")],['calendar',tr("캘린더")],['sync',tr("동기화")],['shortcuts',tr("단축키")]];
+  const tabs:[SettingsTab,string][]=[['general',tr("일반")],['calendar',tr("캘린더")],['sync',tr("동기화")],['shortcuts',tr("단축키")],['history',tr('기록')]];
   return <div className="overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}><div className="dialog settings-dialog" role="dialog" aria-modal="true" aria-label={tr("설정")}>
     <div className="dialog-heading"><div><div className="eyebrow">{tr("YOUR SPACE, EVERYWHERE")}</div><h2>{tr("설정")}</h2></div><button className="icon-button" aria-label={tr("설정 닫기")} onClick={onClose}><Icon name="close"/></button></div>
-    <div className="settings-tabs" role="tablist" aria-label={tr("설정 메뉴")}>{tabs.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={tab===id} className="settings-tab" onClick={()=>onTab(id)}>{label}</button>)}</div>
+    <div className="settings-tabs" style={{gridTemplateColumns:`repeat(${tabs.length},minmax(0,1fr))`}} role="tablist" aria-label={tr("설정 메뉴")}>{tabs.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={tab===id} className="settings-tab" onClick={()=>onTab(id)}>{label}</button>)}</div>
     <div key={tab} className="settings-tab-content" role="tabpanel">
       {tab==='general'&&<>
         <section className="settings-section language-settings"><label htmlFor="ui-language">{tr("언어")}</label><select id="ui-language" aria-label={tr("언어 선택")} value={language} onChange={e=>void setLanguage(e.target.value as typeof language)}>{LANGUAGES.map(item=><option key={item.id} value={item.id} lang={item.id}>{item.name}</option>)}</select><p className="hint">{tr("메뉴 언어만 바뀝니다. 작성한 내용은 그대로 유지됩니다.")}</p>{languageError&&<p className="inline-error" role="alert">{tr(languageError)}</p>}</section>
         <div className="local-card"><Icon name="completed" size={23}/><div><strong>{tr("인터넷 없이도 언제든")}</strong><p>{tr("모든 할 일은 이 기기의 SQLite에 먼저 저장됩니다.")}</p></div><span>LOCAL</span></div>
         <section className="settings-section"><h3>{tr("완료한 할 일 표시")}</h3><CompletionDisplayPicker value={completionDisplay} onChange={onCompletionDisplay}/>{completionDisplayError&&<p className="inline-error" role="alert">{tr(completionDisplayError)}</p>}<p className="hint">{tr("{0}로 이번 실행의 완료·삭제·D-Day 변경을 최근 순서대로 되돌립니다.",isMacHost?'⌘Z':'Ctrl+Z')}<br/>{tr("글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.")}</p></section>
-        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.113')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
+        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.114')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
       </>}
+      {tab==='history'&&<SettingsHistory counts={historyCounts} disabled={historyDisabled} onOpen={onOpenHistory} Icon={Icon}/>}
       {tab==='calendar'&&<><GoogleCalendarSettings calendar={googleCalendar}/><CalendarDateSettings/></>}
       {tab==='sync'&&<SyncServiceInfo status={status} calendarStatus={googleCalendar.status}/>}
       {tab==='sync'&&<div className="settings-section"><h3>{tr("온라인 저장 · 기기 간 동기화")}</h3>{status?.secureStorageBlocked?<><p className="signed-in">{tr("동기화 일시 중지")}</p><p className="hint">{tr("저장된 로그인 정보에 접근할 수 없어 자동 동기화를 중지했습니다. 할 일은 이 기기에 계속 저장됩니다.")}<br/>{tr("접근 상태를 다시 확인해도 비밀번호 확인창은 열리지 않습니다.")}</p><button disabled={busy} className="secondary" onClick={()=>void retrySecureAccess()}>{busy?tr("확인 중…"):tr("접근 상태 다시 확인")}</button></>:status?.authenticated?<><p className="signed-in">{status.email} {tr(" 계정으로 연결됨")}</p><p className="hint">{tr("변경 사항을 자동으로 보내고 다른 기기의 변경을 주기적으로 가져옵니다.")}<br/>{tr("대기 중인 변경 ")}{status.pendingCount}{tr("개")}<br/>{tr("최근 동기화: ")}{status.lastSyncedAt?new Date(status.lastSyncedAt).toLocaleString(localeTag()):tr("아직 없음")}</p><div className="button-row"><button disabled={busy} className="primary" onClick={()=>void action(onSync)}>{tr("지금 동기화")}</button><button disabled={busy} className="secondary" onClick={()=>void action(()=>syncEngine.signOut())}>{tr("로그아웃")}</button></div></>:<><p className="hint">{tr("같은 서버와 계정으로 연결하면 Windows와 Mac에서 할 일과 시간표를 공유할 수 있습니다.")}<br/>{tr("Windows에서 사용하는 프로젝트 URL과 공개 키를 입력하고 같은 계정으로 로그인하세요. 서버 준비와 연결 검증은 저장소의 Slate/docs/SYNC.md를 참고하세요. 연결 전에는 이 기기에 저장됩니다.")}</p><label>{tr("프로젝트 URL")}<input aria-label="Supabase URL" value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://your-project.supabase.co"/></label><label>{tr("공개용 publishable / anon key")}<input aria-label={tr("Supabase 공개 키")} value={key} onChange={e=>setKey(e.target.value)} placeholder="sb_publishable_…" autoComplete="off"/></label><label>{tr("이메일")}<input aria-label={tr("이메일")} type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username"/></label><label>{tr("비밀번호")}<input aria-label={tr("비밀번호")} type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password"/></label><div className="button-row"><button disabled={busy||!url||!key||!email||!password} className="primary" onClick={()=>void action(async()=>{await configure();await syncEngine.signIn(email,password);setPassword('');await onSync();})}>{busy?tr("연결 중…"):tr("로그인")}</button><button disabled={busy||!url||!key||!email||!password} className="secondary" onClick={()=>void action(async()=>{await configure();const result=await syncEngine.signUp(email,password);setPassword('');inform(result.needsEmailConfirmation?tr("이메일의 가입 확인 링크를 열어 주세요."):tr("가입했습니다."));})}>{tr("회원가입")}</button></div></>}{(error||status?.lastError)&&<p className="inline-error" role="alert">{tr(error||status?.lastError||String())}</p>}</div>}

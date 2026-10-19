@@ -2,7 +2,9 @@
 
 Developer: **Ido**.
 
-Windows installed-baseline release: **0.6.113**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+Windows installed-baseline release: **0.6.114**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+
+Windows **0.6.114** frees sidebar space by placing a single icon-only Settings button beside sync status. Completed tasks, Trash and Recovery are available with counts under Settings → History; existing task/restore screens and data are preserved.
 
 Windows **0.6.113** moves Eisenhower Matrix into its own sidebar destination directly between Time Table and Routines. It opens with one click; the nested Routines tab is removed. Existing classifications, tags and tasks are preserved.
 
