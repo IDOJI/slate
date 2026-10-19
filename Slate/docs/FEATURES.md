@@ -1,4 +1,6 @@
-# Windows 0.6.110 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.111 / Mac 0.9.21 installed-baseline features
+
+- Task hashtags are separate case-insensitive Unicode metadata with autocomplete, exact AND search, compact chips and detail add/remove. The independent Tags popup includes four predefined urgency/importance tags but never assigns them automatically. Routines → Eisenhower Matrix shows unfinished live tasks in four quadrants plus Unassigned; native drag/drop or a selector changes only priority tags while preserving other metadata. Task editing, completion and ordinary routine steps remain available. Startup opens today’s Time Table and Ctrl/Cmd+Shift+T returns to today/now without discarding a draft. Category directives now use `##category`; existing tasks are not rewritten. Tags use a versioned suffix in notes and retain schema v3. No Mac binary was built/installed. See [tags and priority planning](TAGS_PRIORITY.md).
 
 - Attachment paste fields use a cool blue fill, dashed border and paperclip icon; checklist inputs keep their rose fill, solid border and plus marker. Color and shape distinguish the two without adding section headings or changing clipboard/keyboard/storage behavior. Windows 0.6.110 validation: TypeScript, 92 native checks and eight isolated attachment-paste UI checks passed. Light/dark screenshots were inspected; paste batches, failure/retry, original memo/checklist/file data, translated labels and restart/read-only behavior remain intact. Tests used synthetic files only; no Mac binary was built or installed.
 
@@ -42,7 +44,7 @@
 
 - Timetable category colors now use calmer light/dark fills and clearer colored edges. Stable category hues and matching planning cards are retained; native rendering tests check text contrast and stripe separation across all 26 themes.
 
-- Time-block creation includes alphabetically ordered category and section pickers for slot clicks, the planning-list add button and Ctrl+N. Section choices belong to the effective category; changing category resets the section. Valid #category directives update the picker preview, and a picker selection supersedes only category metadata while retaining @dates, $D-Day, literal escapes and time placement. New #categories remain available through quick entry; cancelled drafts do not create tasks/categories. The selected classification is saved with the same atomic task creation.
+- Time-block creation includes alphabetically ordered category and section pickers for slot clicks, the planning-list add button and Ctrl+N. Section choices belong to the effective category; changing category resets the section. Valid ##category directives update the picker preview, and a picker selection supersedes only category metadata while retaining @dates, $D-Day, literal escapes and time placement. New ##categories remain available through quick entry; cancelled drafts do not create tasks/categories. The selected classification is saved with the same atomic task creation.
 
 - Previous incomplete shows live unfinished tasks with a past scheduled date or deadline, excluding tasks with a valid time block today even when their deadline is overdue. Placing a task today removes it immediately; clearing its block restores it if it still has a past date. Old/future time placement does not hide overdue work. Completed/deleted/unavailable-parent tasks remain excluded. The planner receives the full available task pool before its independent day/backlog filters; changing the grid date does not change the today-based backlog. Dragging updates the same task and preserves deadline/category/notes. Completion removes unplaced overdue work, and undo restores it.
 
@@ -137,7 +139,7 @@
 
 - Timetable resizing captures the stable table instead of a moving handle, keeps working as overlap columns reorder, auto-scrolls at viewport edges, and accounts for scrolling in the end-time calculation. Escape/capture loss cancel without writing. Resizing snaps to 15 minutes with a 15-minute minimum (clamped at midnight), and the visible handle is wider.
 
-- Double-clicking a placed timetable task opens inline editing, including #category, @date and $D-Day commands. Stable pointer capture begins only after the drag threshold, allowing ordinary clicks/double-clicks to reach the block while keeping overlap-crossing drag movements reliable.
+- Double-clicking a placed timetable task opens inline editing, including ##category, @date and $D-Day commands. Stable pointer capture begins only after the drag threshold, allowing ordinary clicks/double-clicks to reach the block while keeping overlap-crossing drag movements reliable.
 
 - The timetable Previous incomplete tab lists unfinished tasks with overdue planned dates or deadlines, ordered by date/time. Opening it switches the target timetable to today. Dragging reschedules the same task and preserves its duration, deadline, ownership and notes; it immediately leaves the carry-over list. Completed, deleted and already-placed-today tasks are excluded.
 
@@ -191,7 +193,7 @@ Fixed local main-app signing alone does not preserve Keychain partitions. The 0.
 
 - Category → optional section → task; rename, soft delete and trash restore.
 - Section collapse/expand, Left/Right on selected heading, category section jump, Ctrl+Shift+N creation, section movement with tasks via Ctrl+Shift+M.
-- Task quick entry/edit: #category autocomplete/create, @date scheduled date, $days or $YYYYMMDD D-Day deadline.
+- Task quick entry/edit: ##category autocomplete/create, @date scheduled date, $days or $YYYYMMDD D-Day deadline.
 - Ctrl+N in current section; Enter inline edit, Ctrl+Enter properties; Ctrl+K complete/uncomplete; Ctrl+S today deadline; Ctrl+D D-Day.
 - Shift+arrows and Shift+click range selection; Ctrl+Backspace multi-trash; drag selected tasks into section or sidebar category/inbox.
 - Ctrl+Z reverses recent task deletion or completion during this session; batch deletion restores together; text input retains native undo.

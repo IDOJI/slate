@@ -1,3 +1,4 @@
+import {matchesTagQuery} from './taskTagModel';
 import type {Base, Category, Change, CompletionDisplay, Section, Snapshot, Task, View} from './types';
 import {taskMatchesDay,taskListDate} from './taskDates';
 
@@ -32,7 +33,7 @@ export function visibleTasks(data:Snapshot,view:View,today=dateKey(),calendarDay
   if(view==='recovery')return [];
   const liveCategories=new Set(active(data.categories).map(c=>c.id));
   const liveSections=new Map(active(data.sections).map(s=>[s.id,s.categoryId]));
-  const matchesQuery=(task:Task)=>`${task.title}\n${task.notes}`.toLocaleLowerCase().includes(query.toLocaleLowerCase());
+  const matchesQuery=(task:Task)=>matchesTagQuery(task,query)??`${task.title}\n${task.notes}`.toLocaleLowerCase().includes(query.toLocaleLowerCase());
   const sectionOrder=new Map(orderedGroups(data,view==='inbox'?'inbox':view.slice(9)).map((id,index)=>[id,index]));
   return data.tasks.filter(t=>{
     const availableParent=liveCategories.has(t.categoryId)&&(!t.sectionId||liveSections.get(t.sectionId)===t.categoryId);

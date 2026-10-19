@@ -1,3 +1,5 @@
+import {formatTaskNotes,parseTaskNotes} from './subtasks';
+import {uniqueTags} from './tagNames';
 import {createCategory,dateKey,moveTaskToCategory,newTask} from './domain';
 import {parseQuickInput} from './quickInput';
 import type {Change,Snapshot,Task} from './types';
@@ -25,8 +27,9 @@ export function prepareQuickTask(data:Snapshot,context:QuickTaskContext,text:str
     ddayEnabled:parsed.ddayEnabled||!!context.ddayEnabled,
   };
   const next=category?{...data,categories:[...data.categories,category]}:data;
-  const created=newTask(next,target,parsed.title);
-  return {task:created.task,changes:category?[{entity:'categories',value:category},...created.changes]:created.changes};
+  const created=newTask(next,target,parsed.title),task={...created.task,notes:parsed.tags.length?formatTaskNotes({memo:'',subtasks:[],tags:parsed.tags}):created.task.notes};
+  const changes=created.changes.map(change=>change.entity==='tasks'&&change.value.id===task.id?{...change,value:task}:change);
+  return {task,changes:category?[{entity:'categories',value:category},...changes]:changes};
 }
 
 /** Opening an editor must not reinterpret literal title markers as metadata. */
@@ -50,6 +53,7 @@ export function prepareQuickTaskEdit(data:Snapshot,taskId:string,raw:string,toda
   const positioned=(moved.find(change=>change.entity==='tasks'&&change.value.id===taskId)?.value as Task|undefined)??current;
   const task:Task={
     ...positioned,title:parsed.title,
+    notes:parsed.tags.length?formatTaskNotes({...parseTaskNotes(current.notes),tags:uniqueTags([...(parseTaskNotes(current.notes).tags??[]),...parsed.tags])}):current.notes,
     scheduledDate:parsed.scheduledDate??current.scheduledDate,
     deadlineDate:parsed.deadlineDate??current.deadlineDate,
     ddayEnabled:parsed.ddayEnabled||current.ddayEnabled,

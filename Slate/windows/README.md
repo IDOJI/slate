@@ -1,4 +1,6 @@
-# Slate Windows 0.6.110
+# Slate Windows 0.6.111
+
+Task creation supports `#tags` and `##category`, with independent metadata, autocomplete, tag search and add/remove in task details. The sidebar Tags popup lists existing tags and four predefined urgency/importance tags without assigning them. Routines → Eisenhower Matrix classifies unfinished tasks by dragging cards between four quadrants or Unassigned, preserving their ordinary category/section and schedule. A selector and common task editor remain available. Startup opens today’s Time Table; Ctrl+Shift+T returns there and scrolls to now. See [usage and storage](../docs/TAGS_PRIORITY.md).
 
 Attachment paste fields use a cool blue fill, dashed border and paperclip icon. Checklist fields retain their rose fill, solid border and plus marker so the two entry points remain distinct in light and dark themes. Clipboard, keyboard and storage behavior is unchanged.
 
@@ -61,3 +63,5 @@ Run UI suites sequentially: they share port 19371. Some older standalone suites 
 `package-release.ps1 -SourceDirectory release -Name Slate-0.6.51-win-x64.zip` packs an explicit program-file allowlist. It rejects an existing ZIP rather than deleting it. The app's data/profile directory is separate from source; retain it when replacing program files. Credentials use Windows protection and should never be transferred as files to another computer.
 
 See [features](../docs/FEATURES.md), [architecture](../docs/ARCHITECTURE.md) and `supabase/schema.sql`. Apply server migrations deliberately to an existing project, not automatically on app startup.
+
+Validation for Windows 0.6.111: TypeScript, classic-script bundle parsing, 337 domain checks, 92 native checks and 32 isolated UI checks passed (11 tags/startup/shortcut, 8 matrix/library/routines, 8 attachment paste and 5 checklist shortcut). Light/dark/narrow screenshots were inspected. Only synthetic data was used; no Mac binary was built or installed.

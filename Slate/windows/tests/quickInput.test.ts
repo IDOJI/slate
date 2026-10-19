@@ -9,7 +9,7 @@ const categories=[category('inbox','수집함'),category('phd','박사과정'),c
 const parse=(text:string)=>parseQuickInput(text,categories,today);
 
 test('user example assigns category and date while saving only the task title',()=>{
-  const result=parse('교재 챕터1까지 공부 #박사과정 @오늘 ');
+  const result=parse('교재 챕터1까지 공부 ##박사과정 @오늘 ');
   assert.equal(result.title,'교재 챕터1까지 공부');
   assert.equal(result.categoryId,'phd');
   assert.equal(result.newCategoryName,null);
@@ -17,11 +17,11 @@ test('user example assigns category and date while saving only the task title',(
   assert.equal(result.deadlineDate,null);
   assert.equal(result.ddayEnabled,false);
   assert.deepEqual(result.errors,[]);
-  assert.deepEqual(result.tokens.map(t=>[t.kind,t.raw]),[['category','#박사과정'],['scheduled','@오늘']]);
+  assert.deepEqual(result.tokens.map(t=>[t.kind,t.raw]),[['category','##박사과정'],['scheduled','@오늘']]);
 });
 
 test('all three directives are independent of order and surrounding title text',()=>{
-  const result=parse('$30 공부 #박사과정 마치기 @오늘');
+  const result=parse('$30 공부 ##박사과정 마치기 @오늘');
   assert.equal(result.title,'공부 마치기');
   assert.equal(result.categoryId,'phd');
   assert.equal(result.scheduledDate,today);
@@ -73,13 +73,13 @@ test('eight digit numbers always mean calendar dates and invalid inputs remain r
 });
 
 test('quoted names and longest exact existing names allow category names with spaces',()=>{
-  assert.equal(parse('공부 #"연구 프로젝트" @오늘').categoryId,'project');
-  assert.equal(parse('공부 #연구 프로젝트 @오늘').categoryId,'project');
-  assert.equal(parse('공부 #연구 프로젝트 @오늘').title,'공부');
-  assert.equal(parse('공부 #연구 프로젝트X').categoryId,'research');
-  assert.equal(parse('공부 #연구 프로젝트X').title,'공부 프로젝트X');
-  assert.equal(categoryInputToken(categories[1],categories),'#박사과정');
-  assert.equal(categoryInputToken(categories[2],categories),'#"연구 프로젝트"');
+  assert.equal(parse('공부 ##"연구 프로젝트" @오늘').categoryId,'project');
+  assert.equal(parse('공부 ##연구 프로젝트 @오늘').categoryId,'project');
+  assert.equal(parse('공부 ##연구 프로젝트 @오늘').title,'공부');
+  assert.equal(parse('공부 ##연구 프로젝트X').categoryId,'research');
+  assert.equal(parse('공부 ##연구 프로젝트X').title,'공부 프로젝트X');
+  assert.equal(categoryInputToken(categories[1],categories),'##박사과정');
+  assert.equal(categoryInputToken(categories[2],categories),'##"연구 프로젝트"');
 });
 
 test('quoted category names roundtrip quote, slash and marker characters',()=>{
@@ -94,7 +94,7 @@ test('quoted category names roundtrip quote, slash and marker characters',()=>{
 });
 
 test('malformed category directives and missing explicit identities remain in the text with errors',()=>{
-  for(const input of ['#"연구 프로젝트','#"연구"oops','#"연구"[missing]','#"지난 카테고리"[retired]','#연구[missing]','#']){
+  for(const input of ['##"연구 프로젝트','##"연구"oops','##"연구"[missing]','##"지난 카테고리"[retired]','##연구[missing]','##']){
     const result=parse(`공부 ${input}`);
     assert.equal(result.categoryId,null,input);
     assert.equal(result.newCategoryName,null,input);
@@ -104,7 +104,7 @@ test('malformed category directives and missing explicit identities remain in th
 });
 
 test('unknown names plan a new category while stripping metadata and preserving other directives',()=>{
-  for(const [input,name] of [['#없는카테고리','없는카테고리'],['#"새 카테고리"','새 카테고리'],['#"  새 카테고리  "','새 카테고리'],['#"지난 카테고리"','지난 카테고리']]){
+  for(const [input,name] of [['##없는카테고리','없는카테고리'],['##"새 카테고리"','새 카테고리'],['##"  새 카테고리  "','새 카테고리'],['##"지난 카테고리"','지난 카테고리']]){
     const result=parse(`교재 공부 ${input} @오늘 $30`);
     assert.equal(result.categoryId,null,input);
     assert.equal(result.newCategoryName,name,input);
@@ -115,15 +115,15 @@ test('unknown names plan a new category while stripping metadata and preserving 
     assert.equal(result.tokens.length,3);
     assert.deepEqual(result.errors,[],input);
   }
-  assert.equal(parse('공부 #" 박사과정 "').categoryId,'phd');
-  assert.equal(parse('공부 #" 박사과정 "').newCategoryName,null);
+  assert.equal(parse('공부 ##" 박사과정 "').categoryId,'phd');
+  assert.equal(parse('공부 ##" 박사과정 "').newCategoryName,null);
 });
 
 test('new category names accept 120 characters and reject empty, control and malformed names',()=>{
-  const name='가'.repeat(120),valid=parse(`공부 #${name}`);
+  const name='가'.repeat(120),valid=parse(`공부 ##${name}`);
   assert.equal(valid.newCategoryName,name);
   assert.deepEqual(valid.errors,[]);
-  for(const input of ['#""','#"   "',`#${name}나`,'#"새\t이름"','#"새\n이름"','#"이름\u0000"','#"이름\u007f"','#"이름\u0085"','#새"이름','#새\\이름','#새[이름]','#"새 이름"[]']){
+  for(const input of ['##""','##"   "',`##${name}나`,'##"새\t이름"','##"새\n이름"','##"이름\u0000"','##"이름\u007f"','##"이름\u0085"','##새"이름','##새\\이름','##새[이름]','##"새 이름"[]']){
     const result=parse(`공부 ${input}`);
     assert.equal(result.newCategoryName,null,input);
     assert.equal(result.categoryId,null,input);
@@ -133,12 +133,12 @@ test('new category names accept 120 characters and reject empty, control and mal
 });
 
 test('new category plans never override a preceding category directive or resolve duplicate names',()=>{
-  const result=parse('공부 #새분류 #다른분류');
+  const result=parse('공부 ##새분류 ##다른분류');
   assert.equal(result.newCategoryName,'새분류');
   assert.equal(result.errors.length,1);
-  assert.equal(result.title,'공부 #다른분류');
+  assert.equal(result.title,'공부 ##다른분류');
   const rows=[category('first','중복'),category('second','중복')];
-  const duplicate=parseQuickInput('공부 #중복',rows,today);
+  const duplicate=parseQuickInput('공부 ##중복',rows,today);
   assert.equal(duplicate.categoryId,null);
   assert.equal(duplicate.newCategoryName,null);
   assert.equal(duplicate.errors.length,1);
@@ -146,11 +146,11 @@ test('new category plans never override a preceding category directive or resolv
 
 test('duplicate category names require an explicit selection token retaining stable identity',()=>{
   const rows=[category('first','같은 이름'),category('second','같은 이름'),category('third','다른 이름')];
-  const ambiguous=parseQuickInput('할 일 #"같은 이름"',rows,today);
+  const ambiguous=parseQuickInput('할 일 ##"같은 이름"',rows,today);
   assert.equal(ambiguous.categoryId,null);
   assert.equal(ambiguous.errors.length,1);
   const token=categoryInputToken(rows[1],rows);
-  assert.equal(token,'#"같은 이름"[second]');
+  assert.equal(token,'##"같은 이름"[second]');
   const selected=parseQuickInput(`할 일 ${token}`,rows,today);
   assert.equal(selected.categoryId,'second');
   assert.equal(selected.title,'할 일');
@@ -160,7 +160,7 @@ test('duplicate category names require an explicit selection token retaining sta
 });
 
 test('multiple directives of the same kind are errors and never silently override one another',()=>{
-  for(const input of ['#박사과정 #연구','@오늘 @내일','$30 $20260908']){
+  for(const input of ['##박사과정 ##연구','@오늘 @내일','$30 $20260908']){
     const result=parse(`공부 ${input}`);
     assert.equal(result.errors.length,1,input);
     assert.equal(result.tokens.length,1,input);
@@ -210,20 +210,20 @@ test('ordinary backslash and UNC-style title text is preserved without interpret
 
 test('title cleanup preserves internal whitespace and removes only directive boundary whitespace',()=>{
   assert.equal(parse('  교재  챕터1  공부  ').title,'교재  챕터1  공부');
-  assert.equal(parse('교재  챕터1 #박사과정  공부 @오늘').title,'교재  챕터1 공부');
-  assert.equal(parse('#박사과정 @오늘 $30').title,'');
+  assert.equal(parse('교재  챕터1 ##박사과정  공부 @오늘').title,'교재  챕터1 공부');
+  assert.equal(parse('##박사과정 @오늘 $30').title,'');
   assert.equal(parse('').title,'');
-  assert.equal(parse(' #박사과정 \\@오늘 ').title,'@오늘');
+  assert.equal(parse(' ##박사과정 \\@오늘 ').title,'@오늘');
 });
 
 test('the 500 character title limit applies after metadata cleanup without truncating user content',()=>{
   const title='가'.repeat(500);
   assert.deepEqual(parse(title).errors,[]);
-  const withMetadata=parse(`${title} #박사과정 @오늘 $30`);
+  const withMetadata=parse(`${title} ##박사과정 @오늘 $30`);
   assert.equal(withMetadata.title,title);
   assert.equal(withMetadata.categoryId,'phd');
   assert.deepEqual(withMetadata.errors,[]);
-  const tooLong=parse(`${title}나 #박사과정 @오늘 $30`);
+  const tooLong=parse(`${title}나 ##박사과정 @오늘 $30`);
   assert.equal(tooLong.title,`${title}나`);
   assert.equal(tooLong.title.length,501);
   assert.deepEqual(tooLong.errors,['할 일 제목은 500자까지 입력할 수 있어요.']);
@@ -242,8 +242,8 @@ test('autocomplete identifies a token at the caret and replacement bounds away f
 });
 
 test('autocomplete handles unfinished quoted names and selects the entire existing token',()=>{
-  const partial='공부 #"연구 프';
-  assert.deepEqual(quickInputTokenAtCaret(partial,partial.length),{start:3,end:partial.length,prefix:'#',query:'연구 프'});
-  const complete='공부 #"연구 프로젝트" @오늘';
-  assert.deepEqual(quickInputTokenAtCaret(complete,7),{start:3,end:13,prefix:'#',query:'연구'});
+  const partial='공부 ##"연구 프';
+  assert.deepEqual(quickInputTokenAtCaret(partial,partial.length),{start:3,end:partial.length,prefix:'##',query:'연구 프'});
+  const complete='공부 ##"연구 프로젝트" @오늘';
+  assert.deepEqual(quickInputTokenAtCaret(complete,8),{start:3,end:14,prefix:'##',query:'연구'});
 });

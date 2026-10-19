@@ -17,6 +17,6 @@ test('reference date validation accepts past dates, leap days and year boundarie
 test('missing, malformed and normalized-overflow reference dates cannot save',()=>{for(const date of ['','2026-02-29','2026-04-31','2026-13-01','0999-01-01','2026-1-1'])assert.notEqual(ddayCreationError('Milestone',date,categories,today),'');});
 test('quick title metadata remains validated and can explicitly select category/date',()=>{
  assert.equal(ddayCreationError('Milestone $30','',categories,today),'');assert.notEqual(ddayCreationError('Milestone $20260230',today,categories,today),'');
- const result=prepareQuickTask({categories,sections:[],tasks:[]},ddayCreationContext(categories,'work',today),'Milestone #inbox $30',today);assert.equal(result.task.categoryId,'inbox');assert.equal(result.task.deadlineDate,'2026-11-08');assert.equal(result.task.ddayEnabled,true);
+ const result=prepareQuickTask({categories,sections:[],tasks:[]},ddayCreationContext(categories,'work',today),'Milestone ##inbox $30',today);assert.equal(result.task.categoryId,'inbox');assert.equal(result.task.deadlineDate,'2026-11-08');assert.equal(result.task.ddayEnabled,true);
 });
 test('empty and oversized clean titles do not become valid D-Day entries',()=>{assert.equal(ddayCreationError(' ',today,categories,today),'');assert.notEqual(ddayCreationError('x'.repeat(501),today,categories,today),'');});

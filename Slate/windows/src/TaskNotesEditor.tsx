@@ -1,3 +1,5 @@
+import {TaskTags} from './TaskTags';
+import {tagName,tagIdentity,uniqueTags} from './tagNames';
 import {t as tr} from './i18n';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {formatTaskNotes,parseTaskNotes,type TaskNotes} from './subtasks';
@@ -9,6 +11,7 @@ import {subtaskLinks} from './subtaskLinks';
 import {bridge} from './bridge';
 
 export function TaskNotesEditor({value,disabled,onChange,attachments=[],onAttachment,onDeleteAttachment}:{value:string;disabled:boolean;onChange:(notes:string)=>Promise<void>|void;attachments?:Attachment[];onAttachment?:(file:File,data:string)=>Promise<void>|void;onDeleteAttachment?:(id:string)=>void}){
+  const [newTag,setNewTag]=useState(''),[tagError,setTagError]=useState('');
   const [draft,setDraft]=useState(()=>parseTaskNotes(value)),[newTitle,setNewTitle]=useState(''),[insertAt,setInsertAt]=useState<number|null>(null),[saveError,setSaveError]=useState(false),[linkError,setLinkError]=useState('');
   const current=useRef(draft),panel=useRef<HTMLDivElement>(null),composer=useRef<HTMLInputElement>(null),rows=useRef(new Map<string,HTMLInputElement>()),pending=useRef(0),version=useRef(0),dirty=useRef(false);
   const [focusTick,setFocusTick]=useState(0),focusTarget=useRef<string|null>(null);
@@ -38,6 +41,7 @@ export function TaskNotesEditor({value,disabled,onChange,attachments=[],onAttach
   }
   useEffect(()=>{if(value===formatTaskNotes(current.current)){dirty.current=false;setSaveError(false);}else if(!pending.current&&!dirty.current&&!panel.current?.contains(document.activeElement)){const next=parseTaskNotes(value);current.current=next;setDraft(next);}},[value]);
   function save(next:TaskNotes){current.current=next;setDraft(next);dirty.current=true;const id=++version.current;pending.current++;setSaveError(false);void Promise.resolve().then(()=>onChange(formatTaskNotes(next))).then(()=>{if(id===version.current){dirty.current=false;setSaveError(false);}}).catch(()=>{if(id===version.current)setSaveError(true);}).finally(()=>{pending.current--;});}
+  function addTag(){const values=newTag.trim().split(/\s+/u),tags=values.map(tagName);if(!newTag.trim())return;if(tags.some(t=>!t)){setTagError(tr('태그는 공백 없이 글자·숫자·밑줄·하이픈으로 1~64자까지 입력해 주세요.'));return;}save({...current.current,tags:uniqueTags([...(current.current.tags??[]),...tags as string[]])});setNewTag('');setTagError('');}
   function add(){if(disabled)return;const index=insertAt==null?current.current.subtasks.length:Math.min(insertAt,current.current.subtasks.length),next=insertChecklistItem(current.current,newTitle,index,crypto.randomUUID());if(!next)return;save(next);setNewTitle('');setInsertAt(index+1);focusAfterRender('composer');}
   function paste(e:React.ClipboardEvent,attachmentOnly=false){
     if(!onAttachment||disabled)return;const files=Array.from(e.clipboardData.files);
@@ -54,6 +58,7 @@ export function TaskNotesEditor({value,disabled,onChange,attachments=[],onAttach
     });
   }
   return <div ref={panel} className="task-notes-editor">
+    <div className="tag-editor"><TaskTags tags={draft.tags??[]} disabled={disabled} onRemove={disabled?undefined:tag=>save({...current.current,tags:(current.current.tags??[]).filter(t=>tagIdentity(t)!==tagIdentity(tag))})}/>{!disabled&&<div className="tag-add"><span aria-hidden="true">#</span><input aria-label={tr('태그 추가')} placeholder={tr('태그 추가…')} value={newTag} maxLength={1000} onChange={e=>{setNewTag(e.target.value);setTagError('');}} onKeyDown={e=>{if(e.nativeEvent.isComposing||e.nativeEvent.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();e.stopPropagation();addTag();}}}/><button type="button" disabled={!newTag.trim()} onClick={addTag}>{tr('추가')}</button></div>}{tagError&&<p className="tag-error" role="alert">{tagError}</p>}</div>
     <label className="notes-label">{tr("메모")}<textarea aria-label={tr("메모")} disabled={disabled} value={draft.memo} maxLength={50000} placeholder={tr("아이디어, 참고할 내용, 다음 단계…")} title={tr("Ctrl+V로 파일 붙여넣기")} onPaste={event=>paste(event)} onChange={e=>save({...current.current,memo:e.target.value})}/></label>
     {(attachments.length>0||(!disabled&&onAttachment))&&<div className="task-attachments">{attachments.length>0&&<strong>{tr("첨부파일")}</strong>}{attachments.map(a=><div className="task-attachment" key={a.id}>{canPreviewAttachment(a)?<button type="button" className="task-attachment-open" aria-label={tr('{0} 미리보기',a.name)} title={tr('{0} 미리보기',a.name)} onClick={()=>setPreviewId(a.id)}><>{isPdfAttachment(a)?<b className="task-attachment-pdf">PDF</b>:<img src={a.data} alt=""/>}<span>{a.name}</span></></button>:<span>{a.name}</span>}{onDeleteAttachment&&<button type="button" aria-label={tr("{0} 삭제", a.name)} onClick={()=>onDeleteAttachment(a.id)}>×</button>}</div>)}{!disabled&&onAttachment&&<div className="attachment-add" aria-busy={attaching>0}><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m21 11-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.9-2.9l8.5-8.5"/></svg></span><input aria-label={tr('첨부 파일 추가')} placeholder={tr('첨부 파일 추가…')} title={tr('파일이나 이미지를 복사한 뒤 여기에 붙여넣으세요.')} value="" onChange={()=>{}} autoComplete="off" spellCheck={false} onPaste={event=>paste(event,true)}/></div>}{attaching>0&&<small className="attachment-paste-status" role="status">{tr('첨부 중…')}</small>}{attachmentError&&<p className="attachment-paste-error" role="alert">{attachmentError}</p>}</div>}
     {preview&&<AttachmentPreview key={preview.id} item={preview} onClose={()=>setPreviewId(null)}/>}

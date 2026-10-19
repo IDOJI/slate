@@ -46,7 +46,7 @@ test('relative date commands in every language preserve user titles and category
  const categories=[{id:'cat',name:'今天 今日 오늘 Settings',color:'#123456',sortKey:'1',createdAt:'x',updatedAt:'x',deletedAt:null}];
  const aliases=[['today','오늘','今日','今天'],['tomorrow','내일','明日','明天'],['aftertomorrow','모레','明後日','后天']];
  for(const [offset,tokens] of aliases.entries())for(const token of tokens){
-  const result=parseQuickInput(`今日 오늘 今天 Settings #"${categories[0].name}" @${token}`,categories,'2026-10-08');
+  const result=parseQuickInput(`今日 오늘 今天 Settings ##"${categories[0].name}" @${token}`,categories,'2026-10-08');
   assert.equal(result.title,'今日 오늘 今天 Settings');assert.equal(result.categoryId,'cat');assert.equal(result.scheduledDate,`2026-10-${8+offset<10?'0':''}${8+offset}`);assert.deepEqual(result.errors,[]);
  }
  assert.equal(parseQuickInput('English @TODAY',categories,'2026-10-08').scheduledDate,'2026-10-08');
