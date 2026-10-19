@@ -1,4 +1,6 @@
-# Slate Windows 0.6.117
+# Slate Windows 0.6.118
+
+Eisenhower cards show titles only; double-click or Enter/Space opens the shared editor. Empty-zone instructions, category/tag metadata and per-card selectors are removed. Inbox → Unassigned flattens unfinished Inbox tasks across sections/dates, with compact category targets for single/multiple task drops or selection plus click. Assigned tasks disappear immediately without leaving the queue; ordinary Inbox list/sections stay available.
 
 The Eisenhower Matrix vertical axis uses upright vertical text without rotating the glyphs, so Korean labels are readable from top to bottom.
 

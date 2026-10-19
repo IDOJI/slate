@@ -1,0 +1,22 @@
+#inbox-list-panel{max-width:900px;margin:0 auto}
+.inbox-tabs{display:flex;gap:20px;align-items:center;border-bottom:1px solid var(--line);margin:8px auto 20px;max-width:900px}
+.inbox-tabs [role=tab]{display:flex;align-items:center;gap:7px;padding:9px 0;border-bottom:2px solid transparent;color:var(--muted);font-size:12px}
+.inbox-tabs [role=tab][aria-selected=true]{border-bottom-color:var(--accent);color:var(--accent);font-weight:650}
+.inbox-tabs small{font-size:10px;font-variant-numeric:tabular-nums;font-weight:500}
+.inbox-unclassified-workspace{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:24px;align-items:start;max-width:900px;margin:0 auto}
+.inbox-unclassified-list{min-width:0}
+.inbox-unclassified-list .task-text .task-tags,.inbox-unclassified-list .task-badges>:not(.task-detail-shortcut){display:none}
+[data-theme] .refined-workspace .inbox-unclassified-list .task-row{min-height:42px;padding:9px 10px;gap:10px}
+[data-theme] .refined-workspace .inbox-unclassified-list .task-text>span{font-size:13px;line-height:1.5}
+.inbox-unclassified-empty{font-size:12px;color:var(--muted);padding:18px 10px}
+.inbox-category-targets{position:sticky;top:68px;min-width:0;border-left:1px solid var(--line);padding-left:18px}
+.inbox-category-targets h2{font-size:11px;color:var(--muted);font-weight:600;margin:8px 0 12px}
+.inbox-category-target-list{display:flex;flex-direction:column;gap:6px;max-height:calc(100dvh - 290px);overflow:auto;padding:2px}
+.inbox-category-target{border:1px solid var(--line);border-radius:7px;background:var(--field)}
+.inbox-category-target button{display:flex;align-items:center;gap:9px;width:100%;min-height:38px;padding:8px 10px;text-align:left;font-size:12px;color:var(--text)}
+.inbox-category-target button>span:last-child{overflow-wrap:anywhere}
+.inbox-category-target button:disabled{opacity:.7;color:var(--muted);cursor:default}
+.inbox-category-target:hover,.inbox-category-target.task-drop-target{background:var(--accent-soft);border-color:var(--accent)}
+.inbox-category-target.task-drop-target{outline:2px solid var(--accent);outline-offset:0}
+.inbox-category-add{font-size:11px;color:var(--muted);padding:12px 2px;text-align:left}
+@media(max-width:900px){.inbox-unclassified-workspace{grid-template-columns:minmax(0,1fr);gap:14px}.inbox-category-targets{position:static;order:-1;border-left:0;padding-left:0}.inbox-category-target-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));max-height:170px}.inbox-category-targets h2{margin-top:0}.inbox-category-add{padding:8px 2px}}
