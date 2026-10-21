@@ -3,7 +3,7 @@ import {nativeHarness} from './native-ui-harness.mjs';
 
 // Uses only the native harness's isolated synthetic database/WebView profile.
 // Never run in parallel with another native UI suite (shared test port 19371).
-process.env.SLATE_UI_RELEASE??='release-v0.6.120';
+process.env.SLATE_UI_RELEASE??='release-v0.6.121';
 const h=await nativeHarness('product-v2-workspace');
 const A='v2-research',B='v2-personal',L1='v2-literature',L2='v2-analysis',MOVE='v2-move',HOME='v2-home';
 const TRANSFER='v2-transfer',PARENT_ONLY='v2-parent-only',PARENT_ALL='v2-parent-all',CONFLICT='v2-density-00';
@@ -61,7 +61,7 @@ async function installFault(mode){
 async function clearFault(){await p.evaluate(()=>{delete window.__SLATE_TEST_BRIDGE__;});}
 
 try{
- p=await h.boot();const metadata=await h.call('metadata');assert.equal(metadata.version,'0.6.120');assert.equal(metadata.capabilities.commands,1);
+ p=await h.boot();const metadata=await h.call('metadata');assert.equal(metadata.version,process.env.SLATE_UI_RELEASE.replace('release-v',''));assert.equal(metadata.capabilities.commands,1);
  const categories=[category(A,'Research',1),category(B,'Personal',2)];
  const sections=[section(L1,A,'Literature',1),section(L2,A,'Analysis',2),section(MOVE,A,'Move bundle',3),section(HOME,B,'Home',1)];
  const density=Array.from({length:36},(_,i)=>task(`v2-density-${String(i).padStart(2,'0')}`,A,i<24?L1:L2,`${String(i+1).padStart(2,'0')} Research task — synthetic study ${i+1}`,i+1,{scheduledStartMinute:null,scheduledEndMinute:null}));
@@ -85,16 +85,11 @@ try{
  await assert.rejects(()=>h.call('mutation',{clientCommandId:'reject-impossible-pair',changes:[{entity:'tasks',before:originalTransfer,value:{...originalTransfer,categoryId:B,sectionId:L1}}]}),/일치하지|섹션|카테고리/);
  assert.deepEqual(await taskFrom(TRANSFER),originalTransfer);
  await openTask(TRANSFER);const classification=detail().locator('.organization-detail');
- await classification.getByLabel('영역 선택',{exact:true}).selectOption(B);
- assert.equal(await classification.getByLabel('목록 선택',{exact:true}).inputValue(),'');
- assert.deepEqual(await classification.getByLabel('목록 선택',{exact:true}).locator('option').evaluateAll(nodes=>nodes.map(n=>n.value)),['',HOME]);
- await classification.getByLabel('목록 선택',{exact:true}).selectOption(HOME);
- assert.equal((await taskFrom(TRANSFER)).categoryId,A,'Choosing a draft destination must not persist it before Apply');
- await installFault('pairing');await classification.getByRole('button',{name:'소속 적용',exact:true}).click();await classification.locator('.detail-field-error').waitFor();
- assert.equal(await classification.getByLabel('영역 선택',{exact:true}).inputValue(),B);assert.equal(await classification.getByLabel('목록 선택',{exact:true}).inputValue(),HOME);assert.deepEqual(await taskFrom(TRANSFER),originalTransfer);
- await clearFault();await classification.getByRole('button',{name:'소속 적용',exact:true}).click();await h.until(d=>d.tasks.find(t=>t.id===TRANSFER).sectionId===HOME);
+ await installFault('pairing');await classification.getByRole('combobox',{name:'영역 검색',exact:true}).fill('Personal');await p.getByRole('option',{name:'Personal',exact:true}).click();await classification.locator('.detail-field-error').waitFor();
+ assert.equal(await classification.getByRole('combobox',{name:'영역 검색',exact:true}).inputValue(),'Personal');assert.equal(await classification.getByRole('combobox',{name:'목록 검색',exact:true}).inputValue(),'목록 없음');assert.deepEqual(await taskFrom(TRANSFER),originalTransfer);
+ await clearFault();await classification.locator('.organization-retry').getByRole('button',{name:'다시 저장',exact:true}).click();await h.until(d=>d.tasks.find(t=>t.id===TRANSFER).categoryId===B);await classification.getByRole('combobox',{name:'목록 검색',exact:true}).fill('Home');assert.equal(await p.getByRole('option',{name:'Literature',exact:true}).count(),0);await p.getByRole('option',{name:'Home',exact:true}).click();await h.until(d=>d.tasks.find(t=>t.id===TRANSFER).sectionId===HOME);
  const transferred=await taskFrom(TRANSFER);assert.deepEqual({...transferred,categoryId:originalTransfer.categoryId,sectionId:originalTransfer.sectionId,updatedAt:originalTransfer.updatedAt},originalTransfer);
- await closeDetail();h.check('Dependent destination lists reset correctly; native relationship rejection retains the draft; explicit retry saves only the chosen membership');
+ await closeDetail();h.check('Searchable dependent destinations autosave atomically; native relationship rejection retains the draft and permits retry without Apply');
 
  await area(A).click();await list(MOVE).click({button:'right'});await p.getByRole('menuitem',{name:'다른 영역으로 이동…',exact:true}).click();const moveDialog=p.getByRole('dialog',{name:'목록 이동',exact:true});await moveDialog.waitFor();
  assert.match(await moveDialog.innerText(),/미완료 1개 · 완료 1개 · 휴지통 1개/);

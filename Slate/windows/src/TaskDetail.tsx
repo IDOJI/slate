@@ -1,3 +1,4 @@
+import {SearchableOrganizationField} from './SearchableOrganizationField';
 import {categoryFamilyStyle} from './categoryFamilies';
 import {useEffect,useRef,useState,type ComponentType} from 'react';
 import {active,dDay,dayDifference} from './domain';
@@ -22,7 +23,7 @@ export function TaskDetail({Icon,ddayOnly,onRemoveDday,archived,task,data,today,
  const [start,setStart]=useState(detailMinute(task.scheduledStartMinute)),[end,setEnd]=useState(detailMinute(task.scheduledEndMinute)),[timeError,setTimeError]=useState('');
  const [organization,setOrganization]=useState({categoryId:task.categoryId,sectionId:task.sectionId}),[organizationBusy,setOrganizationBusy]=useState(false),[organizationError,setOrganizationError]=useState('');
  const organizationEditing=useRef(false),organizationTask=useRef(task.id);
- const organizationDirty=organization.categoryId!==task.categoryId||organization.sectionId!==task.sectionId;
+ const organizationInFlight=useRef(false);
  useEffect(()=>{if(organizationTask.current!==task.id||!organizationEditing.current){organizationTask.current=task.id;organizationEditing.current=false;setOrganization({categoryId:task.categoryId,sectionId:task.sectionId});setOrganizationError('');}},[task.id,task.categoryId,task.sectionId]);
  const failedExpectedNotes=useRef<string|undefined>(undefined);
  const titleRef=useRef<HTMLTextAreaElement>(null),editing=useRef(false),sequence=useRef(0),latest=useRef(new Map<string,number>()),failed=useRef<Partial<Task>>({}),requests=useRef(new Set<Promise<void>>());
@@ -31,10 +32,18 @@ export function TaskDetail({Icon,ddayOnly,onRemoveDday,archived,task,data,today,
  useEffect(()=>{setStart(detailMinute(task.scheduledStartMinute));setEnd(detailMinute(task.scheduledEndMinute));setTimeError('');},[task.scheduledStartMinute,task.scheduledEndMinute,task.scheduledDate]);
  function patch(value:Partial<Task>,expectedNotes?:string):Promise<void>{
   const id=++sequence.current;if(Object.hasOwn(value,'notes'))failedExpectedNotes.current=expectedNotes;for(const key of Object.keys(value)){latest.current.set(key,id);delete (failed.current as Record<string,unknown>)[key];}setPending(n=>n+1);setSaveError('');
-  const work=Promise.resolve().then(()=>onPatch(value,expectedNotes)).catch(error=>{for(const key of Object.keys(value))if(latest.current.get(key)===id)(failed.current as Record<string,unknown>)[key]=(value as Record<string,unknown>)[key];if(Object.keys(failed.current).length)setSaveError(error instanceof Error?error.message:String(error));throw error;}).finally(()=>{requests.current.delete(work);setPending(n=>n-1);setSaveError(Object.keys(failed.current).length?tr('일부 변경이 저장되지 않았습니다.'):'');});requests.current.add(work);return work;
+  const work=Promise.resolve().then(()=>onPatch(value,expectedNotes)).then(()=>{if(Object.hasOwn(value,'categoryId')&&Object.hasOwn(value,'sectionId')){organizationEditing.current=false;setOrganizationError('');}}).catch(error=>{for(const key of Object.keys(value))if(latest.current.get(key)===id)(failed.current as Record<string,unknown>)[key]=(value as Record<string,unknown>)[key];if(Object.keys(failed.current).length)setSaveError(error instanceof Error?error.message:String(error));throw error;}).finally(()=>{requests.current.delete(work);setPending(n=>n-1);setSaveError(Object.keys(failed.current).length?tr('일부 변경이 저장되지 않았습니다.'):'');});requests.current.add(work);return work;
  }
- const applyOrganization=async()=>{if(organizationBusy)return;setOrganizationError('');try{const destination=organizationDestination(data.categories,data.sections,organization.categoryId,organization.sectionId);setOrganizationBusy(true);await patch(destination);organizationEditing.current=false;}catch(error){setOrganizationError(error instanceof Error?error.message:String(error));}finally{setOrganizationBusy(false);}};
- const editOrganization=(value:typeof organization)=>{organizationEditing.current=value.categoryId!==task.categoryId||value.sectionId!==task.sectionId;setOrganization(value);setOrganizationError('');delete failed.current.categoryId;delete failed.current.sectionId;if(!Object.keys(failed.current).length)setSaveError('');};
+ const saveOrganization=async(value:typeof organization)=>{
+  if(archived||organizationInFlight.current)return;
+  organizationEditing.current=true;setOrganization(value);setOrganizationError('');delete failed.current.categoryId;delete failed.current.sectionId;if(!Object.keys(failed.current).length)setSaveError('');
+  if(value.categoryId===task.categoryId&&value.sectionId===task.sectionId){organizationEditing.current=false;delete failed.current.categoryId;delete failed.current.sectionId;if(!Object.keys(failed.current).length)setSaveError('');return;}
+  organizationInFlight.current=true;setOrganizationBusy(true);
+  try{const destination=organizationDestination(data.categories,data.sections,value.categoryId,value.sectionId);await patch(destination);organizationEditing.current=false;}
+  catch(error){setOrganizationError(error instanceof Error?error.message:String(error));}
+  finally{organizationInFlight.current=false;setOrganizationBusy(false);}
+ };
+ const cancelOrganization=()=>{organizationEditing.current=false;setOrganization({categoryId:task.categoryId,sectionId:task.sectionId});setOrganizationError('');delete failed.current.categoryId;delete failed.current.sectionId;if(!Object.keys(failed.current).length)setSaveError('');};
  const request=(value:Partial<Task>,expectedNotes?:string)=>{void patch(value,expectedNotes).catch(()=>{});};
  const commitTime=()=>{const result=detailTimePatch(task,start,end);setTimeError(result.error);if(result.patch)request(result.patch);};
  const close=async()=>{await Promise.allSettled([...requests.current]);if(Object.keys(failed.current).length){try{await patch({...failed.current},failedExpectedNotes.current);}catch{return;}}onClose();};
@@ -57,10 +66,10 @@ export function TaskDetail({Icon,ddayOnly,onRemoveDday,archived,task,data,today,
     {dDay(task,today)&&<div className="deadline-summary">{task.deadlineDate&&dayDifference(task.deadlineDate,today)<0?<strong>{tr('{0}일 지남',-dayDifference(task.deadlineDate,today))}</strong>:<>{tr('마감까지 ')}<strong>{dDay(task,today)}</strong></>}</div>}
    </section>
    <section className="detail-section detail-fields detail-classification organization-detail" aria-label={tr('소속')}><h3>{tr('소속')}</h3>
-    <label><span><Icon name="folder" size={16}/>{tr('영역')}</span><select style={categoryFamilyStyle(categories.find(c=>c.id===organization.categoryId)?.name??'Inbox')} aria-label={tr('영역 선택')} value={organization.categoryId} disabled={archived||organizationBusy} onChange={event=>editOrganization({categoryId:event.target.value,sectionId:null})}>{categories.map(category=><option value={category.id} key={category.id}>{category.name}</option>)}</select></label>
-    <label><span><Icon name="inbox" size={16}/>{tr('목록')}</span><select aria-label={tr('목록 선택')} value={organization.sectionId??''} disabled={archived||organizationBusy} onChange={event=>editOrganization({...organization,sectionId:event.target.value||null})}><option value="">{tr('목록 없음')}</option>{sidebarLists(data.sections,organization.categoryId).map(section=><option key={section.id} value={section.id}>{section.name}</option>)}</select></label>
-    {organizationError&&<p className="detail-field-error" role="alert">{tr(organizationError)}</p>}
-    {organizationDirty&&<div className="organization-apply"><button type="button" className="text-button" disabled={organizationBusy} onClick={()=>{organizationEditing.current=false;setOrganization({categoryId:task.categoryId,sectionId:task.sectionId});setOrganizationError('');delete failed.current.categoryId;delete failed.current.sectionId;if(!Object.keys(failed.current).length)setSaveError('');}}>{tr('취소')}</button><button type="button" className="primary" disabled={archived||organizationBusy} onClick={()=>void applyOrganization()}>{tr(organizationBusy?'적용 중…':'소속 적용')}</button></div>}
+    <label><span><Icon name="folder" size={16}/>{tr('영역')}</span><SearchableOrganizationField label={tr('영역 검색')} placeholder={tr('영역 검색…')} style={categoryFamilyStyle(categories.find(c=>c.id===organization.categoryId)?.name??'Inbox')} value={organization.categoryId} options={categories.map(category=>({value:category.id,label:category.name}))} disabled={archived} busy={organizationBusy} onSelect={categoryId=>void saveOrganization({categoryId,sectionId:categoryId===organization.categoryId?organization.sectionId:null})}/></label>
+    <label><span><Icon name="inbox" size={16}/>{tr('목록')}</span><SearchableOrganizationField label={tr('목록 검색')} placeholder={tr('목록 검색…')} value={organization.sectionId??''} options={[{value:'',label:tr('목록 없음')},...sidebarLists(data.sections,organization.categoryId).map(section=>({value:section.id,label:section.name}))]} disabled={archived} busy={organizationBusy} onSelect={sectionId=>void saveOrganization({...organization,sectionId:sectionId||null})}/></label>
+    {organizationError&&<><p className="detail-field-error" role="alert">{tr('소속을 저장하지 못했습니다. 선택한 내용은 유지됩니다.')}<br/>{tr(organizationError)}</p><div className="organization-retry"><button type="button" className="text-button" disabled={organizationBusy} onClick={cancelOrganization}>{tr('선택 취소')}</button><button type="button" className="secondary" disabled={organizationBusy} onClick={()=>void saveOrganization(organization)}>{tr('다시 저장')}</button></div></>}
+
    </section>
    {onPriorityChange&&<PriorityEditor task={task} disabled={archived} onChange={onPriorityChange}/>}
    <TaskNotesEditor value={task.notes} disabled={archived} attachments={attachments} onAttachment={onAttachment} onDeleteAttachment={onDeleteAttachment} onChange={(notes,expectedNotes)=>patch({notes},expectedNotes)}/>

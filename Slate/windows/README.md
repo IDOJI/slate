@@ -1,4 +1,6 @@
-# Slate Windows 0.6.120
+# Slate Windows 0.6.121
+
+Task detail ownership uses searchable area/list comboboxes. Selecting a result saves the area/list pair immediately; there is no Apply step. Changing areas clears the old list atomically. Search typing/cancellation does not save, keyboard/IME input is supported, and failures retain both the saved ownership and the attempted choice for retry.
 
 Product v2 adds area/list navigation, explicit ownership application, neutral matrix/quick classification and durable local command Undo/Redo. Existing data and Supabase v3 compatibility remain; server-atomic list movement, merging and transactional file references are gated. See [implementation and validation](../docs/PRODUCT_V2_IMPLEMENTATION.md).
 

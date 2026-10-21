@@ -1,4 +1,6 @@
-# Product v2 implementation · Windows 0.6.120
+# Product v2 implementation · Windows 0.6.120 / ownership update 0.6.121
+
+**2026-10-21 ownership update (0.6.121):** Later user feedback supersedes the explicit Apply UX below. Area/list fields now support search, and selecting a result immediately saves the pair atomically; choosing an area clears the old list in the same write. Typing/cancellation does not save. On failure the original database membership is preserved and the attempted selection remains available for retry.
 
 The supplied [product specification](PRODUCT_SPEC_V2.md) is the target contract. This release implements the compatible workspace, priority and local command changes below. It is **not a deployment of the proposed server schema or of task/list merging**.
 
@@ -58,3 +60,8 @@ Populated light/dark and narrow screenshots were inspected. The workspace fixtur
 A local Node v24.19.0/win32 model-only search measurement used 10,000 synthetic tasks, two areas, one list and 25 repetitions: median **3.97 ms**, p95 **8.78 ms**. This excludes rendering, database I/O and network access; it is not a complete 10k-row UI performance claim or a virtualization implementation. Full large-list rendering and assistive-technology audits remain explicitly unverified.
 
 The sorting design includes clickable alternatives because [WCAG's dragging criterion](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) treats these separately from keyboard alternatives. Modal focus behavior follows the [WAI-ARIA modal pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). Native command serialization uses SQLite transactions, consistent with [SQLite isolation](https://www.sqlite.org/isolation.html); PostgreSQL row-lock syntax is not used in the Windows database.
+
+
+### Ownership search verification · 0.6.121
+
+On 2026-10-21, type checking, production build, 12 focused organization/i18n unit tests, 142 native checks, 7 searchable ownership UI checks and 8 workspace regression checks passed. Synthetic UI reports: windows/tests/browser-run-organization-search-2026-10-21T04-48-45-746Z/ui-report.json and windows/tests/browser-run-product-v2-workspace-2026-10-21T04-49-21-281Z/ui-report.json. Light and dark/narrow screenshots were inspected. Checks cover IME/cancellation, immediate dependent pair saves, invalid relationship rollback/retry, duplicate-save prevention, localization and restart persistence.

@@ -1,4 +1,6 @@
-# Windows 0.6.120 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.121 / Mac 0.9.21 installed-baseline features
+
+- Task detail ownership (0.6.121) uses searchable area/list comboboxes with keyboard navigation, Unicode-compatible matching and immediate atomic pair saves on result selection. No Apply button remains. Switching areas clears the previous list; only that area’s live lists are searched. Query edits, Escape, Tab and outside cancellation do not mutate membership. Busy selections are guarded, and failed saves preserve the prior stored membership plus the draft selection with retry/cancel controls. This supersedes the explicit Apply interaction in 0.6.120 without changing IDs, dates, notes or the native validation/sync contract.
 
 - Product v2: compact area/list hierarchy, scoped list screens, same-parent pointer/keyboard/menu ordering, atomic task ownership drafts, previewed local list moves, independent nullable priority flags, neutral matrix, finite quick-classification sessions, explicit parent/checklist completion and device-local durable command history. Writes validate touched fields, retain exact request IDs on uncertain results and preserve unrelated edits on Undo/Redo. Existing IDs, Recovery, files and Supabase v3 payloads are retained. High-risk server moves/merges and blob migration remain gated; [full implementation/status](PRODUCT_V2_IMPLEMENTATION.md).
 
