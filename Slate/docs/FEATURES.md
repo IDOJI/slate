@@ -1,4 +1,6 @@
-# Windows 0.6.126 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.127 / Mac 0.9.21 installed-baseline features
+
+- Theme Settings placement (0.6.127): the current-theme emblem moves from the top toolbar to an icon-only button directly beside the sidebar Settings gear. Its accessible label, English current-theme tooltip, focus return, separate theme/general dialogs and saved preferences remain intact. Footer sync/local status stays visible on two lines; project scrolling and data are unchanged.
 
 - Project-only sidebar (0.6.126): flat project rows retain names, order, colors, counts and filtering, with a fixed header/footer and independent scrolling. Group trees and persistent tool icons are hidden; right-click/Shift+F10 exposes group management, color/rename/order/delete, and whole-row dragging retains saved order. Global Menu preserves routines, attachments, tags and all workspace destinations. Project/group search fields in task details now use explicit Save/Cancel drafts, preserving unrelated content and rejecting stale membership changes. No DB migration or Mac binary deployment. [Implementation, UI strings, access paths and validation](PROJECT_SIDEBAR_IMPLEMENTATION.md).
 

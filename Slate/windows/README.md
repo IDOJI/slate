@@ -1,4 +1,6 @@
-# Slate Windows 0.6.126
+# Slate Windows 0.6.127
+
+The current-theme emblem now sits immediately beside the Settings gear in the fixed sidebar footer. Hover reveals the current theme name; clicking opens theme-only settings. The top toolbar retains the global Menu. General settings and Ctrl+comma remain separate. Windows 0.6.127.
 
 The project-only sidebar defaults to 280px (240–320px), with 44px rows, 12px color dots, 14px names and 12px counts. Its project list scrolls independently of the fixed header and sync/settings footer. Group/task trees and permanent manipulation icons are hidden. Right-click or Shift+F10 manages groups, renames, colors and orders projects; whole-row dragging and Alt+Up/Down retain manual ordering. Routines, attachments, tags, search, alphabetical sorting and all workspace destinations remain under the top global Menu. Project/group labels replace area/list labels in all four interface languages. See [requirements, screenshots, strings and validation](../docs/PROJECT_SIDEBAR_IMPLEMENTATION.md).
 
