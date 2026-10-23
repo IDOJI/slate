@@ -1,4 +1,6 @@
-# Slate Windows 0.6.129
+# Slate Windows 0.6.130
+
+Project colors now recognize shared name prefixes before underscores (and the existing slash/space family separators). Work/업무 uses blue, Personal/개인 orange, and PhD/study indigo; other names receive a deterministic palette color. Automatic colors are saved for existing uncolored active projects and new projects; explicit manual colors remain unchanged. Rename updates only automatic colors, and the color picker offers Automatic color by name. The existing project sortKey TEXT stores color mode alongside its preserved order, using the same transactional mutation/outbox; schema v3 is unchanged. Older binaries need the matching shared UI to interpret automatic color metadata.
 
 Global Menu entries again show the original screen SVG icons beside their names, with aligned count badges and unchanged mouse/keyboard actions. Theme Settings shows the current myth emblem. Windows 0.6.129.
 

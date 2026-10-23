@@ -1,4 +1,6 @@
-# Windows 0.6.129 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.130 / Mac 0.9.21 installed-baseline features
+
+- Automatic project family colors (0.6.130): NFKC/case-normalized name families before underscores share persisted colors, including work blue, personal orange and PhD indigo. Uncolored active projects receive an idempotent category-only backfill, while new projects/renames save automatic color with the user command. Manual choices are pinned even when matching an automatic color. Picker reset returns to name-based automatic mode. Saved mode/color composes with manual order, legacy/restore, native activity/Undo and the existing outbox, without a DB/server migration. Internal, deleted and archived projects are not backfilled; no Mac binary is deployed.
 
 - Global Menu icons (0.6.129): existing navigation SVGs return beside each screen name; tags, search, theme and settings also display their corresponding symbols. Icons are decorative for screen readers and preserve menu labels, counts, selection and keyboard behavior. Project header controls and footer indicators stay in place.
 

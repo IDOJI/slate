@@ -27,7 +27,7 @@ namespace Slate {
             if(row==null)return null;
             var result=new Dictionary<string,object>();
             foreach(var key in Fields(entity).Where(k=>k!="notes"&&k!="sortKey"))result[key]=row[key];
-            if(entity=="categories"){result["projectLegacy"]=IsLegacyProject(row);result["projectColor"]=ProjectColorKey(row);}
+            if(entity=="categories"){result["projectLegacy"]=IsLegacyProject(row);result["projectColor"]=ProjectColorKey(row);result["projectColorMode"]=ProjectColorMode(row);}
             if(entity=="tasks") {
                 var steps=new List<object>();string notes=(string)row["notes"],marker="\n\n<!-- slate-subtasks:v1 -->\n";int at=notes.LastIndexOf(marker,StringComparison.Ordinal);
                 if(at>=0)try {var items=Json.DeserializeObject(notes.Substring(at+marker.Length)) as IList;

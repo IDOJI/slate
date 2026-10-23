@@ -2,7 +2,7 @@ import {GlobalMenu} from './GlobalMenu';
 import {SidebarStatus} from './SidebarStatus';
 import {ProjectColorPicker} from './ProjectColorPicker';
 import {themeById} from './themeCatalog';
-import {workspaceData,setProjectLegacy,setProjectColor} from './projectLifecycle';
+import {workspaceData,setProjectLegacy,setProjectColor,autoColorProject,planProjectFamilyColors} from './projectLifecycle';
 import {ActivityHistory} from './ActivityHistory';
 import {createCommandTransport} from './commandTransport';
 import {describeOperation,mutationBaselines} from './operationModel';
@@ -257,16 +257,17 @@ function App(){
     try{setSyncStatus(await syncEngine.syncOnce());const refresh=queue.current.then(async()=>{updateData(await bridge<Snapshot>('snapshot'));});queue.current=refresh.catch(()=>{});await refresh;}
     catch(e){await refreshSync();}
   },[refreshSync]);
-  const mutate=useCallback((changes:Change[]|((current:Snapshot)=>Change[]))=>{
+  const mutate=useCallback((changes:Change[]|((current:Snapshot)=>Change[]),recordHistory=true)=>{
     setSaving(n=>n+1);
     let writeStarted=false;
     const work=queue.current.then(async()=>{
-      const entries=withProjectHistory(dataRef.current,withRecoveryHistory(dataRef.current,typeof changes==='function'?changes(dataRef.current):changes));
-      if(entries.length){const historyLabel=describeOperation(dataRef.current,entries);const clientCommandId=crypto.randomUUID();const args={changes:isMacHost?entries:mutationBaselines(dataRef.current,entries),...(!isMacHost?{clientCommandId,...(historyLabel?{historyLabel}:{}),recordHistory:!!historyLabel}: {})};writeStarted=true;try{updateData(isMacHost?await bridge<Snapshot>('mutation',args):await commandClient.current!.execute<Snapshot>('mutation',args));}finally{setUncertainCommand(!!commandClient.current?.pending);}}
+      const entries=withProjectHistory(dataRef.current,withRecoveryHistory(dataRef.current,(typeof changes==='function'?changes(dataRef.current):changes).map(change=>change.entity==='categories'?{...change,value:autoColorProject(change.value as Category)}:change)));
+      if(entries.length){const historyLabel=describeOperation(dataRef.current,entries);const clientCommandId=crypto.randomUUID();const args={changes:isMacHost?entries:mutationBaselines(dataRef.current,entries),...(!isMacHost?{clientCommandId,...(historyLabel?{historyLabel}:{}),recordHistory:recordHistory&&!!historyLabel}: {})};writeStarted=true;try{updateData(isMacHost?await bridge<Snapshot>('mutation',args):await commandClient.current!.execute<Snapshot>('mutation',args));}finally{setUncertainCommand(!!commandClient.current?.pending);}}
     });
     queue.current=work.then(()=>{writeError.current=false;}).catch(e=>{if(writeStarted)writeError.current=true;inform(e instanceof Error?e.message:String(e));}).finally(()=>{setSaving(n=>n-1);void refreshSync();});
     return work;
   },[inform,refreshSync]);
+  useEffect(()=>{if(loading||uncertainCommand||!planProjectFamilyColors(dataRef.current).length)return;void mutate(current=>planProjectFamilyColors(current),false).catch(()=>{});},[storedData.categories,loading,uncertainCommand,mutate]);
   const patchTask=useCallback((id:string,patch:Partial<Task>,expectedNotes?:string,expectedOrganization?:{categoryId:string;sectionId:string|null})=>{
     let before:Task|undefined,after:Task|undefined;
     return mutate(current=>{
@@ -676,7 +677,7 @@ function Settings({historyCounts,historyDisabled,onOpenHistory,onOpenOperations,
         <section className="settings-section language-settings"><label htmlFor="ui-language">{tr("언어")}</label><select id="ui-language" aria-label={tr("언어 선택")} value={language} onChange={e=>void setLanguage(e.target.value as typeof language)}>{LANGUAGES.map(item=><option key={item.id} value={item.id} lang={item.id}>{item.name}</option>)}</select><p className="hint">{tr("메뉴 언어만 바뀝니다. 작성한 내용은 그대로 유지됩니다.")}</p>{languageError&&<p className="inline-error" role="alert">{tr(languageError)}</p>}</section>
         <div className="local-card"><Icon name="completed" size={23}/><div><strong>{tr("인터넷 없이도 언제든")}</strong><p>{tr("모든 할 일은 이 기기의 SQLite에 먼저 저장됩니다.")}</p></div><span>LOCAL</span></div>
         <section className="settings-section"><h3>{tr("완료한 할 일 표시")}</h3><CompletionDisplayPicker value={completionDisplay} onChange={onCompletionDisplay}/>{completionDisplayError&&<p className="inline-error" role="alert">{tr(completionDisplayError)}</p>}<p className="hint">{tr("{0}로 이번 실행의 완료·삭제·D-Day 변경을 최근 순서대로 되돌립니다.",isMacHost?'⌘Z':'Ctrl+Z')}<br/>{tr("글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.")}</p></section>
-        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.129')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
+        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.130')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
       </>}
       {tab==='history'&&<><SettingsHistory counts={historyCounts} disabled={historyDisabled} onOpen={onOpenHistory} onActivity={onOpenActivity} Icon={Icon}/>{!isMacHost&&<button className="secondary settings-operations" disabled={historyDisabled} onClick={onOpenOperations}>{tr('변경 기록')} · {tr('실행 취소 / 재실행')}</button>}</>}
       {tab==='calendar'&&<><GoogleCalendarSettings calendar={googleCalendar}/><CalendarDateSettings/></>}
