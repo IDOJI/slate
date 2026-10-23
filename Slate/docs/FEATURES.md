@@ -1,4 +1,6 @@
-# Windows 0.6.127 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.128 / Mac 0.9.21 installed-baseline features
+
+- Project controls and status dots (0.6.128): icon-only search, alphabetical/manual view, project/group management and add controls sit beside Projects; their global-menu duplicates are removed. Tooltips and accessible labels retain discoverability. The fixed footer uses independent sync/local dots, with lime ready, red disconnected/failed, and amber pending. Offline sessions, secure-storage blocks, unapplied/uncertain commands, failed saves and cancelled ownership edits report their actual state without changing synchronization/storage. Theme and general settings remain beside each other.
 
 - Theme Settings placement (0.6.127): the current-theme emblem moves from the top toolbar to an icon-only button directly beside the sidebar Settings gear. Its accessible label, English current-theme tooltip, focus return, separate theme/general dialogs and saved preferences remain intact. Footer sync/local status stays visible on two lines; project scrolling and data are unchanged.
 
