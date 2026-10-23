@@ -1,4 +1,6 @@
-# Windows 0.6.131 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.132 / Mac 0.9.21 installed-baseline features
+
+- Direct icon navigation and whole-workspace themes (0.6.132): eleven top-bar buttons open all former menu destinations in one click, with translated hover/focus labels, current-page highlighting, horizontal keyboard navigation and overflow access in compact windows. Theme/general settings are removed from the top and remain in the footer. Project-sidebar neutral overrides are replaced with semantic theme roles for background, text, border, active/hover and focus; the top bar shares the same palette. Classic appearance, independent project pastels, task data and schema v3 remain unchanged.
 
 - Independent timetable pastels (0.6.131): timetable colors use each project’s immutable identity order rather than its saved family/manual color. Distinct projects sharing the same sidebar blue receive different pastel fills and borders; all tasks and unplaced cards in one project still match. Six saturation/lightness profiles broaden the palette and dark text stays readable on pale fills in light/dark themes. Archived/deleted project metadata retains color positions; task visibility, saved project colors, schedules, IDs and schema v3 remain unchanged.
 

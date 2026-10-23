@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {nativeHarness} from './native-ui-harness.mjs';
-process.env.SLATE_UI_RELEASE??='release-v0.6.131';const h=await nativeHarness('timetable-category-colors');
+process.env.SLATE_UI_RELEASE??='release-v0.6.132';const h=await nativeHarness('timetable-category-colors');
 try{
  let p=await h.boot();await p.setViewportSize({width:1560,height:1000});const today=await p.evaluate(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}),stamp=new Date().toISOString();
  const names=['연구','보고','분석','검토','회의','정리','설계','자료','계획','초안','발표','점검','기타'];
@@ -9,7 +9,7 @@ try{
  const tasks=categories.map((c,i)=>({id:'color-task-'+i,categoryId:c.id,sectionId:i===0?sections[0].id:null,title:c.name+' 할 일',notes:'Preserved notes',sortKey:String(i),scheduledDate:today,scheduledStartMinute:540+Math.floor(i/3)*30,scheduledEndMinute:570+Math.floor(i/3)*30,deadlineDate:null,ddayEnabled:false,completedAt:null,deletedAt:null,createdAt:stamp,updatedAt:stamp}));
  tasks.push({...tasks[0],id:'color-same-category',sectionId:sections[1].id,title:'같은 카테고리의 다른 섹션',scheduledStartMinute:540,scheduledEndMinute:570});tasks.push({...tasks[0],id:'color-unplaced',title:'같은 카테고리 미배치',sectionId:null,scheduledStartMinute:null,scheduledEndMinute:null});
  await h.call('mutation',{changes:[...categories.map(value=>({entity:'categories',value})),...sections.map(value=>({entity:'sections',value})),...tasks.map(value=>({entity:'tasks',value}))]});await h.close();p=await h.boot();
- const before=await h.snapshot();await p.setViewportSize({width:1560,height:1000});await p.locator('.global-menu-toggle').click();await p.locator('[data-global-action=timetable]').click();await p.locator('.timetable-lane-divider').press('Home');
+ const before=await h.snapshot();await p.setViewportSize({width:1560,height:1000});await p.locator('[data-global-action=timetable]').click();await p.locator('.timetable-lane-divider').press('Home');
  const colors=()=>p.evaluate(()=>[...document.querySelectorAll('.timetable-block:not(.google-block)')].map(e=>{const s=getComputedStyle(e);return {title:e.querySelector('strong').textContent,bg:s.backgroundColor,edge:s.borderLeftColor,ink:s.color,hue:s.getPropertyValue('--task-group-color'),category:e.querySelector('.timetable-block-category')?.textContent};}));
  let values=await colors();assert.equal(new Set(values.filter(v=>v.title.endsWith(' 할 일')).map(v=>v.edge)).size,13);assert.equal(new Set(values.filter(v=>v.title.endsWith(' 할 일')).map(v=>v.bg)).size,13);assert.equal(new Set(await p.locator('.project-list .category-dot').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).backgroundColor))).size,1);
  const first=values.find(v=>v.title==='업무_연구 할 일'),same=values.find(v=>v.title==='같은 카테고리의 다른 섹션');assert.equal(first.edge,same.edge);assert.equal(first.bg,same.bg);assert.equal(first.category.trim(),'· 업무_연구');

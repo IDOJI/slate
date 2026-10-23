@@ -1,4 +1,4 @@
-import {GlobalMenu} from './GlobalMenu';
+import {GlobalNavigation} from './GlobalNavigation';
 import {SidebarStatus} from './SidebarStatus';
 import {ProjectColorPicker} from './ProjectColorPicker';
 import {themeById} from './themeCatalog';
@@ -70,7 +70,7 @@ import {parseTaskNotes,formatTaskNotes} from './subtasks';
 import {useGoogleCalendar,flushGoogleCalendarSettings,type GoogleDayEvent} from './googleCalendar';
 import {GoogleCalendarSettings,GoogleCalendarToolbar} from './GoogleCalendarSettings';
 import {googleTaskId,prepareGoogleTask} from './googleImport';
-import {useTheme,MythThemeIdentity,MythEmblem,flushThemeSettings} from './themes';
+import {useTheme,MythThemeIdentity,flushThemeSettings} from './themes';
 import {ThemeSettings} from './ThemeSettings';
 import {useCompletionDisplay,flushCompletionDisplaySettings} from './completionPreferences';
 import {CompletionHistory,type CompletionEntry} from './completionHistory';
@@ -192,7 +192,7 @@ function App(){
   const [toast,setToast]=useState(''),[saving,setSaving]=useState(0),[settings,setSettings]=useState(false),[settingsSurface,setSettingsSurface]=useState<'general'|'theme'>('general'),[settingsTab,setSettingsTab]=useState<SettingsTab>('general');
   const [historyProjectId,setHistoryProjectId]=useState<string|null>(null);
   const [activityArea,setActivityArea]=useState<string|null>(null);
-  const [organizationOpen,setOrganizationOpen]=useState(false),[organizationProject,setOrganizationProject]=useState<string|null>(null),[globalMenu,setGlobalMenu]=useState(false),[projectColorId,setProjectColorId]=useState<string|null>(null);
+  const [organizationOpen,setOrganizationOpen]=useState(false),[organizationProject,setOrganizationProject]=useState<string|null>(null),[projectColorId,setProjectColorId]=useState<string|null>(null);
   const [operationsOpen,setOperationsOpen]=useState(false),[completionPrompt,setCompletionPrompt]=useState<string[]|null>(null);
   const [listFilter,setListFilter]=useState<string|null>(null);
   const [categoryOrderMode,setCategoryOrderMode]=useState<'name'|'manual'>(()=>{try{return localStorage.getItem('slate.categoryOrderMode.v2')==='name'?'name':'manual';}catch{return 'manual';}});
@@ -416,7 +416,7 @@ function App(){
   };
   const changeProjectLegacy=async(id:string,legacy:boolean)=>{await mutate(current=>setProjectLegacy(current,id,legacy));setCategoryMenu(null);if(legacy&&view===`category:${id}`)navigate('timetable');inform(tr(legacy?'프로젝트를 레거시로 보관했습니다.':'프로젝트를 복원했습니다.'));};
   useEffect(()=>{if(!loading&&view.startsWith('category:')&&!data.categories.some(row=>row.id===view.slice(9)&&!row.deletedAt))navigate('timetable');},[loading,storedData.categories,view]);
-  const historyBlocked=activityArea!==null||!!(globalMenu||projectColorId||organizationOpen||sectionMenu||operationsOpen||completionPrompt||tagLibrary||settings||named||categorySearch||movingSection||moveIds||deleteCategoryId||categoryMenu||ddayMenu||removeDdayId||timeDraft||draft);
+  const historyBlocked=activityArea!==null||!!(projectColorId||organizationOpen||sectionMenu||operationsOpen||completionPrompt||tagLibrary||settings||named||categorySearch||movingSection||moveIds||deleteCategoryId||categoryMenu||ddayMenu||removeDdayId||timeDraft||draft);
   const navigateCalendarHistory=(direction:'back'|'forward')=>{
     if(historyBlocked||historyPending.current)return;
     const back=direction==='back'&&view==='timetable'?calendarReturn:null;
@@ -444,7 +444,7 @@ function App(){
         void bridge<number>('ui.zoom.step',{step}).then(factor=>inform(tr("화면 배율 {0}%", Math.round(factor*100)))).catch(e=>inform(String(e)));return;
       }
       const input=e.target instanceof HTMLElement&&!!e.target.closest('input,textarea,select,[contenteditable=true]');
-      if(globalMenu||projectColorId||organizationOpen||operationsOpen||completionPrompt||sectionMenu)return;
+      if(projectColorId||organizationOpen||operationsOpen||completionPrompt||sectionMenu)return;
       if(settings||historyProjectId||named||categorySearch||movingSection||moveIds||deleteCategoryId||categoryMenu||ddayMenu||removeDdayId||timeDraft){if(e.key==='Escape'){e.preventDefault();setSettings(false);setHistoryProjectId(null);setNamed(null);setCategorySearch(false);setMovingSection(null);setMoveIds(null);setCategoryMenu(null);setDeleteCategoryId(null);closeDdayMenu();cancelDdayRemoval();if(timeDraft){setTimeDraft(false);setDraft(null);}}return;}
       if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&((e.altKey&&['ArrowLeft','ArrowRight'].includes(e.key))||['BrowserBack','BrowserForward'].includes(e.key))){e.preventDefault();if(!e.repeat)navigateCalendarHistory(e.key==='ArrowLeft'||e.key==='BrowserBack'?'back':'forward');return;}
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();setSearchOpen(true);searchRef.current?.focus();return;}
@@ -591,13 +591,10 @@ function App(){
       </div>
     </aside>
     <main className={`workspace ${(!['timetable','calendar','dday','routines','matrix','attachments','recovery'].includes(view)||query)?'list-workspace':''} ${view==='timetable'?'timetable-workspace':''} ${view==='dday'?'dday-timeline-workspace':''}`}>
-      <div className="global-toolbar"><button type="button" className="global-menu-toggle" aria-label={tr('전역 메뉴')} aria-haspopup="menu" aria-expanded={globalMenu} onClick={()=>setGlobalMenu(value=>!value)}>☰ <span>{tr('메뉴')}</span></button>
-       {globalMenu&&<GlobalMenu onClose={()=>setGlobalMenu(false)} items={[
-        NAV.map(item=>({id:item.id,label:tr(item.label),icon:<Icon name={item.icon} size={18}/>,count:navCount(item.id),selected:view===item.id,action:()=>{if(item.id==='timetable'){setTimeTableDay(dateKey());setTimeTableNowRequest(true);}navigate(item.id);}})),
-        [{id:'tags',label:tr('태그'),icon:<Icon name="tag" size={18}/>,action:()=>setTagLibrary(true)},{id:'search',label:tr('빠르게 찾기'),icon:<Icon name="search" size={18}/>,action:()=>setSearchOpen(true)}],
-        [{id:'theme',label:tr('테마 설정'),icon:<MythEmblem id={themeId}/>,action:()=>{setSettingsSurface('theme');setSettings(true);}},{id:'settings',label:tr('설정'),icon:<Icon name="settings" size={18}/>,action:()=>openSettings()}]
-       ]}/>}
-      </div>
+      <GlobalNavigation items={[
+       NAV.map(item=>({id:item.id,label:tr(item.label),icon:<Icon name={item.icon} size={20}/>,selected:view===item.id&&!query,action:()=>{if(item.id==='timetable'){setTimeTableDay(dateKey());setTimeTableNowRequest(true);}navigate(item.id);}})),
+       [{id:'tags',label:tr('태그'),icon:<Icon name="tag" size={20}/>,action:()=>setTagLibrary(true)},{id:'search',label:tr('빠르게 찾기'),icon:<Icon name="search" size={20}/>,action:()=>setSearchOpen(true)}]
+      ]}/>
       <div className="content-scroll">
         {listFilter&&view.startsWith('category:')&&<button className="v2-list-back" onClick={()=>setListFilter(null)}>‹ {category?.name} · {tr('영역 전체')}</button>}
         <header className="page-header"><div className="eyebrow">{view==='today'?tr("MAKE ROOM FOR WHAT MATTERS"):view==='calendar'?tr("A LITTLE PLANNING, A LOT OF CLARITY"):tr("ONE THING AT A TIME")}</div><div className="heading-row"><h1 aria-label={title}>{view.startsWith('category:')&&!query&&!listFilter?<button className="rename-category-title" aria-label={tr("{0} 이름 변경", title)} title={tr("클릭하여 카테고리 이름 변경")} onClick={()=>setNamed({kind:'category',id:categoryId,name:category?.name??''})}>{title}<span className="title-edit-symbol" aria-hidden="true">✎</span></button>:title}</h1></div></header>
@@ -677,7 +674,7 @@ function Settings({historyCounts,historyDisabled,onOpenHistory,onOpenOperations,
         <section className="settings-section language-settings"><label htmlFor="ui-language">{tr("언어")}</label><select id="ui-language" aria-label={tr("언어 선택")} value={language} onChange={e=>void setLanguage(e.target.value as typeof language)}>{LANGUAGES.map(item=><option key={item.id} value={item.id} lang={item.id}>{item.name}</option>)}</select><p className="hint">{tr("메뉴 언어만 바뀝니다. 작성한 내용은 그대로 유지됩니다.")}</p>{languageError&&<p className="inline-error" role="alert">{tr(languageError)}</p>}</section>
         <div className="local-card"><Icon name="completed" size={23}/><div><strong>{tr("인터넷 없이도 언제든")}</strong><p>{tr("모든 할 일은 이 기기의 SQLite에 먼저 저장됩니다.")}</p></div><span>LOCAL</span></div>
         <section className="settings-section"><h3>{tr("완료한 할 일 표시")}</h3><CompletionDisplayPicker value={completionDisplay} onChange={onCompletionDisplay}/>{completionDisplayError&&<p className="inline-error" role="alert">{tr(completionDisplayError)}</p>}<p className="hint">{tr("{0}로 이번 실행의 완료·삭제·D-Day 변경을 최근 순서대로 되돌립니다.",isMacHost?'⌘Z':'Ctrl+Z')}<br/>{tr("글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.")}</p></section>
-        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.131')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
+        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.132')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
       </>}
       {tab==='history'&&<><SettingsHistory counts={historyCounts} disabled={historyDisabled} onOpen={onOpenHistory} onActivity={onOpenActivity} Icon={Icon}/>{!isMacHost&&<button className="secondary settings-operations" disabled={historyDisabled} onClick={onOpenOperations}>{tr('변경 기록')} · {tr('실행 취소 / 재실행')}</button>}</>}
       {tab==='calendar'&&<><GoogleCalendarSettings calendar={googleCalendar}/><CalendarDateSettings/></>}
