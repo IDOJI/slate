@@ -1,4 +1,6 @@
-# Slate Windows 0.6.123
+# Slate Windows 0.6.124
+
+Time-block creation now uses a searchable area field. Click to browse all areas, or type part of a name and choose with arrows/Enter or the mouse. Pastel family colors and duplicate-name identity hints remain. Changing the area clears an incompatible list; reselecting the same area keeps its list. Existing ##area directives and new-area previews stay synchronized with the picker without changing tags, dates, deadlines or the 30-minute default.
 
 The Activity History area field now searches area names as you type. Select with a click or arrow keys and Enter; Escape, Tab or an outside click cancels the search without changing the filter. All resets to every area. Matching ignores case and character-width differences. The existing journal, date/title filters and text exports are unchanged.
 

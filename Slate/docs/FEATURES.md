@@ -1,4 +1,6 @@
-# Windows 0.6.123 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.124 / Mac 0.9.21 installed-baseline features
+
+- Time-block creation area search (0.6.124) replaces the native area select with the shared searchable combobox across slot, Ctrl+N and planning-panel creation. Partial case/width-normalized names, keyboard/IME input, click selection, cancellation and no-results feedback work with preserved family colors and duplicate-name hints. Selection updates only the draft, keeps date/time and tags, synchronizes ##area directives/new-area previews and clears only incompatible lists. Validation: TypeScript, 54 model/language tests, 150 native checks and 11 isolated UI checks passed (five creation checks and six activity-history regression checks). Light/dark screenshots were inspected, including a short window; real task data was not used.
 
 - Activity History area search (0.6.123) reuses the task ownership combobox for searchable area filtering. Partial names, case/width normalization, mouse/keyboard selection, All reset and non-mutating Escape/Tab/outside cancellation are supported; selection is prefilled when opened from an area menu. Date/title filters and full text exports remain unchanged. Validation: TypeScript, 16 model/language/history tests, 150 native checks and six isolated UI checks passed, covering Unicode/case matching, mouse/keyboard choice, cancellation, area-menu defaults, translations, export integrity and restart. Light and compact dark layouts were inspected.
 
