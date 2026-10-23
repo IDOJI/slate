@@ -3,7 +3,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {nativeHarness} from './native-ui-harness.mjs';
 import catalog from '../src/locales/ui.json' with {type:'json'};
-process.env.SLATE_UI_RELEASE??='release-v0.6.122';
+process.env.SLATE_UI_RELEASE??='release-v0.6.123';
 const h=await nativeHarness('activity-history');
 try{
  let p=await h.boot();
@@ -31,7 +31,17 @@ try{
  assert(text.includes('Synthetic backlog 119'));assert(text.includes('Original Research / Analysis'));assert(text.includes('기존 완료 기록'));assert(!text.includes('Secret memo body'));
  assert(text.indexOf('Earlier completed task')<text.indexOf('Synthetic Alpha revised'));
  h.check('Settings exposes a readable chronological activity report with earlier completions and full results beyond the first hundred displayed rows, excluding memo bodies');
- await dialog().getByRole('combobox',{name:'기록 영역',exact:true}).selectOption(B);
+ const areaField=()=>dialog().getByRole('combobox',{name:'기록 영역',exact:true});
+ await areaField().fill('ｐｅｒｓｏｎａｌ');assert.equal(await p.getByRole('option').count(),1);assert.equal(await dialog().getByRole('textbox',{name:'활동 기록 텍스트',exact:true}).inputValue(),text);
+ await p.getByRole('option',{name:'Personal',exact:true}).click();assert.equal(await areaField().inputValue(),'Personal');
+ const personalText=await dialog().getByRole('textbox',{name:'활동 기록 텍스트',exact:true}).inputValue();
+ await areaField().fill('no such synthetic area');await p.getByRole('status').filter({hasText:'일치하는 결과가 없습니다.'}).waitFor();await areaField().press('Escape');assert.equal(await dialog().count(),1);assert.equal(await areaField().inputValue(),'Personal');assert.equal(await dialog().getByRole('textbox',{name:'활동 기록 텍스트',exact:true}).inputValue(),personalText);
+ await areaField().fill('research');await areaField().press('Tab');assert.equal(await areaField().inputValue(),'Personal');
+ await areaField().fill('research');await dialog().locator('h2').click();assert.equal(await areaField().inputValue(),'Personal');
+ await areaField().fill('RESEARCH');await areaField().press('ArrowDown');await areaField().press('Enter');assert.equal(await areaField().inputValue(),'Renamed Research');assert((await dialog().getByRole('textbox',{name:'활동 기록 텍스트',exact:true}).inputValue()).includes('Synthetic Alpha revised'));
+ await areaField().fill('전체');await areaField().press('Enter');assert.equal(await areaField().inputValue(),'전체');assert((await dialog().getByRole('textbox',{name:'활동 기록 텍스트',exact:true}).inputValue()).includes('Synthetic backlog 119'));
+ await areaField().fill('personal');await areaField().press('Enter');
+ h.check('Area search narrows names without changing records until selection; mouse/keyboard selection, fullwidth/case matching, no-results feedback, Escape/Tab/outside cancellation and All reset work');
  await dialog().getByRole('searchbox',{name:'활동 기록 검색',exact:true}).fill('Beta');
  text=await dialog().getByRole('textbox',{name:'활동 기록 텍스트',exact:true}).inputValue();assert(text.includes('Original Research / Analysis → Personal'));assert(text.includes('하위 할 일 완료'));assert(!text.includes('Synthetic Alpha revised'));
  await dialog().getByRole('button',{name:'복사',exact:true}).click();await dialog().getByRole('status').filter({hasText:'복사했습니다.'}).waitFor();
@@ -40,7 +50,7 @@ try{
  await dialog().getByRole('button',{name:'TXT 저장',exact:true}).click();await p.waitForFunction(previous=>{const text=document.querySelector('.activity-message')?.textContent??'';return text.includes('텍스트 저장:')&&!text.includes(previous);},saved);assert.equal((await readdir(path.join(h.run,'data','exports'))).length,2);
  assert.equal((await h.call('metadata')).pendingCount,pending);assert.deepEqual(await h.snapshot(),before);
  h.check('Area and title filters retain moves in source/destination context; copy and exact Unicode TXT export preserve all task data and create distinct local files');
- await close();await p.locator(`[data-category-id="${A}"]`).click();await p.locator('.project-more summary').click();await p.locator('.project-more-options').getByRole('button',{name:'활동 기록',exact:true}).click();await dialog().waitFor();await p.waitForFunction(()=>/\d/.test(document.querySelector('.activity-actions>span')?.textContent??''));assert.equal(await dialog().getByRole('combobox',{name:'기록 영역',exact:true}).inputValue(),A);
+ await close();await p.locator(`[data-category-id="${A}"]`).click();await p.locator('.project-more summary').click();await p.locator('.project-more-options').getByRole('button',{name:'활동 기록',exact:true}).click();await dialog().waitFor();await p.waitForFunction(()=>/\d/.test(document.querySelector('.activity-actions>span')?.textContent??''));await areaField().press('Escape');assert.equal(await areaField().inputValue(),'Renamed Research');
  await dialog().getByLabel('기록 시작일',{exact:true}).fill('2026-10-02');
  await dialog().getByRole('button',{name:'텍스트 보기',exact:true}).click();assert(!(await dialog().getByRole('textbox',{name:'활동 기록 텍스트',exact:true}).inputValue()).includes('Earlier completed task'));
  await dialog().getByLabel('기록 종료일',{exact:true}).fill('2026-10-01');assert.equal(await dialog().getByRole('button',{name:'TXT 저장',exact:true}).isDisabled(),true);
@@ -51,7 +61,7 @@ try{
  await p.evaluate(()=>{window.chrome.webview.postMessage=window.activityOriginalPost;});await dialog().getByRole('button',{name:'새로고침',exact:true}).click();await dialog().getByRole('alert').waitFor({state:'detached'});await p.waitForFunction(()=>document.querySelector('.activity-actions button.primary')?.disabled===false);assert.equal(await dialog().getByRole('button',{name:'TXT 저장',exact:true}).isDisabled(),false);
  await close();await p.locator('.myth-identity').click();await p.getByRole('button',{name:'Artemis 테마',exact:true}).click();await p.getByRole('button',{name:'설정 닫기',exact:true}).click();await open();await h.screenshot('activity-dark');await p.setViewportSize({width:900,height:620});await h.screenshot('activity-small');assert(await dialog().evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;}));await close();await p.setViewportSize({width:1342,height:850});
  h.check('A failed journal read blocks partial exports, refresh recovers, and light/dark/short-window layouts remain usable');
- for(const [language,index] of [['en',0],['ja',1],['zh-CN',2]]){await p.locator('.sidebar-settings').click();await p.locator('#ui-language').selectOption(language);await p.locator('.settings-tabs [role=tab]').last().click();await p.locator('[data-history-view="activity"]').click();await p.getByRole('dialog',{name:catalog['활동 기록'][index],exact:true}).waitFor();await p.waitForFunction(()=>/\d/.test(document.querySelector('.activity-actions>span')?.textContent??''));await close();}
+ for(const [language,index] of [['en',0],['ja',1],['zh-CN',2]]){await p.locator('.sidebar-settings').click();await p.locator('#ui-language').selectOption(language);await p.locator('.settings-tabs [role=tab]').last().click();await p.locator('[data-history-view="activity"]').click();await p.getByRole('dialog',{name:catalog['활동 기록'][index],exact:true}).waitFor();await p.waitForFunction(()=>/\d/.test(document.querySelector('.activity-actions>span')?.textContent??''));const translatedArea=dialog().getByRole('combobox',{name:catalog['기록 영역'][index],exact:true});assert.equal(await translatedArea.getAttribute('placeholder'),catalog['영역 검색…'][index]);await translatedArea.fill('research');await translatedArea.press('Enter');assert.equal(await translatedArea.inputValue(),'Renamed Research');await close();}
  assert.deepEqual(await h.snapshot(),before);assert.equal((await h.call('metadata')).pendingCount,pending);assert.deepEqual(h.errors,[]);await h.close();p=await h.boot();assert.deepEqual(await h.snapshot(),before);await open();assert(await dialog().locator('[data-activity-id]').count()>0);await close();await h.close();
  h.check('Three language labels and native restart preserve all recorded activity, task content and sync queue state');await h.report();
 }catch(error){try{await h.screenshot('failure');}catch{}await h.report(error);try{await h.close();}catch{}throw error;}

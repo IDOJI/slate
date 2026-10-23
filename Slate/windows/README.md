@@ -1,4 +1,6 @@
-# Slate Windows 0.6.122
+# Slate Windows 0.6.123
+
+The Activity History area field now searches area names as you type. Select with a click or arrow keys and Enter; Escape, Tab or an outside click cancels the search without changing the filter. All resets to every area. Matching ignores case and character-width differences. The existing journal, date/title filters and text exports are unchanged.
 
 Activity History is available under Settings → History → Activity History, or an area’s ⋯ menu. It combines this device’s durable creation/edit/move/schedule/completion/Undo/Redo events with existing completion records. Filter by area, date or title; View Text, Copy and Save TXT include the full filtered result, beyond the first 100 screen rows. Files are saved uniquely under Slate-data/exports with UTF-8 BOM. Memo bodies, attachments and account settings are omitted. Exporting never changes task data or sync state. New journal effects capture names as they existed at the action; old journal names may fall back to current names. Unrecorded older edits cannot be reconstructed, and actual work duration is not measured. Detailed command history remains device-local; synced project completion records can also appear. Shared Mac source offers completion records only until its native bridge supports the journal/export methods.
 
