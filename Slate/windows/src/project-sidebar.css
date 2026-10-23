@@ -50,3 +50,5 @@
 .sidebar-state-light:focus-visible{outline:2px solid #4772d8;outline-offset:-1px}
 .sidebar-state-light::after{content:attr(data-tooltip);display:none;position:absolute;bottom:calc(100% + 6px);left:0;width:max-content;max-width:160px;padding:7px 9px;border-radius:6px;background:var(--project-sidebar-text);color:var(--project-sidebar-bg);font-size:11px;line-height:1.5;text-align:left;white-space:normal;z-index:10;pointer-events:none}
 .sidebar-state-light:hover::after,.sidebar-state-light:focus-visible::after{display:block}
+
+.global-menu-icon{display:grid;place-items:center;flex:0 0 18px;width:18px;height:18px}.global-menu-icon svg{display:block;width:18px;height:18px}

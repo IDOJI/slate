@@ -1,4 +1,6 @@
-# Slate Windows 0.6.128
+# Slate Windows 0.6.129
+
+Global Menu entries again show the original screen SVG icons beside their names, with aligned count badges and unchanged mouse/keyboard actions. Theme Settings shows the current myth emblem. Windows 0.6.129.
 
 The current-theme emblem now sits immediately beside the Settings gear in the fixed sidebar footer. Hover reveals the current theme name; clicking opens theme-only settings. The top toolbar retains the global Menu. General settings and Ctrl+comma remain separate. Windows 0.6.127.
 

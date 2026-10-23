@@ -70,7 +70,7 @@ import {parseTaskNotes,formatTaskNotes} from './subtasks';
 import {useGoogleCalendar,flushGoogleCalendarSettings,type GoogleDayEvent} from './googleCalendar';
 import {GoogleCalendarSettings,GoogleCalendarToolbar} from './GoogleCalendarSettings';
 import {googleTaskId,prepareGoogleTask} from './googleImport';
-import {useTheme,MythThemeIdentity,flushThemeSettings} from './themes';
+import {useTheme,MythThemeIdentity,MythEmblem,flushThemeSettings} from './themes';
 import {ThemeSettings} from './ThemeSettings';
 import {useCompletionDisplay,flushCompletionDisplaySettings} from './completionPreferences';
 import {CompletionHistory,type CompletionEntry} from './completionHistory';
@@ -592,9 +592,9 @@ function App(){
     <main className={`workspace ${(!['timetable','calendar','dday','routines','matrix','attachments','recovery'].includes(view)||query)?'list-workspace':''} ${view==='timetable'?'timetable-workspace':''} ${view==='dday'?'dday-timeline-workspace':''}`}>
       <div className="global-toolbar"><button type="button" className="global-menu-toggle" aria-label={tr('전역 메뉴')} aria-haspopup="menu" aria-expanded={globalMenu} onClick={()=>setGlobalMenu(value=>!value)}>☰ <span>{tr('메뉴')}</span></button>
        {globalMenu&&<GlobalMenu onClose={()=>setGlobalMenu(false)} items={[
-        NAV.map(item=>({id:item.id,label:tr(item.label),count:navCount(item.id),selected:view===item.id,action:()=>{if(item.id==='timetable'){setTimeTableDay(dateKey());setTimeTableNowRequest(true);}navigate(item.id);}})),
-        [{id:'tags',label:tr('태그'),action:()=>setTagLibrary(true)},{id:'search',label:tr('빠르게 찾기'),action:()=>setSearchOpen(true)}],
-        [{id:'theme',label:tr('테마 설정'),action:()=>{setSettingsSurface('theme');setSettings(true);}},{id:'settings',label:tr('설정'),action:()=>openSettings()}]
+        NAV.map(item=>({id:item.id,label:tr(item.label),icon:<Icon name={item.icon} size={18}/>,count:navCount(item.id),selected:view===item.id,action:()=>{if(item.id==='timetable'){setTimeTableDay(dateKey());setTimeTableNowRequest(true);}navigate(item.id);}})),
+        [{id:'tags',label:tr('태그'),icon:<Icon name="tag" size={18}/>,action:()=>setTagLibrary(true)},{id:'search',label:tr('빠르게 찾기'),icon:<Icon name="search" size={18}/>,action:()=>setSearchOpen(true)}],
+        [{id:'theme',label:tr('테마 설정'),icon:<MythEmblem id={themeId}/>,action:()=>{setSettingsSurface('theme');setSettings(true);}},{id:'settings',label:tr('설정'),icon:<Icon name="settings" size={18}/>,action:()=>openSettings()}]
        ]}/>}
       </div>
       <div className="content-scroll">
@@ -676,7 +676,7 @@ function Settings({historyCounts,historyDisabled,onOpenHistory,onOpenOperations,
         <section className="settings-section language-settings"><label htmlFor="ui-language">{tr("언어")}</label><select id="ui-language" aria-label={tr("언어 선택")} value={language} onChange={e=>void setLanguage(e.target.value as typeof language)}>{LANGUAGES.map(item=><option key={item.id} value={item.id} lang={item.id}>{item.name}</option>)}</select><p className="hint">{tr("메뉴 언어만 바뀝니다. 작성한 내용은 그대로 유지됩니다.")}</p>{languageError&&<p className="inline-error" role="alert">{tr(languageError)}</p>}</section>
         <div className="local-card"><Icon name="completed" size={23}/><div><strong>{tr("인터넷 없이도 언제든")}</strong><p>{tr("모든 할 일은 이 기기의 SQLite에 먼저 저장됩니다.")}</p></div><span>LOCAL</span></div>
         <section className="settings-section"><h3>{tr("완료한 할 일 표시")}</h3><CompletionDisplayPicker value={completionDisplay} onChange={onCompletionDisplay}/>{completionDisplayError&&<p className="inline-error" role="alert">{tr(completionDisplayError)}</p>}<p className="hint">{tr("{0}로 이번 실행의 완료·삭제·D-Day 변경을 최근 순서대로 되돌립니다.",isMacHost?'⌘Z':'Ctrl+Z')}<br/>{tr("글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.")}</p></section>
-        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.128')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
+        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.129')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
       </>}
       {tab==='history'&&<><SettingsHistory counts={historyCounts} disabled={historyDisabled} onOpen={onOpenHistory} onActivity={onOpenActivity} Icon={Icon}/>{!isMacHost&&<button className="secondary settings-operations" disabled={historyDisabled} onClick={onOpenOperations}>{tr('변경 기록')} · {tr('실행 취소 / 재실행')}</button>}</>}
       {tab==='calendar'&&<><GoogleCalendarSettings calendar={googleCalendar}/><CalendarDateSettings/></>}

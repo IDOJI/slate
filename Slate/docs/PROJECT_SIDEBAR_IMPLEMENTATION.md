@@ -103,3 +103,9 @@
 
 - [프로젝트 아이콘·상태 점 테스트 화면](../windows/tests/browser-run-project-controls-status-2026-10-23T05-41-01-616Z/project-icons-status-light.png)
 - [작은 창·어두운 테마 테스트 화면](../windows/tests/browser-run-project-controls-status-2026-10-23T05-41-01-616Z/project-icons-status-dark-small.png)
+
+## 메뉴 아이콘 복원 · 0.6.129
+
+상단 메뉴의 각 화면 이름 옆에 0.6.125에서 사용하던 SVG 아이콘을 복원했다. 태그·검색·설정도 기존 기호를 재사용하며 테마에는 현재 신화 마크를 표시한다. 아이콘은 스크린리더에서 장식으로 처리하고 항목 이름·카운트·정렬·키보드 동작을 유지한다.
+
+0.6.129 검증: TypeScript/Vite, 언어 검사 5개, 격리 네이티브 검사 164개, 기존 사이드바 UI 시나리오 6개 통과. 메뉴 13개 항목의 아이콘·장식 레이블, 밝은/어두운 작은 창 표시, 기존 메뉴 기능·키보드 동작을 확인했다. 테스트는 합성 프로필만 사용했다.
