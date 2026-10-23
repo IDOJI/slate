@@ -1,0 +1,13 @@
+.v2-dialog.activity-history{width:min(940px,calc(100vw - 48px));height:min(780px,calc(100dvh - 64px));display:flex;flex-direction:column;gap:14px}
+.activity-filters{display:grid;grid-template-columns:minmax(130px,1fr) 145px 145px minmax(100px,1fr);gap:10px;align-items:end}
+.v2-dialog.activity-history .activity-filters label{margin:0;display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted)}
+.activity-filters select,.activity-filters input{min-width:0;max-width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--text);font-size:12px}
+.activity-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px}.activity-actions>span{margin-right:auto;color:var(--muted)}
+.activity-note{font-size:11px;color:var(--muted);margin:0}
+.activity-list{overflow:auto;flex:1;min-height:0;margin:0;padding:0;list-style:none}
+.activity-list li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
+.activity-list li>span{width:28px;flex-shrink:0;color:var(--muted);font-variant-numeric:tabular-nums}
+.activity-list li>div{min-width:0}.activity-list strong{font-weight:600;overflow-wrap:anywhere}.activity-list p{margin:5px 0}.activity-list small{display:block;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}
+.activity-text{flex:1;min-height:160px;resize:none;width:100%;padding:12px;border:1px solid var(--line);border-radius:7px;background:var(--field);color:var(--text);font-size:12px;line-height:1.7}
+.activity-message{font-size:12px;overflow-wrap:anywhere;margin:0}
+@media(max-width:850px){.activity-filters{grid-template-columns:1fr 1fr}.activity-history{gap:10px}}

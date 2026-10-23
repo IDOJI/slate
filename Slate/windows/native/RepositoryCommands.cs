@@ -151,6 +151,7 @@ namespace Slate {
                 string label="변경"; if(args.ContainsKey("historyLabel")) label=Text(args,"historyLabel",120,false); else if(args.ContainsKey("label")) label=Text(args,"label",120,false);
                 if(String.IsNullOrWhiteSpace(label) || label.Any(Char.IsControl)) throw new ArgumentException("INVALID_REQUEST: 변경 이름이 올바르지 않습니다.");
                 if(record) db.Execute("UPDATE local_operations SET redo_invalidated=1 WHERE state='undone'");
+                AnnotateActivity(effects);
                 long order=NextAction();
                 db.Execute("INSERT INTO local_operations(id,command_id,label,created_at,state,undoable,last_action,effects) VALUES(?,?,?,?,'applied',?,?,?)",Guid.NewGuid().ToString("N"),commandId,label,Now(),record,order,Json.Serialize(effects));
                 response=Snapshot(); SaveReceipt(commandId,hash,response);
@@ -203,6 +204,7 @@ namespace Slate {
                 foreach(var pair in rows) effects.Add(new Dictionary<string,object>{{"entity",pair.Key},{"before",ReadRow(pair.Key,(string)pair.Value["id"])},{"after",pair.Value}});
                 foreach(string table in Tables) foreach(var pair in rows.Where(delegate(KeyValuePair<string,Dictionary<string,object>> p){return p.Key==table;})) {Upsert(table,pair.Value);Enqueue(table,pair.Value);}
                 CheckRelationships(rows,false); ValidateLocalNames(effects);
+                AnnotateActivity(effects);
                 db.Execute("INSERT INTO local_operation_actions(command_id,operation_id,kind,effects,created_at) VALUES(?,?,?,?,?)",commandId,operation["id"],redo?"redo":"undo",Json.Serialize(effects),Now());
                 db.Execute("UPDATE local_operations SET state=?,last_action=? WHERE id=?",redo?"applied":"undone",NextAction(),operation["id"]);
                 response=Snapshot(); SaveReceipt(commandId,hash,response);

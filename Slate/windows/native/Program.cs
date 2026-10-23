@@ -178,6 +178,11 @@ namespace Slate {
                     if(!uiTest)System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url.AbsoluteUri){UseShellExecute=true});
                     browser.CoreWebView2.PostWebMessageAsJson(repo.Json.Serialize(new {id=id,result=new {openedUrl=url.AbsoluteUri}}));return;
                 }
+                if(method=="activity.copy") {
+                    object value;if(!args.TryGetValue("text",out value)||!(value is string)||((string)value).Length>8*1024*1024||String.IsNullOrEmpty((string)value))throw new ArgumentException("Invalid activity text.");
+                    if(!uiTest)Clipboard.SetText((string)value);
+                    browser.CoreWebView2.PostWebMessageAsJson(repo.Json.Serialize(new {id=id,result=true}));return;
+                }
                 if(method=="ui.zoom.get"||method=="ui.zoom.step") {
                     if(method=="ui.zoom.step") {
                         object stepValue;
