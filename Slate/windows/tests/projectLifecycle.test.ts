@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {PROJECT_LEGACY_PREFIX,isLegacyProject,projectLegacy,setProjectLegacy,workspaceData} from '../src/projectLifecycle';
-import {CATEGORY_MANUAL_PREFIX,resetCategoryOrder,sidebarCategories} from '../src/categoryOrder';
+import {PROJECT_LEGACY_PREFIX,isLegacyProject,projectLegacy,setProjectLegacy,workspaceData,projectColor,projectOrderKey,setProjectColor} from '../src/projectLifecycle';
+import {CATEGORY_MANUAL_PREFIX,resetCategoryOrder,sidebarCategories,reorderCategories} from '../src/categoryOrder';
 import {createCategory} from '../src/domain';
 import {prepareQuickTask} from '../src/quickTask';
 import {parseQuickInput} from '../src/quickInput';
@@ -38,4 +38,16 @@ test('activity reports name lifecycle actions, including inverse restoration, in
 });
 test('project terminology applies to authored labels while user-created names remain literal',()=>{
  assert.equal(t('내 카테고리'),'내 프로젝트');assert.equal(t('영역 검색'),'프로젝트 검색');assert.equal(t('선택한 영역: {0}','내 영역'),'선택한 프로젝트: 내 영역');
+});
+test('explicit project colors preserve order and child data, compose with legacy/restore and can return to the unchanged default',()=>{
+ const source=data(),before=structuredClone(source),change=setProjectColor(source,'study','teal')[0],colored={...source,categories:source.categories.map(row=>row.id===change.value.id?change.value as Category:row)};
+ assert.equal(projectColor(colored.categories[1])?.id,'teal');assert.equal(projectOrderKey(colored.categories[1]),base.sortKey);assert.deepEqual(source,before);assert.deepEqual(colored.tasks,source.tasks);
+ const archived=archive(colored);assert.equal(projectColor(archived.categories[1])?.id,'teal');const restored=setProjectLegacy(archived,'study',false)[0].value as Category;assert.equal(restored.sortKey,colored.categories[1].sortKey);assert.equal(projectColor(restored)?.id,'teal');
+ assert.equal(setProjectColor(colored,'study',null)[0].value.sortKey,source.categories[1].sortKey);assert(!projectColor(createCategory(colored,'New project')));assert.equal(describeOperation(source,[change]),'프로젝트 색상 변경');
+});
+test('manual reordering, alphabetical reset and synced JSON retain each project color without affecting relative order',()=>{
+ let source=data();source.categories[1].sortKey=CATEGORY_MANUAL_PREFIX+'000000000000000000000000000001';source.categories[2].sortKey=CATEGORY_MANUAL_PREFIX+'000000000000000000000000000002';
+ const change=setProjectColor(source,'study','rose')[0];source={...source,categories:source.categories.map(row=>row.id===change.value.id?change.value as Category:row)};assert.deepEqual(sidebarCategories(source.categories).map(row=>row.id),['study','work']);
+ const changes=reorderCategories(source.categories,'study','work','after'),after=source.categories.map(row=>changes.find(change=>change.value.id===row.id)?.value as Category??row);assert.deepEqual(sidebarCategories(after).map(row=>row.id),['work','study']);assert.equal(projectColor(after.find(row=>row.id==='study')!)?.id,'rose');
+ const reset=resetCategoryOrder(after),cleared=after.map(row=>reset.find(change=>change.value.id===row.id)?.value as Category??row);assert.equal(projectColor(cleared.find(row=>row.id==='study')!)?.id,'rose');assert.deepEqual(sidebarCategories(JSON.parse(JSON.stringify(cleared))).map(row=>row.id),['study','work']);
 });

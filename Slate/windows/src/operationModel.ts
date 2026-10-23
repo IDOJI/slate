@@ -1,4 +1,4 @@
-import {isLegacyProject} from './projectLifecycle';
+import {isLegacyProject,projectColor} from './projectLifecycle';
 import type {Change,Snapshot,Task} from './types';
 import {parseTaskNotes} from './subtasks';
 
@@ -19,6 +19,7 @@ export function describeOperation(data:Snapshot,changes:Change[]):string|null{
    if(JSON.stringify(parseTaskNotes(a.notes).priority)!==JSON.stringify(parseTaskNotes(b.notes).priority))return '우선순위 변경';
   }
   if(c.entity==='categories'&&isLegacyProject(before)!==isLegacyProject(next))return isLegacyProject(next)?'프로젝트 레거시 전환':'프로젝트 복원';
+  if(c.entity==='categories'&&projectColor(before)?.id!==projectColor(next)?.id)return '프로젝트 색상 변경';
   if(next.sortKey!==before.sortKey)return c.entity==='categories'?'영역 순서 변경':c.entity==='sections'?'목록 순서 변경':'할 일 순서 변경';
   if('name'in next&&'name'in before&&next.name!==before.name)return '이름 변경';
  }

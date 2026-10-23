@@ -1,4 +1,6 @@
-# Product v2 implementation · Windows 0.6.120 / ownership update 0.6.121
+# Product v2 implementation · Windows 0.6.120 / sidebar update 0.6.126
+
+**2026-10-23 sidebar specification update (0.6.126):** The supplied project-sidebar DOCX supersedes the 0.6.121 immediate ownership-save interaction: searchable project/group selections are drafts until Save; Cancel discards them. The sidebar shows projects only. Groups remain in the main workspace, group manager and task detail. Global Menu retains all hidden destinations and search/sort actions. Project color metadata composes with the existing legacy/manual-order envelope without rewriting IDs or introducing a schema migration. See [sidebar acceptance report](PROJECT_SIDEBAR_IMPLEMENTATION.md).
 
 **2026-10-23 project lifecycle update (0.6.125):** The current interface calls the category level **projects** instead of areas. Completed projects can be archived as Legacy, hidden from normal navigation/search/assignment, then inspected/restored in the project/list manager. Child tasks/lists, names and IDs remain intact. A versioned existing category sortKey value carries the archive timestamp and original order through schema v3; old clients require the matching lifecycle UI to hide it. Native local commands validate completion and block child writes while archived. No server schema migration or Mac binary deployment is included.
 

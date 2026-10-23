@@ -1,3 +1,4 @@
+import {projectColor} from './projectLifecycle';
 import type {Category} from './types';
 
 export type TimetableTone='light'|'dark';
@@ -17,5 +18,5 @@ export function timetableCategoryColor(hue:number,tone:TimetableTone){
 export function timetableCategoryColors(categories:Category[],tone:TimetableTone){
   // Renaming/reordering categories never changes their color; tombstones retain their ranks.
   const ordered=categories.filter(c=>!c.id.startsWith('slate_')).sort((a,b)=>a.createdAt.localeCompare(b.createdAt)||a.id.localeCompare(b.id,'en'));
-  return new Map(ordered.map((category,index)=>[category.id,timetableCategoryColor(Math.round((213+index*137.508)%360*10)/10,tone)]));
+  return new Map(ordered.map((category,index)=>[category.id,timetableCategoryColor(projectColor(category)?.hue??Math.round((213+index*137.508)%360*10)/10,tone)]));
 }

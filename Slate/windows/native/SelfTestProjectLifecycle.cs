@@ -30,6 +30,11 @@ namespace Slate {
             using(var r=new Repository(folder)) {
                 var archived=Rows(r,"categories").First(row=>(string)row["id"]=="legacy-project");Assert(((string)archived["sortKey"]).StartsWith("~project-legacy-v1:"),"legacy state survives native restart");
                 archived["sortKey"]=key;Command(r,"legacy-restore","프로젝트 복원",true,Change("categories",archived));var task=TaskById(r,"legacy-task");task["notes"]="Restored editable memo";Command(r,"legacy-restored-edit","내용 변경",true,Change("tasks",task));Assert((string)TaskById(r,"legacy-task")["notes"]=="Restored editable memo","restoring retains original identities and permits normal edits");
+                var colored=Rows(r,"categories").First(row=>(string)row["id"]=="legacy-project");colored["sortKey"]="~project-color-v1:teal|"+key;Command(r,"project-color","프로젝트 색상 변경",true,Change("categories",colored));
+                var colorPage=Normalize(r,r.Call("activity.page",D()));var colorRecord=ActivityRows(r,colorPage).First(row=>(string)row["label"]=="프로젝트 색상 변경");var colorEffect=Repository.Obj(((IList)colorRecord["changes"])[0]);Assert((string)Repository.Obj(colorEffect["after"])["projectColor"]=="teal","project color is retained by native activity projection");
+                r.Call("operations.undo",D("clientCommandId","color-undo"));Assert((string)Rows(r,"categories").First(row=>(string)row["id"]=="legacy-project")["sortKey"]==key,"undo color restores exact previous project state");
+                r.Call("operations.redo",D("clientCommandId","color-redo"));colored=Rows(r,"categories").First(row=>(string)row["id"]=="legacy-project");colored["sortKey"]="~project-legacy-v1:2026-10-23T00:00:00.000Z|"+(string)colored["sortKey"];Command(r,"color-legacy","프로젝트 레거시 전환",true,Change("categories",colored));
+                colorPage=Normalize(r,r.Call("activity.page",D()));colorRecord=ActivityRows(r,colorPage).First(row=>(string)row["label"]=="프로젝트 레거시 전환");colorEffect=Repository.Obj(((IList)colorRecord["changes"])[0]);Assert((bool)Repository.Obj(colorEffect["after"])["projectLegacy"]&&(string)Repository.Obj(colorEffect["after"])["projectColor"]=="teal","legacy and project color metadata compose without a schema migration");
             }
         }
     }

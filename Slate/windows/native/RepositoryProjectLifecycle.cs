@@ -6,6 +6,12 @@ using System.Text.RegularExpressions;
 
 namespace Slate {
     internal sealed partial class Repository {
+        private static string ProjectColorKey(Dictionary<string,object> row) {
+            string key=(string)row["sortKey"];
+            if(IsLegacyProject(row))key=key.Substring(key.IndexOf('|')+1);
+            var match=Regex.Match(key,@"^~project-color-v1:(blue|indigo|teal|green|gold|orange|rose|slate)\|(.+)$");
+            return match.Success?match.Groups[1].Value:null;
+        }
         private static bool IsLegacyProject(Dictionary<string,object> row) {
             if(row==null)return false;
             var match=Regex.Match((string)row["sortKey"],@"^~project-legacy-v1:(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z)\|(.+)$");DateTimeOffset at;

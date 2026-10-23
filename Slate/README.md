@@ -2,6 +2,8 @@
 
 Developer: **Ido**.
 
+Windows **0.6.126** applies the project-sidebar implementation specification: a flat, neutral project-only rail with a fixed header/footer, whole-row ordering, project colors and scoped group management. Routines, attachments, tags and workspace destinations move to the top global menu. Task ownership uses searchable project/group drafts with explicit Save/Cancel; existing identifiers, content, order, count rules and schema v3 remain. See [implementation, UI strings, access paths and validation](docs/PROJECT_SIDEBAR_IMPLEMENTATION.md).
+
 Windows **0.6.125** presents areas as **projects** in all four interface languages. Completed projects can be archived as Legacy from the project menu or project/list manager. Legacy projects, their tasks and their names leave normal navigation/search/assignment; the manager’s Legacy tab retains task/list inspection, activity text and Restore. No tasks, notes, IDs, dates or lists are deleted.
 
 Windows **0.6.124** adds searchable area selection to time-block creation from slots, Ctrl+N and the planning-panel add button. Mouse and keyboard choices preserve family colors, dependent lists and the draft date/time; searching or cancelling never creates or reassigns a task.
@@ -14,7 +16,7 @@ Windows **0.6.121** replaces task detail area/list selects with searchable combo
 
 Windows **0.6.120** applies the compatible Product v2 workspace: areas/lists, atomic ownership drafts, compact matrix and quick classification, parent/checklist completion confirmation, field-checked commands and persistent local Undo/Redo. IDs and existing data remain. Server-atomic moves/merges and blob migration are gated rather than simulated; see [implementation and release gates](docs/PRODUCT_V2_IMPLEMENTATION.md).
 
-Windows installed-baseline release: **0.6.125**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+Windows installed-baseline release: **0.6.126**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
 
 Windows **0.6.119** keeps the matrix Unassigned column within the visible matrix height, scrolling long queues internally while retaining the title-only cards and Inbox category assignment from 0.6.118.
 
