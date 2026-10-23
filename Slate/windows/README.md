@@ -1,4 +1,6 @@
-# Slate Windows 0.6.130
+# Slate Windows 0.6.131
+
+Time Table now assigns an independent pastel identity to each project, separately from saved sidebar family/manual colors. A broad golden-angle hue sequence and six saturation/lightness profiles avoid repeating a small palette. Tasks in one project keep matching blocks/cards; light and dark surfaces use pale fills with dark ink and contrasting borders. Immutable creation/ID order includes archived and deleted project rows so renaming, sorting, color changes and archiving do not reshuffle existing identities. No database or sync metadata changes are needed for this view update.
 
 Project colors now recognize shared name prefixes before underscores (and the existing slash/space family separators). Work/업무 uses blue, Personal/개인 orange, and PhD/study indigo; other names receive a deterministic palette color. Automatic colors are saved for existing uncolored active projects and new projects; explicit manual colors remain unchanged. Rename updates only automatic colors, and the color picker offers Automatic color by name. The existing project sortKey TEXT stores color mode alongside its preserved order, using the same transactional mutation/outbox; schema v3 is unchanged. Older binaries need the matching shared UI to interpret automatic color metadata.
 

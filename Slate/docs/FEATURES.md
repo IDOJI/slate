@@ -1,4 +1,6 @@
-# Windows 0.6.130 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.131 / Mac 0.9.21 installed-baseline features
+
+- Independent timetable pastels (0.6.131): timetable colors use each project’s immutable identity order rather than its saved family/manual color. Distinct projects sharing the same sidebar blue receive different pastel fills and borders; all tasks and unplaced cards in one project still match. Six saturation/lightness profiles broaden the palette and dark text stays readable on pale fills in light/dark themes. Archived/deleted project metadata retains color positions; task visibility, saved project colors, schedules, IDs and schema v3 remain unchanged.
 
 - Automatic project family colors (0.6.130): NFKC/case-normalized name families before underscores share persisted colors, including work blue, personal orange and PhD indigo. Uncolored active projects receive an idempotent category-only backfill, while new projects/renames save automatic color with the user command. Manual choices are pinned even when matching an automatic color. Picker reset returns to name-based automatic mode. Saved mode/color composes with manual order, legacy/restore, native activity/Undo and the existing outbox, without a DB/server migration. Internal, deleted and archived projects are not backfilled; no Mac binary is deployed.
 

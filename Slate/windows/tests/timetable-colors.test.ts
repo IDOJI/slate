@@ -17,3 +17,9 @@ test('light/dark palettes preserve category hue and use readable inks for the ac
  for(const id of light.keys()){assert.equal(light.get(id)!['--task-group-color'].split(' ')[0],dark.get(id)!['--task-group-color'].split(' ')[0]);assert.notEqual(light.get(id)!['--task-group-bg'],dark.get(id)!['--task-group-bg']);}
  assert.equal(timetableTone('#ffffff'),'light');assert.equal(timetableTone('#233C37'),'dark');assert.equal(timetableTone('rgb(22, 26, 34)'),'dark');assert.equal(timetableTone('invalid'),'light');
 });
+
+test('shared automatic or manual project colors never collapse distinct timetable pastel identities',()=>{
+ const source=categories.map(category=>({...category,name:'업무_'+category.id,sortKey:'~project-auto-color-v1:blue|'+category.sortKey})),before=structuredClone(source);
+ for(const tone of ['light','dark'] as const){const colors=timetableCategoryColors(source,tone);assert.equal(new Set([...colors.values()].map(value=>value['--task-group-bg'])).size,26);const manual=timetableCategoryColors(source.map(category=>({...category,sortKey:'~project-color-v1:rose|001'})),tone);for(const [id,color] of colors)assert.deepEqual(manual.get(id),color);}
+ assert.deepEqual(source,before);
+});

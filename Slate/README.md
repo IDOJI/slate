@@ -2,6 +2,8 @@
 
 Developer: **Ido**.
 
+Windows **0.6.131** gives every project an independent pastel identity in Time Table, even when its saved project-family color matches other projects. More hues, saturation and lightness variations improve separation in light and dark themes. Sidebar family colors, manual color choices and task data are unchanged.
+
 Windows **0.6.130** recognizes project name families such as `업무_…`, `개인_…` and `PhD_…`, assigns matching colors and persists them through the existing category/outbox path. Existing explicit colors remain pinned; automatic colors follow renamed prefixes and can be restored from the color picker. Order, groups, tasks and schema v3 are preserved.
 
 Windows **0.6.129** restores the original screen icons beside labels in the global Menu, including Time Table, Inbox, Today, Upcoming, D-Day, Calendar, Matrix, Routines and Attachments. Tags, search, theme and settings also retain their corresponding symbols. Menu navigation, counts and task data remain unchanged.
@@ -24,7 +26,7 @@ Windows **0.6.121** replaces task detail area/list selects with searchable combo
 
 Windows **0.6.120** applies the compatible Product v2 workspace: areas/lists, atomic ownership drafts, compact matrix and quick classification, parent/checklist completion confirmation, field-checked commands and persistent local Undo/Redo. IDs and existing data remain. Server-atomic moves/merges and blob migration are gated rather than simulated; see [implementation and release gates](docs/PRODUCT_V2_IMPLEMENTATION.md).
 
-Windows installed-baseline release: **0.6.130**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+Windows installed-baseline release: **0.6.131**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
 
 Windows **0.6.119** keeps the matrix Unassigned column within the visible matrix height, scrolling long queues internally while retaining the title-only cards and Inbox category assignment from 0.6.118.
 
