@@ -1,3 +1,4 @@
+import {isLegacyProject} from './projectLifecycle';
 import {useEffect,useRef,useState} from 'react';
 import {bridge} from './bridge';
 import {t as tr,localeTag} from './i18n';
@@ -13,8 +14,9 @@ export function ActivityHistory({data,areaId='all',localJournal=true,onClose}:{d
  const [area,setArea]=useState(areaId),[query,setQuery]=useState(''),[from,setFrom]=useState(''),[to,setTo]=useState(''),[limit,setLimit]=useState(100),[textOpen,setTextOpen]=useState(false),[reload,setReload]=useState(0);
  const revision=useRef(0),latest=useRef(data);latest.current=data;
  useEffect(()=>{let cancelled=false;const id=++revision.current;setLoading(true);setError('');setSnapshot(latest.current);setRows([]);setLimit(100);void (localJournal?loadActivity(args=>bridge('activity.page',args),()=>cancelled):Promise.resolve([])).then(value=>{if(!cancelled&&id===revision.current)setRows(value);}).catch(()=>{if(!cancelled)setError(tr('활동 기록을 불러오지 못했습니다. 다시 시도해 주세요.'));}).finally(()=>{if(!cancelled)setLoading(false);});return()=>{cancelled=true;};},[reload,localJournal]);
- const events=activityEvents(rows,snapshot),filtered=filterActivity(events,{area,query,from,to}),text=activityText(filtered,tr,at=>new Date(at).toLocaleString(localeTag(),{hour12:false}));
- const areas=new Map(regularData(snapshot).categories.map(c=>[c.id,c.name]));for(const event of events)for(const id of event.areaIds)if(!areas.has(id))areas.set(id,id);
+ const hidden=new Set(snapshot.categories.filter(isLegacyProject).map(row=>row.id)),legacyContext=hidden.has(areaId);
+ const events=activityEvents(rows,snapshot).filter(event=>legacyContext||event.areaIds.some(id=>!hidden.has(id))),filtered=filterActivity(events,{area,query,from,to}),text=activityText(filtered,tr,at=>new Date(at).toLocaleString(localeTag(),{hour12:false}));
+ const areas=new Map(regularData(snapshot).categories.filter(c=>!hidden.has(c.id)||c.id===areaId).map(c=>[c.id,c.name]));for(const event of events)for(const id of event.areaIds)if(!areas.has(id)&&(!hidden.has(id)||id===areaId))areas.set(id,id);
  const unavailable=loading||busy||!!error||!filtered.length||from!==''&&to!==''&&from>to;
  const reset=()=>{setLimit(100);setMessage('');};
  async function output(copy:boolean){if(unavailable)return;setBusy(true);setMessage('');try{if(copy){await bridge('activity.copy',{text});setMessage(tr('복사했습니다.'));}else{const result=await bridge<{path:string}>('activity.export',{text});setMessage(tr('텍스트 저장: {0}',result.path));}}catch{setMessage(tr('기록을 내보내지 못했습니다. 다시 시도해 주세요.'));}finally{setBusy(false);}}

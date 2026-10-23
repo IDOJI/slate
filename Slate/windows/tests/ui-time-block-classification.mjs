@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import catalog from '../src/locales/ui.json' with {type:'json'};
 import {nativeHarness} from './native-ui-harness.mjs';
-process.env.SLATE_UI_RELEASE??='release-v0.6.124';
+process.env.SLATE_UI_RELEASE??='release-v0.6.125';
 const h=await nativeHarness('time-block-classification');
 try{
  let p=await h.boot();assert.equal((await h.call('metadata')).version,process.env.SLATE_UI_RELEASE.replace('release-v',''));
@@ -12,7 +12,7 @@ try{
  await h.call('mutation',{changes:[...areas.filter(area=>!area.id.startsWith('duplicate-')).map(value=>({entity:'categories',value})),...sections.map(value=>({entity:'sections',value}))]});
  // Simulate pre-existing same-name areas received from an older synced workspace.
  await h.call('sync.merge',{changes:areas.filter(area=>area.id.startsWith('duplicate-')).map(value=>({entity:'categories',value}))});await h.close();p=await h.boot();await p.setViewportSize({width:1280,height:850});await p.getByLabel('시간표 날짜',{exact:true}).fill(dates.tomorrow);
- const modal=()=>p.getByRole('dialog',{name:'시간 블록 만들기',exact:true}),area=()=>modal().getByRole('combobox',{name:'영역 검색',exact:true}),section=()=>modal().getByRole('combobox',{name:'시간 블록 목록',exact:true}),title=()=>modal().getByRole('combobox',{name:'새 할 일 제목',exact:true}),popup=()=>p.locator('.organization-search-results');
+ const modal=()=>p.getByRole('dialog',{name:'시간 블록 만들기',exact:true}),area=()=>modal().getByRole('combobox',{name:'프로젝트 검색',exact:true}),section=()=>modal().getByRole('combobox',{name:'시간 블록 목록',exact:true}),title=()=>modal().getByRole('combobox',{name:'새 할 일 제목',exact:true}),popup=()=>p.locator('.organization-search-results');
  async function choose(query,label){await area().click();await area().fill(query);await popup().getByRole('option',{name:label,exact:true}).click();}
  async function slot(){const target=p.getByRole('button',{name:'10:00에 새 할 일',exact:true});await target.scrollIntoViewIfNeeded();await target.click({position:{x:20,y:2}});await modal().waitFor();}
  await slot();assert.match(await area().inputValue(),/Inbox|수집함/);const before=await h.snapshot();await area().click();assert.equal(await popup().getByRole('option',{name:'Archived',exact:true}).count(),0);

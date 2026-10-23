@@ -1,0 +1,26 @@
+import type {Category,Change,Snapshot} from './types';
+
+// Preserve the original order inside existing synced category TEXT, as manual order
+// already does. No task tombstones, sidecar records or server migration are needed.
+export const PROJECT_LEGACY_PREFIX='~project-legacy-v1:';
+export function projectLegacy(row:{sortKey:string}){
+ const match=/^~project-legacy-v1:(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z)\|(.+)$/u.exec(row.sortKey);
+ return match&&Number.isFinite(Date.parse(match[1]))&&new Date(match[1]).toISOString()===match[1]?{at:match[1],order:match[2]}:null;
+}
+export const isLegacyProject=(row:{sortKey:string})=>!!projectLegacy(row);
+export const projectOrderKey=(row:{sortKey:string})=>projectLegacy(row)?.order??row.sortKey;
+export function workspaceData(data:Snapshot):Snapshot{
+ const hidden=new Set(data.categories.filter(row=>!row.deletedAt&&isLegacyProject(row)).map(row=>row.id));
+ return {...data,categories:data.categories.filter(row=>!hidden.has(row.id)),sections:data.sections.filter(row=>!hidden.has(row.categoryId)),tasks:data.tasks.filter(row=>!hidden.has(row.categoryId))};
+}
+export function setProjectLegacy(data:Snapshot,id:string,legacy:boolean):Change[]{
+ const row=data.categories.find(row=>row.id===id&&!row.deletedAt);
+ if(!row)throw Error('프로젝트를 찾을 수 없습니다.');
+ if(id==='inbox'||id.startsWith('slate_'))throw Error('수집함은 레거시로 전환할 수 없습니다.');
+ if(isLegacyProject(row)===legacy)return [];
+ if(legacy&&data.tasks.some(task=>task.categoryId===id&&!task.deletedAt&&!task.completedAt))throw Error('아직 완료하지 않은 할 일이 있습니다. 모두 완료한 뒤 레거시로 전환하세요.');
+ const now=new Date().toISOString(),sortKey=legacy?PROJECT_LEGACY_PREFIX+now+'|'+row.sortKey:projectOrderKey(row);
+ if(sortKey.length>512)throw Error('프로젝트의 저장 정보를 확인해 주세요.');
+ return [{entity:'categories',value:{...row,sortKey,updatedAt:now}}];
+}
+export function legacyProjects(rows:Category[]){return rows.filter(row=>!row.deletedAt&&isLegacyProject(row)).sort((a,b)=>a.name.localeCompare(b.name,'ko',{sensitivity:'base',numeric:true})||a.id.localeCompare(b.id));}

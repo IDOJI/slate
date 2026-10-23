@@ -3,7 +3,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {nativeHarness} from './native-ui-harness.mjs';
 import catalog from '../src/locales/ui.json' with {type:'json'};
-process.env.SLATE_UI_RELEASE??='release-v0.6.123';
+process.env.SLATE_UI_RELEASE??='release-v0.6.125';
 const h=await nativeHarness('activity-history');
 try{
  let p=await h.boot();
@@ -31,7 +31,7 @@ try{
  assert(text.includes('Synthetic backlog 119'));assert(text.includes('Original Research / Analysis'));assert(text.includes('기존 완료 기록'));assert(!text.includes('Secret memo body'));
  assert(text.indexOf('Earlier completed task')<text.indexOf('Synthetic Alpha revised'));
  h.check('Settings exposes a readable chronological activity report with earlier completions and full results beyond the first hundred displayed rows, excluding memo bodies');
- const areaField=()=>dialog().getByRole('combobox',{name:'기록 영역',exact:true});
+ const areaField=()=>dialog().getByRole('combobox',{name:'기록 프로젝트',exact:true});
  await areaField().fill('ｐｅｒｓｏｎａｌ');assert.equal(await p.getByRole('option').count(),1);assert.equal(await dialog().getByRole('textbox',{name:'활동 기록 텍스트',exact:true}).inputValue(),text);
  await p.getByRole('option',{name:'Personal',exact:true}).click();assert.equal(await areaField().inputValue(),'Personal');
  const personalText=await dialog().getByRole('textbox',{name:'활동 기록 텍스트',exact:true}).inputValue();

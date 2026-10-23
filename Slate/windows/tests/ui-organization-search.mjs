@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import catalog from '../src/locales/ui.json' with {type:'json'};
 import {nativeHarness} from './native-ui-harness.mjs';
-process.env.SLATE_UI_RELEASE??='release-v0.6.121';
+process.env.SLATE_UI_RELEASE??='release-v0.6.125';
 const h=await nativeHarness('organization-search');
 let p;
 const id='organization-search-task',work='search-work',personal='search-personal',w1='search-w1',w2='search-w2',p1='search-p1';
 const saved=async()=> (await h.snapshot()).tasks.find(t=>t.id===id);
 const field=name=>p.locator('.organization-detail').getByRole('combobox',{name,exact:true});
-const area=()=>field('영역 검색'),list=()=>field('목록 검색');
+const area=()=>field('프로젝트 검색'),list=()=>field('목록 검색');
 async function select(input,query,label){await input.fill(query);await p.getByRole('option',{name:label,exact:true}).click();await p.waitForFunction(()=>!document.querySelector('.organization-detail [aria-busy=true]'));}
 async function open(){await p.locator(`[data-category-id="${work}"]`).click();await p.locator(`[data-task-id="${id}"]`).click();await p.keyboard.press('Control+Enter');await area().waitFor();}
 try{

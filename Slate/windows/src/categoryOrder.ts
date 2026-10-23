@@ -1,3 +1,4 @@
+import {isLegacyProject} from './projectLifecycle';
 import type {Category,Change} from './types';
 import {compare} from './domain';
 
@@ -11,7 +12,7 @@ export const compareCategoryNames=(a:Category,b:Category)=>names.compare(a.name.
 export type CategoryOrderMode='name'|'manual';
 export function sidebarCategories(rows:Category[],mode?:CategoryOrderMode):Category[]{
  const custom=mode==='manual'||mode!=='name'&&hasManualCategoryOrder(rows);
- return rows.filter(row=>row.id!=='inbox'&&!row.deletedAt).sort((a,b)=>custom?(Number(manual(b))-Number(manual(a))||(manual(a)&&manual(b)?compare(a,b):compareCategoryNames(a,b))):compareCategoryNames(a,b));
+ return rows.filter(row=>row.id!=='inbox'&&!row.deletedAt&&!isLegacyProject(row)).sort((a,b)=>custom?(Number(manual(b))-Number(manual(a))||(manual(a)&&manual(b)?compare(a,b):compareCategoryNames(a,b))):compareCategoryNames(a,b));
 }
 export function reorderCategories(rows:Category[],id:string,targetId:string,edge:'before'|'after',mode?:CategoryOrderMode):Change[]{
  const ordered=sidebarCategories(rows,mode),from=ordered.findIndex(row=>row.id===id),target=ordered.findIndex(row=>row.id===targetId);
@@ -30,7 +31,7 @@ export function resetCategoryOrder(rows:Category[]):Change[]{
  if(!hasManualCategoryOrder(rows))return [];
  // Tombstones must lose the mode marker too; otherwise deleting the last
  // visible category would make the mode reappear on a later restore/restart.
- const ordered=[...rows.filter(row=>row.id!=='inbox'&&!row.deletedAt).sort(compareCategoryNames),...rows.filter(row=>row.id!=='inbox'&&!!row.deletedAt).sort(compare)];
+ const ordered=[...rows.filter(row=>row.id!=='inbox'&&!row.deletedAt&&!isLegacyProject(row)).sort(compareCategoryNames),...rows.filter(row=>row.id!=='inbox'&&!!row.deletedAt&&!isLegacyProject(row)).sort(compare)];
  const now=new Date().toISOString();
  return ordered.map((row,i)=>({entity:'categories',value:{...row,sortKey:String(i+1).padStart(30,'0'),updatedAt:now}}));
 }

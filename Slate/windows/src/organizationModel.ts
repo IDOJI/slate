@@ -1,3 +1,4 @@
+import {isLegacyProject} from './projectLifecycle';
 import {compare} from './domain';
 import {normalizedOrganizationName,trimUnicode14} from './unicodeNames';
 import type {Category,Change,Section} from './types';
@@ -26,7 +27,7 @@ export function reorderLists(rows:Section[],id:string,targetId:string,edge:'befo
  return next.flatMap((row,index)=>{const sortKey=(gap*BigInt(index+1)).toString().padStart(30,'0');return row.sortKey===sortKey?[]:[{entity:'sections' as const,value:{...row,sortKey,updatedAt:now}}];});
 }
 export function organizationDestination(categories:Category[],sections:Section[],categoryId:string,sectionId:string|null){
- if(!categories.some(row=>row.id===categoryId&&!row.deletedAt))throw Error('선택한 영역을 사용할 수 없습니다. 다른 영역을 선택해 주세요.');
+ if(!categories.some(row=>row.id===categoryId&&!row.deletedAt&&!isLegacyProject(row)))throw Error('선택한 영역을 사용할 수 없습니다. 다른 영역을 선택해 주세요.');
  if(sectionId&&!sections.some(row=>row.id===sectionId&&row.categoryId===categoryId&&!row.deletedAt))throw Error('선택한 목록을 사용할 수 없습니다. 목록을 다시 선택해 주세요.');
  return {categoryId,sectionId};
 }

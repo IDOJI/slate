@@ -1,3 +1,4 @@
+import {projectOrderKey,isLegacyProject} from './projectLifecycle';
 import {matchesTagQuery} from './taskTagModel';
 import type {Base, Category, Change, CompletionDisplay, Section, Snapshot, Task, View} from './types';
 import {taskMatchesDay,taskListDate} from './taskDates';
@@ -86,6 +87,7 @@ function allocate(rows:Task[],index:number,now:string):{key:string;changes:Chang
   return {key:(gap*BigInt(index+1)).toString().padStart(30,'0'),changes};
 }
 export function newTask(data:Snapshot,context:{categoryId:string;sectionId:string|null;afterId?:string|null;scheduledDate?:string|null;scheduledStartMinute?:number|null;scheduledEndMinute?:number|null;deadlineDate?:string|null;ddayEnabled?:boolean},title:string):{task:Task;changes:Change[]}{
+  if(data.categories.some(row=>row.id===context.categoryId&&isLegacyProject(row)))throw Error('레거시 프로젝트는 복원한 뒤 수정할 수 있습니다.');
   const now=new Date().toISOString(),rows=groupTasks(data,context.categoryId,context.sectionId);
   const after=rows.findIndex(t=>t.id===context.afterId),index=after<0?0:after+1;
   const order=allocate(rows,index,now);
@@ -189,7 +191,7 @@ export function moveSectionToCategory(data:Snapshot,id:string,categoryId:string)
     ...data.tasks.filter(t=>t.sectionId===id).map(t=>({entity:'tasks' as const,value:{...t,categoryId,updatedAt:now}}))];
 }
 export function createCategory(data:Snapshot,name:string):Category{
-  const now=new Date().toISOString();return {id:crypto.randomUUID(),name:name.trim(),sortKey:appendGroupKey(data.categories.filter(c=>c.id!=='inbox')),createdAt:now,updatedAt:now,deletedAt:null};
+  const now=new Date().toISOString();return {id:crypto.randomUUID(),name:name.trim(),sortKey:appendGroupKey(data.categories.filter(c=>c.id!=='inbox').map(c=>({...c,sortKey:projectOrderKey(c)}))),createdAt:now,updatedAt:now,deletedAt:null};
 }
 export function createSection(data:Snapshot,categoryId:string,name:string):Section{
   const now=new Date().toISOString();return {id:crypto.randomUUID(),categoryId,name:name.trim(),sortKey:appendGroupKey(data.sections.filter(s=>s.categoryId===categoryId)),createdAt:now,updatedAt:now,deletedAt:null};

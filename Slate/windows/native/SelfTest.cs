@@ -151,6 +151,7 @@ namespace Slate {
                 DdayTests(outputDirectory);
                 CommandTests(outputDirectory);
                 ActivityTests(outputDirectory);
+                ProjectLifecycleTests(outputDirectory);
                 string backupPath;
                 using(var r=new Repository(databaseFolder)) {
                     Assert(Rows(r,"categories").Count==1 && (string)Rows(r,"categories")[0]["id"]=="inbox","deterministic inbox seed");

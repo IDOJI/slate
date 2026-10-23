@@ -1,5 +1,7 @@
 # Product v2 implementation · Windows 0.6.120 / ownership update 0.6.121
 
+**2026-10-23 project lifecycle update (0.6.125):** The current interface calls the category level **projects** instead of areas. Completed projects can be archived as Legacy, hidden from normal navigation/search/assignment, then inspected/restored in the project/list manager. Child tasks/lists, names and IDs remain intact. A versioned existing category sortKey value carries the archive timestamp and original order through schema v3; old clients require the matching lifecycle UI to hide it. Native local commands validate completion and block child writes while archived. No server schema migration or Mac binary deployment is included.
+
 **2026-10-21 ownership update (0.6.121):** Later user feedback supersedes the explicit Apply UX below. Area/list fields now support search, and selecting a result immediately saves the pair atomically; choosing an area clears the old list in the same write. Typing/cancellation does not save. On failure the original database membership is preserved and the attempted selection remains available for retry.
 
 The supplied [product specification](PRODUCT_SPEC_V2.md) is the target contract. This release implements the compatible workspace, priority and local command changes below. It is **not a deployment of the proposed server schema or of task/list merging**.

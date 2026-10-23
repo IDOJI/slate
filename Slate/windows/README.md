@@ -1,4 +1,6 @@
-# Slate Windows 0.6.124
+# Slate Windows 0.6.125
+
+Project menus and My Projects → ⋯ → Manage projects and lists can archive a finished project as Legacy. All non-trashed tasks must be completed; unfinished projects and Inbox cannot be archived. Legacy projects leave normal navigation, search, title directives and assignment pickers. The manager’s Legacy tab preserves task/list inspection, full activity history and Restore. Restoration keeps the original project ID and order. The state uses versioned metadata in the existing synced category sortKey TEXT field, retaining v3 protocol/schema compatibility and all child data. Updated clients must recognize this lifecycle; older clients may still display archived projects. Windows validates archive eligibility and rejects legacy child writes transactionally, including Undo/Redo. Local pre-write validation errors do not block graceful app shutdown.
 
 Time-block creation now uses a searchable area field. Click to browse all areas, or type part of a name and choose with arrows/Enter or the mouse. Pastel family colors and duplicate-name identity hints remain. Changing the area clears an incompatible list; reselecting the same area keeps its list. Existing ##area directives and new-area previews stay synchronized with the picker without changing tags, dates, deadlines or the 30-minute default.
 

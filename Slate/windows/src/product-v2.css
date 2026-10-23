@@ -35,3 +35,11 @@
 .organization-management-list{padding-left:16px}
 @media(max-width:760px){[data-theme] .refined-workspace .sidebar{min-width:160px;max-width:200px}.refined-workspace .content-scroll{padding:16px!important}}
 @media(prefers-reduced-motion:reduce){.refined-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.v2-dialog.organization-manager{width:min(820px,calc(100vw - 48px));height:min(720px,calc(100dvh - 64px));display:flex;flex-direction:column;gap:12px}
+.project-manager-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.project-lifecycle-tabs{display:flex;gap:6px}.project-lifecycle-tabs button{padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--text);font:inherit;font-size:12px}.project-lifecycle-tabs button[aria-selected=true]{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}.project-lifecycle-tabs small{margin-left:5px;color:var(--text-secondary)}
+.project-manager-search{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--text);font:inherit;font-size:12px}
+.project-management-content{min-height:0;flex:1;overflow:auto}.project-management-content>section{padding:12px 0;border-bottom:1px solid var(--line)}.organization-manager .hint{margin:0;font-size:12px}
+.legacy-project-name{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}.legacy-project-date{font-size:10px;color:var(--text-secondary)}.legacy-project-tasks{margin-top:10px;font-size:12px}.legacy-project-tasks summary{cursor:pointer;color:var(--text-secondary)}.legacy-project-tasks ul{list-style:none;padding:0;margin:10px 0}.legacy-project-tasks li{display:flex;gap:10px;margin:8px 0;overflow-wrap:anywhere}.legacy-project-tasks small{display:block;color:var(--text-secondary);margin-top:3px}
+@media(max-width:620px){.organization-management-row{flex-wrap:wrap}.organization-management-row>button:first-child,.legacy-project-name{flex-basis:100%}}

@@ -1,7 +1,7 @@
 import {projectEvents,HISTORY_CATEGORY} from './projectHistory';
 import type {Snapshot} from './types';
 
-type State={id:string;name?:string;title?:string;categoryId?:string;sectionId?:string|null;completedAt?:string|null;deletedAt?:string|null;scheduledDate?:string|null;scheduledStartMinute?:number|null;scheduledEndMinute?:number|null;deadlineDate?:string|null;ddayEnabled?:boolean;subtasks?:{id:string;title:string;completed:boolean}[]};
+type State={id:string;name?:string;title?:string;projectLegacy?:boolean;categoryId?:string;sectionId?:string|null;completedAt?:string|null;deletedAt?:string|null;scheduledDate?:string|null;scheduledStartMinute?:number|null;scheduledEndMinute?:number|null;deadlineDate?:string|null;ddayEnabled?:boolean;subtasks?:{id:string;title:string;completed:boolean}[]};
 type Place={areaId:string;areaName:string;listId:string|null;listName:string|null};
 export type ActivityChange={entity:string;id:string;before:State|null;after:State;fields:string[];context:{before:Place|null;after:Place};exactNames:boolean};
 export type ActivityRow={position:number;at:string;kind:'change'|'undo'|'redo';label:string;changes:ActivityChange[]};
@@ -33,6 +33,7 @@ export function activityEvents(rows:ActivityRow[],data:Snapshot):ActivityEvent[]
   if(!a){actions.push(change.entity==='tasks'?'할 일 만들기':change.entity==='sections'?'목록 만들기':'영역 만들기');}
   else{
    if(a.deletedAt!==b.deletedAt)actions.push(b.deletedAt?'휴지통으로 이동':'휴지통에서 복원');
+   if((a.projectLegacy??false)!==(b.projectLegacy??false))actions.push(b.projectLegacy?'프로젝트 레거시 전환':'프로젝트 복원');
    if((a.title??a.name)!==(b.title??b.name)){actions.push('이름 변경');details.push(`${a.title??a.name} → ${b.title??b.name}`);}
    if(a.categoryId!==b.categoryId||a.sectionId!==b.sectionId){actions.push('소속 변경');details.push(`${place(from)} → ${place(to)}`);}
    if(a.scheduledDate!==b.scheduledDate||a.scheduledStartMinute!==b.scheduledStartMinute||a.scheduledEndMinute!==b.scheduledEndMinute){actions.push('일정 변경');details.push(`${schedule(a)} → ${schedule(b)}`);}

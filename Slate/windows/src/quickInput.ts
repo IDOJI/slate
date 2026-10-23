@@ -1,3 +1,4 @@
+import {isLegacyProject} from './projectLifecycle';
 import {tagName,uniqueTags} from './tagNames';
 import {addDays,dateKey} from './domain';
 import type {Category} from './types';
@@ -103,7 +104,7 @@ function removeMetadata(text:string,tokens:QuickInputToken[],literalEscapes:numb
 /** A failed directive stays in the title, and errors block creation in the UI. */
 export function parseQuickInput(text:string,categories:Category[],today=dateKey()):QuickInputResult{
   const result:QuickInputResult={title:text.trim(),categoryId:null,newCategoryName:null,scheduledDate:null,deadlineDate:null,ddayEnabled:false,tags:[],tokens:[],errors:[]};
-  const live=categories.filter(c=>!c.deletedAt),seen=new Set<QuickInputKind>(),literalEscapes:number[]=[];
+  const live=categories.filter(c=>!c.deletedAt&&!isLegacyProject(c)),seen=new Set<QuickInputKind>(),literalEscapes:number[]=[];
   for(let start=0;start<text.length;start++){
     if(start>0&&!isSpace(text[start-1]))continue;
     if(isLiteralEscape(text,start)){literalEscapes.push(start);start=plainEnd(text,start)-1;continue;}
