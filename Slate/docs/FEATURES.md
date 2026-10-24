@@ -1,4 +1,6 @@
-# Windows 0.6.132 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.133 / Mac 0.9.21 installed-baseline features
+
+- Ordered top-tab shortcuts (0.6.133): Ctrl+1–9 / Ctrl+0 / Ctrl+Shift+1 opens current positions 1–9 / 10 / 11 through the same action as clicking. Hold Ctrl while dragging to place a button before/after another, including across original groups. Device-local order persists across restart; number assignments, tooltips and aria-keyshortcuts update immediately. Unknown/duplicate saved IDs are ignored and new destinations append safely. Release Ctrl, press Escape, cancel the pointer or drop outside to keep the original order. Drop never activates a destination. Input, IME, modal and active-draft guards prevent accidental navigation. Storage failures report a session-only change. Zoom reset remains available with Ctrl+Shift+0. Task/project data, schema v3 and sync values are unchanged.
 
 - Direct icon navigation and whole-workspace themes (0.6.132): eleven top-bar buttons open all former menu destinations in one click, with translated hover/focus labels, current-page highlighting, horizontal keyboard navigation and overflow access in compact windows. Theme/general settings are removed from the top and remain in the footer. Project-sidebar neutral overrides are replaced with semantic theme roles for background, text, border, active/hover and focus; the top bar shares the same palette. Classic appearance, independent project pastels, task data and schema v3 remain unchanged.
 

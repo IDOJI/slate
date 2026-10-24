@@ -2,6 +2,8 @@
 
 Developer: **Ido**.
 
+Windows **0.6.133** adds position-based top-tab shortcuts and Ctrl-drag ordering. Ctrl+1–9 opens slots 1–9, Ctrl+0 slot 10, and Ctrl+Shift+1 slot 11; hover labels and accessible shortcut hints follow the saved order. Reordering is device-local and never edits tasks. Modifier release, Escape, outside drops and pointer cancellation retain the prior order. Editing and modal dialogs block numeric navigation. Zoom reset moves to Ctrl+Shift+0.
+
 Windows **0.6.132** replaces the dropdown Menu with eleven direct icon buttons across the top: workspace destinations, tags and search. Hover/focus reveals names, selected pages are highlighted, and arrows/Home/End move between buttons. Theme and general settings remain in the footer only. Sidebar backgrounds, text, highlights and focus rings again use each selected myth palette, alongside the themed top bar and workspace; independent project pastels remain unchanged.
 
 Windows **0.6.131** gives every project an independent pastel identity in Time Table, even when its saved project-family color matches other projects. More hues, saturation and lightness variations improve separation in light and dark themes. Sidebar family colors, manual color choices and task data are unchanged.
@@ -28,7 +30,7 @@ Windows **0.6.121** replaces task detail area/list selects with searchable combo
 
 Windows **0.6.120** applies the compatible Product v2 workspace: areas/lists, atomic ownership drafts, compact matrix and quick classification, parent/checklist completion confirmation, field-checked commands and persistent local Undo/Redo. IDs and existing data remain. Server-atomic moves/merges and blob migration are gated rather than simulated; see [implementation and release gates](docs/PRODUCT_V2_IMPLEMENTATION.md).
 
-Windows installed-baseline release: **0.6.132**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+Windows installed-baseline release: **0.6.133**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
 
 Windows **0.6.119** keeps the matrix Unassigned column within the visible matrix height, scrolling long queues internally while retaining the title-only cards and Inbox category assignment from 0.6.118.
 

@@ -1,4 +1,6 @@
-# Slate Windows 0.6.132
+# Slate Windows 0.6.133
+
+Top tabs support Ctrl+1–9 for positions 1–9, Ctrl+0 for 10 and Ctrl+Shift+1 for 11. Ctrl-drag reorders the same position list and saves it locally for the next launch; tooltips and numeric navigation follow the new order. Plain drags, cancelled gestures and drops outside do not reorder or open a page. Inputs, IME, dialogs and drafts block numeric navigation. Zoom reset is now Ctrl+Shift+0. No task or sync data is written. Windows 0.6.133.
 
 The top bar now exposes all eleven workspace, tag and search destinations as direct icon buttons, with labels on hover/focus, selected-state highlighting and arrow/Home/End keyboard navigation. Theme and general settings remain only in the sidebar footer. Sidebar surfaces, text, highlights and focus rings again inherit each selected myth palette, replacing the fixed neutral overrides; toolbar and workspace use the same semantic roles. Classic appearance remains available. Windows 0.6.132.
 

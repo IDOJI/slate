@@ -121,6 +121,7 @@ type SettingsTab='general'|'calendar'|'sync'|'shortcuts'|'history';
 const SHORTCUTS:[string,string][]=[
   [isMacHost?'⌘ ,':'Ctrl + ,','설정 열기'],
   ['Ctrl + Shift + T','오늘 타임테이블의 현재 시간으로 이동'],
+  ['Ctrl + 1…9','현재 순서의 첫 번째~아홉 번째 상단 탭 열기'],['Ctrl + 0 / Ctrl + Shift + 1','현재 순서의 열 번째 / 열한 번째 상단 탭 열기'],['Ctrl + 드래그','상단 탭 순서 변경 · 숫자 단축키도 함께 변경'],
   ['↑ / ↓',tr("목록에서 할 일 선택")],['Shift + ↑ / ↓',tr("할 일 여러 개 범위 선택")],
   ['Ctrl + ↑ / ↓',tr("선택한 할 일 한 칸 이동")],['Ctrl + Shift + ↑ / ↓',tr("선택한 섹션 이동")],['← / →',tr("선택한 섹션 접기 / 펼치기")],
   ['Ctrl + ↑ / ↓',tr('하위 할 일 편집 중 항목 순서 변경')],
@@ -128,7 +129,7 @@ const SHORTCUTS:[string,string][]=[
   ['Ctrl + Shift + L',tr('상세 패널에서 하위 할 일 입력 시작')],['Ctrl + N',tr("새 할 일 만들기 / 하위 할 일 편집 중에는 하위 항목 추가")],['Ctrl + Shift + N',tr("새 섹션 만들기")],['Enter',tr("선택한 할 일 바로 수정")],['Ctrl + Enter',tr("할 일 상세 정보 열기")],
   ['Ctrl + S',tr("마감일을 오늘로 설정")],['Ctrl + D',tr("일반 할 일에서 D-Day 등록 / 해제")],['Ctrl + Shift + M',tr("선택한 할 일 또는 섹션 이동")],
   ['Ctrl + Backspace',tr("선택한 할 일 휴지통으로 이동")],[tr("Delete"),tr("선택한 할 일 휴지통으로 이동")],
-  ['Ctrl + F',tr("카테고리·할 일 검색")],[tr("Alt + ← / 마우스 뒤로"),tr("타임테이블에서 이전 캘린더로 돌아가기")],[tr("Alt + → / 마우스 앞으로"),tr("캘린더에서 이전 타임테이블로 다시 이동")],['Ctrl + − / +',tr("화면 축소 / 확대")],['Ctrl + 0',tr("화면 배율 100%")],['Esc',tr("입력 취소 또는 창 닫기")]
+  ['Ctrl + F',tr("카테고리·할 일 검색")],[tr("Alt + ← / 마우스 뒤로"),tr("타임테이블에서 이전 캘린더로 돌아가기")],[tr("Alt + → / 마우스 앞으로"),tr("캘린더에서 이전 타임테이블로 다시 이동")],['Ctrl + − / +',tr("화면 축소 / 확대")],['Ctrl + Shift + 0',tr("화면 배율 100%")],['Esc',tr("입력 취소 또는 창 닫기")]
 ];
 const NAV:{id:View;label:string;icon:string}[]=[{id:'timetable',label:'Time Table',icon:'timetable'},{id:'inbox',label:tr("수집함"),icon:'inbox'},{id:'today',label:tr("오늘"),icon:'today'},{id:'upcoming',label:tr("예정"),icon:'upcoming'},{id:'dday',label:'D-Day',icon:'flag'},{id:'calendar',label:tr("캘린더"),icon:'calendar'},{id:'matrix',label:'매트릭스',icon:'matrix'},{id:'routines',label:tr("루틴"),icon:'completed'},{id:'attachments',label:tr("첨부파일"),icon:'notes'}];
 type Draft={categoryId:string;sectionId:string|null;afterId?:string|null;scheduledDate?:string|null;deadlineDate?:string|null;ddayEnabled?:boolean;scheduledStartMinute?:number|null;scheduledEndMinute?:number|null;title:string};
@@ -439,8 +440,9 @@ function App(){
       if(e.defaultPrevented||e.isComposing||e.keyCode===229)return;
       if(tagLibrary)return;
       if(isSettingsShortcut(e)&&!removeDdayId&&!ddayMenu){e.preventDefault();openSettings();return;}
-      if((e.ctrlKey||e.metaKey)&&!e.altKey&&['+','=','-','0'].includes(e.key)){
-        e.preventDefault();const step=e.key==='0'?0:e.key==='-'?-1:1;
+      const resetZoom=e.shiftKey&&(e.key==='0'||e.code==='Digit0'||e.code==='Numpad0');
+      if((e.ctrlKey||e.metaKey)&&!e.altKey&&(resetZoom||['+','=','-'].includes(e.key))){
+        e.preventDefault();const step=resetZoom?0:e.key==='-'?-1:1;
         void bridge<number>('ui.zoom.step',{step}).then(factor=>inform(tr("화면 배율 {0}%", Math.round(factor*100)))).catch(e=>inform(String(e)));return;
       }
       const input=e.target instanceof HTMLElement&&!!e.target.closest('input,textarea,select,[contenteditable=true]');
@@ -591,7 +593,7 @@ function App(){
       </div>
     </aside>
     <main className={`workspace ${(!['timetable','calendar','dday','routines','matrix','attachments','recovery'].includes(view)||query)?'list-workspace':''} ${view==='timetable'?'timetable-workspace':''} ${view==='dday'?'dday-timeline-workspace':''}`}>
-      <GlobalNavigation items={[
+      <GlobalNavigation blocked={historyBlocked||!!inlineEdit} onError={inform} items={[
        NAV.map(item=>({id:item.id,label:tr(item.label),icon:<Icon name={item.icon} size={20}/>,selected:view===item.id&&!query,action:()=>{if(item.id==='timetable'){setTimeTableDay(dateKey());setTimeTableNowRequest(true);}navigate(item.id);}})),
        [{id:'tags',label:tr('태그'),icon:<Icon name="tag" size={20}/>,action:()=>setTagLibrary(true)},{id:'search',label:tr('빠르게 찾기'),icon:<Icon name="search" size={20}/>,action:()=>setSearchOpen(true)}]
       ]}/>
@@ -674,7 +676,7 @@ function Settings({historyCounts,historyDisabled,onOpenHistory,onOpenOperations,
         <section className="settings-section language-settings"><label htmlFor="ui-language">{tr("언어")}</label><select id="ui-language" aria-label={tr("언어 선택")} value={language} onChange={e=>void setLanguage(e.target.value as typeof language)}>{LANGUAGES.map(item=><option key={item.id} value={item.id} lang={item.id}>{item.name}</option>)}</select><p className="hint">{tr("메뉴 언어만 바뀝니다. 작성한 내용은 그대로 유지됩니다.")}</p>{languageError&&<p className="inline-error" role="alert">{tr(languageError)}</p>}</section>
         <div className="local-card"><Icon name="completed" size={23}/><div><strong>{tr("인터넷 없이도 언제든")}</strong><p>{tr("모든 할 일은 이 기기의 SQLite에 먼저 저장됩니다.")}</p></div><span>LOCAL</span></div>
         <section className="settings-section"><h3>{tr("완료한 할 일 표시")}</h3><CompletionDisplayPicker value={completionDisplay} onChange={onCompletionDisplay}/>{completionDisplayError&&<p className="inline-error" role="alert">{tr(completionDisplayError)}</p>}<p className="hint">{tr("{0}로 이번 실행의 완료·삭제·D-Day 변경을 최근 순서대로 되돌립니다.",isMacHost?'⌘Z':'Ctrl+Z')}<br/>{tr("글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.")}</p></section>
-        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.132')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
+        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.133')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
       </>}
       {tab==='history'&&<><SettingsHistory counts={historyCounts} disabled={historyDisabled} onOpen={onOpenHistory} onActivity={onOpenActivity} Icon={Icon}/>{!isMacHost&&<button className="secondary settings-operations" disabled={historyDisabled} onClick={onOpenOperations}>{tr('변경 기록')} · {tr('실행 취소 / 재실행')}</button>}</>}
       {tab==='calendar'&&<><GoogleCalendarSettings calendar={googleCalendar}/><CalendarDateSettings/></>}

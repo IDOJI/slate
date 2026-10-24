@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import {nativeHarness} from './native-ui-harness.mjs';
 import catalog from '../src/locales/ui.json' with {type:'json'};
-process.env.SLATE_UI_RELEASE??='release-v0.6.132';
+process.env.SLATE_UI_RELEASE??='release-v0.6.133';
 const h=await nativeHarness('global-navigation');
 try{
- let p=await h.boot();p.setDefaultTimeout(30000);await p.setViewportSize({width:1420,height:900});assert.equal((await h.call('metadata')).version,'0.6.132');
+ let p=await h.boot();p.setDefaultTimeout(30000);await p.setViewportSize({width:1420,height:900});assert.equal((await h.call('metadata')).version,'0.6.133');
  const ids=['timetable','inbox','today','upcoming','dday','calendar','matrix','routines','attachments','tags','search'],button=id=>p.locator(`[data-global-action="${id}"]`),bar=()=>p.locator('.global-toolbar');
  assert.deepEqual(await bar().locator('button').evaluateAll(nodes=>nodes.map(node=>node.dataset.globalAction)),ids);
  assert.equal(await p.locator('.global-menu-toggle,.global-menu').count(),0);assert.equal(await bar().innerText(),'');
  for(const id of ids){assert.equal(await button(id).locator('svg').count(),1);assert((await button(id).getAttribute('aria-label')).length>0);assert.equal(await button(id).isVisible(),true);}
  assert.equal(await bar().locator('[data-global-action=theme],[data-global-action=settings]').count(),0);assert.equal(await p.locator('.sidebar-preferences .myth-identity,.sidebar-preferences .sidebar-settings').count(),2);
  const horizontal=await bar().locator('button').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().top));assert(horizontal.every(top=>top===horizontal[0]));
- await button('calendar').hover();assert.equal(await p.getByRole('tooltip').innerText(),'캘린더');await p.mouse.move(2,2);await button('timetable').focus();await button('timetable').press('End');assert.equal(await button('search').evaluate(el=>document.activeElement===el),true);await button('search').press('Home');await button('timetable').press('ArrowRight');assert.equal(await button('inbox').evaluate(el=>document.activeElement===el),true);await button('inbox').press('ArrowLeft');await button('timetable').press('Escape');assert.equal(await p.getByRole('tooltip').count(),0);
+ await button('calendar').hover();assert((await p.getByRole('tooltip').innerText()).includes('캘린더'));assert((await p.getByRole('tooltip').innerText()).includes('Ctrl+6'));await p.mouse.move(2,2);await button('timetable').focus();await button('timetable').press('End');assert.equal(await button('search').evaluate(el=>document.activeElement===el),true);await button('search').press('Home');await button('timetable').press('ArrowRight');assert.equal(await button('inbox').evaluate(el=>document.activeElement===el),true);await button('inbox').press('ArrowLeft');await button('timetable').press('Escape');assert.equal(await p.getByRole('tooltip').count(),0);
  h.check('Eleven icon-only destinations are always visible in one row; no menu or duplicate preferences, with hover/focus names and keyboard navigation');
  const stamp=new Date().toISOString(),today=await p.evaluate(()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}),base={createdAt:stamp,updatedAt:stamp,deletedAt:null};
  const projects=[{...base,id:'navigation-project-a',name:'업무_연구',sortKey:'~project-auto-color-v1:blue|001'},{...base,id:'navigation-project-b',name:'업무_보고',sortKey:'~project-auto-color-v1:blue|002'}];

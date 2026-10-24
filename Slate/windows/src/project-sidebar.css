@@ -25,12 +25,17 @@
 .global-navigation{display:flex;align-items:center;gap:12px;min-width:max-content;padding:6px 20px}
 .global-navigation-group{display:flex;align-items:center;gap:4px}
 .global-navigation-group+ .global-navigation-group{padding-left:12px;border-left:1px solid var(--line)}
-.global-navigation-button{display:grid;place-items:center;width:36px;height:36px;min-height:36px;padding:0;border:1px solid transparent;border-radius:8px;color:var(--text-secondary);transition:none}
+.global-navigation-button{position:relative;display:grid;place-items:center;width:36px;height:36px;min-height:36px;padding:0;border:1px solid transparent;border-radius:8px;color:var(--text-secondary);transition:none;user-select:none}
+.global-toolbar[data-reordering=true]{cursor:grabbing;touch-action:none}
+.global-navigation-button[data-dragging=true]{opacity:.4}
+.global-navigation-button[data-drop-edge]::after{content:'';position:absolute;top:2px;bottom:2px;width:3px;border-radius:2px;background:var(--focus);pointer-events:none}
+.global-navigation-button[data-drop-edge=before]::after{left:-3px}.global-navigation-button[data-drop-edge=after]::after{right:-3px}
 .global-navigation-button>span,.global-navigation-button svg{display:block;width:20px;height:20px}
 [data-theme] .global-navigation-button:hover{background:var(--hover);color:var(--accent)}
 [data-theme] .global-navigation-button[aria-current=page]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
 .global-navigation-button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .navigation-tooltip{position:fixed;z-index:1400;transform:translateX(-50%);padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);box-shadow:0 3px 12px var(--shadow);font-size:12px;white-space:nowrap;pointer-events:none}
+.navigation-tooltip kbd{margin-left:10px;font-size:10px}
 @media(max-width:850px){.global-navigation{padding-left:12px;padding-right:12px;gap:8px}.global-navigation-group{gap:2px}.global-navigation-group+ .global-navigation-group{padding-left:8px}.global-navigation-button{width:34px;height:34px;min-height:34px}}
 [data-theme] .app-shell .sidebar-bottom .sidebar-preferences{display:flex;align-items:center;gap:4px;flex-shrink:0}
 [data-theme] .app-shell .sidebar-bottom .myth-identity{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;min-height:30px;margin:0;padding:0;border:0;border-radius:7px;background:transparent;box-shadow:none;color:var(--project-sidebar-muted)}
