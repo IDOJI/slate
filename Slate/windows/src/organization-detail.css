@@ -1,3 +1,4 @@
 .organization-detail .detail-field-error{margin-top:8px}
+.organization-retry{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px}.organization-retry button{font-size:12px;min-height:32px}
 
 .organization-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.organization-actions>span{flex-basis:100%;font-size:11px;color:var(--text-secondary)}.organization-actions button{font-size:12px;min-height:32px}.organization-actions .text-button{margin-left:auto}

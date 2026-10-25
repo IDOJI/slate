@@ -1,4 +1,6 @@
-# Slate Windows 0.6.133
+# Slate Windows 0.6.134
+
+Task detail project/group search results now save immediately when selected. A project change atomically clears an incompatible group; group and No group selections save without Apply. Typing/cancelling search writes nothing. Duplicate submissions are blocked and only failed selections expose retry/discard controls, while the existing expected-membership baseline prevents stale ownership overwrites. Other task content, schedules and sync schema v3 remain unchanged. Windows 0.6.134.
 
 Top tabs support Ctrl+1–9 for positions 1–9, Ctrl+0 for 10 and Ctrl+Shift+1 for 11. Ctrl-drag reorders the same position list and saves it locally for the next launch; tooltips and numeric navigation follow the new order. Plain drags, cancelled gestures and drops outside do not reorder or open a page. Inputs, IME, dialogs and drafts block numeric navigation. Zoom reset is now Ctrl+Shift+0. No task or sync data is written. Windows 0.6.133.
 
