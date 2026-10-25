@@ -5,3 +5,7 @@ export function isTodayTimeTableShortcut(event:Pick<KeyboardEvent,'key'|'code'|'
 export function isTimeTableTaskPanelShortcut(event:Pick<KeyboardEvent,'key'|'code'|'ctrlKey'|'metaKey'|'shiftKey'|'altKey'|'isComposing'|'keyCode'>):boolean{
  return !event.isComposing&&event.keyCode!==229&&event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&(event.code==='BracketLeft'||event.key==='[');
 }
+
+export function isTimeTableTaskFilterShortcut(event:Pick<KeyboardEvent,'key'|'code'|'ctrlKey'|'metaKey'|'shiftKey'|'altKey'|'isComposing'|'keyCode'>):boolean{
+ return !event.isComposing&&event.keyCode!==229&&event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.shiftKey&&(event.code==='Tab'||event.key==='Tab');
+}

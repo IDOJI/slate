@@ -1,4 +1,6 @@
-# Slate Windows 0.6.136
+# Slate Windows 0.6.137
+
+Ctrl+Tab switches Unplaced / Previous incomplete while the left task panel is open, with the same date behavior as mouse selection. Focus follows the selected filter without scrolling. Collapsed panels, editing, IME, dialogs, held-key repeats and other screens are unaffected. Alt+[ continues to open/close the panel. Settings → Shortcuts and the filter tooltip expose the chord. No task, DB or sync fields change. Windows 0.6.137. Validation: TypeScript, 29 focused unit checks, 167 native checks and seven isolated native UI scenarios passed.
 
 Alt+[ toggles the left task panel open or closed, matching its mouse button. Both states display the shortcut, preserve date/filter/scroll and survive restart; held-key repeats and input/modal guards remain. No task or sync fields change. Windows 0.6.136. Validation: TypeScript, 28 focused unit checks, 167 native checks and four isolated native UI scenarios passed.
 

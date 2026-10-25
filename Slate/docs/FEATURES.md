@@ -1,4 +1,6 @@
-# Windows 0.6.136 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.137 / Mac 0.9.21 installed-baseline features
+
+- Task filter shortcut (0.6.137): Ctrl+Tab alternates Unplaced / Previous incomplete only while the Time Table task panel is open. The selected filter receives focus without scrolling; selecting Previous incomplete from a different date follows the existing mouse action and opens today. Closed panels, editable fields, IME, modal dialogs, held-key repeats and other screens are guarded. Alt+[ toggle and task data are unchanged. The chord is exposed in the filter tooltip, accessible shortcut and Settings → Shortcuts.
 
 - Task-panel toggle (0.6.136): Alt+[ now opens and closes the Time Table task panel on alternate presses, matching the mouse button. Both states expose the chord and save through the existing device-local preference. Held-key repeats, text input, IME and modal guards remain; current dates, filters, scroll and task data are unchanged.
 
