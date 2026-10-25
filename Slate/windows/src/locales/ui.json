@@ -3297,5 +3297,6 @@
   "현재 순서의 열 번째 / 열한 번째 상단 탭 열기": ["Open top tabs 10 / 11 in their current order", "現在の順序で上部タブ10 / 11を開く", "按当前顺序打开顶部第10 / 11个标签页"],
   "상단 탭 순서 변경 · 숫자 단축키도 함께 변경": ["Reorder top tabs and their number shortcuts", "上部タブを並べ替え、数字ショートカットも更新", "调整顶部标签页顺序并更新数字快捷键"],
   "Ctrl + 드래그": ["Ctrl + drag", "Ctrl + ドラッグ", "Ctrl + 拖动"],
-  "상단 탭 순서를 저장하지 못했습니다. 이번 실행에서만 유지됩니다.": ["Could not save the top tab order. It will last only for this session.", "上部タブの順序を保存できませんでした。今回の起動中のみ維持されます。", "无法保存顶部标签页顺序。仅在本次运行期间保留。"]
+  "상단 탭 순서를 저장하지 못했습니다. 이번 실행에서만 유지됩니다.": ["Could not save the top tab order. It will last only for this session.", "上部タブの順序を保存できませんでした。今回の起動中のみ維持されます。", "无法保存顶部标签页顺序。仅在本次运行期间保留。"],
+  "타임테이블의 왼쪽 할 일 패널 펼치기": ["Expand the left task panel in Time Table", "タイムテーブルの左側のタスクパネルを開く", "展开时间表左侧的任务面板"]
 }

@@ -13,6 +13,7 @@ import './timetable.css';
 import {GoogleEventEditor} from './GoogleEventEditor';
 import {DEFAULT_LANE_SPLIT,MIN_LANE_SPLIT,MAX_LANE_SPLIT,clampLaneSplit,laneBounds,laneContains,laneSplitAt,readLaneSplit,saveLaneSplit} from './timetableLayout';
 import {timetableCategoryColors,timetableCategoryColor,timetableTone,type TimetableTone} from './timetableColors';
+import {isTimeTableTaskPanelShortcut} from './timetableShortcut';
 
 export type TimeTableExternalEvent = {id: string; title: string; startMinute: number; endMinute: number; allDay?: boolean;editable?:boolean;timeEditable?:boolean;notes?:string;recurring?:boolean};
 export type ExternalEdit={title?:string;notes?:string;startMinute?:number;endMinute?:number};
@@ -79,6 +80,16 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
   const [listFilter,setListFilter]=useState<'unplaced'|'carry'>('unplaced');
   const [listCollapsed,setListCollapsed]=useState(()=>{try{return localStorage.getItem('slate.timetable.listCollapsed')==='true';}catch{return false;}});
   useEffect(()=>{try{localStorage.setItem('slate.timetable.listCollapsed',String(listCollapsed));}catch{}},[listCollapsed]);
+  useEffect(()=>{
+    const showTasks=(event:globalThis.KeyboardEvent)=>{
+      if(event.defaultPrevented||!isTimeTableTaskPanelShortcut(event)||document.querySelector('[role="dialog"],.overlay')||(event.target instanceof Element&&event.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')))return;
+      event.preventDefault();
+      if(event.repeat)return;
+      cancelSplit();cancelResize();cancelDrag();setListCollapsed(false);
+    };
+    window.addEventListener('keydown',showTasks);
+    return()=>window.removeEventListener('keydown',showTasks);
+  },[]);
   const [editingExternal,setEditingExternal]=useState<TimeTableExternalEvent|null>(null);
   const today=dateKey();
   const {placed} = useMemo(()=>tasksForTimeTable(tasks,date,completionDisplay,today),[tasks,date,completionDisplay,today]);
@@ -289,7 +300,7 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
       <button type="button" className="timetable-add-task" onClick={()=>{const range=createTimeRange(9*60);onCreate(range.start,range.end);}}>{tr("＋ 할 일")}</button>
       {selected&&selected.scheduledDate===date&&onSendExternal&&selected.scheduledStartMinute!==null&&<div className="timetable-selection"><button type="button" className="secondary" onClick={()=>void runExternal(()=>onSendExternal(selected))}>{tr("Google로 보내기")}</button></div>}
     </aside><div className="timetable-day-shell">
-      <button type="button" className="timetable-toggle-list" aria-label={listCollapsed?tr("할 일 펼치기"):tr("할 일 접기")} title={listCollapsed?tr("할 일 펼치기"):tr("할 일 접기")} aria-expanded={!listCollapsed} aria-controls="timetable-task-panel" onClick={()=>{cancelSplit();cancelResize();cancelDrag();setListCollapsed(value=>!value);}}><span aria-hidden="true">{listCollapsed?'›':'‹'}</span></button>
+      <button type="button" className="timetable-toggle-list" aria-label={listCollapsed?tr("할 일 펼치기"):tr("할 일 접기")} title={listCollapsed?`${tr("할 일 펼치기")} · Alt + [`:tr("할 일 접기")} aria-keyshortcuts={listCollapsed?'Alt+[':undefined} aria-expanded={!listCollapsed} aria-controls="timetable-task-panel" onClick={()=>{cancelSplit();cancelResize();cancelDrag();setListCollapsed(value=>!value);}}><span aria-hidden="true">{listCollapsed?'›':'‹'}</span></button>
       <div className="timetable-day">
       <div className="timetable-split-track"><div className="timetable-lane-divider" role="separator" tabIndex={0} aria-orientation="vertical" aria-label={tr("Google Calendar와 오늘 할 일 너비 조절")} aria-valuemin={MIN_LANE_SPLIT*100} aria-valuemax={MAX_LANE_SPLIT*100} aria-valuenow={Math.round(laneSplit*100)} aria-valuetext={tr("Google Calendar {0}%, 오늘 할 일 {1}%",Math.round(laneSplit*100),Math.round((1-laneSplit)*100))} title={tr("좌우로 드래그해 너비 조절 · 두 번 클릭해 반반으로 복원")} onPointerDown={startSplit} onKeyDown={splitKey} onDoubleClick={()=>setLaneSplit(DEFAULT_LANE_SPLIT)}><span aria-hidden="true"/></div></div>
       <div className="timetable-column-headings"><span>Google Calendar</span><span>{tr("오늘 할 일")}</span></div>

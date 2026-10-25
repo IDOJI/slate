@@ -1,4 +1,6 @@
-# Slate Windows 0.6.134
+# Slate Windows 0.6.135
+
+Alt+[ reveals the left task panel in Time Table. Already open panels remain open; the current date, unplaced/carry-over filter and scroll position are preserved. Input fields, IME, AltGr, key repeats and modal dialogs are guarded, and other screens are unaffected. The collapsed toggle tooltip and Settings → Shortcuts list the chord; expanded state uses the existing device-local preference. Task data and schema v3 remain unchanged. Windows 0.6.135. Validation: TypeScript, 28 focused unit checks, 167 native checks and four isolated native UI scenarios passed (`tests/ui-timetable-panel-shortcut.mjs`).
 
 Task detail project/group search results now save immediately when selected. A project change atomically clears an incompatible group; group and No group selections save without Apply. Typing/cancelling search writes nothing. Duplicate submissions are blocked and only failed selections expose retry/discard controls, while the existing expected-membership baseline prevents stale ownership overwrites. Other task content, schedules and sync schema v3 remain unchanged. Windows 0.6.134.
 

@@ -1,4 +1,6 @@
-# Windows 0.6.134 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.135 / Mac 0.9.21 installed-baseline features
+
+- Time Table task-panel shortcut (0.6.135): Alt+[ expands the left task panel on the current Time Table without toggling it closed, navigating dates or resetting filters/scroll. Physical BracketLeft recognition supports keyboard layouts; IME, AltGr, shifted chords, held-key repeats, editable fields and modal dialogs are guarded. Other screens are unaffected. The existing mouse toggle and local collapsed-state preference remain; no task, database or sync fields change. Settings → Shortcuts and the collapsed toggle expose the chord.
 
 - Immediate task ownership (0.6.134): selecting a project/group search result saves its validated membership pair immediately. Changing projects clears the previous group in the same transaction; reselecting the current pair performs no write. Normal Apply/Save/Cancel controls are removed. Search input, IME, Escape, Tab and outside cancellation remain non-mutating. In-flight selections are locked against duplicate writes. Failed selections retain an explicit retry or discard path; expected-membership baselines prevent a stale selection from overwriting concurrent changes. Other task fields, attachments, IDs and the existing v3 transaction/outbox contract are preserved.
 
