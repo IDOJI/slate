@@ -1,4 +1,6 @@
-# Slate Windows 0.6.135
+# Slate Windows 0.6.136
+
+Alt+[ toggles the left task panel open or closed, matching its mouse button. Both states display the shortcut, preserve date/filter/scroll and survive restart; held-key repeats and input/modal guards remain. No task or sync fields change. Windows 0.6.136. Validation: TypeScript, 28 focused unit checks, 167 native checks and four isolated native UI scenarios passed.
 
 Alt+[ reveals the left task panel in Time Table. Already open panels remain open; the current date, unplaced/carry-over filter and scroll position are preserved. Input fields, IME, AltGr, key repeats and modal dialogs are guarded, and other screens are unaffected. The collapsed toggle tooltip and Settings → Shortcuts list the chord; expanded state uses the existing device-local preference. Task data and schema v3 remain unchanged. Windows 0.6.135. Validation: TypeScript, 28 focused unit checks, 167 native checks and four isolated native UI scenarios passed (`tests/ui-timetable-panel-shortcut.mjs`).
 

@@ -2,6 +2,8 @@
 
 Developer: **Ido**.
 
+Windows **0.6.136** changes Alt+[ into the same open/close toggle as Time Table’s task-panel button. Each fresh press reverses the current state; holding the keys does not repeatedly toggle. Date, filter, scroll and input/modal guards are preserved. Both open and closed states remain device-local across restart.
+
 Windows **0.6.135** adds Alt+[ to reveal Time Table’s left task panel without changing the viewed date, filter or scroll position. Repeated presses keep the panel open; typing, IME and modal dialogs retain their existing input. The preference remains device-local, and the toggle tooltip and Settings shortcut list expose the new chord.
 
 Windows **0.6.134** saves task project/group changes as soon as a search result is selected, with no Apply/Save step. Selecting a different project clears the former group atomically; selecting a group or No group saves immediately. Search typing and cancellation stay non-mutating, duplicate submissions are blocked, and failed choices retain retry/cancel controls with stale-ownership protection. Notes, checklists, schedules, IDs and schema v3 remain unchanged.
@@ -34,7 +36,7 @@ Windows **0.6.121** replaces task detail area/list selects with searchable combo
 
 Windows **0.6.120** applies the compatible Product v2 workspace: areas/lists, atomic ownership drafts, compact matrix and quick classification, parent/checklist completion confirmation, field-checked commands and persistent local Undo/Redo. IDs and existing data remain. Server-atomic moves/merges and blob migration are gated rather than simulated; see [implementation and release gates](docs/PRODUCT_V2_IMPLEMENTATION.md).
 
-Windows installed-baseline release: **0.6.135**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+Windows installed-baseline release: **0.6.136**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
 
 Windows **0.6.119** keeps the matrix Unassigned column within the visible matrix height, scrolling long queues internally while retaining the title-only cards and Inbox category assignment from 0.6.118.
 

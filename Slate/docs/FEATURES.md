@@ -1,4 +1,6 @@
-# Windows 0.6.135 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.136 / Mac 0.9.21 installed-baseline features
+
+- Task-panel toggle (0.6.136): Alt+[ now opens and closes the Time Table task panel on alternate presses, matching the mouse button. Both states expose the chord and save through the existing device-local preference. Held-key repeats, text input, IME and modal guards remain; current dates, filters, scroll and task data are unchanged.
 
 - Time Table task-panel shortcut (0.6.135): Alt+[ expands the left task panel on the current Time Table without toggling it closed, navigating dates or resetting filters/scroll. Physical BracketLeft recognition supports keyboard layouts; IME, AltGr, shifted chords, held-key repeats, editable fields and modal dialogs are guarded. Other screens are unaffected. The existing mouse toggle and local collapsed-state preference remain; no task, database or sync fields change. Settings → Shortcuts and the collapsed toggle expose the chord.
 
