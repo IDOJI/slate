@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {nativeHarness} from './native-ui-harness.mjs';
 import catalog from '../src/locales/ui.json' with {type:'json'};
-process.env.SLATE_UI_RELEASE??='release-v0.6.134';
+process.env.SLATE_UI_RELEASE??='release-v0.6.138';
 const h=await nativeHarness('project-sidebar');
 try{
- let p=await h.boot();await p.setViewportSize({width:1360,height:900});assert.equal((await h.call('metadata')).version,'0.6.134');
+ let p=await h.boot();await p.setViewportSize({width:1360,height:900});assert.equal((await h.call('metadata')).version,'0.6.138');
  const side=()=>p.locator('.project-sidebar-shell'),row=id=>side().locator(`[data-category-id="${id}"]`),context=()=>p.locator('.category-context-menu'),manager=()=>p.locator('.organization-manager'),detail=()=>p.locator('.detail-panel');
  async function menu(id){if(['projects','find-project','sort-name','sort-manual'].includes(id)){await p.locator(`[data-project-action="${id}"]`).click();return;}await p.locator(`[data-global-action="${id}"]`).click();}
  async function projectMenu(id){await row(id).scrollIntoViewIfNeeded();await row(id).focus();await row(id).press('Shift+F10');await context().waitFor();}

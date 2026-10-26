@@ -1,4 +1,6 @@
-# Windows 0.6.137 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.138 / Mac 0.9.21 installed-baseline features
+
+- Collapsible project sidebar (0.6.138): the header icon switches between the saved full width and a 64px rail. Compact rows show a two-character abbreviation from the name after the last underscore plus the existing color; full names and task counts remain accessible, with hover/focus tooltips. Selection, keyboard/context menus, search and the fixed settings/theme/status footer remain available. Sorting and management controls return when expanded, and the resize handle is removed from keyboard focus while compact. Both states persist locally without changing project order/colors/tasks or sync schema. Existing Time Table panel/filter shortcuts are independent.
 
 - Task filter shortcut (0.6.137): Ctrl+Tab alternates Unplaced / Previous incomplete only while the Time Table task panel is open. The selected filter receives focus without scrolling; selecting Previous incomplete from a different date follows the existing mouse action and opens today. Closed panels, editable fields, IME, modal dialogs, held-key repeats and other screens are guarded. Alt+[ toggle and task data are unchanged. The chord is exposed in the filter tooltip, accessible shortcut and Settings → Shortcuts.
 

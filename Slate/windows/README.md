@@ -1,4 +1,6 @@
-# Slate Windows 0.6.137
+# Slate Windows 0.6.138
+
+The project header now has a collapse/expand icon. Collapse uses a 64px rail with project abbreviations/color dots, full-name tooltips, project selection/context menus and search. Sync/local indicators and theme/settings stay in a fixed compact footer. Expand restores the previously resized 240–320px width and all header controls. Both states persist device-locally; current view, Time Table date/scroll and task/project data are preserved. Windows 0.6.138. Validation: TypeScript, 22 focused unit checks, 167 native checks and 19 isolated native UI scenarios passed, including the existing project-management and Time Table shortcut suites.
 
 Ctrl+Tab switches Unplaced / Previous incomplete while the left task panel is open, with the same date behavior as mouse selection. Focus follows the selected filter without scrolling. Collapsed panels, editing, IME, dialogs, held-key repeats and other screens are unaffected. Alt+[ continues to open/close the panel. Settings → Shortcuts and the filter tooltip expose the chord. No task, DB or sync fields change. Windows 0.6.137. Validation: TypeScript, 29 focused unit checks, 167 native checks and seven isolated native UI scenarios passed.
 
