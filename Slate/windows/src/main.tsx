@@ -1,4 +1,5 @@
 import {GlobalNavigation} from './GlobalNavigation';
+import {isProjectSidebarShortcut} from './sidebarShortcut';
 import {SidebarStatus} from './SidebarStatus';
 import {ProjectColorPicker} from './ProjectColorPicker';
 import {themeById} from './themeCatalog';
@@ -122,6 +123,7 @@ const EMPTY:Snapshot={categories:[],sections:[],tasks:[]};
 type SettingsTab='general'|'calendar'|'sync'|'shortcuts'|'history';
 const SHORTCUTS:[string,string][]=[
   [isMacHost?'⌘ ,':'Ctrl + ,','설정 열기'],
+  ['Ctrl + /',tr('프로젝트 사이드바 열기 / 닫기')],
   ['Ctrl + Shift + T','오늘 타임테이블의 현재 시간으로 이동'],
   ['Alt + [',tr('타임테이블의 왼쪽 할 일 패널 열기 / 닫기')],
   [isMacHost?'⌃ + Tab':'Ctrl + Tab',tr('열린 할 일 패널에서 미배치 / 이전 미완료 전환')],
@@ -206,6 +208,7 @@ function App(){
   const [sidebarCollapsed,setSidebarCollapsed]=useState(()=>{try{return localStorage.getItem('slate.projectSidebar.collapsed.v1')==='true';}catch{return false;}});
   useEffect(()=>{try{localStorage.setItem('slate.projectSidebar.collapsed.v1',String(sidebarCollapsed));}catch{}},[sidebarCollapsed]);
   const sidebarResize=useRef<{x:number;width:number}|null>(null);
+  const toggleProjectSidebar=()=>{sidebarResize.current=null;setSidebarCollapsed(value=>!value);};
   useEffect(()=>{try{localStorage.setItem('slate.sidebarWidth.v3',String(sidebarWidth));}catch{}},[sidebarWidth]);
   const openSettings=(tab:SettingsTab='general')=>{setSettingsSurface('general');setHistoryProjectId(null);setSettingsTab(tab);setSettings(true);};
   useEffect(()=>{const open=()=>{if(document.querySelector('.quick-classification'))return;setSettingsSurface('general');setHistoryProjectId(null);setSettingsTab('general');setSettings(true);};window.addEventListener('slate-settings',open);return()=>window.removeEventListener('slate-settings',open);},[]);
@@ -459,6 +462,10 @@ function App(){
       if(e.key==='Escape'){if(view==='dday'&&draftSubmission.current){e.preventDefault();return;}setDraft(null);setInlineEdit(null);setDetailId(null);setSearchOpen(false);setQuery('');(document.activeElement as HTMLElement)?.blur();return;}
       if(isTodayTimeTableShortcut(e)){if((input&&e.target!==searchRef.current)||draft||inlineEdit||document.querySelector('[role="dialog"],.overlay'))return;e.preventDefault();if(!e.repeat){setToday(dateKey());setTimeTableDay(dateKey());setTimeTableNowRequest(true);navigate('timetable');}return;}
       if(input||draft||inlineEdit||document.querySelector('[role=dialog],.overlay'))return;
+      if(isProjectSidebarShortcut(e)){
+        if(e.target instanceof Element&&e.target.closest('[contenteditable]:not([contenteditable="false"])'))return;
+        e.preventDefault();if(!e.repeat)toggleProjectSidebar();return;
+      }
       if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='z'){e.preventDefault();if(!e.repeat){if(e.shiftKey&&!isMacHost)void applyOperation('redo').catch(()=>{});else if(!e.shiftKey)undoCompletion();}return;}
       if(view==='routines'||view==='matrix'||view==='recovery')return;
       if(sectionView&&selectedSection&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
@@ -586,7 +593,7 @@ function App(){
     <aside className={`sidebar project-sidebar-shell ${sidebarCollapsed?'is-collapsed':''}`} data-project-sidebar-scheme={themeById(themeId).scheme}>
       {!sidebarCollapsed&&<button type="button" className="sidebar-resize" role="separator" aria-label={tr('사이드바 너비')} aria-orientation="vertical" aria-valuemin={240} aria-valuemax={320} aria-valuenow={sidebarWidth} onDoubleClick={()=>setSidebarWidth(280)} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();setSidebarWidth(n=>Math.min(320,Math.max(240,n+(e.key==='ArrowLeft'?-16:16))));}}} onPointerDown={e=>{sidebarResize.current={x:e.clientX,width:sidebarWidth};e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e=>{if(sidebarResize.current)setSidebarWidth(Math.min(320,Math.max(240,sidebarResize.current.width+e.clientX-sidebarResize.current.x)));}} onPointerUp={()=>{sidebarResize.current=null;}} onPointerCancel={()=>{sidebarResize.current=null;}}/>}
       <div className="category-label project-sidebar-header"><span title={tr('프로젝트')}>{tr('프로젝트')}</span><div className="project-header-actions">
-       <button type="button" className="icon-button project-sidebar-toggle" data-project-action="toggle-sidebar" aria-label={sidebarCollapsed?tr('프로젝트 사이드바 펼치기'):tr('프로젝트 사이드바 접기')} title={sidebarCollapsed?tr('프로젝트 사이드바 펼치기'):tr('프로젝트 사이드바 접기')} aria-expanded={!sidebarCollapsed} aria-controls="project-navigation" onClick={()=>{sidebarResize.current=null;setSidebarCollapsed(value=>!value);}}><Icon name={sidebarCollapsed?'expand-sidebar':'collapse-sidebar'} size={16}/></button>
+       <button type="button" className="icon-button project-sidebar-toggle" data-project-action="toggle-sidebar" aria-label={sidebarCollapsed?tr('프로젝트 사이드바 펼치기'):tr('프로젝트 사이드바 접기')} title={`${sidebarCollapsed?tr('프로젝트 사이드바 펼치기'):tr('프로젝트 사이드바 접기')} · ${isMacHost?'⌘ /':'Ctrl + /'}`} aria-keyshortcuts={isMacHost?'Meta+/':'Control+/'} aria-expanded={!sidebarCollapsed} aria-controls="project-navigation" onClick={toggleProjectSidebar}><Icon name={sidebarCollapsed?'expand-sidebar':'collapse-sidebar'} size={16}/></button>
        <button type="button" className="icon-button" data-project-action="find-project" aria-label={tr('카테고리 찾기')} title={tr('카테고리 찾기')} onClick={()=>setCategorySearch(true)}><Icon name="search" size={14}/></button>
        <button type="button" className="icon-button" data-project-action="sort-name" aria-label={tr('카테고리 이름순 정렬')} title={tr('카테고리 이름순 정렬')} aria-pressed={categoryOrderMode==='name'} onClick={resetSidebarCategories}><Icon name="sort-alpha" size={15}/></button>
        <button type="button" className="icon-button" data-project-action="sort-manual" aria-label={tr('수동 순서 보기')} title={tr('수동 순서 보기')} aria-pressed={categoryOrderMode==='manual'} onClick={()=>setCategoryOrderMode('manual')}><Icon name="sort-manual" size={14}/></button>
@@ -683,7 +690,7 @@ function Settings({historyCounts,historyDisabled,onOpenHistory,onOpenOperations,
         <section className="settings-section language-settings"><label htmlFor="ui-language">{tr("언어")}</label><select id="ui-language" aria-label={tr("언어 선택")} value={language} onChange={e=>void setLanguage(e.target.value as typeof language)}>{LANGUAGES.map(item=><option key={item.id} value={item.id} lang={item.id}>{item.name}</option>)}</select><p className="hint">{tr("메뉴 언어만 바뀝니다. 작성한 내용은 그대로 유지됩니다.")}</p>{languageError&&<p className="inline-error" role="alert">{tr(languageError)}</p>}</section>
         <div className="local-card"><Icon name="completed" size={23}/><div><strong>{tr("인터넷 없이도 언제든")}</strong><p>{tr("모든 할 일은 이 기기의 SQLite에 먼저 저장됩니다.")}</p></div><span>LOCAL</span></div>
         <section className="settings-section"><h3>{tr("완료한 할 일 표시")}</h3><CompletionDisplayPicker value={completionDisplay} onChange={onCompletionDisplay}/>{completionDisplayError&&<p className="inline-error" role="alert">{tr(completionDisplayError)}</p>}<p className="hint">{tr("{0}로 이번 실행의 완료·삭제·D-Day 변경을 최근 순서대로 되돌립니다.",isMacHost?'⌘Z':'Ctrl+Z')}<br/>{tr("글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.")}</p></section>
-        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.138')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
+        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.139')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
       </>}
       {tab==='history'&&<><SettingsHistory counts={historyCounts} disabled={historyDisabled} onOpen={onOpenHistory} onActivity={onOpenActivity} Icon={Icon}/>{!isMacHost&&<button className="secondary settings-operations" disabled={historyDisabled} onClick={onOpenOperations}>{tr('변경 기록')} · {tr('실행 취소 / 재실행')}</button>}</>}
       {tab==='calendar'&&<><GoogleCalendarSettings calendar={googleCalendar}/><CalendarDateSettings/></>}

@@ -1,4 +1,6 @@
-# Windows 0.6.138 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.139 / Mac 0.9.21 installed-baseline features
+
+- Project-sidebar shortcut (0.6.139): Ctrl+/ toggles compact/full sidebar through the same callback as the header button. Physical Slash recognition supports different keyboard layouts; Cmd+/ is recognized by the shared Mac UI. Text entry, drafts, IME, modal dialogs, other modifier chords and repeated keydown events do not toggle. Tooltip, accessible shortcut and Settings → Shortcuts expose the binding. Existing width/collapse preferences, Time Table shortcuts, task data and sync schema are unchanged.
 
 - Collapsible project sidebar (0.6.138): the header icon switches between the saved full width and a 64px rail. Compact rows show a two-character abbreviation from the name after the last underscore plus the existing color; full names and task counts remain accessible, with hover/focus tooltips. Selection, keyboard/context menus, search and the fixed settings/theme/status footer remain available. Sorting and management controls return when expanded, and the resize handle is removed from keyboard focus while compact. Both states persist locally without changing project order/colors/tasks or sync schema. Existing Time Table panel/filter shortcuts are independent.
 

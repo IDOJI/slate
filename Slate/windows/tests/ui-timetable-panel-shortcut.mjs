@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {nativeHarness} from './native-ui-harness.mjs';
 
-process.env.SLATE_UI_RELEASE??='release-v0.6.138';
+process.env.SLATE_UI_RELEASE??='release-v0.6.139';
 const h=await nativeHarness('timetable-panel-shortcut');
 try{
  let p=await h.boot();p.setDefaultTimeout(30000);
- assert.equal((await h.call('metadata')).version,'0.6.138');
+ assert.equal((await h.call('metadata')).version,'0.6.139');
  const days=await p.evaluate(()=>{const key=n=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};return [key(0),key(-1),key(7)];});
  const stamp=new Date().toISOString();
  const tasks=days.map((day,index)=>({id:`panel-task-${index}`,title:`Panel test ${index}`,notes:'Synthetic memo',categoryId:'inbox',sectionId:null,sortKey:`00${index}`,scheduledDate:day,scheduledStartMinute:null,scheduledEndMinute:null,deadlineDate:null,ddayEnabled:false,completedAt:null,deletedAt:null,createdAt:stamp,updatedAt:stamp}));

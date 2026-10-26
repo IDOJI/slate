@@ -1,4 +1,6 @@
-# Slate Windows 0.6.138
+# Slate Windows 0.6.139
+
+Ctrl+/ now opens/closes the project sidebar with the same action as the header icon. The chord is global across workspace screens, keeps the stored full width/current view and ignores text input, IME, drafts, modal dialogs and held-key repeats. The button tooltip and Settings → Shortcuts show the shortcut. Existing Ctrl+Tab and Alt+[ Time Table bindings and task/sync data are preserved. Windows 0.6.139. Validation: TypeScript, 11 focused unit checks, 167 native checks and 15 isolated native UI scenarios passed.
 
 The project header now has a collapse/expand icon. Collapse uses a 64px rail with project abbreviations/color dots, full-name tooltips, project selection/context menus and search. Sync/local indicators and theme/settings stay in a fixed compact footer. Expand restores the previously resized 240–320px width and all header controls. Both states persist device-locally; current view, Time Table date/scroll and task/project data are preserved. Windows 0.6.138. Validation: TypeScript, 22 focused unit checks, 167 native checks and 19 isolated native UI scenarios passed, including the existing project-management and Time Table shortcut suites.
 
