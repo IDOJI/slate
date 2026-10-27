@@ -1,4 +1,6 @@
-# Windows 0.6.139 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.140 / Mac 0.9.21 installed-baseline features
+
+- Compact project alignment (0.6.140): project color dots sit directly to the left of their abbreviations, vertically centered on a single row, including hover/focus states. The 64px rail and all sidebar behavior/data are unchanged.
 
 - Project-sidebar shortcut (0.6.139): Ctrl+/ toggles compact/full sidebar through the same callback as the header button. Physical Slash recognition supports different keyboard layouts; Cmd+/ is recognized by the shared Mac UI. Text entry, drafts, IME, modal dialogs, other modifier chords and repeated keydown events do not toggle. Tooltip, accessible shortcut and Settings → Shortcuts expose the binding. Existing width/collapse preferences, Time Table shortcuts, task data and sync schema are unchanged.
 

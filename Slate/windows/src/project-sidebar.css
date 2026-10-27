@@ -78,11 +78,11 @@
 [data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-list{padding:4px 8px 12px}
 [data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-row,
 [data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-sidebar-row:hover .project-row,
-[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-sidebar-row:focus-within .project-row{position:relative;display:grid;place-items:center;padding:0;gap:0}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-sidebar-row:focus-within .project-row{position:relative;display:flex;align-items:center;justify-content:center;padding:0 4px;gap:5px}
 [data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-row .category-name,
 [data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-row small{display:none}
 [data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-row .project-abbreviation{display:block;font-size:11px;font-weight:600;line-height:18px;white-space:nowrap}
-[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-row .category-dot{position:absolute;top:4px;left:4px;width:6px;height:6px}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-row .category-dot{position:static;flex:0 0 6px;width:6px;height:6px}
 [data-theme] .app-shell .sidebar.project-sidebar-shell.is-collapsed .sidebar-bottom{flex-direction:column;gap:6px;padding:10px 8px!important}
 [data-theme] .app-shell .project-sidebar-shell.is-collapsed .sidebar-status-lights{flex:none;justify-content:center;gap:0;width:100%}
 [data-theme] .app-shell .project-sidebar-shell.is-collapsed .sidebar-state-light{width:22px;flex-basis:22px}
