@@ -1,7 +1,7 @@
-param([string]$Revision='HEAD')
+﻿param([string]$Revision='HEAD')
 $ErrorActionPreference='Stop'
 $slateRepo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
-if(-not $slateRepo.StartsWith('C:\',[StringComparison]::OrdinalIgnoreCase)){throw 'C: 경로에서만 실행할 수 있습니다.'}
+if($slateRepo -notmatch '^[CD]:\\'){throw 'C: 또는 D: 경로에서만 실행할 수 있습니다.'}
 $slateCommit=(& git -C $slateRepo rev-parse --verify "$Revision^{commit}").Trim()
 if($LASTEXITCODE -ne 0){throw '커밋을 확인할 수 없습니다.'}
 $slatePackage=(& git -C $slateRepo show "${slateCommit}:Slate/windows/package.json") -join "`n"

@@ -1,4 +1,6 @@
-# Windows 0.6.140 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.141 / Mac 0.9.21 installed-baseline features
+
+- C:/D: portable paths (0.6.141): startup and repository/profile/export/backup paths accept ordinary local folders on either supported drive. Existing rejection of UNC paths, other drives and reparse-point directories remains. Startup recovery text, build/package/snapshot scripts and optional Desktop OAuth JSON selection now agree. Program updates preserve the existing Slate-data files and schema v3; relocation does not change the Windows account encryption contract.
 
 - Compact project alignment (0.6.140): project color dots sit directly to the left of their abbreviations, vertically centered on a single row, including hover/focus states. The 64px rail and all sidebar behavior/data are unchanged.
 

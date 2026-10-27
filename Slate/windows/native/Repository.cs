@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 
 namespace Slate {
     internal sealed partial class Repository : IDisposable {
-        internal const string Version="0.6.140";
+        internal const string Version="0.6.141";
         private const int SchemaVersion=3;
         private const string TimeRangeCheck="CHECK((scheduled_start_minute IS NULL AND scheduled_end_minute IS NULL) OR (scheduled_start_minute IS NOT NULL AND scheduled_end_minute IS NOT NULL AND typeof(scheduled_start_minute)='integer' AND typeof(scheduled_end_minute)='integer' AND scheduled_start_minute>=0 AND scheduled_start_minute<scheduled_end_minute AND scheduled_end_minute<=1440 AND scheduled_date IS NOT NULL))";
         internal readonly string DataDirectory;
@@ -23,10 +23,10 @@ namespace Slate {
         private static readonly byte[] Entropy=Encoding.UTF8.GetBytes("Slate.Settings.v1");
         internal static void CheckPath(string path) {
             string full=Path.GetFullPath(path);
-            if(!full.StartsWith("C:\\",StringComparison.OrdinalIgnoreCase)) throw new IOException("Slate 데이터와 프로그램은 C: 드라이브에서만 사용할 수 있습니다.");
+            if(!full.StartsWith("C:\\",StringComparison.OrdinalIgnoreCase) && !full.StartsWith("D:\\",StringComparison.OrdinalIgnoreCase)) throw new IOException("Slate 데이터와 프로그램은 C: 또는 D: 드라이브의 일반 폴더에서 사용할 수 있습니다.");
             // Refuse directory junctions as they can redirect a seemingly safe path onto another drive.
             DirectoryInfo current=new DirectoryInfo(full);
-            while(current!=null) { if(current.Exists && (current.Attributes & FileAttributes.ReparsePoint)!=0) throw new IOException("연결 폴더 대신 C: 드라이브의 일반 폴더를 사용하세요."); current=current.Parent; }
+            while(current!=null) { if(current.Exists && (current.Attributes & FileAttributes.ReparsePoint)!=0) throw new IOException("연결 폴더 대신 C: 또는 D: 드라이브의 일반 폴더를 사용하세요."); current=current.Parent; }
         }
         internal Repository(string dataDirectory) {
             CheckPath(dataDirectory); DataDirectory=Path.GetFullPath(dataDirectory); Directory.CreateDirectory(DataDirectory);

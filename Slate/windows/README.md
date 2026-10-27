@@ -1,4 +1,6 @@
-# Slate Windows 0.6.140
+# Slate Windows 0.6.141
+
+Slate now starts from an ordinary local folder on C: or D:, including the adjacent Slate-data database and WebView profile. Paths on other drives, UNC shares and reparse-point directories stay blocked. Build/package/source-snapshot scripts and optional OAuth JSON selection accept C:/D: consistently; the .NET compiler remains on the Windows system drive. Move/copy the program and Slate-data together after closing Slate, preserving the previous copy. Windows 0.6.141. Validation: TypeScript/Vite built on D:, 174 native checks passed with separate C: and D: synthetic stores, and eight UI scenarios passed from the D: executable/profile.
 
 Compact project rows now place the color dot beside the abbreviation on the same vertical center, instead of positioning the dot above the name. The rail stays 64px wide, with existing colors, tooltips, selection and Ctrl+/ behavior. Windows 0.6.140. Validation: TypeScript, Vite, 167 native checks, eight existing sidebar UI scenarios and visual inspection of light/dark captures passed.
 

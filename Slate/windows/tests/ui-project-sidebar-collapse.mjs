@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import {nativeHarness} from './native-ui-harness.mjs';
 import catalog from '../src/locales/ui.json' with {type:'json'};
 
-process.env.SLATE_UI_RELEASE??='release-v0.6.140';
+process.env.SLATE_UI_RELEASE??='release-v0.6.141';
 const h=await nativeHarness('project-sidebar-collapse');
 try{
  let p=await h.boot();p.setDefaultTimeout(30000);await p.setViewportSize({width:1600,height:900});
- assert.equal((await h.call('metadata')).version,'0.6.140');
+ assert.equal((await h.call('metadata')).version,'0.6.141');
  const side=()=>p.locator('.project-sidebar-shell'),toggle=()=>p.locator('.project-sidebar-toggle');
  const row=id=>side().locator(`[data-category-id="${id}"]`);
  const width=()=>side().evaluate(el=>Math.round(el.getBoundingClientRect().width));

@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 $slateRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-if(-not $slateRoot.StartsWith('C:\',[StringComparison]::OrdinalIgnoreCase)){throw 'C: only'}
+if($slateRoot -notmatch '^[CD]:\\'){throw 'C: or D: only'}
 $slateRun=Join-Path $PSScriptRoot ('native/ical-connection-'+(Get-Date -Format 'yyyyMMdd-HHmmss')+'-'+[Guid]::NewGuid().ToString('N').Substring(0,8))
 [void][IO.Directory]::CreateDirectory($slateRun)
 $slateFiles=@('Repository.cs','Sqlite.cs','GoogleCalendar.cs','GoogleCalendarWrites.cs','GoogleTokenStore.cs','GoogleConnection.cs','IcalCalendar.cs') | ForEach-Object {Join-Path $slateRoot ('native/'+$_)}

@@ -141,10 +141,24 @@ namespace Slate {
             }
             using(var reopened=new Repository(folder)) Assert((bool)Rows(reopened,"tasks")[0]["ddayEnabled"] && Rows(reopened,"tasks")[0]["deletedAt"]==null && (string)Rows(reopened,"tasks")[0]["deadlineDate"]=="2026-10-11","D-Day designation, restored state and target date survive restart");
         }
+        private static void PathTests() {
+            Repository.CheckPath(@"C:\Slate-path-validation\synthetic");
+            Assert(true,"ordinary C drive paths remain supported");
+            Repository.CheckPath(@"D:\Slate-path-validation\synthetic");
+            Assert(true,"ordinary D drive paths are supported");
+            Repository.CheckPath(@"d:\Slate-path-validation\synthetic");
+            Assert(true,"drive validation is case insensitive");
+            // Rejection happens before DirectoryInfo probes: these drives/shares are never accessed.
+            Reject(delegate {Repository.CheckPath(@"S:\Slate-blocked");},"S drive is rejected before filesystem access");
+            Reject(delegate {Repository.CheckPath(@"T:\Slate-blocked");},"T drive is rejected before filesystem access");
+            Reject(delegate {Repository.CheckPath(@"E:\Slate-blocked");},"other drives are rejected before filesystem access");
+            Reject(delegate {Repository.CheckPath(@"\\example.invalid\Slate-blocked");},"UNC paths are rejected before filesystem access");
+        }
         internal static int Run(string outputDirectory) {
             Repository.CheckPath(outputDirectory); Directory.CreateDirectory(outputDirectory); string databaseFolder=Path.Combine(outputDirectory,"data");
             string report=Path.Combine(outputDirectory,"native-self-test.json");
             try {
+                PathTests();
                 MigrationTests(outputDirectory,1);
                 MigrationTests(outputDirectory,2);
                 ScheduleTimeTests(outputDirectory);

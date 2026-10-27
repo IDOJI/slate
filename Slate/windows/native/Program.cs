@@ -40,7 +40,7 @@ namespace Slate {
                     try { Repository.CheckPath(args[1]); File.WriteAllText(Path.Combine(args[1],"startup-error-"+Guid.NewGuid().ToString("N")+".txt"),ex.ToString()); } catch {}
                     return 1;
                 }
-                MessageBox.Show("Slate를 시작할 수 없습니다.\n\n"+ex.Message+"\n\n압축을 C: 드라이브의 쓰기 가능한 일반 폴더에 풀고 다시 실행하세요.","Slate",MessageBoxButtons.OK,MessageBoxIcon.Error);
+                MessageBox.Show("Slate를 시작할 수 없습니다.\n\n"+ex.Message+"\n\n압축을 C: 또는 D: 드라이브의 쓰기 가능한 일반 폴더에 풀고 다시 실행하세요.","Slate",MessageBoxButtons.OK,MessageBoxIcon.Error);
                 return 1;
             }
         }

@@ -2,6 +2,8 @@
 
 Developer: **Ido**.
 
+Windows **0.6.141** fixes startup after moving Slate to D:. Program/data/profile paths now accept normal local folders on C: or D:; other drives, UNC paths and directory junctions remain blocked. Build, packaging, snapshots and the optional OAuth file picker follow the same drive policy. No database migration or credential rewrite is involved.
+
 Windows **0.6.140** aligns each compact-sidebar project color dot and abbreviation on the same horizontal row. The 64px width, project colors and collapse/expand behavior are retained.
 
 Windows **0.6.139** adds Ctrl+/ to open/close the project sidebar through the same action as its header button. The shortcut works across workspace screens while preserving the saved full width, current view and task data; editing, IME, dialogs and held-key repeats are guarded. The button tooltip and Settings shortcut list show the chord.
@@ -44,7 +46,7 @@ Windows **0.6.121** replaces task detail area/list selects with searchable combo
 
 Windows **0.6.120** applies the compatible Product v2 workspace: areas/lists, atomic ownership drafts, compact matrix and quick classification, parent/checklist completion confirmation, field-checked commands and persistent local Undo/Redo. IDs and existing data remain. Server-atomic moves/merges and blob migration are gated rather than simulated; see [implementation and release gates](docs/PRODUCT_V2_IMPLEMENTATION.md).
 
-Windows installed-baseline release: **0.6.140**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+Windows installed-baseline release: **0.6.141**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
 
 Windows **0.6.119** keeps the matrix Unassigned column within the visible matrix height, scrolling long queues internally while retaining the title-only cards and Inbox category assignment from 0.6.118.
 

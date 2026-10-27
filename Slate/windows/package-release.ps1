@@ -1,7 +1,7 @@
 ﻿param([string]$Name='Slate-0.4.0-win-x64.zip',[string]$SourceDirectory='release')
 $ErrorActionPreference='Stop'
 $slateRoot=[IO.Path]::GetFullPath($PSScriptRoot)
-if(-not $slateRoot.StartsWith('C:\',[StringComparison]::OrdinalIgnoreCase)){throw 'Use a normal C: folder.'}
+if($slateRoot -notmatch '^[CD]:\\'){throw 'Use a normal C: or D: folder.'}
 if([IO.Path]::GetFileName($Name) -ne $Name){throw 'Name must be a plain ZIP file name.'}
 $slateDestination=Join-Path $slateRoot $Name
 if(Test-Path -LiteralPath $slateDestination){throw 'Archive already exists. Choose a new name; existing files are preserved.'}
