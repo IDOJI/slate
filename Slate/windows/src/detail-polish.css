@@ -51,15 +51,16 @@
 .app-shell .subtasks-new{display:flex;gap:5px;align-items:center;padding:2px 3px;min-height:26px;color:var(--muted);border-radius:5px}
 .app-shell .subtasks-new kbd{font-size:9px;border:0;padding:0;background:transparent;color:var(--muted)}
 .app-shell .subtasks ul{list-style:none;margin:0;padding:0}
-.app-shell .subtasks li{display:flex;gap:9px;min-height:34px;padding:2px 0;align-items:center;border-radius:5px}
+.app-shell .subtasks li{display:flex;gap:9px;min-height:32px;padding:1px 0;align-items:flex-start;border-radius:5px}
 .app-shell .subtasks li:focus-within{background:var(--detail-field,var(--field));box-shadow:none}
-.app-shell .subtasks li input[type=checkbox]{appearance:none;-webkit-appearance:none;width:16px;height:16px;flex:0 0 16px;border:1px solid var(--muted);border-radius:4px;margin:0;background:transparent;cursor:pointer;position:relative}
+.app-shell .subtasks li input[type=checkbox]{appearance:none;-webkit-appearance:none;width:16px;height:16px;flex:0 0 16px;border:1px solid var(--muted);border-radius:4px;margin:8px 0 0;background:transparent;cursor:pointer;position:relative}
 .app-shell .subtasks li input[type=checkbox]:checked{border-color:var(--accent);background:var(--accent)}
 .app-shell .subtasks li input[type=checkbox]:checked:after{content:'';position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid var(--on-accent);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .app-shell .subtasks li input:not([type=checkbox]){border:0;border-radius:3px;background:transparent;padding:6px 2px;font-size:12px;line-height:1.5;min-width:0;width:100%;flex:1;color:var(--text)}
-.app-shell .subtasks .subtask-add{margin:4px 0 0;gap:9px}
-.app-shell .subtask-add>span{width:16px;text-align:center;font-size:17px;color:var(--muted)}
-.app-shell .subtask-add input::placeholder{font-size:12px;opacity:.7;color:var(--muted)}
+.app-shell .subtasks .subtask-add{margin:0;gap:9px}
+.app-shell .subtask-add .subtask-draft-check{width:16px;height:16px;flex:0 0 16px;margin-top:8px;border:1px solid var(--muted);border-radius:4px;opacity:.35}
+.app-shell .subtask-add:focus-within .subtask-draft-check{opacity:.7}
+.app-shell .subtask-add textarea::placeholder{font-size:13px;opacity:.65;color:var(--muted)}
 .app-shell .subtask-remove{opacity:0;min-height:26px;width:24px;padding:2px 5px;font-size:17px;color:var(--muted);border-radius:5px}
 .app-shell .subtasks li:hover .subtask-remove,.app-shell .subtasks li:focus-within .subtask-remove{opacity:1}
 .app-shell .subtask-remove:hover{color:var(--danger)}
@@ -69,19 +70,24 @@
 .app-shell .checklist-help summary::-webkit-details-marker{display:none}
 .app-shell .checklist-help p{margin:6px 0 0;padding:0;font-size:10px;line-height:1.8}
 .app-shell .checklist-retry{margin:8px 0 0;font-size:11px;color:var(--danger);text-decoration:underline}
-/* Give every checklist input its own rose tint, independent of the myth palette. */
-.app-shell .subtasks{--subtask-input-bg:color-mix(in srgb,var(--surface) 76%,#e04a65 24%);--subtask-input-line:color-mix(in srgb,var(--surface) 55%,#d64063 45%);margin-top:14px}
+/* Checklist rows read like a document; only their text caret and checkbox need emphasis. */
+.app-shell .subtasks{margin-top:14px}
 .app-shell .subtasks li:focus-within{background:transparent}
-.app-shell .subtasks li input:not([type=checkbox]){background:var(--subtask-input-bg);border:1px solid var(--subtask-input-line);border-radius:6px;padding:7px 9px;color:var(--text)}
+.app-shell .subtasks textarea{display:block;width:100%;min-width:0;min-height:32px;flex:1;margin:0;padding:6px 2px;font:inherit;font-size:13px;line-height:1.55;color:var(--text);caret-color:var(--accent);background:transparent;border:0;border-radius:0;box-shadow:none;resize:none;overflow:hidden;overflow-wrap:anywhere}
+.app-shell .subtasks textarea:focus-visible{outline:0;box-shadow:none}
 .app-shell .subtask-title-field{position:relative;flex:1;min-width:0}
-.app-shell .subtask-title-field input{display:block}
-.app-shell .subtask-link-text{position:absolute;inset:0;padding:8px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.5;font-size:12px;color:var(--text);cursor:text}
+.app-shell .subtask-link-text{position:absolute;inset:0;padding:6px 2px;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:13px;color:var(--text);cursor:text}
 .app-shell .subtask-link-text a{color:var(--text);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer}
 .app-shell .subtask-link-text a:hover,.app-shell .subtask-link-text a:focus-visible{color:var(--accent)}
-.app-shell .subtask-title-field.has-links:not(:has(>input:focus)) input{color:transparent;text-decoration:none;opacity:1}
-.app-shell .subtask-title-field:has(>input:focus) .subtask-link-text{display:none}
+.app-shell .subtask-title-field.has-links:not(:has(>textarea:focus)) textarea{color:transparent;text-decoration:none;opacity:1}
+.app-shell .subtask-title-field:has(>textarea:focus) .subtask-link-text{display:none}
 .app-shell .subtask-completed .subtask-link-text{text-decoration:line-through;opacity:.7}
 .app-shell .subtask-edit{width:22px;min-height:26px;padding:2px;color:var(--text-secondary);font-size:17px;border-radius:5px}
+.app-shell .subtask-reorder,.app-shell .subtask-edit{opacity:0;transition:opacity .1s ease}
+.app-shell .subtask-reorder{margin-top:1px}
+.app-shell .subtask-reorder button{border-color:transparent;background:transparent}
+.app-shell .subtasks li:hover :is(.subtask-reorder,.subtask-edit),.app-shell .subtasks li:focus-within :is(.subtask-reorder,.subtask-edit){opacity:1}
+.app-shell .subtask-entry-error{color:var(--danger);font-size:11px;line-height:1.5;margin:6px 0}
 .app-shell .subtask-link-error{color:var(--danger);font-size:11px;margin:6px 0}
 /* Calendar color identifies an item; the thin focus ring identifies selection. */
 [data-theme] .app-shell .time-table .timetable-block:not(.google-block){background:var(--task-group-bg);border:1px solid var(--task-group-color);border-left:5px solid var(--task-group-color);border-radius:6px;box-shadow:none;padding-left:5px;padding-right:5px}

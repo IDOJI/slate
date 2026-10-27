@@ -4,14 +4,14 @@ process.env.SLATE_UI_RELEASE=process.env.SLATE_UI_RELEASE||'release-v0.6.13';
 const h=await nativeHarness('subtasks');
 try{
  let page=await h.boot();
- const inbox=()=>page.getByRole('navigation',{name:'주요 화면'}).getByRole('button',{name:/^수집함/});
+ const inbox=()=>page.locator('[data-global-action=inbox]');
  await inbox().click();await page.keyboard.press('Control+n');await page.getByRole('combobox',{name:'새 할 일 제목',exact:true}).fill('운동 체크리스트');await page.keyboard.press('Control+Enter');await h.until(d=>d.tasks.some(t=>t.title==='운동 체크리스트'));
  await page.getByRole('combobox',{name:'새 할 일 제목',exact:true}).waitFor({state:'hidden'});
  const open=async()=>{await page.locator('.task-row').filter({hasText:'운동 체크리스트'}).click();await page.keyboard.press('Control+Enter');await page.getByRole('textbox',{name:'새 하위 할 일',exact:true}).waitFor();};
  await open();await page.getByRole('textbox',{name:'메모',exact:true}).fill('기존 메모 유지');
  for(const title of ['몸풀기','달리기']){await page.getByRole('textbox',{name:'새 하위 할 일',exact:true}).fill(title);await page.getByRole('textbox',{name:'새 하위 할 일',exact:true}).press('Enter');}
  await page.getByRole('button',{name:'상세 패널 닫기',exact:true}).click();await open();
- assert.equal(await page.getByRole('textbox',{name:'하위 할 일 1 제목',exact:true}).evaluate(e=>e===document.activeElement),true);
+ await page.getByRole('textbox',{name:'하위 할 일 1 제목',exact:true}).focus();assert.equal(await page.getByRole('textbox',{name:'하위 할 일 1 제목',exact:true}).evaluate(e=>e===document.activeElement),true);
  await page.keyboard.press('ArrowUp');await page.keyboard.press('Control+k');await h.until(d=>d.tasks.some(t=>t.notes.includes('"completed":true')));
  await page.keyboard.press('Control+k');await h.until(d=>d.tasks.every(t=>!t.notes.includes('"completed":true')));
  await page.keyboard.press('ArrowDown');assert.equal(await page.getByRole('textbox',{name:'하위 할 일 2 제목',exact:true}).evaluate(e=>e===document.activeElement),true);

@@ -1,4 +1,8 @@
-# Slate Windows 0.6.143
+# Slate Windows 0.6.144
+
+Subtasks now read as an inline checklist with borderless, automatically growing text. Enter saves the current new item and keeps typing on the next row; clicking elsewhere saves it once, empty Enter leaves entry, Escape cancels the unsaved draft, and empty Backspace returns to the previous item's end. Paste multiple lines to insert separate items atomically. Existing Ctrl+N insertion, Ctrl+K completion, reordering and links remain available; row controls appear on hover/focus. The existing notes codec and v3 sync contract are unchanged.
+
+Validation: TypeScript/Vite, 22 related unit/language checks, 174 native checks and 24 isolated synthetic UI scenarios passed. Checks include continuous/blur entry without duplicates, IME guards, wrapping/Shift+Enter, atomic paste/limits, retry, draft-preserving reorder, keyboard completion and restart. Light/dark screenshots were inspected. Actual user databases and credentials were not read or exported.
 
 D-Day Calendar opens with the selected reference's week, or the nearest upcoming deadline (latest past deadline when all are overdue; today when empty), at the top. Its own scroll area continues through earlier/later months without duplicated boundary weeks; weeks load in either direction while retaining the visible date/pixel position. The month heading and summary follow scrolling, weekday headings stay visible, and Today/month/legend navigation still works. Rendering retains at most 78 weeks. Task data and schema v3 are unchanged.
 

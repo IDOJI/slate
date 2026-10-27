@@ -1,4 +1,8 @@
-# Windows 0.6.143 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.144 / Mac 0.9.21 installed-baseline features
+
+- Fluid subtask entry (Windows 0.6.144): a borderless checklist replaces the distinct new-item form and submit button. Text grows/wraps; Enter continues on the next item, blur saves once, Escape cancels an unsubmitted draft, empty Enter exits and empty Backspace returns to the previous row. Multiline paste inserts all rows atomically or preserves the original on limit violations. Hover/focus reveals move/edit/remove controls; Ctrl+N insertion, Ctrl+K completion, Shift+Enter, hyperlinks and save retry remain available. Existing IDs, completion, memo/tags/priority, task dates and the notes/sync v3 contract are retained. No Mac binary build/install.
+
+  Validation: TypeScript/Vite, 22 related unit/language checks, 174 native checks and 24 isolated UI scenarios passed using synthetic profiles. Light/dark and narrow layouts, duplicate prevention, IME, limits, save retry, in-progress draft reordering and restart preservation were checked; no actual task data was read or uploaded.
 
 - Continuous D-Day Calendar (Windows 0.6.143): opening or changing the project filter places a real deadline's Monday-first week first (selected reference, otherwise nearest upcoming, latest overdue, then today). Scroll in either direction across months/years; weeks are unique and loading at either edge preserves the current week/pixel position. The heading and month summary follow the viewport, weekday labels remain sticky, and month arrows, Today, legend jumps, deadline overflow, periods and detail editing retain their functions. At most 78 weeks are rendered. No task, DB, protocol v3 or sync changes; no Mac binary build/install.
 

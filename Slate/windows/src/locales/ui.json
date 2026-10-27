@@ -3303,5 +3303,6 @@
   "열린 할 일 패널에서 미배치 / 이전 미완료 전환": ["Switch between Unplaced and Previous incomplete in the open task panel", "開いているタスクパネルで未配置 / 過去の未完了を切り替える", "在已展开的任务面板中切换未安排 / 以往未完成"],
   "프로젝트 사이드바 접기": ["Collapse project sidebar", "プロジェクトサイドバーを折りたたむ", "收起项目侧边栏"],
   "프로젝트 사이드바 펼치기": ["Expand project sidebar", "プロジェクトサイドバーを展開", "展开项目侧边栏"],
-  "프로젝트 사이드바 열기 / 닫기": ["Open / close the project sidebar", "プロジェクトサイドバーを開く / 閉じる", "展开 / 收起项目侧边栏"]
+  "프로젝트 사이드바 열기 / 닫기": ["Open / close the project sidebar", "プロジェクトサイドバーを開く / 閉じる", "展开 / 收起项目侧边栏"],
+  "하위 할 일은 총 100개, 항목당 500자까지 입력할 수 있어요.": ["Use up to 100 subtasks, with at most 500 characters per item.", "サブタスクは合計100件、1件につき500文字まで入力できます。", "最多可添加100个子任务，每项最多500个字符。"]
 }

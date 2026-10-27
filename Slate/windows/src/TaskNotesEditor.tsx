@@ -6,29 +6,38 @@ import {formatTaskNotes,parseTaskNotes,type TaskNotes} from './subtasks';
 import './subtasks.css';
 import {canPreviewAttachment,isPdfAttachment,type Attachment} from './attachments';
 import {AttachmentPreview} from './AttachmentPreview';
-import {insertChecklistItem,moveChecklistItem} from './checklistEditing';
+import {insertChecklistItem,insertChecklistItems,moveChecklistItem} from './checklistEditing';
 import {subtaskLinks} from './subtaskLinks';
 import {bridge} from './bridge';
 
+function ChecklistText({inputRef,...props}:React.TextareaHTMLAttributes<HTMLTextAreaElement>&{inputRef:(node:HTMLTextAreaElement|null)=>void}){
+ const element=useRef<HTMLTextAreaElement>(null);
+ useLayoutEffect(()=>{const node=element.current;if(node){node.style.height='0px';node.style.height=node.scrollHeight+'px';}},[props.value]);
+ useLayoutEffect(()=>{const node=element.current;if(!node)return;let width=node.getBoundingClientRect().width;const observer=new ResizeObserver(()=>{const next=node.getBoundingClientRect().width;if(Math.abs(next-width)<.5)return;width=next;node.style.height='0px';node.style.height=node.scrollHeight+'px';});observer.observe(node);return()=>observer.disconnect();},[]);
+ return <textarea {...props} rows={1} ref={node=>{element.current=node;inputRef(node);}}/>;
+}
+
 export function TaskNotesEditor({value,disabled,onChange,attachments=[],onAttachment,onDeleteAttachment}:{value:string;disabled:boolean;onChange:(notes:string,expectedNotes?:string)=>Promise<void>|void;attachments?:Attachment[];onAttachment?:(file:File,data:string)=>Promise<void>|void;onDeleteAttachment?:(id:string)=>void}){
   const [newTag,setNewTag]=useState(''),[tagError,setTagError]=useState('');
-  const [draft,setDraft]=useState(()=>parseTaskNotes(value)),[newTitle,setNewTitle]=useState(''),[insertAt,setInsertAt]=useState<number|null>(null),[saveError,setSaveError]=useState(false),[linkError,setLinkError]=useState('');
+  const [draft,setDraft]=useState(()=>parseTaskNotes(value)),[newTitle,setNewTitle]=useState(''),[insertAt,setInsertAt]=useState<number|null>(null),[saveError,setSaveError]=useState(false),[linkError,setLinkError]=useState(''),[entryError,setEntryError]=useState('');
   const committedNotes=useRef(value),submittedNotes=useRef(value);
-  const current=useRef(draft),panel=useRef<HTMLDivElement>(null),composer=useRef<HTMLInputElement>(null),rows=useRef(new Map<string,HTMLInputElement>()),pending=useRef(0),version=useRef(0),dirty=useRef(false);
-  const [focusTick,setFocusTick]=useState(0),focusTarget=useRef<string|null>(null);
+  const current=useRef(draft),panel=useRef<HTMLDivElement>(null),composer=useRef<HTMLTextAreaElement>(null),rows=useRef(new Map<string,HTMLTextAreaElement>()),pending=useRef(0),version=useRef(0),dirty=useRef(false),newTitleRef=useRef('');
+  const [focusTick,setFocusTick]=useState(0),focusTarget=useRef<string|null>(null),focusEnd=useRef(false);
   const [previewId,setPreviewId]=useState<string|null>(null),preview=attachments.find(item=>item.id===previewId);
   const [attachmentError,setAttachmentError]=useState(''),[attaching,setAttaching]=useState(0),attachmentQueue=useRef(Promise.resolve());
-  const focusAfterRender=(id:string)=>{focusTarget.current=id;setFocusTick(value=>value+1);};
-  useLayoutEffect(()=>{const id=focusTarget.current;if(id){if(id==='composer')composer.current?.focus();else rows.current.get(id)?.focus();focusTarget.current=null;}},[focusTick,draft,insertAt]);
+  const focusAfterRender=(id:string,end=false)=>{focusTarget.current=id;focusEnd.current=end;setFocusTick(value=>value+1);};
+  useLayoutEffect(()=>{const id=focusTarget.current;if(id){const node=id==='composer'?composer.current:rows.current.get(id);node?.focus();if(node&&focusEnd.current)node.setSelectionRange(node.value.length,node.value.length);focusTarget.current=null;}},[focusTick,draft,insertAt]);
+  const updateNewTitle=(title:string)=>{newTitleRef.current=title;setNewTitle(title);setEntryError('');};
   const focusComposer=(index:number|null=null)=>{setInsertAt(index);focusAfterRender('composer');};
   const modifier=typeof window!=='undefined'&&window.webkit?.messageHandlers?.slate?'⌘':'Ctrl';
   function move(id:string,direction:-1|1){
     if(disabled)return;
+    const composing=!!newTitleRef.current&&document.activeElement===composer.current;
     const before=current.current,next=moveChecklistItem(before,id,direction);if(!next)return;
     // Keep a partially entered new item attached to the row it was inserted after.
     const anchor=insertAt==null?null:before.subtasks[insertAt-1]?.id;
     if(anchor)setInsertAt(next.subtasks.findIndex(item=>item.id===anchor)+1);
-    save(next);focusAfterRender(id);
+    save(next);focusAfterRender(composing?'composer':id);
   }
   useEffect(()=>{const key=(event:KeyboardEvent)=>{if(disabled||event.defaultPrevented||event.isComposing||event.keyCode===229||event.altKey||document.querySelector('.overlay,[role=dialog],[role=menu]'))return;if((event.metaKey||event.ctrlKey)&&event.shiftKey&&event.key.toLowerCase()==='l'){event.preventDefault();event.stopPropagation();if(!event.repeat)focusComposer();}};window.addEventListener('keydown',key,true);return()=>window.removeEventListener('keydown',key,true);},[disabled]);
   function navigate(e:React.KeyboardEvent,index:number){
@@ -44,6 +53,10 @@ export function TaskNotesEditor({value,disabled,onChange,attachments=[],onAttach
     }else if(!e.ctrlKey&&!e.metaKey&&e.key==='Escape'){
       e.preventDefault();e.stopPropagation();(e.target as HTMLElement).blur();
     }else if(!e.ctrlKey&&!e.metaKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
+      const target=e.target as HTMLElement;if(target instanceof HTMLTextAreaElement){
+        const style=getComputedStyle(target),singleLine=target.scrollHeight<=parseFloat(style.lineHeight)+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+2;
+        if(!singleLine&&(e.key==='ArrowUp'?target.selectionStart!==0:target.selectionEnd!==target.value.length))return;
+      }
       e.preventDefault();e.stopPropagation();
       const next=Math.max(0,Math.min(current.current.subtasks.length-1,index+(e.key==='ArrowUp'?-1:1)));
       const item=current.current.subtasks[next];if(item)rows.current.get(item.id)?.focus();
@@ -52,7 +65,26 @@ export function TaskNotesEditor({value,disabled,onChange,attachments=[],onAttach
   useEffect(()=>{if(value===formatTaskNotes(current.current)){committedNotes.current=value;dirty.current=false;setSaveError(false);}else if(!pending.current&&!dirty.current&&!panel.current?.contains(document.activeElement)){const next=parseTaskNotes(value);committedNotes.current=value;submittedNotes.current=value;current.current=next;setDraft(next);}},[value]);
   function save(next:TaskNotes){const expected=pending.current?submittedNotes.current:committedNotes.current,serialized=formatTaskNotes(next);submittedNotes.current=serialized;current.current=next;setDraft(next);dirty.current=true;const id=++version.current;pending.current++;setSaveError(false);void Promise.resolve().then(()=>onChange(serialized,expected)).then(()=>{committedNotes.current=serialized;if(id===version.current){dirty.current=false;setSaveError(false);}}).catch(()=>{if(id===version.current)setSaveError(true);}).finally(()=>{pending.current--;});}
   function addTag(){const values=newTag.trim().split(/\s+/u),tags=values.map(tagName);if(!newTag.trim())return;if(tags.some(t=>!t)){setTagError(tr('태그는 공백 없이 글자·숫자·밑줄·하이픈으로 1~64자까지 입력해 주세요.'));return;}save({...current.current,tags:uniqueTags([...(current.current.tags??[]),...tags as string[]])});setNewTag('');setTagError('');}
-  function add(){if(disabled)return;const index=insertAt==null?current.current.subtasks.length:Math.min(insertAt,current.current.subtasks.length),next=insertChecklistItem(current.current,newTitle,index,crypto.randomUUID());if(!next)return;save(next);setNewTitle('');setInsertAt(index+1);focusAfterRender('composer');}
+  function add(continueEntry=true){
+    if(disabled)return false;
+    const index=insertAt==null?current.current.subtasks.length:Math.min(insertAt,current.current.subtasks.length),next=insertChecklistItem(current.current,newTitleRef.current,index,crypto.randomUUID());if(!next)return false;
+    // Clear synchronously: a blur during the subsequent DOM move must not submit twice.
+    updateNewTitle('');save(next);setInsertAt(continueEntry?index+1:null);if(continueEntry)focusAfterRender(next.subtasks.length<100?'composer':next.subtasks[index].id);return true;
+  }
+  function pasteChecklist(event:React.ClipboardEvent<HTMLTextAreaElement>,itemId?:string){
+    if(disabled||event.clipboardData.files.length)return;
+    const text=event.clipboardData.getData('text/plain');if(!/[\r\n]/.test(text))return;
+    event.preventDefault();const node=event.currentTarget,titles=(node.value.slice(0,node.selectionStart)+text+node.value.slice(node.selectionEnd)).split(/\r\n?|\n/).map(title=>title.trim()).filter(Boolean);
+    if(!titles.length)return;
+    const rowIndex=itemId?current.current.subtasks.findIndex(item=>item.id===itemId):-1;
+    const index=rowIndex>=0?rowIndex+1:insertAt??current.current.subtasks.length,first=titles[0];
+    const before=rowIndex>=0?{...current.current,subtasks:current.current.subtasks.map(item=>item.id===itemId?{...item,title:first}:item)}:current.current;
+    const additions=rowIndex>=0?titles.slice(1):titles,ids=additions.map(()=>crypto.randomUUID());
+    const next=first.length<=500?(additions.length?insertChecklistItems(before,additions,index,ids):before):null;
+    if(!next){setEntryError(tr('하위 할 일은 총 100개, 항목당 500자까지 입력할 수 있어요.'));return;}
+    if(rowIndex<0)updateNewTitle('');else setEntryError('');
+    save(next);setInsertAt(index+additions.length);focusAfterRender(ids.at(-1)??itemId??'composer',true);
+  }
   function paste(e:React.ClipboardEvent,attachmentOnly=false){
     if(!onAttachment||disabled)return;const files=Array.from(e.clipboardData.files);
     if(!files.length){if(attachmentOnly){e.preventDefault();setAttachmentError(tr('파일이나 이미지를 복사한 뒤 여기에 붙여넣으세요.'));}return;}
@@ -77,19 +109,26 @@ export function TaskNotesEditor({value,disabled,onChange,attachments=[],onAttach
       e.preventDefault();e.stopPropagation();if(e.repeat)return;
       const row=(e.target as HTMLElement).closest<HTMLElement>('[data-subtask-id]'),index=row?current.current.subtasks.findIndex(item=>item.id===row.dataset.subtaskId):-1;
       if(index>=0)focusComposer(index+1);
-      else if((e.target as HTMLElement).closest('.subtask-add')){if(newTitle.trim())add();else focusComposer(insertAt);}
+      else if((e.target as HTMLElement).closest('.subtask-add')){if(newTitleRef.current.trim())add();else focusComposer(insertAt);}
       else focusComposer();
     }}>
       <ul>{draft.subtasks.map((item,index)=>{const parts=subtaskLinks(item.title),linked=parts.some(part=>part.href);return <React.Fragment key={item.id}>{!disabled&&insertAt===index&&composerRow()}<li className={item.completed?'subtask-completed':''} data-subtask-id={item.id} onKeyDown={e=>navigate(e,index)}>
         <input type="checkbox" aria-label={tr("{0} 완료", item.title||tr("하위 할 일"))} checked={item.completed} disabled={disabled} onChange={e=>save({...current.current,subtasks:current.current.subtasks.map(x=>x.id===item.id?{...x,completed:e.target.checked}:x)})}/>
-        <div className={`subtask-title-field ${linked?'has-links':''}`}><input ref={node=>{if(node)rows.current.set(item.id,node);else rows.current.delete(item.id);}} aria-label={tr("하위 할 일 {0} 제목", index+1)} value={item.title} maxLength={500} disabled={disabled} onChange={e=>save({...current.current,subtasks:current.current.subtasks.map(x=>x.id===item.id?{...x,title:e.target.value}:x)})}/>{linked&&<div className="subtask-link-text" onClick={e=>{if(!(e.target as HTMLElement).closest('a'))rows.current.get(item.id)?.focus();}}>{parts.map((part,i)=>part.href?<a key={i} href={part.href} title={part.href} onKeyDown={e=>{if(e.key==='Enter')e.stopPropagation();}} onClick={e=>{e.preventDefault();e.stopPropagation();setLinkError('');void bridge('shell.openUrl',{url:part.href}).catch(()=>setLinkError(tr('링크를 열지 못했습니다. 다시 시도해 주세요.')));}}>{part.text}</a>:<React.Fragment key={i}>{part.text}</React.Fragment>)}</div>}</div>
+        <div className={`subtask-title-field ${linked?'has-links':''}`}><ChecklistText inputRef={node=>{if(node)rows.current.set(item.id,node);else rows.current.delete(item.id);}} aria-label={tr("하위 할 일 {0} 제목", index+1)} value={item.title} maxLength={500} disabled={disabled} onPaste={event=>pasteChecklist(event,item.id)} onChange={e=>save({...current.current,subtasks:current.current.subtasks.map(x=>x.id===item.id?{...x,title:e.target.value}:x)})}/>{linked&&<div className="subtask-link-text" onClick={e=>{if(!(e.target as HTMLElement).closest('a'))rows.current.get(item.id)?.focus();}}>{parts.map((part,i)=>part.href?<a key={i} href={part.href} title={part.href} onKeyDown={e=>{if(e.key==='Enter')e.stopPropagation();}} onClick={e=>{e.preventDefault();e.stopPropagation();setLinkError('');void bridge('shell.openUrl',{url:part.href}).catch(()=>setLinkError(tr('링크를 열지 못했습니다. 다시 시도해 주세요.')));}}>{part.text}</a>:<React.Fragment key={i}>{part.text}</React.Fragment>)}</div>}</div>
         {linked&&!disabled&&<button type="button" className="subtask-edit" aria-label={tr('하위 할 일 {0} 수정',index+1)} title={tr('수정')} onClick={()=>rows.current.get(item.id)?.focus()}>✎</button>}
         {!disabled&&<span className="subtask-reorder" onKeyDown={e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation();}}>{([-1,1] as const).map(direction=><button type="button" key={direction} aria-label={tr(direction===-1?'하위 할 일 {0} 위로 이동':'하위 할 일 {0} 아래로 이동',index+1)} title={`${tr(direction===-1?'위로 이동':'아래로 이동')} · ${modifier} ${direction===-1?'↑':'↓'}`} disabled={direction===-1?index===0:index===draft.subtasks.length-1} onMouseDown={e=>e.preventDefault()} onClick={()=>move(item.id,direction)}>{direction===-1?'↑':'↓'}</button>)}</span>}
         <button type="button" className="subtask-remove" aria-label={tr("하위 할 일 {0} 제거", index+1)} disabled={disabled} onClick={()=>save({...current.current,subtasks:current.current.subtasks.filter(x=>x.id!==item.id)})}>×</button>
       </li></React.Fragment>;})}{!disabled&&(insertAt==null||insertAt>=draft.subtasks.length)&&composerRow()}</ul>
       {linkError&&<p className="subtask-link-error" role="alert">{linkError}</p>}
+      {entryError&&<p className="subtask-entry-error" role="alert">{entryError}</p>}
       {saveError&&<button className="checklist-retry" onClick={()=>save(current.current)}>{tr('저장하지 못했습니다. 다시 저장')}</button>}
     </section>
   </div>;
-  function composerRow(){return <li className="subtask-add" key="composer"><span aria-hidden="true">＋</span><input ref={composer} aria-label={tr("새 하위 할 일")} placeholder={tr("하위 할 일 추가…")} value={newTitle} maxLength={500} disabled={draft.subtasks.length>=100} onChange={e=>setNewTitle(e.target.value)} onKeyDown={e=>{if(e.nativeEvent.isComposing||e.nativeEvent.keyCode===229)return;if(e.key==='Enter'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopPropagation();if(!e.repeat)add();}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setNewTitle('');setInsertAt(null);composer.current?.blur();}else if(e.key==='ArrowUp'&&!newTitle){e.preventDefault();e.stopPropagation();const item=current.current.subtasks[(insertAt??current.current.subtasks.length)-1];if(item)rows.current.get(item.id)?.focus();}}}/>{!!newTitle.trim()&&<button type="button" className="subtask-submit" aria-label={tr('하위 할 일 추가')} disabled={draft.subtasks.length>=100} onClick={add} title={tr('Enter로 추가')}>↵</button>}</li>;}
+  function composerRow(){return <li className="subtask-add" key="composer"><span className="subtask-draft-check" aria-hidden="true"/><ChecklistText inputRef={node=>{composer.current=node;}} aria-label={tr("새 하위 할 일")} placeholder={tr("하위 할 일 추가…")} value={newTitle} maxLength={500} disabled={draft.subtasks.length>=100} onChange={e=>updateNewTitle(e.target.value)} onPaste={event=>pasteChecklist(event)} onBlur={event=>{if(event.currentTarget.isConnected&&focusTarget.current!=='composer')add(false);}} onKeyDown={e=>{
+    if(e.nativeEvent.isComposing||e.nativeEvent.keyCode===229)return;
+    if(e.key==='Enter'&&!e.shiftKey&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopPropagation();if(!e.repeat&&!add()&&!newTitleRef.current.trim()){updateNewTitle('');setInsertAt(null);composer.current?.blur();}}
+    else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();updateNewTitle('');setInsertAt(null);composer.current?.blur();}
+    else if(e.key==='Backspace'&&!newTitleRef.current){e.preventDefault();e.stopPropagation();const item=current.current.subtasks[(insertAt??current.current.subtasks.length)-1];setInsertAt(null);if(item)focusAfterRender(item.id,true);}
+    else if(e.key==='ArrowUp'&&!newTitleRef.current){e.preventDefault();e.stopPropagation();const item=current.current.subtasks[(insertAt??current.current.subtasks.length)-1];if(item)focusAfterRender(item.id,true);}
+  }}/></li>;}
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import test from 'node:test';
 import {detailMinute,detailTimePatch} from '../src/taskDetailModel';
-import {insertChecklistItem,moveChecklistItem} from '../src/checklistEditing';
+import {insertChecklistItem,insertChecklistItems,moveChecklistItem} from '../src/checklistEditing';
 import {formatTaskNotes,parseTaskNotes} from '../src/subtasks';
 import type {Task} from '../src/types';
 const task:Task={id:'test',title:'Synthetic',notes:'Memo',categoryId:'inbox',sectionId:null,sortKey:'1',createdAt:'2026-10-09T00:00:00Z',updatedAt:'2026-10-09T00:00:00Z',deletedAt:null,completedAt:null,ddayEnabled:false,scheduledDate:'2026-10-09',scheduledStartMinute:540,scheduledEndMinute:600,deadlineDate:'2026-10-22'};
@@ -14,3 +14,19 @@ test('checklist keyboard creation rejects whitespace, duplicate IDs, oversized t
 test('checklist insertion bounds clamp safely and sequential entries retain their order',()=>{const first=insertChecklistItem(notes,'First new',-4,'x')!,second=insertChecklistItem(first,'Next new',1,'y')!,end=insertChecklistItem(second,'Last',99,'z')!;assert.deepEqual(end.subtasks.map(item=>item.id),['x','y','a','b','z']);});
 test('keyboard checklist reorder moves one row without changing memo/completion and boundaries are no-ops',()=>{assert.deepEqual(moveChecklistItem(notes,'b',-1)?.subtasks.map(item=>item.id),['b','a']);assert.equal(moveChecklistItem(notes,'a',-1),null);assert.equal(moveChecklistItem(notes,'b',1),null);assert.equal(moveChecklistItem(notes,'missing',-1),null);assert.deepEqual(moveChecklistItem(notes,'b',-1)?.subtasks[1],notes.subtasks[0]);});
 test('new checklist interactions round-trip through the unchanged notes/sync suffix',()=>{const inserted=insertChecklistItem(notes,'Keyboard entry',1,'new')!,moved=moveChecklistItem(inserted,'new',-1)!;assert.deepEqual(parseTaskNotes(formatTaskNotes(moved)),moved);assert.equal(parseTaskNotes(formatTaskNotes(moved)).memo,notes.memo);});
+
+test('multiline entry inserts every row atomically and preserves metadata, existing content and input',()=>{
+ const before={...notes,tags:['Research'],priority:{important:true,urgent:false}},original=structuredClone(before);
+ const next=insertChecklistItems(before,['  첫 줄  ','Second line','最終行'],1,['x','y','z'])!;
+ assert.deepEqual(next.subtasks.map(i=>i.id),['a','x','y','z','b']);assert.deepEqual(next.subtasks.slice(1,4).map(i=>i.title),['첫 줄','Second line','最終行']);
+ assert(next.subtasks.slice(1,4).every(i=>!i.completed));assert.deepEqual(next.tags,before.tags);assert.deepEqual(next.priority,before.priority);assert.deepEqual(before,original);
+ assert.deepEqual(parseTaskNotes(formatTaskNotes(next)),next);
+});
+
+test('oversized and invalid pasted lists are rejected whole, without truncation or partial changes',()=>{
+ const original=structuredClone(notes),full={...notes,subtasks:Array.from({length:99},(_,i)=>({id:'existing-'+i,title:'Existing',completed:false}))};
+ assert.equal(insertChecklistItems(full,['First','Second'],10,['x','y']),null);
+ for(const [titles,ids] of [[['First','x'.repeat(501)],['x','y']],[['First',' '],['x','y']],[['First','Second'],['x','x']],[['First'],['a']],[['First'],[]],[[],[]]] as [string[],string[]][])
+  assert.equal(insertChecklistItems(notes,titles,1,ids),null);
+ assert.deepEqual(notes,original);assert.equal(full.subtasks.length,99);
+});
