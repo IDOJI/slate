@@ -40,7 +40,6 @@ export function setProjectLegacy(data:Snapshot,id:string,legacy:boolean):Change[
  if(!row)throw Error('프로젝트를 찾을 수 없습니다.');
  if(id==='inbox'||id.startsWith('slate_'))throw Error('수집함은 레거시로 전환할 수 없습니다.');
  if(isLegacyProject(row)===legacy)return [];
- if(legacy&&data.tasks.some(task=>task.categoryId===id&&!task.deletedAt&&!task.completedAt))throw Error('아직 완료하지 않은 할 일이 있습니다. 모두 완료한 뒤 레거시로 전환하세요.');
  const now=new Date().toISOString(),sortKey=legacy?PROJECT_LEGACY_PREFIX+now+'|'+row.sortKey:styleKey(row);
  if(sortKey.length>512)throw Error('프로젝트의 저장 정보를 확인해 주세요.');
  return [{entity:'categories',value:{...row,sortKey,updatedAt:now}}];

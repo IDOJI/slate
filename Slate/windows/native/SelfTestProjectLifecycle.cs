@@ -9,23 +9,23 @@ namespace Slate {
         private static void ProjectLifecycleTests(string outputDirectory) {
             string folder=Path.Combine(outputDirectory,"project-lifecycle"),key=null;
             using(var r=new Repository(folder)) {
-                var project=Category("legacy-project","Synthetic completed project");var task=TaskRow("legacy-task","legacy-project",null);key=(string)project["sortKey"];
+                var project=Category("legacy-project","Synthetic archived project");var task=TaskRow("legacy-task","legacy-project",null);key=(string)project["sortKey"];
                 Command(r,"legacy-create","할 일 만들기",true,Change("categories",project),Change("tasks",task));
                 var archived=Rows(r,"categories").First(row=>(string)row["id"]=="legacy-project");archived["sortKey"]="~project-legacy-v1:2026-10-23T00:00:00.000Z|"+key;
+                var inbox=Rows(r,"categories").First(row=>(string)row["id"]=="inbox");inbox["sortKey"]="~project-legacy-v1:2026-10-23T00:00:00.000Z|"+(string)inbox["sortKey"];
                 string before=r.Json.Serialize(r.Call("snapshot",D()));int pending=Pending(r).Count;
-                Reject(delegate{Command(r,"legacy-too-soon","프로젝트 레거시 전환",true,Change("categories",archived));},"unfinished project cannot be archived");
-                Assert(before==r.Json.Serialize(r.Call("snapshot",D()))&&Pending(r).Count==pending,"blocked archive rolls back project and outbox atomically");
-                var done=TaskById(r,"legacy-task");done["completedAt"]=Repository.Now();Command(r,"legacy-complete","할 일 완료",true,Change("tasks",done));
-                string taskBefore=r.Json.Serialize(TaskById(r,"legacy-task"));pending=Pending(r).Count;Command(r,"legacy-archive","프로젝트 레거시 전환",true,Change("categories",archived));
-                Assert(Pending(r).Count==pending+1&&r.Json.Serialize(TaskById(r,"legacy-task"))==taskBefore,"archive syncs only its project row and preserves completed task content");
+                Reject(delegate{Command(r,"legacy-protected","프로젝트 레거시 전환",true,Change("categories",inbox));},"Inbox cannot be archived");
+                Assert(before==r.Json.Serialize(r.Call("snapshot",D()))&&Pending(r).Count==pending,"blocked protected archive rolls back project and outbox atomically");
+                string taskBefore=r.Json.Serialize(TaskById(r,"legacy-task"));Command(r,"legacy-archive","프로젝트 레거시 전환",true,Change("categories",archived));
+                Assert(Pending(r).Count==pending+1&&r.Json.Serialize(TaskById(r,"legacy-task"))==taskBefore&&TaskById(r,"legacy-task")["completedAt"]==null,"unfinished archive syncs only its project row and preserves incomplete task content");
                 var page=Normalize(r,r.Call("activity.page",D()));var record=ActivityRows(r,page).First(row=>(string)row["label"]=="프로젝트 레거시 전환");var effect=Repository.Obj(((IList)record["changes"])[0]);
                 Assert((bool)Repository.Obj(effect["after"])["projectLegacy"]&&!(bool)Repository.Obj(effect["before"])["projectLegacy"],"activity projects explicit legacy state without exposing order metadata");
                 pending=Pending(r).Count;var edit=TaskById(r,"legacy-task");edit["notes"]="Forbidden edit";
                 Reject(delegate{Command(r,"legacy-edit","내용 변경",true,Change("tasks",edit));},"legacy task editing requires restoration");
                 Reject(delegate{Command(r,"legacy-new-task","할 일 만들기",true,Change("tasks",TaskRow("legacy-new","legacy-project",null)));},"legacy project cannot receive a new task");
                 Assert(Pending(r).Count==pending&&r.Json.Serialize(TaskById(r,"legacy-task"))==taskBefore,"rejected legacy writes leave content and pending sync unchanged");
-                r.Call("operations.undo",D("clientCommandId","legacy-undo"));Assert((string)Rows(r,"categories").First(row=>(string)row["id"]=="legacy-project")["sortKey"]==key,"undo archive restores exact project order");
-                r.Call("operations.redo",D("clientCommandId","legacy-redo"));Assert(((string)Rows(r,"categories").First(row=>(string)row["id"]=="legacy-project")["sortKey"]).StartsWith("~project-legacy-v1:"),"redo reapplies legacy without altering task content");
+                r.Call("operations.undo",D("clientCommandId","legacy-undo"));Assert((string)Rows(r,"categories").First(row=>(string)row["id"]=="legacy-project")["sortKey"]==key,"undo unfinished archive restores exact project order");
+                r.Call("operations.redo",D("clientCommandId","legacy-redo"));Assert(((string)Rows(r,"categories").First(row=>(string)row["id"]=="legacy-project")["sortKey"]).StartsWith("~project-legacy-v1:"),"redo reapplies unfinished legacy without altering task content");
             }
             using(var r=new Repository(folder)) {
                 var archived=Rows(r,"categories").First(row=>(string)row["id"]=="legacy-project");Assert(((string)archived["sortKey"]).StartsWith("~project-legacy-v1:"),"legacy state survives native restart");

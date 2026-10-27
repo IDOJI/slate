@@ -20,8 +20,14 @@ test('legacy preserves project/task/list identities, notes, dates and order; wor
  const restored=setProjectLegacy(next,'study',false)[0].value;assert.deepEqual({...restored,updatedAt:source.categories[1].updatedAt},source.categories[1]);assert.equal(describeOperation(source,setProjectLegacy(source,'study',true)),'프로젝트 레거시 전환');assert.equal(describeOperation(next,setProjectLegacy(next,'study',false)),'프로젝트 복원');assert.deepEqual(setProjectLegacy(next,'study',true),[]);
  const received=JSON.parse(JSON.stringify(next));assert(isLegacyProject(received.categories[1]));assert.deepEqual(workspaceData(received),workspace);
 });
-test('unfinished work and protected or unavailable projects cannot be archived',()=>{
- const source=data();source.tasks[0].completedAt=null;const before=structuredClone(source);assert.throws(()=>setProjectLegacy(source,'study',true),/완료/);assert.deepEqual(source,before);assert.throws(()=>setProjectLegacy(source,'inbox',true));assert.throws(()=>setProjectLegacy(source,'missing',true));source.categories[1].deletedAt=at;assert.throws(()=>setProjectLegacy(source,'study',true));
+test('unfinished projects can be archived without completing, deleting or changing their tasks and can be restored losslessly',()=>{
+ const source=data();source.tasks[0].completedAt=null;const before=structuredClone(source),changes=setProjectLegacy(source,'study',true),next=archive(source);
+ assert.equal(changes.length,1);assert.equal(changes[0].entity,'categories');assert.deepEqual(source,before);assert.deepEqual(next.tasks,before.tasks);assert.deepEqual(next.sections,before.sections);
+ assert.equal(workspaceData(next).tasks.length,0);assert.equal(next.tasks[0].completedAt,null);const restored=setProjectLegacy(next,'study',false)[0].value;
+ assert.deepEqual({...restored,updatedAt:source.categories[1].updatedAt},source.categories[1]);assert.deepEqual(workspaceData({...next,categories:next.categories.map(row=>row.id==='study'?restored as Category:row)}).tasks,before.tasks);
+});
+test('protected or unavailable projects still cannot be archived',()=>{
+ const source=data();assert.throws(()=>setProjectLegacy(source,'inbox',true));assert.throws(()=>setProjectLegacy({...source,categories:[...source.categories,{...base,id:'slate_internal',name:'Internal'}]},'slate_internal',true));assert.throws(()=>setProjectLegacy(source,'missing',true));source.categories[1].deletedAt=at;assert.throws(()=>setProjectLegacy(source,'study',true));
  assert(!isLegacyProject({...base,sortKey:PROJECT_LEGACY_PREFIX+'invalid'}));assert(!isLegacyProject({...base,sortKey:PROJECT_LEGACY_PREFIX+'2026-02-31T00:00:00.000Z|001'}));
 });
 test('a legacy project trashed by an older client remains reachable in Trash rather than disappearing from both places',()=>{
