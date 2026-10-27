@@ -35,10 +35,24 @@ export function ddayCalendarSummary(tasks:Task[],today:string,month:string){
 export function ddayUpcomingItems(tasks:Task[],today:string){return validDdayItems(tasks).filter(t=>t.deadlineDate!>=today).sort((a,b)=>a.deadlineDate!.localeCompare(b.deadlineDate!)||taskOrder(a,b));}
 export interface DdayCalendarSegment {task:Task;lane:number;column:number;span:number;start:string;end:string;starts:boolean;ends:boolean;deadline:boolean;past:boolean}
 export interface DdayCalendarWeek {start:string;days:string[];segments:DdayCalendarSegment[];hiddenPeriods:Task[];candidateCount:number}
+export function ddayWeekStart(day:string){const weekday=new Date(day+'T12:00:00').getDay();return addDays(day,-((weekday+6)%7));}
+/** Prefer a real deadline, rather than the empty first weeks of its month. */
+export function ddayCalendarFocusDate(tasks:Task[],today:string,selected:string|null=null,month?:string):string{
+ const items=validDdayItems(tasks).filter(task=>!month||task.deadlineDate!.startsWith(month+'-'));
+ const chosen=items.find(task=>task.id===selected);if(chosen)return chosen.deadlineDate!;
+ const dates=items.map(task=>task.deadlineDate!).sort();
+ return dates.find(day=>day>=today)??dates.at(-1)??(month&&month!==today.slice(0,7)?`${month}-01`:today);
+}
 export function ddayCalendarLayout(tasks:Task[],month:string,today:string,selected:string|null=null,showPeriods=true):{weeks:DdayCalendarWeek[];items:Task[];lanes:number;deadlines:Map<string,Task[]>}{
  if(!/^\d{4}-\d{2}$/.test(month)||!validDate(`${month}-01`)||!validDate(today))throw new RangeError('Invalid D-Day calendar date');
  const [year,number]=month.split('-').map(Number),first=new Date(year,number-1,1,12),offset=(first.getDay()+6)%7;
- const daysInMonth=new Date(year,number,0,12).getDate(),weekCount=Math.ceil((offset+daysInMonth)/7),start=addDays(`${month}-01`,-offset),end=addDays(start,weekCount*7-1);
+ const daysInMonth=new Date(year,number,0,12).getDate(),weekCount=Math.ceil((offset+daysInMonth)/7),start=addDays(`${month}-01`,-offset);
+ return ddayCalendarWeekLayout(tasks,start,weekCount,today,selected,showPeriods);
+}
+/** One uninterrupted Monday-first range; month boundaries never duplicate a week. */
+export function ddayCalendarWeekLayout(tasks:Task[],start:string,weekCount:number,today:string,selected:string|null=null,showPeriods=true):{weeks:DdayCalendarWeek[];items:Task[];lanes:number;deadlines:Map<string,Task[]>}{
+ if(!validDate(start)||!validDate(today)||ddayWeekStart(start)!==start||!Number.isInteger(weekCount)||weekCount<1||weekCount>5200)throw new RangeError('Invalid D-Day week range');
+ const end=addDays(start,weekCount*7-1);if(!validDate(end))throw new RangeError('Invalid D-Day week range');
  const available=validDdayItems(tasks),deadlines=ddayDeadlineGroups(available,selected);
  const range=(task:Task)=>({start:task.deadlineDate!<today?task.deadlineDate!:today,end:task.deadlineDate!>today?task.deadlineDate!:today});
  const periods=showPeriods?available.filter(task=>task.deadlineDate!>today||(task.id===selected&&task.deadlineDate!<today)):[];

@@ -2,6 +2,8 @@
 
 Developer: **Ido**.
 
+Windows **0.6.143** starts D-Day Calendar on a real deadline's week instead of the empty beginning of the month. Scroll up/down to continue through months and years; the heading follows the visible week, weekday labels stay pinned, and loading earlier weeks preserves the screen position. Today, month arrows, project filters and reference shortcuts remain available. This is a view change with the existing v3 data/sync contract.
+
 Windows **0.6.142** lets any ordinary project be archived as Legacy from its sidebar right-click menu, including projects with unfinished tasks. The project and its children leave the sidebar and ordinary search/assignment; tasks, groups, notes, completion state, dates, IDs, colors and original order remain stored. The folder beside Projects → Legacy offers inspection, activity history and Restore. Archiving changes only the project row through the existing v3 mutation/outbox; Inbox stays protected.
 
 Windows **0.6.141** fixes startup after moving Slate to D:. Program/data/profile paths now accept normal local folders on C: or D:; other drives, UNC paths and directory junctions remain blocked. Build, packaging, snapshots and the optional OAuth file picker follow the same drive policy. No database migration or credential rewrite is involved.
@@ -48,7 +50,7 @@ Windows **0.6.121** replaces task detail area/list selects with searchable combo
 
 Windows **0.6.120** applies the compatible Product v2 workspace: areas/lists, atomic ownership drafts, compact matrix and quick classification, parent/checklist completion confirmation, field-checked commands and persistent local Undo/Redo. IDs and existing data remain. Server-atomic moves/merges and blob migration are gated rather than simulated; see [implementation and release gates](docs/PRODUCT_V2_IMPLEMENTATION.md).
 
-Windows installed-baseline release: **0.6.142**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+Windows installed-baseline release: **0.6.143**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
 
 Windows **0.6.119** keeps the matrix Unassigned column within the visible matrix height, scrolling long queues internally while retaining the title-only cards and Inbox category assignment from 0.6.118.
 

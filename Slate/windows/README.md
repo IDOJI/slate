@@ -1,4 +1,8 @@
-# Slate Windows 0.6.142
+# Slate Windows 0.6.143
+
+D-Day Calendar opens with the selected reference's week, or the nearest upcoming deadline (latest past deadline when all are overdue; today when empty), at the top. Its own scroll area continues through earlier/later months without duplicated boundary weeks; weeks load in either direction while retaining the visible date/pixel position. The month heading and summary follow scrolling, weekday headings stay visible, and Today/month/legend navigation still works. Rendering retains at most 78 weeks. Task data and schema v3 are unchanged.
+
+Validation: TypeScript/Vite, 37 related unit checks, 174 native checks and 21 isolated UI scenarios passed, including continuous scrolling, bounded rendering/anchor preservation, accessibility/languages, completion/undo and restart. Light/dark screenshots were inspected. See [D-Day Calendar notes](../docs/DDAY_CALENDAR_UX.md).
 
 Projects can be archived from the sidebar right-click menu even when tasks remain unfinished. Legacy hides the project and its tasks from normal navigation/search/assignment without completing, deleting or reparenting them. Projects → folder icon → Legacy retains task/group inspection, history and Restore. Restoring returns the original IDs, completion state, colors and order. Windows 0.6.142. Validation: TypeScript/Vite, 51 related model/language checks, 174 native checks and seven native UI scenarios passed with synthetic data.
 

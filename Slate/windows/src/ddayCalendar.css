@@ -14,9 +14,9 @@
 .dday-calendar-key small{color:var(--muted);font-size:9px;white-space:nowrap}
 .dday-calendar-key:hover,.dday-calendar-key.selected{border-color:var(--dday-item-color)}
 .dday-calendar-focus-info{height:36px;overflow:auto;margin:4px 0 8px;font-size:10px;line-height:1.6;white-space:pre-line;color:var(--text-secondary);scrollbar-width:thin}
-.dday-calendar-scroll{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.dday-calendar-scroll{position:relative;overflow:auto;overflow-anchor:none;overscroll-behavior:contain;height:calc(100dvh - 390px);min-height:140px;border:1px solid var(--line);border-radius:8px;background:var(--surface);scrollbar-width:thin}
 .dday-calendar .dday-calendar-grid{min-width:420px}
-.dday-calendar-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:36px;border-bottom:1px solid var(--line);background:var(--field)}
+.dday-calendar-weekdays{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:36px;border-bottom:1px solid var(--line);background:var(--field)}
 .dday-calendar-weekdays span{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted)}
 .dday-calendar-weekdays .weekend{color:var(--danger)}
 .dday-calendar-week{position:relative;height:160px;border-bottom:1px solid var(--line);isolation:isolate}
@@ -27,7 +27,7 @@
 .dday-calendar-day.weekend{background:color-mix(in srgb,var(--field) 70%,transparent)}
 .dday-day-open{position:absolute;inset:0;z-index:0;width:100%;height:100%;padding:0}
 [data-theme] .dday-day-open:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}
-.dday-calendar-day time{position:relative;z-index:1;pointer-events:none;display:flex;align-items:center;justify-content:center;width:23px;height:23px;font-size:11px;color:var(--muted)}
+.dday-calendar-day time{position:relative;z-index:1;pointer-events:none;display:flex;align-items:center;justify-content:center;width:max-content;min-width:23px;padding:0 3px;height:23px;font-size:11px;color:var(--muted)}
 .dday-calendar-day.outside time{opacity:.45}
 .dday-calendar-day.weekend time{color:var(--danger)}
 .dday-calendar-day.today time{background:var(--accent);color:var(--on-accent,#fff);border-radius:50%;font-weight:700}

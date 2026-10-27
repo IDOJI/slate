@@ -1,9 +1,33 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {ddayCalendarColors,ddayCategoryColors,ddayCalendarLabel,ddayCalendarLayout,ddayDeadlineGroups,ddayCalendarSummary,ddayUpcomingItems,parseDdayCalendarMode,parseDdayDisplay,shiftDdayMonth} from '../src/ddayCalendarModel';
+import {dayDifference} from '../src/domain';
+import {ddayCalendarColors,ddayCategoryColors,ddayCalendarLabel,ddayCalendarLayout,ddayCalendarWeekLayout,ddayCalendarFocusDate,ddayWeekStart,ddayDeadlineGroups,ddayCalendarSummary,ddayUpcomingItems,parseDdayCalendarMode,parseDdayDisplay,shiftDdayMonth} from '../src/ddayCalendarModel';
 import type {Category,Task} from '../src/types';
 const stamp='2026-10-09T00:00:00.000Z',today='2026-10-09';
 const item=(id:string,deadlineDate:string|null,patch:Partial<Task>={}):Task=>({id,title:id,notes:'Preserve',categoryId:'inbox',sectionId:null,sortKey:'a',scheduledDate:null,scheduledStartMinute:null,scheduledEndMinute:null,deadlineDate,ddayEnabled:true,completedAt:null,createdAt:stamp,updatedAt:stamp,deletedAt:null,...patch});
+
+test('opening targets a real deadline, including another month, selected and past-only references',()=>{
+ const tasks=[item('past','2026-09-01'),item('later','2027-01-20'),item('next','2026-11-25'),item('invalid','2026-02-30')],before=structuredClone(tasks);
+ assert.equal(ddayCalendarFocusDate(tasks,today),'2026-11-25');
+ assert.equal(ddayCalendarFocusDate(tasks,today,'later'),'2027-01-20');
+ assert.equal(ddayCalendarFocusDate(tasks,today,null,'2027-01'),'2027-01-20');
+ assert.equal(ddayCalendarFocusDate(tasks,today,null,'2026-12'),'2026-12-01');
+ assert.equal(ddayCalendarFocusDate([tasks[0]],today),'2026-09-01');
+ assert.equal(ddayCalendarFocusDate([],today),today);assert.equal(ddayWeekStart('2026-11-01'),'2026-10-26');assert.deepEqual(tasks,before);
+});
+
+test('continuous weeks cross month/year/leap boundaries once with continuous period lanes',()=>{
+ for(const start of ['2026-12-21','2024-02-19']){
+  const tasks=[item('long','2027-03-15'),item('other','2027-01-15')],layout=ddayCalendarWeekLayout(tasks,start,26,'2023-01-01');
+  const days=layout.weeks.flatMap(w=>w.days);assert.equal(new Set(days).size,26*7);
+  assert.equal(dayDifference(days.at(-1)!,days[0]),26*7-1);
+  for(let i=1;i<layout.weeks.length;i++)assert.equal(dayDifference(layout.weeks[i].start,layout.weeks[i-1].start),7);
+  assert(layout.weeks.every(w=>w.segments.length<=3));
+ }
+ const layout=ddayCalendarWeekLayout([item('span','2027-01-05')],'2026-12-28',3,'2026-12-29');
+ assert.deepEqual(layout.weeks.flatMap(w=>w.segments.map(s=>[s.start,s.end,s.lane])),[['2026-12-29','2027-01-03',0],['2027-01-04','2027-01-05',0]]);
+ assert.throws(()=>ddayCalendarWeekLayout([],'2026-10-01',4,today),RangeError);
+});
 
 test('future periods are inclusive, continuous and clipped to week boundaries',()=>{
   const data=[item('future','2026-10-22')],original=structuredClone(data),layout=ddayCalendarLayout(data,'2026-10',today),segments=layout.weeks.flatMap(week=>week.segments);
