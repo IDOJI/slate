@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## Fixed bottom checklist entry (Windows 0.6.145)
+
+`TaskNotesEditor` renders one composer after the mapped checklist rows. The row-relative `insertAt` state and reorder anchor are removed: stored rows can move without relocating/remounting the composer. New-entry Enter/Ctrl+N/blur and composer paste append to the latest list length; Enter/Ctrl+N on existing rows only focus the bottom composer. Existing-row multiline paste retains its explicit edit location. Reordering preserves the current composer draft/caret, and empty Up/Backspace uses the latest final stored item. This supersedes the 0.6.144 relative-entry behavior, without changing the notes codec, parent fields or synchronization protocol.
+
 ## Inline subtask entry (Windows 0.6.144)
 
 `TaskNotesEditor` renders each title with a borderless auto-height textarea; a width observer reflows wrapped text after resizing. New-entry text is kept in a synchronous ref as well as React state so blur during a composer DOM move cannot save it twice. Enter/Ctrl+N save and restore focus to the next composer; blur commits a nonempty draft without moving focus; Escape/empty Enter exit and empty Backspace returns to the previous item. Multiline paste validates the complete insertion with `insertChecklistItems` before one save, preserving existing row IDs/completion and all notes metadata. The limit remains 100 items/500 characters per title, without silent truncation. Existing optimistic save/retry and expected-notes conflict handling remain in place. Stored `slate-subtasks:v1`, parent task fields and Supabase v3 are unchanged; this Windows release does not build or install Mac binaries.

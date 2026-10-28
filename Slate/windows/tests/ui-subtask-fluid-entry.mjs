@@ -12,7 +12,7 @@ const saved=async(id=task.id)=>(await h.snapshot()).tasks.find(t=>t.id===id),ite
 const open=async(id=task.id)=>{await p.locator('[data-global-action=inbox]').click();await p.locator(`[data-task-id="${id}"]`).click();await p.keyboard.press('Control+Enter');await composer().waitFor();};
 const paste=async(locator,text)=>locator.evaluate((el,text)=>{const data=new DataTransfer();data.setData('text/plain',text);el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));},text);
 try{
- p=await h.boot();assert.equal((await h.call('metadata')).version,'0.6.144');
+ p=await h.boot();assert.equal((await h.call('metadata')).version,process.env.SLATE_UI_RELEASE.replace('release-v',''));
  const full={...task,id:'full-parent',title:'Synthetic limit checklist',sortKey:'002',notes:memo+marker+JSON.stringify(Array.from({length:99},(_,i)=>({id:'limit-'+i,title:'Existing '+i,completed:false})))};
  await h.call('mutation',{changes:[task,full].map(value=>({entity:'tasks',value}))});await h.close();p=await h.boot();await open();
  for(const title of ['연속 입력 하나','Next line','次の項目']){await composer().fill(title);await composer().press('Enter');assert(await composer().evaluate(el=>el===document.activeElement));assert.equal(await composer().inputValue(),'');}
@@ -24,10 +24,10 @@ try{
  await composer().focus();await composer().press('Backspace');const last=items(await saved()).at(-1);assert(await row(last.id).evaluate(el=>el===document.activeElement&&el.selectionStart===el.value.length));
  h.check('Blur saves once; Escape cancels the draft; empty Enter exits and Backspace returns to the previous item');
 
- await row('first').focus();await row('first').press('Control+n');await composer().fill('Inserted between rows');await composer().press('Enter');await h.until(d=>d.tasks.find(t=>t.id===task.id).notes.includes('Inserted between rows'));assert.deepEqual((await titles()).slice(0,3),['Synthetic first','Inserted between rows','Synthetic second']);
+ await row('first').focus();await row('first').press('Control+n');await composer().fill('Appended from first row');await composer().press('Enter');await h.until(d=>d.tasks.find(t=>t.id===task.id).notes.includes('Appended from first row'));assert.deepEqual((await titles()).slice(0,2),['Synthetic first','Synthetic second']);assert.equal((await titles()).at(-1),'Appended from first row');
  await composer().evaluate(el=>el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',isComposing:true,bubbles:true,cancelable:true})));assert(await composer().evaluate(el=>el===document.activeElement));
  await composer().press('Escape');await row('second').press('Control+k');await h.until(d=>items(d.tasks.find(t=>t.id===task.id)).find(i=>i.id==='second').completed);assert.equal((await saved()).completedAt,null);
- h.check('Ctrl N inserts at the edited row; IME Enter and independent Ctrl K completion retain their existing behavior');
+ h.check('Ctrl N uses the bottom composer; IME Enter and independent Ctrl K completion retain their existing behavior');
 
  await composer().focus();await paste(composer(),'Pasted one\nPasted two\n\nPasted three');await h.until(d=>d.tasks.find(t=>t.id===task.id).notes.includes('Pasted three'));let list=items(await saved());assert.deepEqual(list.slice(-3).map(i=>i.title),['Pasted one','Pasted two','Pasted three']);assert(await row(list.at(-1).id).evaluate(el=>el===document.activeElement));
  await row('second').focus();await row('second').evaluate(el=>el.setSelectionRange(0,el.value.length));await paste(row('second'),'Replacement first\nReplacement next');await h.until(d=>d.tasks.find(t=>t.id===task.id).notes.includes('Replacement next'));list=items(await saved());const second=list.findIndex(i=>i.id==='second');assert.deepEqual(list.slice(second,second+2).map(i=>i.title),['Replacement first','Replacement next']);assert.equal(list[second].completed,true);

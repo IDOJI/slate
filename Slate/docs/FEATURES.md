@@ -1,4 +1,8 @@
-# Windows 0.6.144 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.145 / Mac 0.9.21 installed-baseline features
+
+- Fixed bottom checklist entry (Windows 0.6.145): the Add subtask row is a single sibling after every stored item. It stays at the bottom through keyboard/mouse reordering, including a just-created last item's Ctrl+Up. Enter/Ctrl+N focus the bottom row and new entries append. Draft text/caret, completion, item IDs and existing metadata are preserved. Empty Up/Backspace targets the real final item; row-specific paste remains available. Notes/sync v3 unchanged; no Mac build/install.
+
+  Validation: reproduced the original bottom-position failure in 0.6.144; TypeScript/Vite, 14 related model checks, 174 native checks and 25 synthetic UI scenarios passed in 0.6.145. Keyboard/mouse moves, draft/caret preservation, limits/retry, light/dark layouts and restart were verified without opening actual user data.
 
 - Fluid subtask entry (Windows 0.6.144): a borderless checklist replaces the distinct new-item form and submit button. Text grows/wraps; Enter continues on the next item, blur saves once, Escape cancels an unsubmitted draft, empty Enter exits and empty Backspace returns to the previous row. Multiline paste inserts all rows atomically or preserves the original on limit violations. Hover/focus reveals move/edit/remove controls; Ctrl+N insertion, Ctrl+K completion, Shift+Enter, hyperlinks and save retry remain available. Existing IDs, completion, memo/tags/priority, task dates and the notes/sync v3 contract are retained. No Mac binary build/install.
 

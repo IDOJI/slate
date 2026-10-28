@@ -1,4 +1,8 @@
-# Slate Windows 0.6.144
+# Slate Windows 0.6.145
+
+The Add subtask row now stays once at the bottom of the checklist, independently of row order. Ctrl+Up/Down and mouse reorder only stored items. Enter/Ctrl+N from an existing item focus this bottom row, and new entries append at the end. Reordering preserves a draft's text/caret; empty Up/Backspace returns to the actual last item. Existing-row multiline paste still edits/inserts at that row. This supersedes 0.6.144's row-relative composer position without changing the notes format or task/sync data.
+
+Validation: the dedicated regression reproduces the displaced entry row in 0.6.144 and passes in 0.6.145. TypeScript/Vite, 14 related model checks, 174 native checks and 25 isolated UI scenarios passed, including new-last-item keyboard moves, mouse reorder with a draft/caret, bottom appending, paste, completion/retry and restart. Light/dark screenshots were inspected. Only synthetic profiles were opened.
 
 Subtasks now read as an inline checklist with borderless, automatically growing text. Enter saves the current new item and keeps typing on the next row; clicking elsewhere saves it once, empty Enter leaves entry, Escape cancels the unsaved draft, and empty Backspace returns to the previous item's end. Paste multiple lines to insert separate items atomically. Existing Ctrl+N insertion, Ctrl+K completion, reordering and links remain available; row controls appear on hover/focus. The existing notes codec and v3 sync contract are unchanged.
 

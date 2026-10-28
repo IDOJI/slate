@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {nativeHarness} from './native-ui-harness.mjs';
+process.env.SLATE_UI_RELEASE??='release-v0.6.145';
+const h=await nativeHarness('subtask-bottom-entry'),marker='\n\n<!-- slate-subtasks:v1 -->\n';
+let p;
+const stamp=new Date().toISOString(),original=[{id:'first',title:'Synthetic first',completed:true},{id:'middle',title:'Synthetic middle',completed:false},{id:'last',title:'Synthetic last',completed:false}];
+const task={id:'bottom-parent',title:'Synthetic bottom entry regression',categoryId:'inbox',sectionId:null,sortKey:'001',notes:'Synthetic original memo'+marker+JSON.stringify(original),scheduledDate:'2026-10-28',scheduledStartMinute:540,scheduledEndMinute:570,deadlineDate:'2026-11-10',ddayEnabled:true,completedAt:null,deletedAt:null,createdAt:stamp,updatedAt:stamp};
+const saved=async()=>(await h.snapshot()).tasks.find(t=>t.id===task.id),items=t=>JSON.parse(t.notes.split(marker)[1]),composer=()=>p.getByRole('textbox',{name:'새 하위 할 일',exact:true}),row=id=>p.locator(`[data-subtask-id="${id}"] textarea`);
+const open=async()=>{await p.locator('[data-global-action=inbox]').click();await p.locator(`[data-task-id="${task.id}"]`).click();await p.keyboard.press('Control+Enter');await composer().waitFor();};
+const bottom=async()=>{assert.equal(await p.locator('.subtask-add').count(),1);assert(await p.locator('.subtasks ul').evaluate(el=>{const footer=el.querySelector('.subtask-add'),last=[...el.querySelectorAll('[data-subtask-id]')].at(-1);return el.lastElementChild===footer&&(!last||footer.getBoundingClientRect().top>=last.getBoundingClientRect().bottom-.5);}));};
+const order=async ids=>{await h.until(d=>items(d.tasks.find(t=>t.id===task.id)).map(i=>i.id).join('|')===ids.join('|'));await bottom();};
+try{
+ p=await h.boot();assert.equal((await h.call('metadata')).version,process.env.SLATE_UI_RELEASE.replace('release-v',''));await h.call('mutation',{changes:[{entity:'tasks',value:task}]});await h.close();p=await h.boot();await open();
+ await composer().fill('Just created synthetic item');await composer().press('Enter');let state=await h.until(d=>items(d.tasks.find(t=>t.id===task.id)).length===4),added=items(state.tasks.find(t=>t.id===task.id)).at(-1).id;
+ await row(added).press('Control+ArrowUp');await order(['first','middle',added,'last']);assert(await row(added).evaluate(el=>document.activeElement===el));
+ h.check('A just-created last item moves up with Ctrl Up while the Add subtask row stays below every item');
+ await row(added).press('Control+ArrowUp');await order(['first',added,'middle','last']);await row(added).press('Control+ArrowDown');await order(['first','middle',added,'last']);await row(added).press('Control+ArrowDown');await order(['first','middle','last',added]);await row(added).press('Control+ArrowDown');await order(['first','middle','last',added]);
+ h.check('Repeated up/down and boundary moves retain one bottom composer and focus on the moved item');
+ await composer().fill('Draft survives reorder');await composer().evaluate(el=>{el.setSelectionRange(5,10);window.bottomComposer=el;});await p.locator(`[data-subtask-id="${added}"] .subtask-reorder button`).first().click();await order(['first','middle',added,'last']);assert.equal(await composer().inputValue(),'Draft survives reorder');assert(await composer().evaluate(el=>el===window.bottomComposer&&el===document.activeElement&&el.selectionStart===5&&el.selectionEnd===10));
+ await composer().press('Enter');state=await h.until(d=>items(d.tasks.find(t=>t.id===task.id)).length===5);const draftId=items(state.tasks.find(t=>t.id===task.id)).at(-1).id;await bottom();assert.equal(items(state.tasks.find(t=>t.id===task.id)).at(-1).title,'Draft survives reorder');
+ h.check('Mouse reorder keeps the same bottom textarea, draft and caret selection; Enter appends once');
+ for(const shortcut of ['Enter','Control+n']){await row('first').press(shortcut);assert(await composer().evaluate(el=>el===document.activeElement));await bottom();await composer().fill('Append with '+shortcut);await composer().press('Enter');await h.until(d=>items(d.tasks.find(t=>t.id===task.id)).at(-1).title==='Append with '+shortcut);await bottom();}
+ const before=items(await saved());await composer().evaluate(el=>{const data=new DataTransfer();data.setData('text/plain','Batch one\nBatch two');el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));});await h.until(d=>items(d.tasks.find(t=>t.id===task.id)).length===before.length+2);assert.deepEqual(items(await saved()).slice(-2).map(i=>i.title),['Batch one','Batch two']);await bottom();
+ h.check('Enter, Ctrl N and multiline paste all use the fixed bottom composer and append new items');
+ await composer().focus();await composer().press('ArrowUp');const tail=items(await saved()).at(-1).id;assert(await row(tail).evaluate(el=>el===document.activeElement));await composer().focus();await composer().press('Backspace');assert(await row(tail).evaluate(el=>el===document.activeElement&&el.selectionStart===el.value.length));await bottom();
+ for(const theme of ['Zeus','Artemis']){await p.locator('.myth-identity').click();await p.getByRole('button',{name:theme+' 테마',exact:true}).click();await p.getByRole('button',{name:'설정 닫기',exact:true}).click();await composer().scrollIntoViewIfNeeded();await bottom();await p.screenshot({path:path.join(h.run,'bottom-'+theme+'.png')});}
+ const durable=await saved();for(const key of ['title','categoryId','sectionId','scheduledDate','scheduledStartMinute','scheduledEndMinute','deadlineDate','ddayEnabled','completedAt'])assert.deepEqual(durable[key],task[key]);assert(durable.notes.startsWith('Synthetic original memo'+marker));for(const item of original)assert.deepEqual(items(durable).find(i=>i.id===item.id),item);
+ await h.close();p=await h.boot();await open();await bottom();assert.equal((await saved()).notes,durable.notes);assert.deepEqual(h.errors,[]);
+ h.check('Empty-input navigation, light/dark rendering and restart retain the fixed footer and original task content');await h.close();await h.report();
+}catch(error){try{await h.screenshot('failure');}catch{}await h.report(error);try{await h.close();}catch{}throw error;}
