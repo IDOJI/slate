@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## Clickable memo URLs (Windows 0.6.146)
+
+`MemoEditor` wraps the existing controlled plain-text textarea and reuses `subtaskLinks` to render escaped React text/anchors in a non-editing mirror. It never serializes rich text or rewrites URLs in the memo. Ordinary pointer events reach the textarea; anchors alone intercept clicks and call the existing `shell.openUrl` bridge, with a local error/retry path. During editing the mirror is visually hidden, while Tab can focus/reveal anchors. Resize observation copies textarea typography and content width; both scroll directions stay synchronized, including native focus scroll to an offscreen link. Memo file paste is forwarded to the existing attachment handler. Notes codec, expected-notes saves, metadata, native URL validation and sync v3 are unchanged; no Mac build/install was performed.
+
 ## Fixed bottom checklist entry (Windows 0.6.145)
 
 `TaskNotesEditor` renders one composer after the mapped checklist rows. The row-relative `insertAt` state and reorder anchor are removed: stored rows can move without relocating/remounting the composer. New-entry Enter/Ctrl+N/blur and composer paste append to the latest list length; Enter/Ctrl+N on existing rows only focus the bottom composer. Existing-row multiline paste retains its explicit edit location. Reordering preserves the current composer draft/caret, and empty Up/Backspace uses the latest final stored item. This supersedes the 0.6.144 relative-entry behavior, without changing the notes codec, parent fields or synchronization protocol.

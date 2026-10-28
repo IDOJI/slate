@@ -1,4 +1,8 @@
-# Windows 0.6.145 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.146 / Mac 0.9.21 installed-baseline features
+
+- Clickable memo URLs (Windows 0.6.146): HTTP/HTTPS and www addresses are underlined links outside text editing and open in the system browser through the existing web-only native URL gate. Ordinary text clicks still edit; Tab/Enter provide keyboard access. A text mirror shares the textarea's font, wrapping, width and scroll position, including resize and offscreen-link focus. Stored memo text, metadata and task fields are unchanged, and file paste remains available. No URL preview/fetch occurs automatically. Archived notes retain read-only editing while links remain usable. No Mac binary build/install.
+
+  Validation: TypeScript/Vite, 12 related unit/language checks, 174 native checks and 21 isolated UI scenarios passed. Mouse/keyboard links, plain editing, resize/scroll alignment, file paste, failed-open retry, literal markup, archived notes, restart and fixed-bottom checklist regressions were verified with synthetic data. Light/dark captures were inspected; no actual user notes were opened or uploaded.
 
 - Fixed bottom checklist entry (Windows 0.6.145): the Add subtask row is a single sibling after every stored item. It stays at the bottom through keyboard/mouse reordering, including a just-created last item's Ctrl+Up. Enter/Ctrl+N focus the bottom row and new entries append. Draft text/caret, completion, item IDs and existing metadata are preserved. Empty Up/Backspace targets the real final item; row-specific paste remains available. Notes/sync v3 unchanged; no Mac build/install.
 

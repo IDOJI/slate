@@ -2,6 +2,8 @@
 
 Developer: **Ido**.
 
+Windows **0.6.146** makes memo URLs clickable. When you leave memo editing, HTTP/HTTPS and www addresses appear as underlined links and open in your browser. Memo text remains editable and unchanged in storage; wrapping, scroll, file paste, notes metadata and the fixed bottom subtask entry remain compatible. URLs are not fetched automatically.
+
 Windows **0.6.145** fixes the Add subtask row moving into the middle of the checklist after reordering. The entry row stays below all stored items; Ctrl+Up/Down and mouse moves retain the draft/caret. Enter/Ctrl+N focus that bottom row and new items append. Existing notes, IDs, completion, dates and sync data remain compatible.
 
 Windows **0.6.144** makes subtask entry an inline checklist: write, press Enter and keep typing on the next line. Borderless text wraps/grows, clicking elsewhere saves a new item once, and multiline paste adds separate items. Empty Enter/Escape leave entry and empty Backspace returns to the previous row. Memo, tags, priority, task dates and existing sync data remain compatible.
@@ -54,7 +56,7 @@ Windows **0.6.121** replaces task detail area/list selects with searchable combo
 
 Windows **0.6.120** applies the compatible Product v2 workspace: areas/lists, atomic ownership drafts, compact matrix and quick classification, parent/checklist completion confirmation, field-checked commands and persistent local Undo/Redo. IDs and existing data remain. Server-atomic moves/merges and blob migration are gated rather than simulated; see [implementation and release gates](docs/PRODUCT_V2_IMPLEMENTATION.md).
 
-Windows installed-baseline release: **0.6.145**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+Windows installed-baseline release: **0.6.146**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
 
 Windows **0.6.119** keeps the matrix Unassigned column within the visible matrix height, scrolling long queues internally while retaining the title-only cards and Inbox category assignment from 0.6.118.
 

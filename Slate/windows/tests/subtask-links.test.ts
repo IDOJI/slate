@@ -16,3 +16,9 @@ test('local and remote indicators distinguish durable success, work, errors and 
  assert.equal(localDetailLight(0,'',false),'ready');assert.equal(localDetailLight(1,'',false),'pending');assert.equal(localDetailLight(1,'failed',false),'error');assert.equal(localDetailLight(0,'',true),'inactive');
  const remote={authenticated:true,busy:false,pendingCount:0,lastError:null};assert.equal(syncDetailLight(remote),'ready');assert.equal(syncDetailLight({...remote,busy:true}),'pending');assert.equal(syncDetailLight({...remote,pendingCount:2}),'pending');assert.equal(syncDetailLight({...remote,lastError:'offline'}),'error');assert.equal(syncDetailLight({...remote,authenticated:false}),'inactive');assert.equal(syncDetailLight(null),'inactive');
 });
+
+test('memo paragraphs keep exact whitespace, punctuation and literal markup while identifying web links',()=>{
+ const memo='첫 줄\n\n참고: https://example.com/query?a=1&b=2.\nwww.example.org/path\n<img src=x> 문자 그대로\n끝\n',parts=subtaskLinks(memo);
+ assert.equal(parts.map(part=>part.text).join(''),memo);assert.deepEqual(parts.filter(part=>part.href).map(part=>part.href),['https://example.com/query?a=1&b=2','https://www.example.org/path']);
+ const long=('Synthetic memo line\n').repeat(1500)+'https://example.com/end\n';assert.equal(subtaskLinks(long).map(part=>part.text).join(''),long);assert.equal(subtaskLinks(long).filter(part=>part.href).length,1);
+});

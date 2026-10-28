@@ -1,4 +1,8 @@
-# Slate Windows 0.6.145
+# Slate Windows 0.6.146
+
+Memo web addresses now become clickable links when the memo field is not being edited. HTTP/HTTPS and www addresses use the existing native URL opener; clicking ordinary memo text still enters plain-text editing, and Tab/Enter can focus/open links. A text mirror follows textarea wrapping, resize and scrolling. The memo is stored exactly as plain text: no Markdown/HTML conversion, URL fetching or preview requests. File paste, notes metadata, subtasks and v3 sync remain compatible; archived memos stay read-only while their links can be opened.
+
+Validation: TypeScript/Vite, 12 related model/language checks, 174 native checks and 21 isolated synthetic UI scenarios passed. Checks cover memo mouse/keyboard links, live editing, wrapping/scroll alignment, literal text, URL-open retry, file paste, archived notes, restart, and existing fixed-bottom/fluid subtask entry. Light/dark screenshots were inspected. Actual user notes and credentials were not read or exported.
 
 The Add subtask row now stays once at the bottom of the checklist, independently of row order. Ctrl+Up/Down and mouse reorder only stored items. Enter/Ctrl+N from an existing item focus this bottom row, and new entries append at the end. Reordering preserves a draft's text/caret; empty Up/Backspace returns to the actual last item. Existing-row multiline paste still edits/inserts at that row. This supersedes 0.6.144's row-relative composer position without changing the notes format or task/sync data.
 
