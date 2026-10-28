@@ -1,4 +1,8 @@
-# Slate Windows 0.6.149
+# Slate Windows 0.6.150
+
+The D-Day creation form now offers a searchable project selector in both timeline and calendar. It starts with the current project tab, or Inbox on All, and includes active projects even if they have no D-Day entries. Choosing a different project keeps the title, date and tags; any prior `##` project directive is cleared so the selected project is the one saved. A later title directive remains supported and appears in the selector. Project identity and date are checked against the latest snapshot before the existing atomic creation mutation. Deleted and Legacy projects cannot be selected; the draft remains available on validation or save errors. Task schema and sync v3 remain unchanged.
+
+Validation: TypeScript/Vite, 30 related creation/quick-task/language checks, 174 native checks and 14 isolated UI scenarios passed. Checks cover project search and selection in timeline/calendar, tabs and Inbox defaults, title/date/tag retention, keyboard selection/cancellation, D-Day group behavior, reference dates and restart. Light/dark layouts and existing accessibility/language behavior were checked with synthetic profiles only.
 
 Time Table has All / Work / Personal visibility buttons. Project names beginning with 업무 or work select Work; 개인 or personal select Personal (using the existing project-family separators). The chosen view filters both scheduled blocks and the unplaced/previous-incomplete lists and is retained on this device across visits and restarts. Switching clears the previous selection/detail and active gestures. Google events and projects without an explicit matching family appear only in All; the Google toolbar is also hidden in filtered views. A storage failure is shown and the current filter remains active for the session. No task, project or sync data is changed by switching views.
 

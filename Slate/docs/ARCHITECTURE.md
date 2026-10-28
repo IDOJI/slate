@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## D-Day project selection (Windows 0.6.150)
+
+`DdayCreateInput` uses the shared accessible `SearchableOrganizationField` to choose from active, non-Legacy project IDs. The existing D-Day creation context supplies the current tab/Inbox default. When a project is chosen explicitly, `ddayTitleWithoutCategory` removes only parsed category directives to keep the displayed selector and `prepareQuickTask` destination consistent while preserving other title metadata. Later category directives retain their existing behavior and appear as the current selector value. `ddayCreationError` checks the effective project both before submitting and within the queued mutation against the latest snapshot. The selected project, title and date remain in the draft until successful creation; stored task schema and sync v3 are unchanged.
+
 ## Time Table visibility (Windows 0.6.149)
 
 `timetableScope` classifies current project names with the existing normalized `categoryFamilyKey`; only explicit 업무/work or 개인/personal families match, and unknown, Inbox and deleted projects are excluded from filtered views. `TimeTable` applies the resulting task set before day/block, unplaced and carry-over partitioning. Unclassified external Google events and their toolbar render only under All. Switching scope cancels gestures, clears selection/detail and persists a validated `slate.timetable.scope.v1` device-local preference. Storage failure leaves the current session filtered and reports that All will be used next time. This is display state only: no task/ownership mutations, database migration or sync protocol changes.

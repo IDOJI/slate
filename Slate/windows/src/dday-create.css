@@ -6,7 +6,13 @@
 .dday-group-add kbd{font-size:9px;color:var(--muted);border:0;background:none;padding:0;margin-left:4px}
 .dday-create{max-width:560px;margin:8px 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 3px 14px color-mix(in srgb,var(--text) 5%,transparent)}
 .dday-create-heading{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px}
-.dday-create-heading small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:11px}
+.dday-create-heading strong{flex-shrink:0}
+.dday-create-project{display:flex;align-items:center;gap:7px;flex:1;min-width:0;color:var(--text-secondary);font-size:11px}
+.dday-create-project>span{white-space:nowrap}
+.dday-create-project .organization-search-field{max-width:240px}
+.dday-create-project .organization-search-input{width:100%;min-width:0;min-height:30px;padding:5px 30px 5px 9px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);font:inherit}
+.dday-create-project .organization-search-input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.dday-create-heading>.icon-button{margin-left:auto;flex-shrink:0}
 .dday-create input.dday-create-title{display:block;width:100%;min-height:36px;border:0;border-radius:5px;background:transparent;padding:4px 0;font:550 16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}
 .dday-create-title:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .dday-create-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}

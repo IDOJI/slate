@@ -1,4 +1,8 @@
-# Windows 0.6.149 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.150 / Mac 0.9.21 installed-baseline features
+
+- D-Day project selection (Windows 0.6.150): the Timeline and Calendar creation forms include a searchable project selector. All defaults to Inbox; a selected project tab supplies the initial project, and active projects with no existing D-Day are available. Choosing a project retains title/date/tags and removes any earlier `##` project directive; later quick directives still work. The final project is validated against the latest active/non-Legacy snapshot before the existing atomic mutation. D-Day date validation and v3 sync remain unchanged. No Mac binary build/install.
+
+  Validation: TypeScript/Vite, 30 related creation/quick-task/language checks, 174 native checks and 14 synthetic UI scenarios passed, covering Timeline and Calendar selection, defaults, keyboard, title/date/tag preservation, group selection, reference dates, restart, themes and accessibility. No actual user task data was opened or uploaded.
 
 - Time Table visibility (Windows 0.6.149): All / Work / Personal controls filter time blocks and the unplaced/previous-incomplete lists by the existing 업무/work and 개인/personal project-name families. Other projects, Inbox and Google events/toolbar appear only in All. Switching cancels active gestures and clears selection/detail so previously visible private content does not remain on screen. The local selection survives navigation/restart; saving failure is reported. Filtering changes no task/project records or sync settings, and does not affect other views. No Mac binary build/install.
 
