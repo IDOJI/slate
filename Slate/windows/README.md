@@ -1,4 +1,8 @@
-# Slate Windows 0.6.148
+# Slate Windows 0.6.149
+
+Time Table has All / Work / Personal visibility buttons. Project names beginning with 업무 or work select Work; 개인 or personal select Personal (using the existing project-family separators). The chosen view filters both scheduled blocks and the unplaced/previous-incomplete lists and is retained on this device across visits and restarts. Switching clears the previous selection/detail and active gestures. Google events and projects without an explicit matching family appear only in All; the Google toolbar is also hidden in filtered views. A storage failure is shown and the current filter remains active for the session. No task, project or sync data is changed by switching views.
+
+Validation: TypeScript/Vite, 22 related visibility/timetable/language checks, 174 native checks and seven isolated UI scenarios passed. Checks covered work/personal/unclassified tasks, scheduled/unplaced/overdue lists, timed and all-day Google events, detail closing, restart and navigation persistence, storage failure and dragging a visible task. A synthetic work-view screenshot was inspected; no actual user task data was opened or uploaded.
 
 Ctrl+D now opens the D-Day screen from any workspace view, regardless of task selection. It no longer toggles the selected task's D-Day registration; flag buttons and the detail toggle retain that function. The current D-Day calendar/timeline preference is preserved. Physical KeyD supports Korean keyboard layouts; input fields, creation/inline drafts, IME, dialogs, extra modifiers and held-key repeats retain their current interaction. Settings → Shortcuts describes the new action. The shared handler also recognizes Cmd+D; no Mac binary is built/installed.
 

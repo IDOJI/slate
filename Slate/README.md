@@ -2,6 +2,8 @@
 
 Developer: **Ido**.
 
+Windows **0.6.149** adds All / Work / Personal visibility to Time Table. The existing 업무/work and 개인/personal project-name families filter both time blocks and the unplaced/carry-over lists. The device remembers the selection. Google events and other/unclassified projects appear only in All, keeping them off filtered screens. No task or sync data changes.
+
 Windows **0.6.148** changes Ctrl+D to open D-Day from any workspace view without requiring task selection. It preserves the saved timeline/calendar choice and does not toggle task registration. Existing flag/detail controls handle registration; input, drafts, IME, modal dialogs and held-key repeats are guarded. Settings documents the new shortcut; task data and sync v3 remain unchanged.
 
 Windows **0.6.147** enables task right-click details in ordinary project/group lists and other task lists, including search/history. Keyboard context actions open the same panel. Inline edits save before switching, failed saves keep the editor, and new-task drafts are preserved. Opening details does not change completion or other stored fields. Existing D-Day/calendar behavior, double-click rename, Ctrl+Enter and sync v3 remain available.
@@ -60,7 +62,7 @@ Windows **0.6.121** replaces task detail area/list selects with searchable combo
 
 Windows **0.6.120** applies the compatible Product v2 workspace: areas/lists, atomic ownership drafts, compact matrix and quick classification, parent/checklist completion confirmation, field-checked commands and persistent local Undo/Redo. IDs and existing data remain. Server-atomic moves/merges and blob migration are gated rather than simulated; see [implementation and release gates](docs/PRODUCT_V2_IMPLEMENTATION.md).
 
-Windows installed-baseline release: **0.6.148**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+Windows installed-baseline release: **0.6.149**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
 
 Windows **0.6.119** keeps the matrix Unassigned column within the visible matrix height, scrolling long queues internally while retaining the title-only cards and Inbox category assignment from 0.6.118.
 

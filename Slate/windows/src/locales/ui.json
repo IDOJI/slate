@@ -112,6 +112,11 @@
   "이번 실행에서 되돌릴 완료·삭제·D-Day 작업이 없어요.": ["No completion, deletion or D-Day changes to undo this session.", "今回の起動で取り消せる完了・削除・D-Day変更はありません。", "本次运行没有可撤销的完成、删除或D-Day更改。"],
   "D-Day 변경을 되돌렸습니다.": ["Undid the D-Day change.", "D-Dayの変更を取り消しました。", "已撤销D-Day更改。"],
   "전체": ["All", "すべて", "全部"],
+  "업무": ["Work", "仕事", "工作"],
+  "개인": ["Personal", "個人", "个人"],
+  "시간표 표시 범위": ["Timetable visibility", "タイムテーブルの表示範囲", "时间表显示范围"],
+  "업무·개인 이름의 프로젝트만 표시하며, Google 일정과 나머지 프로젝트는 전체에서 볼 수 있습니다.": ["Shows projects named Work or Personal. Google events and other projects appear under All.", "仕事・個人の名前のプロジェクトを表示します。Google予定とその他のプロジェクトは「すべて」で確認できます。", "只显示名称为工作或个人的项目。Google 日程和其他项目可在“全部”中查看。"],
+  "시간표 보기 설정을 저장하지 못했습니다. 다음 실행에는 전체가 표시됩니다.": ["Could not save the timetable view. All will be shown next time.", "タイムテーブルの表示設定を保存できませんでした。次回はすべて表示されます。", "无法保存时间表视图设置。下次启动将显示全部。"],
   "첨부파일": [
     "Attachments",
     "添付ファイル",

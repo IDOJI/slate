@@ -1,4 +1,8 @@
-# Windows 0.6.148 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.149 / Mac 0.9.21 installed-baseline features
+
+- Time Table visibility (Windows 0.6.149): All / Work / Personal controls filter time blocks and the unplaced/previous-incomplete lists by the existing 업무/work and 개인/personal project-name families. Other projects, Inbox and Google events/toolbar appear only in All. Switching cancels active gestures and clears selection/detail so previously visible private content does not remain on screen. The local selection survives navigation/restart; saving failure is reported. Filtering changes no task/project records or sync settings, and does not affect other views. No Mac binary build/install.
+
+  Validation: TypeScript/Vite, 22 related visibility/timetable/language checks, 174 native checks and seven synthetic UI scenarios passed, including unknown projects, Google timed/all-day events, detail clearing, navigation/restart, local storage failure and filtered task dragging. No actual user task data was opened or uploaded.
 
 - D-Day navigation shortcut (Windows 0.6.148): Ctrl+D opens D-Day from every workspace view without task selection. It replaces the former registration toggle; task flags and Task Detail → Use as D-Day still register/unregister tasks. Timeline/calendar choice is retained. Physical KeyD handles Korean layouts, and normal typing, drafts/inline editing, IME, dialogs, extra modifiers and held-key repeats retain their behavior. Settings is updated in all four languages. No data/schema/sync changes or Mac binary build/install.
 
