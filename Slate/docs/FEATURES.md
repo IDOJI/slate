@@ -1,4 +1,8 @@
-# Windows 0.6.150 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.151 / Mac 0.9.21 installed-baseline features
+
+- D-Day shortcuts (Windows 0.6.151): Ctrl+Shift+D opens D-Day; Ctrl+D toggles D-Day membership for a selected task in ordinary views. A pre-existing deadline is retained; enabling an undated task uses its scheduled day or today. Physical KeyD handles Korean layouts; editing, drafts, dialogs, IME and repeats are guarded. D-Day view retains its explicit removal confirmation and Ctrl+Z history remains available. This supersedes the 0.6.148 navigation binding. Schema/sync v3 unchanged; no Mac binary build/install.
+
+  Validation: TypeScript/Vite, 13 D-Day/language checks, 174 native checks and 10 synthetic UI scenarios passed, including both chords, project and timetable selection, undo, date preservation/defaults, input guards, keyboard layouts and restart. No actual user task data was opened or uploaded.
 
 - D-Day project selection (Windows 0.6.150): the Timeline and Calendar creation forms include a searchable project selector. All defaults to Inbox; a selected project tab supplies the initial project, and active projects with no existing D-Day are available. Choosing a project retains title/date/tags and removes any earlier `##` project directive; later quick directives still work. The final project is validated against the latest active/non-Legacy snapshot before the existing atomic mutation. D-Day date validation and v3 sync remain unchanged. No Mac binary build/install.
 
@@ -8,7 +12,7 @@
 
   Validation: TypeScript/Vite, 22 related visibility/timetable/language checks, 174 native checks and seven synthetic UI scenarios passed, including unknown projects, Google timed/all-day events, detail clearing, navigation/restart, local storage failure and filtered task dragging. No actual user task data was opened or uploaded.
 
-- D-Day navigation shortcut (Windows 0.6.148): Ctrl+D opens D-Day from every workspace view without task selection. It replaces the former registration toggle; task flags and Task Detail → Use as D-Day still register/unregister tasks. Timeline/calendar choice is retained. Physical KeyD handles Korean layouts, and normal typing, drafts/inline editing, IME, dialogs, extra modifiers and held-key repeats retain their behavior. Settings is updated in all four languages. No data/schema/sync changes or Mac binary build/install.
+- D-Day navigation shortcut (Windows 0.6.148, superseded by 0.6.151): Ctrl+D opened D-Day from every workspace view without task selection. Timeline/calendar choice is retained. Physical KeyD handles Korean layouts, and normal typing, drafts/inline editing, IME, dialogs, extra modifiers and held-key repeats retain their behavior. Settings is updated in all four languages. No data/schema/sync changes or Mac binary build/install.
 
   Validation: TypeScript/Vite, 13 related D-Day/language checks, 174 native checks and nine isolated synthetic UI scenarios passed, covering all workspace destinations, task-data preservation, keyboard layouts/modifiers/repeats, input/draft/modal guards, restart, view preference and flag/detail registration/date regressions. Actual user tasks were not opened or uploaded.
 
@@ -152,7 +156,7 @@
 
 - Timetable blocks and planning cards use category hues independent of myth-theme accents. Tasks in different sections of the same category share a color; renaming/reordering/deleting a category does not recolor others. Fills, readable text and a five-pixel stripe adapt to the actual light/dark surface, including Classic appearance. A single compact time/category line keeps 30-minute blocks at their existing height. Task data and Google lanes are unchanged.
 
-- D-Day activation in Task Detail and the task flag preserves an explicit deadline. Without one, it uses the task's scheduled date (past or future), falling back to today only for an undated task. Placement times, classification and content are unchanged; existing saved deadlines are not rewritten. Ctrl+D performed this action before 0.6.148 and now opens the D-Day screen.
+- D-Day activation in Task Detail, the task flag and Ctrl+D preserves an explicit deadline. Without one, it uses the task's scheduled date (past or future), falling back to today only for an undated task. Placement times, classification and content are unchanged; existing saved deadlines are not rewritten. Ctrl+D was temporarily assigned to navigation in 0.6.148 and restored to task registration in 0.6.151.
 
 - Windows 0.6.79 ports the installed Mac UI: compact details with keyboard checklist editing, category name/manual order, D-Day Calendar and direct creation, persistent Recovery, timetable lane resizing and calendar date formats. The Windows Google bridge implements timed/all-day create, conditional edit/delete and incremental polling with device-secure tokens. Live Google account round trips and real Mac/Windows data exchange remain separate verification; SQLite/Supabase schema v3 is preserved and staged v4 is not deployed.
 
@@ -286,7 +290,7 @@ Fixed local main-app signing alone does not preserve Keychain partitions. The 0.
 - Category → optional section → task; rename, soft delete and trash restore.
 - Section collapse/expand, Left/Right on selected heading, category section jump, Ctrl+Shift+N creation, section movement with tasks via Ctrl+Shift+M.
 - Task quick entry/edit: ##category autocomplete/create, @date scheduled date, $days or $YYYYMMDD D-Day deadline.
-- Ctrl+N in current section; Enter inline edit, Ctrl+Enter properties; Ctrl+K complete/uncomplete; Ctrl+S today deadline; Ctrl+D opens D-Day.
+- Ctrl+N in current section; Enter inline edit, Ctrl+Enter properties; Ctrl+K complete/uncomplete; Ctrl+S today deadline; Ctrl+D toggles D-Day on the selected task; Ctrl+Shift+D opens D-Day.
 - Shift+arrows and Shift+click range selection; Ctrl+Backspace multi-trash; drag selected tasks into section or sidebar category/inbox.
 - Ctrl+Z reverses recent task deletion or completion during this session; batch deletion restores together; text input retains native undo.
 - Ctrl+arrows reorders within current grouping/date constraints, Ctrl+F category search with arrows/Enter.

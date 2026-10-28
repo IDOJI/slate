@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## D-Day shortcuts (Windows 0.6.151)
+
+The global input-guarded handler routes Ctrl/Cmd+Shift+D to the existing D-Day navigation action. Ctrl/Cmd+D on a selected task in ordinary views queues `ddayTogglePatch` against the latest task snapshot and records the existing D-Day undo history. It retains an explicit deadline or uses the scheduled date/today when enabling. Physical KeyD, repeat/IME/modifier guards and the D-Day view's confirmation-based removal remain. This supersedes the 0.6.148 shortcut binding; no schema/sync changes.
+
 ## D-Day project selection (Windows 0.6.150)
 
 `DdayCreateInput` uses the shared accessible `SearchableOrganizationField` to choose from active, non-Legacy project IDs. The existing D-Day creation context supplies the current tab/Inbox default. When a project is chosen explicitly, `ddayTitleWithoutCategory` removes only parsed category directives to keep the displayed selector and `prepareQuickTask` destination consistent while preserving other title metadata. Later category directives retain their existing behavior and appear as the current selector value. `ddayCreationError` checks the effective project both before submitting and within the queued mutation against the latest snapshot. The selected project, title and date remain in the draft until successful creation; stored task schema and sync v3 are unchanged.
@@ -8,7 +12,7 @@
 
 `timetableScope` classifies current project names with the existing normalized `categoryFamilyKey`; only explicit 업무/work or 개인/personal families match, and unknown, Inbox and deleted projects are excluded from filtered views. `TimeTable` applies the resulting task set before day/block, unplaced and carry-over partitioning. Unclassified external Google events and their toolbar render only under All. Switching scope cancels gestures, clears selection/detail and persists a validated `slate.timetable.scope.v1` device-local preference. Storage failure leaves the current session filtered and reports that All will be used next time. This is display state only: no task/ownership mutations, database migration or sync protocol changes.
 
-## D-Day navigation shortcut (Windows 0.6.148)
+## D-Day navigation shortcut (Windows 0.6.148; superseded by 0.6.151)
 
 The global key handler recognizes Ctrl/Cmd+D by physical KeyD or Latin key value after input/draft/modal guards and before view-specific early returns and selected-task lookup. It calls the existing `navigate('dday')` action; it no longer calls the registration mutation. Repeat events and an already open D-Day page leave its current state intact. `ddayDisplay` stays independent of navigation, so the saved timeline/calendar choice is retained. Existing flag/detail controls still use `ddayTogglePatch`. No task writes, persisted shortcut settings or sync changes are introduced.
 

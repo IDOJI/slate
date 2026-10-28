@@ -1,4 +1,8 @@
-# Slate Windows 0.6.150
+# Slate Windows 0.6.151
+
+Ctrl+Shift+D opens the D-Day view; Ctrl+D toggles D-Day registration for the selected task in ordinary task views. Enabling retains an existing deadline or defaults to the scheduled date/today, and disabling retains the reference date. The shortcuts use the physical D key across keyboard layouts and respect text input, drafts, dialogs, IME and repeat guards. This supersedes the navigation binding in 0.6.148. Existing task records and schema v3 remain compatible.
+
+Validation: TypeScript/Vite, 13 D-Day/language checks, 174 native checks and 10 isolated UI scenarios passed. Checks covered both chords across workspace screens, selected tasks, deadline preservation/defaulting, timetable selection and undo, keyboard layouts, input/dialog guards and restart. No actual user task data was opened or uploaded.
 
 The D-Day creation form now offers a searchable project selector in both timeline and calendar. It starts with the current project tab, or Inbox on All, and includes active projects even if they have no D-Day entries. Choosing a different project keeps the title, date and tags; any prior `##` project directive is cleared so the selected project is the one saved. A later title directive remains supported and appears in the selector. Project identity and date are checked against the latest snapshot before the existing atomic creation mutation. Deleted and Legacy projects cannot be selected; the draft remains available on validation or save errors. Task schema and sync v3 remain unchanged.
 
@@ -8,7 +12,7 @@ Time Table has All / Work / Personal visibility buttons. Project names beginning
 
 Validation: TypeScript/Vite, 22 related visibility/timetable/language checks, 174 native checks and seven isolated UI scenarios passed. Checks covered work/personal/unclassified tasks, scheduled/unplaced/overdue lists, timed and all-day Google events, detail closing, restart and navigation persistence, storage failure and dragging a visible task. A synthetic work-view screenshot was inspected; no actual user task data was opened or uploaded.
 
-Ctrl+D now opens the D-Day screen from any workspace view, regardless of task selection. It no longer toggles the selected task's D-Day registration; flag buttons and the detail toggle retain that function. The current D-Day calendar/timeline preference is preserved. Physical KeyD supports Korean keyboard layouts; input fields, creation/inline drafts, IME, dialogs, extra modifiers and held-key repeats retain their current interaction. Settings → Shortcuts describes the new action. The shared handler also recognizes Cmd+D; no Mac binary is built/installed.
+In 0.6.148 Ctrl+D opened the D-Day screen; 0.6.151 supersedes that binding with Ctrl+Shift+D. The current D-Day calendar/timeline preference is preserved. Physical KeyD supports Korean keyboard layouts; input fields, creation/inline drafts, IME, dialogs, extra modifiers and held-key repeats retain their current interaction. Settings → Shortcuts describes both current actions. The shared handler also recognizes Cmd; no Mac binary is built/installed.
 
 Validation: TypeScript/Vite, 13 related D-Day/language checks, 174 native checks and nine synthetic UI scenarios passed. UI checks cover all workspace destinations, selected/unselected tasks, absence of task writes from navigation, Korean key layout, repeats/modifiers/IME, input/draft/dialog guards, shortcut help, calendar preference/restart and existing flag/detail registration dates. Only isolated test profiles were opened.
 
