@@ -1,4 +1,8 @@
-# Slate Windows 0.6.147
+# Slate Windows 0.6.148
+
+Ctrl+D now opens the D-Day screen from any workspace view, regardless of task selection. It no longer toggles the selected task's D-Day registration; flag buttons and the detail toggle retain that function. The current D-Day calendar/timeline preference is preserved. Physical KeyD supports Korean keyboard layouts; input fields, creation/inline drafts, IME, dialogs, extra modifiers and held-key repeats retain their current interaction. Settings → Shortcuts describes the new action. The shared handler also recognizes Cmd+D; no Mac binary is built/installed.
+
+Validation: TypeScript/Vite, 13 related D-Day/language checks, 174 native checks and nine synthetic UI scenarios passed. UI checks cover all workspace destinations, selected/unselected tasks, absence of task writes from navigation, Korean key layout, repeats/modifiers/IME, input/draft/dialog guards, shortcut help, calendar preference/restart and existing flag/detail registration dates. Only isolated test profiles were opened.
 
 Right-clicking a task now opens its detail/settings panel in ordinary project, group, Inbox, Today, Upcoming, search, completed and trash lists, matching the existing calendar/D-Day behavior. Shift+F10 and the context-menu key use the same route. The clicked task becomes the sole selection; opening a panel does not complete or modify it. Pending inline title edits save before switching, failed saves retain the editor, and unsubmitted new-task drafts stay available. Double-click inline editing and Ctrl+Enter remain available. Trash details retain read-only editing; notes format and sync v3 are unchanged.
 

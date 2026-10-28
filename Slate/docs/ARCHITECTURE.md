@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## D-Day navigation shortcut (Windows 0.6.148)
+
+The global key handler recognizes Ctrl/Cmd+D by physical KeyD or Latin key value after input/draft/modal guards and before view-specific early returns and selected-task lookup. It calls the existing `navigate('dday')` action; it no longer calls the registration mutation. Repeat events and an already open D-Day page leave its current state intact. `ddayDisplay` stays independent of navigation, so the saved timeline/calendar choice is retained. Existing flag/detail controls still use `ddayTogglePatch`. No task writes, persisted shortcut settings or sync changes are introduced.
+
 ## Task row context details (Windows 0.6.147)
 
 Shared `taskRow` context handlers now route all list views to `openTaskRowDetail`, including project `category:` views that previously returned without handling the event. The route commits any current inline title edit through `closeInline` and opens only after successful persistence; the existing `openTaskDetail` action can preserve the creation draft. Row keyboard context events and context actions on the globally selected task use the same route. The detail component and its editing/read-only rules are reused; opening only updates selection/panel state and does not create a task mutation. D-Day ellipsis management and calendar/Time Table callbacks retain their existing behavior. No notes, database or sync changes.

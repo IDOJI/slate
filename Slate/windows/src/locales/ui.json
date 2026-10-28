@@ -84,6 +84,7 @@
   "우클릭 또는 ⋯ · D-Day 관리": ["Right-click or ⋯ · Manage D-Day", "右クリックまたは⋯・D-Day管理", "右键或⋯ · 管理D-Day"],
   "기준일을 비우면 D-Day 제외 여부를 먼저 확인합니다.": ["Clearing the reference date asks for confirmation before removing from D-Day.", "基準日を空にするとD-Dayからの除外を先に確認します。", "清空基准日期时，先确认是否从D-Day中移除。"],
   "일반 할 일에서 D-Day 등록 / 해제": ["Toggle D-Day in regular task views", "通常タスク画面でD-Day登録・解除", "在普通任务页面切换D-Day"],
+  "D-Day 화면으로 이동": ["Go to D-Day", "D-Day画面へ移動", "转到D-Day页面"],
   "D-Day 자세히": ["D-Day details", "D-Dayの詳細", "D-Day详情"],
   "복구함": ["Recovery", "復元ボックス", "恢复箱"],
   "복구함 검색": ["Search recovery", "復元ボックスを検索", "搜索恢复箱"],

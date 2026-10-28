@@ -1,4 +1,8 @@
-# Windows 0.6.147 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.148 / Mac 0.9.21 installed-baseline features
+
+- D-Day navigation shortcut (Windows 0.6.148): Ctrl+D opens D-Day from every workspace view without task selection. It replaces the former registration toggle; task flags and Task Detail → Use as D-Day still register/unregister tasks. Timeline/calendar choice is retained. Physical KeyD handles Korean layouts, and normal typing, drafts/inline editing, IME, dialogs, extra modifiers and held-key repeats retain their behavior. Settings is updated in all four languages. No data/schema/sync changes or Mac binary build/install.
+
+  Validation: TypeScript/Vite, 13 related D-Day/language checks, 174 native checks and nine isolated synthetic UI scenarios passed, covering all workspace destinations, task-data preservation, keyboard layouts/modifiers/repeats, input/draft/modal guards, restart, view preference and flag/detail registration/date regressions. Actual user tasks were not opened or uploaded.
 
 - Task right-click details (Windows 0.6.147): project/group, Inbox, Today, Upcoming, search and history rows now open the existing detail/settings panel on right-click, Shift+F10 or the context-menu key. The target becomes the sole selection, including when switching an already open panel. Inline edits save first; failed saves keep their text/editor and new-task drafts remain available. Opening itself does not write task data. Double-click/Ctrl+Enter and existing D-Day/calendar actions remain available; trash details stay read-only. No schema/sync change or Mac binary build/install.
 
@@ -140,7 +144,7 @@
 
 - Timetable blocks and planning cards use category hues independent of myth-theme accents. Tasks in different sections of the same category share a color; renaming/reordering/deleting a category does not recolor others. Fills, readable text and a five-pixel stripe adapt to the actual light/dark surface, including Classic appearance. A single compact time/category line keeps 30-minute blocks at their existing height. Task data and Google lanes are unchanged.
 
-- D-Day activation in Task Detail, Ctrl+D and the task flag preserves an explicit deadline. Without one, it uses the task's scheduled date (past or future), falling back to today only for an undated task. Placement times, classification and content are unchanged; existing saved deadlines are not rewritten.
+- D-Day activation in Task Detail and the task flag preserves an explicit deadline. Without one, it uses the task's scheduled date (past or future), falling back to today only for an undated task. Placement times, classification and content are unchanged; existing saved deadlines are not rewritten. Ctrl+D performed this action before 0.6.148 and now opens the D-Day screen.
 
 - Windows 0.6.79 ports the installed Mac UI: compact details with keyboard checklist editing, category name/manual order, D-Day Calendar and direct creation, persistent Recovery, timetable lane resizing and calendar date formats. The Windows Google bridge implements timed/all-day create, conditional edit/delete and incremental polling with device-secure tokens. Live Google account round trips and real Mac/Windows data exchange remain separate verification; SQLite/Supabase schema v3 is preserved and staged v4 is not deployed.
 
@@ -274,7 +278,7 @@ Fixed local main-app signing alone does not preserve Keychain partitions. The 0.
 - Category → optional section → task; rename, soft delete and trash restore.
 - Section collapse/expand, Left/Right on selected heading, category section jump, Ctrl+Shift+N creation, section movement with tasks via Ctrl+Shift+M.
 - Task quick entry/edit: ##category autocomplete/create, @date scheduled date, $days or $YYYYMMDD D-Day deadline.
-- Ctrl+N in current section; Enter inline edit, Ctrl+Enter properties; Ctrl+K complete/uncomplete; Ctrl+S today deadline; Ctrl+D D-Day.
+- Ctrl+N in current section; Enter inline edit, Ctrl+Enter properties; Ctrl+K complete/uncomplete; Ctrl+S today deadline; Ctrl+D opens D-Day.
 - Shift+arrows and Shift+click range selection; Ctrl+Backspace multi-trash; drag selected tasks into section or sidebar category/inbox.
 - Ctrl+Z reverses recent task deletion or completion during this session; batch deletion restores together; text input retains native undo.
 - Ctrl+arrows reorders within current grouping/date constraints, Ctrl+F category search with arrows/Enter.
