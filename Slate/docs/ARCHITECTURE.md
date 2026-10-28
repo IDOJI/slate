@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## Task row context details (Windows 0.6.147)
+
+Shared `taskRow` context handlers now route all list views to `openTaskRowDetail`, including project `category:` views that previously returned without handling the event. The route commits any current inline title edit through `closeInline` and opens only after successful persistence; the existing `openTaskDetail` action can preserve the creation draft. Row keyboard context events and context actions on the globally selected task use the same route. The detail component and its editing/read-only rules are reused; opening only updates selection/panel state and does not create a task mutation. D-Day ellipsis management and calendar/Time Table callbacks retain their existing behavior. No notes, database or sync changes.
+
 ## Clickable memo URLs (Windows 0.6.146)
 
 `MemoEditor` wraps the existing controlled plain-text textarea and reuses `subtaskLinks` to render escaped React text/anchors in a non-editing mirror. It never serializes rich text or rewrites URLs in the memo. Ordinary pointer events reach the textarea; anchors alone intercept clicks and call the existing `shell.openUrl` bridge, with a local error/retry path. During editing the mirror is visually hidden, while Tab can focus/reveal anchors. Resize observation copies textarea typography and content width; both scroll directions stay synchronized, including native focus scroll to an offscreen link. Memo file paste is forwarded to the existing attachment handler. Notes codec, expected-notes saves, metadata, native URL validation and sync v3 are unchanged; no Mac build/install was performed.

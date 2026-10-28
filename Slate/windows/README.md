@@ -1,4 +1,8 @@
-# Slate Windows 0.6.146
+# Slate Windows 0.6.147
+
+Right-clicking a task now opens its detail/settings panel in ordinary project, group, Inbox, Today, Upcoming, search, completed and trash lists, matching the existing calendar/D-Day behavior. Shift+F10 and the context-menu key use the same route. The clicked task becomes the sole selection; opening a panel does not complete or modify it. Pending inline title edits save before switching, failed saves retain the editor, and unsubmitted new-task drafts stay available. Double-click inline editing and Ctrl+Enter remain available. Trash details retain read-only editing; notes format and sync v3 are unchanged.
+
+Validation: reproduced the missing project right-click action in 0.6.146; TypeScript/Vite, 41 related title/selection checks, 174 native checks and 15 isolated UI scenarios passed in 0.6.147. Checks include project/group rows and nested targets, selection/panel switching, keyboard context actions, other list/search/history views, inline-save failure/retry, draft retention, detail editing/restart and D-Day regressions. Light/dark captures were inspected. Only synthetic test profiles were opened.
 
 Memo web addresses now become clickable links when the memo field is not being edited. HTTP/HTTPS and www addresses use the existing native URL opener; clicking ordinary memo text still enters plain-text editing, and Tab/Enter can focus/open links. A text mirror follows textarea wrapping, resize and scrolling. The memo is stored exactly as plain text: no Markdown/HTML conversion, URL fetching or preview requests. File paste, notes metadata, subtasks and v3 sync remain compatible; archived memos stay read-only while their links can be opened.
 

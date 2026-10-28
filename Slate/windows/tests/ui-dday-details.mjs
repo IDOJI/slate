@@ -7,7 +7,7 @@ try{
  const today=await p.evaluate(()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}),now=new Date().toISOString();
  const tasks=['alpha','beta'].map((id,i)=>({id,title:`Reference ${id}`,notes:`Notes ${id}`,categoryId:'inbox',sectionId:null,sortKey:String(i+1).padStart(30,'0'),scheduledDate:today,scheduledStartMinute:null,scheduledEndMinute:null,deadlineDate:today,ddayEnabled:true,completedAt:null,deletedAt:null,createdAt:now,updatedAt:now}));
  await h.call('mutation',{changes:tasks.map(value=>({entity:'tasks',value}))});await h.close();p=await h.boot();
- await p.getByRole('navigation',{name:'주요 화면'}).getByRole('button',{name:/^D-Day/}).click();
+ await p.locator('[data-global-action=dday]').click();
  const before=(await h.snapshot()).tasks,row=id=>p.locator(`.task-row[data-task-id="${id}"]`),title=()=>p.getByRole('textbox',{name:'할 일 제목 수정',exact:true});
  const detail=async expected=>{await title().waitFor();assert.equal(await title().inputValue(),expected);assert.equal(await p.getByRole('menu').count(),0);assert.equal(await p.getByRole('complementary',{name:'D-Day 자세히',exact:true}).count(),1);};
  const close=()=>p.getByRole('button',{name:'상세 패널 닫기',exact:true}).click();

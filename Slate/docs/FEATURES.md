@@ -1,4 +1,8 @@
-# Windows 0.6.146 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.147 / Mac 0.9.21 installed-baseline features
+
+- Task right-click details (Windows 0.6.147): project/group, Inbox, Today, Upcoming, search and history rows now open the existing detail/settings panel on right-click, Shift+F10 or the context-menu key. The target becomes the sole selection, including when switching an already open panel. Inline edits save first; failed saves keep their text/editor and new-task drafts remain available. Opening itself does not write task data. Double-click/Ctrl+Enter and existing D-Day/calendar actions remain available; trash details stay read-only. No schema/sync change or Mac binary build/install.
+
+  Validation: reproduced the original missing action in 0.6.146. TypeScript/Vite, 41 related title/selection checks, 174 native checks and 15 synthetic UI scenarios passed in 0.6.147, including failed-save retry, new draft retention, search/history, keyboard context keys, detail edits/restart and D-Day/calendar regression. Light/dark captures were inspected without opening actual user task data.
 
 - Clickable memo URLs (Windows 0.6.146): HTTP/HTTPS and www addresses are underlined links outside text editing and open in the system browser through the existing web-only native URL gate. Ordinary text clicks still edit; Tab/Enter provide keyboard access. A text mirror shares the textarea's font, wrapping, width and scroll position, including resize and offscreen-link focus. Stored memo text, metadata and task fields are unchanged, and file paste remains available. No URL preview/fetch occurs automatically. Archived notes retain read-only editing while links remain usable. No Mac binary build/install.
 
