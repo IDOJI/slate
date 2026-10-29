@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readTimetableScope,scopedTimetableTasks,timetableScopeKey} from '../src/timetableScope';
+import {readTimetableScope,scopedTimetableTasks,timetableCreationCategory,timetableScopeKey} from '../src/timetableScope';
 import type {Category,Task} from '../src/types';
 
 const categories=[['w','업무_분석'],['p','개인_운동'],['en','Work / Review'],['pe','PERSONAL Study'],['other','PhD'],['tricky','업무외']].map(([id,name])=>({id,name,sortKey:'',createdAt:'',updatedAt:'',deletedAt:null} as Category));
@@ -21,4 +21,11 @@ test('saved view is local, validated and safely defaults for missing or blocked 
  assert.equal(readTimetableScope({getItem:()=> 'personal'}),'personal');
  assert.equal(readTimetableScope({getItem:()=> 'invalid'}),'all');
  assert.equal(readTimetableScope({getItem:()=>{throw Error('blocked');}}),'all');
+});
+test('new timed blocks default to a visible active project in the selected scope',()=>{
+ assert.equal(timetableCreationCategory(categories,'all'),'inbox');
+ assert.equal(timetableCreationCategory(categories,'work'),'w');
+ assert.equal(timetableCreationCategory(categories,'personal'),'p');
+ assert.equal(timetableCreationCategory(categories.map(c=>c.id==='w'?{...c,deletedAt:'x'}:c),'work'),'en');
+ assert.equal(timetableCreationCategory(categories.filter(c=>!['p','pe'].includes(c.id)),'personal'),'inbox');
 });

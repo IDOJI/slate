@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## Timetable creation visibility and Enter (Windows 0.6.153)
+
+The app owns the device-local timetable scope so all creation entry points use the same `timetableCreationCategory` default as the rendered filter. `TimeBlockClassification` previews incompatible ownership and offers an explicit All action; successful hidden saves report their status without revealing other tasks. `QuickTaskInput.enterSubmits` is enabled only for the time-block dialog: Enter submits the parsed text, Tab applies autocomplete, and existing ordinary/inline editor behavior and IME guards remain. The current snapshot validates project availability inside the queued atomic mutation. Creation stays in Time Table, adopts the saved scheduled date and sends a one-shot reveal request; the timetable scrolls/focuses the saved block after the date reset and consumes the request. This does not alter later drag/resize scroll behavior. Pending submissions keep their draft through Escape/close attempts; failures retain the title for retry. No data migration or sync changes.
+
 ## Timetable automatic carry-over (Windows 0.6.152)
 
 `tasksForCarryOverPlacement` selects unfinished carry-over tasks with a past scheduled date and a valid stored time range. `TimeTable` supplies the visible eligible ID set and current All/Work/Personal scope to the parent; a shared in-flight promise and UI ref prevent duplicate requests. Inside the mutation queue, the parent recomputes scope against current data and `planCarryOverToToday` revalidates completion, placement and active project/list ownership. It changes only `scheduledDate` and `updatedAt`, preserving stored times even for overlaps. One mutation/outbox transaction retains Windows operation Undo/Redo. Failed saves leave candidates available for retry; success shows the actual count and moves the viewed date to today. No task creation, schema migration or external calendar calls are part of this action.

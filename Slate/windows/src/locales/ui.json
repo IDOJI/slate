@@ -122,6 +122,10 @@
   "업무": ["Work", "仕事", "工作"],
   "개인": ["Personal", "個人", "个人"],
   "시간표 표시 범위": ["Timetable visibility", "タイムテーブルの表示範囲", "时间表显示范围"],
+  "↑ ↓ 선택 · Tab 적용 · Enter 추가": ["↑ ↓ Select · Tab Apply · Enter Add", "↑ ↓ 選択 · Tab 適用 · Enter 追加", "↑ ↓ 选择 · Tab 应用 · Enter 添加"],
+  "이 프로젝트는 현재 보기에서 숨겨집니다. 전체에서 확인할 수 있습니다.": ["This project is hidden in the current view. You can find it under All.", "このプロジェクトは現在の表示では非表示になります。「すべて」で確認できます。", "此项目在当前视图中隐藏，可在“全部”中查看。"],
+  "전체에서 만들기": ["Create under All", "「すべて」で作成", "在“全部”中创建"],
+  "시간 블록을 저장했습니다. 선택한 프로젝트는 현재 보기에서 숨겨져 있으며, 전체에서 확인할 수 있습니다.": ["Time block saved. The selected project is hidden in this view; you can find it under All.", "時間ブロックを保存しました。選択したプロジェクトは現在の表示では非表示です。「すべて」で確認できます。", "时间块已保存。所选项目在当前视图中隐藏，可在“全部”中查看。"],
   "업무·개인 이름의 프로젝트만 표시하며, Google 일정과 나머지 프로젝트는 전체에서 볼 수 있습니다.": ["Shows projects named Work or Personal. Google events and other projects appear under All.", "仕事・個人の名前のプロジェクトを表示します。Google予定とその他のプロジェクトは「すべて」で確認できます。", "只显示名称为工作或个人的项目。Google 日程和其他项目可在“全部”中查看。"],
   "시간표 보기 설정을 저장하지 못했습니다. 다음 실행에는 전체가 표시됩니다.": ["Could not save the timetable view. All will be shown next time.", "タイムテーブルの表示設定を保存できませんでした。次回はすべて表示されます。", "无法保存时间表视图设置。下次启动将显示全部。"],
   "첨부파일": [

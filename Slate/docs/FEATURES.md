@@ -1,4 +1,8 @@
-# Windows 0.6.152 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.153 / Mac 0.9.21 installed-baseline features
+
+- Timetable Enter creation (Windows 0.6.153): Enter saves a complete title and quick directives directly; Tab applies an autocomplete suggestion. All defaults to Inbox and Work/Personal to a live matching project. Incompatible projects show a warning before submission and a saved-but-hidden notice afterward, with an explicit All action available in the draft. No automatic scope widening. Successful creation opens the actual saved date, reveals and focuses the block. IME confirmation, invalid input, failed-save retry and pending-write guards prevent premature saves, discarded drafts and duplicates. Schema/sync v3 unchanged; no Mac binary build/install.
+
+  Validation: TypeScript/Vite, 49 related scope/quick-input/creation/language checks, 174 native checks and 26 synthetic UI scenarios passed. Checks cover all three entry points, title directives, visibility, scroll/focus, IME, save failure, repeated Enter, Escape while saving, existing project selection/carry-over behavior and native restart. Light/dark captures were inspected.
 
 - Timetable automatic carry-over (Windows 0.6.152): Previous incomplete offers “Move to today at previous times” with an eligible count. It reschedules actual past timed, unfinished blocks to today in the current visibility scope. Original start/end times, deadline, notes/checklists, D-Day state, ownership, ordering and IDs remain. Untimed, future-plan, completed/deleted/Legacy and already-today items are skipped. Overlaps display side by side. One latest-snapshot mutation records the whole batch for Windows Undo/Redo; synchronous pending guards prevent duplicate submissions and failed saves support retry. No external calendar writes, task copies or schema/sync changes. No Mac binary build/install.
 

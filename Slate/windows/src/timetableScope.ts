@@ -8,7 +8,15 @@ export function readTimetableScope(storage:Pick<Storage,'getItem'>):TimetableSco
 }
 export function scopedTimetableTasks(tasks:Task[],categories:Category[],scope:TimetableScope):Task[]{
  if(scope==='all')return tasks;
- const families=new Map(categories.filter(category=>!category.deletedAt).map(category=>[category.id,categoryFamilyKey(category.name)]));
- const allowed=scope==='work'?['업무','work']:['개인','personal'];
- return tasks.filter(task=>allowed.includes(families.get(task.categoryId)??''));
+ const allowed=new Set(timetableScopeCategories(categories,scope).map(category=>category.id));
+ return tasks.filter(task=>allowed.has(task.categoryId));
+}
+export function timetableScopeCategories(categories:Category[],scope:TimetableScope):Category[]{
+ return categories.filter(category=>!category.deletedAt&&timetableCategoryVisible(category.name,scope));
+}
+export function timetableCategoryVisible(name:string,scope:TimetableScope):boolean{
+ return scope==='all'||(scope==='work'?['업무','work']:['개인','personal']).includes(categoryFamilyKey(name));
+}
+export function timetableCreationCategory(categories:Category[],scope:TimetableScope):string{
+ return scope==='all'?'inbox':timetableScopeCategories(categories,scope)[0]?.id??'inbox';
 }

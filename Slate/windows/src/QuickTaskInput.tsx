@@ -5,8 +5,8 @@ import type {Category} from './types';
 import {active,addDays} from './domain';
 import {categoryInputToken,parseQuickInput,quickInputTokenAtCaret} from './quickInput';
 
-type Props={value:string;onChange:(value:string)=>void;onSubmit:()=>void;onCancel:()=>void;onToggleComplete?:()=>void;categories:Category[];knownTags?:string[];today:string;saving:boolean;mode?:'create'|'edit';context:{categoryId:string;scheduledDate?:string|null;deadlineDate?:string|null;ddayEnabled?:boolean;completedAt?:string|null}};
-export function QuickTaskInput({value,onChange,onSubmit,onCancel,onToggleComplete,categories,knownTags=[],today,saving,context,mode='create'}:Props){
+type Props={value:string;onChange:(value:string)=>void;onSubmit:()=>void;onCancel:()=>void;onToggleComplete?:()=>void;categories:Category[];knownTags?:string[];today:string;saving:boolean;enterSubmits?:boolean;mode?:'create'|'edit';context:{categoryId:string;scheduledDate?:string|null;deadlineDate?:string|null;ddayEnabled?:boolean;completedAt?:string|null}};
+export function QuickTaskInput({value,onChange,onSubmit,onCancel,onToggleComplete,categories,knownTags=[],today,saving,context,enterSubmits=false,mode='create'}:Props){
   const input=useRef<HTMLInputElement>(null),[caret,setCaret]=useState(value.length),[index,setIndex]=useState(0),[dismissed,setDismissed]=useState(false);
   const token=quickInputTokenAtCaret(value,caret),parsed=parseQuickInput(value,categories,today);
   const live=active(categories);
@@ -41,18 +41,18 @@ export function QuickTaskInput({value,onChange,onSubmit,onCancel,onToggleComplet
           if(e.key==='Escape'&&open){e.preventDefault();e.stopPropagation();setDismissed(true);return;}
           if(e.key==='Escape'){e.preventDefault();e.stopPropagation();onCancel();return;}
           if(open&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();e.stopPropagation();setIndex(i=>(i+(e.key==='ArrowDown'?1:-1)+choices.length)%choices.length);return;}
-          if(open&&(e.key==='Enter'||e.key==='Tab')&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopPropagation();choose(choices[Math.min(index,choices.length-1)]);return;}
-          if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!saving&&parsed.title.trim()&&!parsed.errors.length)onSubmit();}
+          if(open&&((e.key==='Enter'&&!enterSubmits)||e.key==='Tab')&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopPropagation();choose(choices[Math.min(index,choices.length-1)]);return;}
+          if(e.key==='Enter'&&(enterSubmits||e.ctrlKey||e.metaKey)){e.preventDefault();e.stopPropagation();if(!saving&&parsed.title.trim()&&!parsed.errors.length)onSubmit();}
         }}/>
       <button type="submit" className="mini primary" disabled={saving||!parsed.title.trim()||parsed.errors.length>0}>{mode==='edit'?tr("저장 ↵"):tr("추가 ↵")}</button>
       <button type="button" className="icon-button" aria-label={mode==='edit'?tr("할 일 수정 취소"):tr("새 할 일 취소")} disabled={saving} onClick={onCancel}>×</button>
     </form>
     {open&&<div className="input-suggestions" role="listbox" id="quick-input-options" aria-label={token?.prefix==='#'?tr('태그 자동완성'):token?.prefix==='##'?tr("카테고리 자동완성"):token?.prefix==='@'?tr("예정일 자동완성"):tr("D-Day 자동완성")}>
       {choices.map((choice,i)=><button type="button" role="option" id={`quick-choice-${i}`} aria-selected={i===index} key={choice.id} onMouseDown={e=>e.preventDefault()} onMouseEnter={()=>setIndex(i)} onClick={()=>choose(choice)}><span>{token?.prefix} {choice.label}</span><small>{choice.detail}</small></button>)}
-      <div className="suggestions-hint">{tr("↑ ↓ 선택 · Enter / Tab 적용 · Ctrl Enter ")}{mode==='edit'?tr("수정 저장"):tr("바로 추가")}</div>
+      <div className="suggestions-hint">{enterSubmits?tr('↑ ↓ 선택 · Tab 적용 · Enter 추가'): <>{tr("↑ ↓ 선택 · Enter / Tab 적용 · Ctrl Enter ")}{mode==='edit'?tr("수정 저장"):tr("바로 추가")}</>}</div>
     </div>}
     <div className="quick-preview" aria-live="polite"><span className="quick-chip">## {parsed.newCategoryName??category?.name??tr("수집함")}{parsed.newCategoryName&&tr(" · 새로 만들기")}</span>{parsed.tags.map(tag=><span className="quick-chip quick-tag" key={tag}>#{tag}</span>)}{planned&&<span className="quick-chip">{tr("예정 ")}{planned}</span>}{deadline&&(parsed.ddayEnabled||context.ddayEnabled)&&<span className="quick-chip dday-chip">D-Day {deadline}</span>}{parsed.tokens.length>0&&parsed.title.trim()&&<span className="clean-title">{tr("제목: ")}{parsed.title}</span>}</div>
-    {!!value&&parsed.errors.length>0&&!open&&<div className="quick-errors" role="alert">{parsed.errors.map(message=>tr(message)).join(' ')}</div>}
+    {!!value&&parsed.errors.length>0&&(!open||enterSubmits)&&<div className="quick-errors" role="alert">{parsed.errors.map(message=>tr(message)).join(' ')}</div>}
     {!value&&<p className="quick-help">{tr("#태그 · ##카테고리 · @오늘 예정일 · $30 D-Day")}</p>}
     {mode==='edit'&&<p className="quick-help">{tr("Enter 저장 · Esc 취소 · #태그 추가 / ##카테고리 / @예정일 / $D-Day")}</p>}
   </div>;
