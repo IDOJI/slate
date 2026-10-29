@@ -8,7 +8,7 @@ import {CurrentTimeLine,useCurrentTimeColors} from './CurrentTimeLine';
 import {addDays, dateKey} from './domain';
 import {earliestTaskDate,taskListDate} from './taskDates';
 import type {Category,CompletionDisplay,Section,Task} from './types';
-import {DAY_MINUTES, MINUTE_HEIGHT, SLOT_MINUTES, createTimeRange, minuteLabel, moveTimeRange, positionOverlaps, resizeTimeRange, tasksForTimeTable, tasksForUnplacedDay, tasksForCarryOver, validTimeRange} from './timetable';
+import {DAY_MINUTES, MINUTE_HEIGHT, SLOT_MINUTES, createTimeRange, minuteLabel, moveTimeRange, positionOverlaps, resizeTimeRange, tasksForTimeTable, tasksForUnplacedDay, tasksForCarryOver, tasksForCarryOverPlacement, validTimeRange} from './timetable';
 import './timetable.css';
 import {GoogleEventEditor} from './GoogleEventEditor';
 import {DEFAULT_LANE_SPLIT,MIN_LANE_SPLIT,MAX_LANE_SPLIT,clampLaneSplit,laneBounds,laneContains,laneSplitAt,readLaneSplit,saveLaneSplit} from './timetableLayout';
@@ -26,6 +26,7 @@ export interface TimeTableProps {
   onCreate: (start: number, end: number) => void;
   onReschedule: (id: string, start: number, end: number) => void | Promise<void>;
   onUnplace: (id: string) => void | Promise<void>;
+  onCarryOver: (ids:string[],scope:TimetableScope) => Promise<{date:string;count:number}>;
   onSelect: (id: string) => void; onOpenTask: (id: string) => void;
   externalEvents?: TimeTableExternalEvent[];
   onImportExternal?: (event: TimeTableExternalEvent) => void | Promise<void>;
@@ -38,7 +39,7 @@ export interface TimeTableProps {
 type GesturePointer=Pick<globalThis.PointerEvent,'pointerId'|'clientX'|'clientY'|'preventDefault'|'stopPropagation'>;
 type TaskDrag={id:string;external?:TimeTableExternalEvent;pointerId:number;element:HTMLElement;originX:number;originY:number;x:number;y:number;offset:number;duration:number;active:boolean;canUnplace:boolean};
 
-export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNowRequestHandled,completionDisplay='hide',selectedId,onDateChange,onCreate,onReschedule,onUnplace,onSelect,onOpenTask,externalEvents=[],onImportExternal,onSendExternal,onUpdateExternal,onDeleteExternal,externalBusy=false,googleToolbar}: TimeTableProps) {
+export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNowRequestHandled,completionDisplay='hide',selectedId,onDateChange,onCreate,onReschedule,onUnplace,onCarryOver,onSelect,onOpenTask,externalEvents=[],onImportExternal,onSendExternal,onUpdateExternal,onDeleteExternal,externalBusy=false,googleToolbar}: TimeTableProps) {
   const dateDisplay=useCalendarDateDisplay();
   const tableRef=useRef<HTMLElement>(null);
   const [colorTone,setColorTone]=useState<TimetableTone>('light');
@@ -79,6 +80,9 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
   const drag=useRef<TaskDrag|null>(null),dragFrame=useRef<number|null>(null),suppressClickUntil=useRef(0);
   const [draggingId,setDraggingId]=useState<string|null>(null);
   const [listFilter,setListFilter]=useState<'unplaced'|'carry'>('unplaced');
+  const [carryBusy,setCarryBusy]=useState(false),[carryMessage,setCarryMessage]=useState('');
+  const carrying=useRef(false),mounted=useRef(true);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   const [scope,setScope]=useState<TimetableScope>(()=>{try{return readTimetableScope(localStorage);}catch{return 'all';}});
   const [listCollapsed,setListCollapsed]=useState(()=>{try{return localStorage.getItem('slate.timetable.listCollapsed')==='true';}catch{return false;}});
   const today=dateKey();
@@ -106,6 +110,7 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
   const {placed} = useMemo(()=>tasksForTimeTable(visibleTasks,date,completionDisplay,today),[visibleTasks,date,completionDisplay,today]);
   const unplacedDay=useMemo(()=>tasksForUnplacedDay(visibleTasks,date),[visibleTasks,date]);
   const carryOver=useMemo(()=>tasksForCarryOver(visibleTasks,today),[visibleTasks,today]);
+  const carryPlacements=useMemo(()=>tasksForCarryOverPlacement(visibleTasks,today),[visibleTasks,today]);
   const listTasks=listFilter==='carry'?carryOver:unplacedDay;
   const items = useMemo(()=>[
     ...positionOverlaps([...placed,...(preview&&draggingId&&!placed.some(t=>t.id===preview.id)?visibleTasks.filter(t=>t.id===preview.id):[])].map(task=>({id:`task:${task.id}`,task,start:preview?.id===task.id?preview.start:task.scheduledStartMinute!,end:preview?.id===task.id?preview.end:task.scheduledEndMinute!,event:null as TimeTableExternalEvent|null}))),
@@ -113,7 +118,8 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
   ],[placed,visibleEvents,preview,draggingId,visibleTasks]);
   const allDay = visibleEvents.filter(event=>event.allDay);
   const selected = visibleTasks.find(task=>task.id===selectedId);
-  const changeScope=(next:TimetableScope)=>{if(next===scope)return;cancelSplit();cancelResize();cancelDrag();setEditingExternal(null);setPreview(null);setDropMinute(null);onSelect('');setScope(next);try{localStorage.setItem(timetableScopeKey,next);setError('');}catch{setError(tr('시간표 보기 설정을 저장하지 못했습니다. 다음 실행에는 전체가 표시됩니다.'));}};
+  const changeScope=(next:TimetableScope)=>{if(next===scope)return;cancelSplit();cancelResize();cancelDrag();setEditingExternal(null);setPreview(null);setDropMinute(null);setCarryMessage('');onSelect('');setScope(next);try{localStorage.setItem(timetableScopeKey,next);setError('');}catch{setError(tr('시간표 보기 설정을 저장하지 못했습니다. 다음 실행에는 전체가 표시됩니다.'));}};
+  const placeCarryOver=async()=>{if(carrying.current||!carryPlacements.length)return;carrying.current=true;setCarryBusy(true);setCarryMessage('');setError('');cancelSplit();cancelResize();cancelDrag();onSelect('');try{const result=await onCarryOver(carryPlacements.map(task=>task.id),scope);if(mounted.current){onDateChange(result.date);setCarryMessage(tr('{0}개를 오늘의 이전 시간대에 배치했습니다.',result.count));}}catch(cause){if(mounted.current)setError(cause instanceof Error?cause.message:String(cause));}finally{carrying.current=false;if(mounted.current)setCarryBusy(false);}};
   useEffect(()=>{cancelSplit();cancelResize();cancelDrag();setEditingExternal(null);setPreview(null);setDropMinute(null);setError('');if(pendingNow.current===date){pendingNow.current=null;scrollToNow();}else{pendingNow.current=null;if(scrollRef.current)scrollRef.current.scrollTop=7*60*MINUTE_HEIGHT;}return()=>{if(dragFrame.current!==null)cancelAnimationFrame(dragFrame.current);};},[date]);
   useEffect(()=>()=>{const current=splitDrag.current;splitDrag.current=null;if(current?.element.hasPointerCapture(current.pointerId))current.element.releasePointerCapture(current.pointerId);},[]);
   // Consume the sidebar request after the grid mounts; later calendar visits keep their selected date.
@@ -294,7 +300,7 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
   </button>;};
 
   return <section ref={tableRef} onPointerCancel={event=>{if(splitDrag.current?.pointerId===event.pointerId)cancelSplit();else if(resize.current?.pointerId===event.pointerId)cancelResize();else if(drag.current?.pointerId===event.pointerId)cancelDrag();}} onLostPointerCapture={event=>{if(splitDrag.current?.pointerId===event.pointerId)cancelSplit();else if(resize.current?.pointerId===event.pointerId)cancelResize();else if(drag.current?.pointerId===event.pointerId)cancelDrag();}} className={`time-table ${splitting?'is-splitting':''} ${draggingId?'is-dragging':''} ${draggingId?.startsWith('google:')?'is-google-dragging':''} ${resizingId?'is-resizing':''}`} style={{'--timetable-google-width':`${laneSplit*100}%`,'--timetable-scroll-left':`${scrollEdges.left}px`,'--timetable-scroll-right':`${scrollEdges.right}px`} as CSSProperties} aria-label={tr("타임테이블")} onClickCapture={event=>{if(Date.now()<suppressClickUntil.current){event.preventDefault();event.stopPropagation();}}} onKeyDownCapture={event=>{if(event.key==='Escape'&&(splitDrag.current||drag.current||resize.current)){event.preventDefault();event.stopPropagation();suppressClickUntil.current=Date.now()+350;cancelSplit();cancelResize();cancelDrag();}}}>
-    <div className="timetable-toolbar"><div className="timetable-scope" role="group" aria-label={tr('시간표 표시 범위')}>{([['all','전체'],['work','업무'],['personal','개인']] as const).map(([value,label])=><button type="button" key={value} aria-pressed={scope===value} onClick={()=>changeScope(value)}>{tr(label)}</button>)}</div><div className="timetable-date-controls">
+    <div className="timetable-toolbar"><div className="timetable-scope" role="group" aria-label={tr('시간표 표시 범위')}>{([['all','전체'],['work','업무'],['personal','개인']] as const).map(([value,label])=><button type="button" key={value} disabled={carryBusy} aria-pressed={scope===value} onClick={()=>changeScope(value)}>{tr(label)}</button>)}</div><div className="timetable-date-controls">
       <button type="button" className="secondary" aria-label={tr("시간표 이전 날짜")} onClick={()=>onDateChange(addDays(date,-1))}>‹</button>
       <div className="timetable-date-and-weekday" role="group" aria-label={tr('시간표 날짜와 요일')}><label className="timetable-date-control" title={tr('날짜 선택')}><span className="timetable-date-text" aria-hidden="true">{formatCalendarDate(date,dateDisplay.format,localeTag())}</span><input className="timetable-date-input" type="date" aria-label={tr("시간표 날짜")} aria-describedby="timetable-weekday" value={date} onClick={event=>{try{event.currentTarget.showPicker?.();}catch{}}} onChange={event=>{if(event.target.value)onDateChange(event.target.value);}}/></label><span id="timetable-weekday" className="timetable-weekday">{formatCalendarWeekday(date,dateDisplay.weekday,localeTag())}</span></div>
       <button type="button" className="secondary" aria-label={tr("시간표 다음 날짜")} onClick={()=>onDateChange(addDays(date,1))}>›</button>
@@ -307,6 +313,7 @@ export function TimeTable({tasks,date,categories,sections,nowRequest=false,onNow
       <h3>{tr("할 일 ")}<span>{listTasks.length}</span></h3>
       <div className="timetable-list-filter" role="group" aria-label={tr("시간표 할 일 목록 필터")} aria-keyshortcuts="Control+Tab" title="Ctrl + Tab"><button className="secondary" aria-pressed={listFilter==='unplaced'} style={listFilter==='unplaced'?{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}:undefined} onClick={()=>selectListFilter('unplaced')}>{date===today?tr("오늘 미배치"):tr("이 날짜 미배치")}</button><button className="secondary" aria-pressed={listFilter==='carry'} style={listFilter==='carry'?{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}:undefined} onClick={()=>selectListFilter('carry')}>{tr("이전 미완료")}</button></div>
       {listFilter==='carry'&&<p className="timetable-carry-hint">{tr("과거 예정일·마감일이 있는 미완료 중 오늘 시간표에 배치하지 않은 항목입니다.")}</p>}
+      {listFilter==='carry'&&<div className="timetable-carry-actions"><button type="button" className="secondary" disabled={carryBusy||!carryPlacements.length} aria-busy={carryBusy} onClick={()=>void placeCarryOver()}>{carryBusy?tr('배치 중…'):tr('이전 시간대로 오늘 배치')}<span>{carryPlacements.length}</span></button><small>{tr('시간이 지정된 이전 할 일만 옮깁니다. 겹치는 시간은 나란히 표시됩니다.')}</small>{carryMessage&&<p role="status">{carryMessage}</p>}</div>}
       <div className="timetable-task-list">{taskGroups.filter(group=>group.rows.length).map(group=><section className="timetable-inbox-group" key={group.label}><h4>{group.label}<span>{group.rows.length}</span></h4>{group.rows.map(taskRow)}</section>)}</div>
       {!listTasks.length&&<p className="timetable-empty">{listFilter==='carry'?tr("이전 날짜의 미완료 할 일이 없습니다."):date===today?tr("오늘 미배치 할 일이 없습니다."):tr("이 날짜의 미배치 할 일이 없습니다.")}</p>}
       <button type="button" className="timetable-add-task" onClick={()=>{const range=createTimeRange(9*60);onCreate(range.start,range.end);}}>{tr("＋ 할 일")}</button>

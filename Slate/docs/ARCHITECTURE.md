@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## Timetable automatic carry-over (Windows 0.6.152)
+
+`tasksForCarryOverPlacement` selects unfinished carry-over tasks with a past scheduled date and a valid stored time range. `TimeTable` supplies the visible eligible ID set and current All/Work/Personal scope to the parent; a shared in-flight promise and UI ref prevent duplicate requests. Inside the mutation queue, the parent recomputes scope against current data and `planCarryOverToToday` revalidates completion, placement and active project/list ownership. It changes only `scheduledDate` and `updatedAt`, preserving stored times even for overlaps. One mutation/outbox transaction retains Windows operation Undo/Redo. Failed saves leave candidates available for retry; success shows the actual count and moves the viewed date to today. No task creation, schema migration or external calendar calls are part of this action.
+
 ## D-Day shortcuts (Windows 0.6.151)
 
 The global input-guarded handler routes Ctrl/Cmd+Shift+D to the existing D-Day navigation action. Ctrl/Cmd+D on a selected task in ordinary views queues `ddayTogglePatch` against the latest task snapshot and records the existing D-Day undo history. It retains an explicit deadline or uses the scheduled date/today when enabling. Physical KeyD, repeat/IME/modifier guards and the D-Day view's confirmation-based removal remain. This supersedes the 0.6.148 shortcut binding; no schema/sync changes.

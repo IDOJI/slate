@@ -1,6 +1,7 @@
-import type {CompletionDisplay, Snapshot, Task} from './types';
+import type {Change,CompletionDisplay, Snapshot, Task} from './types';
 import {dateKey} from './domain';
 import {earliestTaskDate,taskMatchesDay} from './taskDates';
+import {isLegacyProject} from './projectLifecycle';
 
 export const DAY_MINUTES = 1440;
 export const SLOT_MINUTES = 15;
@@ -49,6 +50,18 @@ export function tasksForUnplacedDay(tasks:Task[],date:string):Task[]{
 export function tasksForCarryOver(tasks:Task[],today=dateKey()):Task[]{
   return tasks.filter(task=>!task.deletedAt&&!task.completedAt&&!!earliestTaskDate(task)&&earliestTaskDate(task)!<today&&!(task.scheduledDate===today&&validTimeRange(task.scheduledStartMinute,task.scheduledEndMinute)))
     .sort((a,b)=>earliestTaskDate(a)!.localeCompare(earliestTaskDate(b)!)||(validTimeRange(a.scheduledStartMinute,a.scheduledEndMinute)?a.scheduledStartMinute!:DAY_MINUTES)-(validTimeRange(b.scheduledStartMinute,b.scheduledEndMinute)?b.scheduledStartMinute!:DAY_MINUTES)||a.title.localeCompare(b.title,'ko'));
+}
+
+/** Only an actual past placement supplies a time to reuse; future plans stay put. */
+export function tasksForCarryOverPlacement(tasks:Task[],today=dateKey()):Task[]{
+  return tasksForCarryOver(tasks,today).filter(task=>!!task.scheduledDate&&task.scheduledDate<today&&validTimeRange(task.scheduledStartMinute,task.scheduledEndMinute));
+}
+
+/** Revalidate the clicked ID set against the latest snapshot, then write one batch. */
+export function planCarryOverToToday(data:Snapshot,ids:readonly string[],today=dateKey(),updatedAt=new Date().toISOString()):Change[]{
+  const selected=new Set(ids),activeProjects=new Set(data.categories.filter(category=>!category.deletedAt&&!isLegacyProject(category)).map(category=>category.id));
+  const pool=timetableCandidates(data).filter(task=>selected.has(task.id)&&activeProjects.has(task.categoryId));
+  return tasksForCarryOverPlacement(pool,today).map(task=>({entity:'tasks' as const,value:{...task,scheduledDate:today,updatedAt}}));
 }
 
 /** Supply the planner with all available tasks, before its independent day/backlog filters. */

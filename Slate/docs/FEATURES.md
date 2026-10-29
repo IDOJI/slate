@@ -1,4 +1,8 @@
-# Windows 0.6.151 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.152 / Mac 0.9.21 installed-baseline features
+
+- Timetable automatic carry-over (Windows 0.6.152): Previous incomplete offers “Move to today at previous times” with an eligible count. It reschedules actual past timed, unfinished blocks to today in the current visibility scope. Original start/end times, deadline, notes/checklists, D-Day state, ownership, ordering and IDs remain. Untimed, future-plan, completed/deleted/Legacy and already-today items are skipped. Overlaps display side by side. One latest-snapshot mutation records the whole batch for Windows Undo/Redo; synchronous pending guards prevent duplicate submissions and failed saves support retry. No external calendar writes, task copies or schema/sync changes. No Mac binary build/install.
+
+  Validation: TypeScript/Vite, 26 related timetable/scope/language checks, 174 native checks and six synthetic UI scenarios passed. Exact times, overlaps, field preservation, scope, exclusions, atomic retry, duplicate clicks, one-step Undo/Redo and restart were verified. Light/dark captures were inspected; no actual user task data was opened or uploaded.
 
 - D-Day shortcuts (Windows 0.6.151): Ctrl+Shift+D opens D-Day; Ctrl+D toggles D-Day membership for a selected task in ordinary views. A pre-existing deadline is retained; enabling an undated task uses its scheduled day or today. Physical KeyD handles Korean layouts; editing, drafts, dialogs, IME and repeats are guarded. D-Day view retains its explicit removal confirmation and Ctrl+Z history remains available. This supersedes the 0.6.148 navigation binding. Schema/sync v3 unchanged; no Mac binary build/install.
 

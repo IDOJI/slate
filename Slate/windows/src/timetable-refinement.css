@@ -26,6 +26,11 @@
 .time-table .timetable-list-filter button{flex:0 0 auto;border:1px solid var(--text-secondary);border-radius:6px;padding:5px 11px;min-height:30px;font-size:12px;font-weight:600;background:var(--surface);color:var(--text)}
 .time-table .timetable-list-filter button[aria-pressed=true]{font-weight:700;box-shadow:0 1px 3px #0002}
 .time-table .timetable-list-filter button:hover{filter:brightness(.94)}
+.timetable-carry-actions{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.timetable-carry-actions>button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:34px;padding:7px 9px;font-size:12px;text-align:left;border:1px solid var(--accent);background:var(--accent-soft);color:var(--text);border-radius:6px}
+.timetable-carry-actions>button:disabled{opacity:.5;cursor:default}
+.timetable-carry-actions>button>span{font-size:11px;font-variant-numeric:tabular-nums}
+.timetable-carry-actions small,.timetable-carry-actions p{margin:0;font-size:11px;line-height:1.5;color:var(--text-secondary)}
 .time-table .timetable-task-list{max-height:calc(100vh - 292px);overflow:auto;padding-right:2px}
 .time-table .timetable-unplaced{display:flex;flex-direction:column;min-height:0}
 .time-table .timetable-unplaced{position:relative}

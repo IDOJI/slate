@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {tasksForCarryOver,tasksForTimeTable,tasksForUnplacedDay,timetableCandidates} from '../src/timetable';
+import {tasksForCarryOver,tasksForTimeTable,tasksForUnplacedDay,timetableCandidates,tasksForCarryOverPlacement,planCarryOverToToday} from '../src/timetable';
 import type {Snapshot,Task} from '../src/types';
 const today='2026-10-14',old='2026-09-28';
 const task=(id:string,patch:Partial<Task>={}):Task=>({id,title:id,categoryId:'work',sectionId:'section',notes:'keep',sortKey:id,scheduledDate:old,deadlineDate:null,scheduledStartMinute:null,scheduledEndMinute:null,ddayEnabled:false,completedAt:null,deletedAt:null,createdAt:old,updatedAt:old,...patch});
@@ -26,4 +26,27 @@ test('placing removes an overdue task; removing its block restores it without ch
 test('only complete valid today blocks count as placement, including the end-of-day boundary',()=>{
  const rows=[task('partial',{scheduledDate:today,deadlineDate:old,scheduledStartMinute:600}),task('invalid',{scheduledDate:today,deadlineDate:old,scheduledStartMinute:630,scheduledEndMinute:600}),task('midnight',{scheduledDate:today,deadlineDate:old,scheduledStartMinute:1410,scheduledEndMinute:1440})];
  assert.deepEqual(new Set(tasksForCarryOver(rows,today).map(t=>t.id)),new Set(['partial','invalid']));
+});
+
+test('automatic carry-over reuses actual past placements only, including midnight boundaries',()=>{
+ const pool=[...timetableCandidates(data),task('midnight-old',{scheduledStartMinute:0,scheduledEndMinute:15}),task('end-old',{scheduledStartMinute:1410,scheduledEndMinute:1440}),task('invalid-old',{scheduledStartMinute:630,scheduledEndMinute:600})];
+ assert.deepEqual(new Set(tasksForCarryOverPlacement(pool,today).map(t=>t.id)),new Set(['old-placed','midnight-old','end-old']));
+});
+
+test('automatic placement changes only the date and update timestamp of eligible clicked IDs in one plan',()=>{
+ const before=structuredClone(data),at=today+'T09:00:00.000Z',ids=rows.map(t=>t.id),changes=planCarryOverToToday(data,[...ids,...ids],today,at);
+ assert.equal(changes.length,1);assert.equal(changes[0].entity,'tasks');const value=changes[0].value as Task,original=rows.find(t=>t.id===value.id)!;
+ assert.equal(value.id,'old-placed');assert.equal(value.scheduledDate,today);assert.equal(value.updatedAt,at);assert.deepEqual({...value,scheduledDate:original.scheduledDate,updatedAt:original.updatedAt},original);assert.deepEqual(data,before);
+ const applied={...data,tasks:data.tasks.map(t=>t.id===value.id?value:t)};assert.deepEqual(planCarryOverToToday(applied,ids,today),[]);assert.deepEqual(planCarryOverToToday(data,[],today),[]);
+});
+
+test('latest completion, placement, parent lifecycle and time edits are respected before the queued plan writes',()=>{
+ const id='old-placed';for(const patch of [{completedAt:today},{deletedAt:today},{scheduledDate:today},{scheduledDate:'2026-10-15'},{scheduledStartMinute:null}])assert.deepEqual(planCarryOverToToday({...data,tasks:rows.map(t=>t.id===id?{...t,...patch}:t)},[id],today),[]);
+ const legacy={...data,categories:data.categories.map(c=>c.id==='work'?{...c,sortKey:'~project-legacy-v1:2026-10-13T00:00:00.000Z|001'}:c)};assert.deepEqual(planCarryOverToToday(legacy,[id],today),[]);
+ const edited={...data,tasks:rows.map(t=>t.id===id?{...t,scheduledStartMinute:615,scheduledEndMinute:690,notes:'Latest memo'}:t)},saved=planCarryOverToToday(edited,[id],today)[0].value as Task;assert.equal(saved.scheduledStartMinute,615);assert.equal(saved.scheduledEndMinute,690);assert.equal(saved.notes,'Latest memo');
+});
+
+test('overlapping old blocks keep their exact times and do not move an existing today block',()=>{
+ const overlap=task('overlap',{scheduledStartMinute:600,scheduledEndMinute:660}),input={...data,tasks:[...rows,overlap]};
+ const changes=planCarryOverToToday(input,['old-placed','overlap'],today);assert.equal(changes.length,2);assert(changes.every(c=>(c.value as Task).scheduledStartMinute===600));assert(!changes.some(c=>c.value.id==='past-due-placed-today'));
 });

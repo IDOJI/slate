@@ -1,4 +1,8 @@
-# Slate Windows 0.6.151
+# Slate Windows 0.6.152
+
+Time Table → Previous incomplete now has a “Move to today at previous times” button with the eligible count. It moves unfinished tasks with an actual past scheduled date and valid start/end times to today, preserving their times and all other task fields. The current All/Work/Personal visibility limits the batch; untimed items, future scheduled blocks, completed/deleted/Legacy tasks and existing today placements remain unchanged. Overlaps retain their original times and render side by side. The latest snapshot is revalidated and one atomic mutation records the batch, with Windows Undo/Redo support. Repeated clicks are guarded and failed writes keep the list available for retry. No task copies, schema changes or external calendar writes are introduced.
+
+Validation: TypeScript/Vite, 26 related timetable/scope/language checks, 174 native checks and six isolated UI scenarios passed. Checks cover exact times, overlap, metadata preservation, exclusions/scope, whole-batch Undo/Redo, failed-write retry, duplicate-click prevention and native restart. Light/dark captures were inspected using synthetic profiles; actual user tasks were not read or uploaded.
 
 Ctrl+Shift+D opens the D-Day view; Ctrl+D toggles D-Day registration for the selected task in ordinary task views. Enabling retains an existing deadline or defaults to the scheduled date/today, and disabling retains the reference date. The shortcuts use the physical D key across keyboard layouts and respect text input, drafts, dialogs, IME and repeat guards. This supersedes the navigation binding in 0.6.148. Existing task records and schema v3 remain compatible.
 
