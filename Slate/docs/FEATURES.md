@@ -1,4 +1,8 @@
-# Windows 0.6.154 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.155 / Mac 0.9.21 installed-baseline features
+
+- Searchable time-block groups (Windows 0.6.155): group selection filters active groups belonging to the chosen project and supports an explicit no-group choice. The shared searchable picker supports keyboard and IME input, cancellation and normalized matching; switching project clears an incompatible group.
+
+Validation: TypeScript/Vite, 14 related checks, 174 native checks and six isolated UI scenarios passed, covering searchable group selection, normalized matching, keyboard/IME, cancellation, project switching, block creation and restart. Tests use synthetic profiles.
 
 - Inline project title rename (Windows 0.6.154): double-click the heading to edit in place; Enter or blur saves and Escape cancels. Keyboard activation and IME composition are supported. Existing duplicate-name validation, latest-snapshot mutation and error retry preserve IDs and project membership. Concurrent renames are detected instead of overwritten.
 

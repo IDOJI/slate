@@ -1,4 +1,8 @@
-# Slate Windows 0.6.154
+# Slate Windows 0.6.155
+
+The time-block Group field now offers searchable selection, matching the Project field. Results contain only active groups in the selected project, plus a no-group choice; changing projects clears incompatible groups. Keyboard, IME, cancellation and normalized text search follow the existing picker behavior.
+
+Validation: TypeScript/Vite, 14 related checks, 174 native checks and six isolated UI scenarios passed, covering searchable group selection, normalized matching, keyboard/IME, cancellation, project switching, block creation and restart. Tests use synthetic profiles.
 
 Double-click the project title to edit it in place. Enter or clicking outside saves, and Escape cancels; keyboard users may activate the title with Enter. The existing normalized name validation and queued mutation apply, preserving the draft on validation or save errors and guarding against overwriting a concurrently renamed project. IME composition is respected.
 

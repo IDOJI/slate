@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## Searchable time-block groups (Windows 0.6.155)
+
+TimeBlockClassification supplies the shared SearchableOrganizationField with only active sections in the effective project and an empty-ID option for no group. It retains stable section IDs and the existing project-change clearing rules. New-project previews cannot select existing groups. No schema or sync change is needed.
+
 ## Inline project title rename (Windows 0.6.154)
 
 `ProjectTitle` owns the edit draft and pending guard. The page heading activates it on double-click or keyboard activation; blur and Enter submit, while Escape cancels. The app validates names and compares the starting project name with the latest snapshot within the existing queued mutation. Failed writes retain the draft and show the error. Existing project identity, task ownership, sync schema and independent rename menus remain unchanged.
