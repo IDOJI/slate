@@ -1,8 +1,12 @@
-# Slate Windows 0.6.153
+# Slate Windows 0.6.154
+
+Double-click the project title to edit it in place. Enter or clicking outside saves, and Escape cancels; keyboard users may activate the title with Enter. The existing normalized name validation and queued mutation apply, preserving the draft on validation or save errors and guarding against overwriting a concurrently renamed project. IME composition is respected.
 
 Time-block creation now saves with Enter even when a complete quick-input directive has an open suggestion list; Tab still applies a suggestion. Work/Personal starts with an active project in the selected scope rather than silently saving into hidden Inbox. An incompatible explicit project (or a scope with no matching project) shows a warning and an optional explicit All action before saving, plus a saved-but-hidden notice afterward. Filtered views never switch to All automatically. Successful creation keeps the timetable open on the saved date, scrolls to the new block and focuses it, including when a date directive changes the day. IME confirmation does not submit early. Pending saves cannot be dismissed with Escape, and failures retain the draft for retry. Existing data and schema/sync v3 remain compatible.
 
 Validation: TypeScript/Vite, 49 related scope/quick-input/creation/language checks, 174 native checks and 26 isolated UI scenarios passed. These cover Enter creation, metadata, visibility, selected times, scroll/focus, IME, invalid input, failure retry, pending-write guards, existing classification/carry-over behavior and persistence. Light/dark captures were inspected; all tests use synthetic profiles.
+
+Validation: TypeScript/Vite, 12 organization and language checks, 174 native checks and five isolated UI scenarios passed, covering double-click, Enter/blur/Escape, duplicate names, IME, failure retry and restart. Tests use synthetic profiles.
 
 Time Table → Previous incomplete now has a “Move to today at previous times” button with the eligible count. It moves unfinished tasks with an actual past scheduled date and valid start/end times to today, preserving their times and all other task fields. The current All/Work/Personal visibility limits the batch; untimed items, future scheduled blocks, completed/deleted/Legacy tasks and existing today placements remain unchanged. Overlaps retain their original times and render side by side. The latest snapshot is revalidated and one atomic mutation records the batch, with Windows Undo/Redo support. Repeated clicks are guarded and failed writes keep the list available for retry. No task copies, schema changes or external calendar writes are introduced.
 

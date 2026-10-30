@@ -67,6 +67,7 @@ import {timetableCandidates,planCarryOverToToday} from './timetable';
 import {readTimetableScope,scopedTimetableTasks,timetableCreationCategory,timetableScopeKey,type TimetableScope} from './timetableScope';
 import {TimeBlockClassification} from './TimeBlockClassification';
 import {ProjectOverview} from './ProjectOverview';
+import {ProjectTitle} from './ProjectTitle';
 import {projectOverviewStats} from './projectOverviewModel';
 import {parseTaskNotes,formatTaskNotes} from './subtasks';
 import {useGoogleCalendar,flushGoogleCalendarSettings,type GoogleDayEvent} from './googleCalendar';
@@ -444,6 +445,12 @@ function App(){
       const row=named.kind==='category'?createCategory(current,validName):createSection(current,named.categoryId??categoryId,validName);targetId=row.id;return [{entity:named.kind==='category'?'categories':'sections',value:row}];
     });setNamed(null);if(named.kind==='category')navigate(`category:${targetId}`);else {if(named.categoryId&&named.categoryId!==categoryId)navigate(`category:${named.categoryId}`);setSelected(null);setSelectedSection(targetId??null);}}catch{}
   };
+  const renameProjectInline=async(id:string,name:string,expected:string)=>{await mutate(current=>{
+    const row=current.categories.find(category=>category.id===id&&!category.deletedAt);
+    if(!row||row.name!==expected)throw Error(tr('프로젝트 이름이 다른 곳에서 변경되었습니다. 다시 열어 주세요.'));
+    const valid=validateOrganizationName(name,regularData(current).categories,id);
+    return valid===row.name?[]:[{entity:'categories',value:{...row,name:valid,updatedAt:new Date().toISOString()}}];
+  });};
   const changeProjectLegacy=async(id:string,legacy:boolean)=>{await mutate(current=>setProjectLegacy(current,id,legacy));setCategoryMenu(null);if(legacy&&view===`category:${id}`)navigate('timetable');inform(tr(legacy?'프로젝트를 레거시로 보관했습니다.':'프로젝트를 복원했습니다.'));};
   useEffect(()=>{if(!loading&&view.startsWith('category:')&&!data.categories.some(row=>row.id===view.slice(9)&&!row.deletedAt))navigate('timetable');},[loading,storedData.categories,view]);
   const historyBlocked=activityArea!==null||!!(projectColorId||organizationOpen||sectionMenu||operationsOpen||completionPrompt||tagLibrary||settings||named||categorySearch||movingSection||moveIds||deleteCategoryId||categoryMenu||ddayMenu||removeDdayId||timeDraft||draft);
@@ -635,7 +642,7 @@ function App(){
       ]}/>
       <div className="content-scroll">
         {listFilter&&view.startsWith('category:')&&<button className="v2-list-back" onClick={()=>setListFilter(null)}>‹ {category?.name} · {tr('영역 전체')}</button>}
-        <header className="page-header"><div className="eyebrow">{view==='today'?tr("MAKE ROOM FOR WHAT MATTERS"):view==='calendar'?tr("A LITTLE PLANNING, A LOT OF CLARITY"):tr("ONE THING AT A TIME")}</div><div className="heading-row"><h1 aria-label={title}>{view.startsWith('category:')&&!query&&!listFilter?<button className="rename-category-title" aria-label={tr("{0} 이름 변경", title)} title={tr("클릭하여 카테고리 이름 변경")} onClick={()=>setNamed({kind:'category',id:categoryId,name:category?.name??''})}>{title}<span className="title-edit-symbol" aria-hidden="true">✎</span></button>:title}</h1></div></header>
+        <header className="page-header"><div className="eyebrow">{view==='today'?tr("MAKE ROOM FOR WHAT MATTERS"):view==='calendar'?tr("A LITTLE PLANNING, A LOT OF CLARITY"):tr("ONE THING AT A TIME")}</div><div className="heading-row"><h1 aria-label={title}>{view.startsWith('category:')&&!query&&!listFilter?<ProjectTitle key={categoryId} name={category?.name??title} onSave={(name,expected)=>renameProjectInline(categoryId,name,expected)}/>:title}</h1></div></header>
         {searchOpen&&<div className="search-field"><Icon name="search"/><input ref={searchRef} aria-label={tr("할 일 검색")} role="combobox" aria-autocomplete="list" aria-expanded={categoryMatches.length>0} aria-controls={categoryMatches.length?'category-results-list':undefined} aria-activedescendant={activeCategoryResult?'search-category-'+activeCategoryResult.id:undefined} value={query} onChange={e=>{setQuery(e.target.value);setSelected(null);setCategoryResultIndex(0);}} onKeyDown={e=>{
           if(e.nativeEvent.isComposing||e.keyCode===229)return;
           if(e.ctrlKey||e.metaKey||e.altKey)return;
@@ -712,7 +719,7 @@ function Settings({historyCounts,historyDisabled,onOpenHistory,onOpenOperations,
         <section className="settings-section language-settings"><label htmlFor="ui-language">{tr("언어")}</label><select id="ui-language" aria-label={tr("언어 선택")} value={language} onChange={e=>void setLanguage(e.target.value as typeof language)}>{LANGUAGES.map(item=><option key={item.id} value={item.id} lang={item.id}>{item.name}</option>)}</select><p className="hint">{tr("메뉴 언어만 바뀝니다. 작성한 내용은 그대로 유지됩니다.")}</p>{languageError&&<p className="inline-error" role="alert">{tr(languageError)}</p>}</section>
         <div className="local-card"><Icon name="completed" size={23}/><div><strong>{tr("인터넷 없이도 언제든")}</strong><p>{tr("모든 할 일은 이 기기의 SQLite에 먼저 저장됩니다.")}</p></div><span>LOCAL</span></div>
         <section className="settings-section"><h3>{tr("완료한 할 일 표시")}</h3><CompletionDisplayPicker value={completionDisplay} onChange={onCompletionDisplay}/>{completionDisplayError&&<p className="inline-error" role="alert">{tr(completionDisplayError)}</p>}<p className="hint">{tr("{0}로 이번 실행의 완료·삭제·D-Day 변경을 최근 순서대로 되돌립니다.",isMacHost?'⌘Z':'Ctrl+Z')}<br/>{tr("글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.")}</p></section>
-        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.153')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
+        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.9.21':'0.6.154')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
       </>}
       {tab==='history'&&<><SettingsHistory counts={historyCounts} disabled={historyDisabled} onOpen={onOpenHistory} onActivity={onOpenActivity} Icon={Icon}/>{!isMacHost&&<button className="secondary settings-operations" disabled={historyDisabled} onClick={onOpenOperations}>{tr('변경 기록')} · {tr('실행 취소 / 재실행')}</button>}</>}
       {tab==='calendar'&&<><GoogleCalendarSettings calendar={googleCalendar}/><CalendarDateSettings/></>}

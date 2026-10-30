@@ -121,6 +121,8 @@
   "{0}개를 오늘의 이전 시간대에 배치했습니다.": ["Moved {0} tasks to today at their previous times.", "{0}件を以前の時刻で今日に配置しました。", "已将{0}项任务按原时间安排到今天。"],
   "업무": ["Work", "仕事", "工作"],
   "개인": ["Personal", "個人", "个人"],
+  "더블클릭하여 카테고리 이름 변경": ["Double-click to rename project", "ダブルクリックしてプロジェクト名を変更", "双击修改项目名称"],
+  "프로젝트 이름이 다른 곳에서 변경되었습니다. 다시 열어 주세요.": ["The project name changed elsewhere. Reopen the editor.", "プロジェクト名が別の場所で変更されました。編集画面を開き直してください。", "项目名称已在其他位置更改，请重新打开编辑器。"],
   "시간표 표시 범위": ["Timetable visibility", "タイムテーブルの表示範囲", "时间表显示范围"],
   "↑ ↓ 선택 · Tab 적용 · Enter 추가": ["↑ ↓ Select · Tab Apply · Enter Add", "↑ ↓ 選択 · Tab 適用 · Enter 追加", "↑ ↓ 选择 · Tab 应用 · Enter 添加"],
   "이 프로젝트는 현재 보기에서 숨겨집니다. 전체에서 확인할 수 있습니다.": ["This project is hidden in the current view. You can find it under All.", "このプロジェクトは現在の表示では非表示になります。「すべて」で確認できます。", "此项目在当前视图中隐藏，可在“全部”中查看。"],

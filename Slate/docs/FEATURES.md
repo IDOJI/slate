@@ -1,4 +1,8 @@
-# Windows 0.6.153 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.154 / Mac 0.9.21 installed-baseline features
+
+- Inline project title rename (Windows 0.6.154): double-click the heading to edit in place; Enter or blur saves and Escape cancels. Keyboard activation and IME composition are supported. Existing duplicate-name validation, latest-snapshot mutation and error retry preserve IDs and project membership. Concurrent renames are detected instead of overwritten.
+
+Validation: TypeScript/Vite, 12 organization and language checks, 174 native checks and five isolated UI scenarios passed, covering double-click, Enter/blur/Escape, duplicate names, IME, failure retry and restart. Tests use synthetic profiles.
 
 - Timetable Enter creation (Windows 0.6.153): Enter saves a complete title and quick directives directly; Tab applies an autocomplete suggestion. All defaults to Inbox and Work/Personal to a live matching project. Incompatible projects show a warning before submission and a saved-but-hidden notice afterward, with an explicit All action available in the draft. No automatic scope widening. Successful creation opens the actual saved date, reveals and focuses the block. IME confirmation, invalid input, failed-save retry and pending-write guards prevent premature saves, discarded drafts and duplicates. Schema/sync v3 unchanged; no Mac binary build/install.
 

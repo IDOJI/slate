@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## Inline project title rename (Windows 0.6.154)
+
+`ProjectTitle` owns the edit draft and pending guard. The page heading activates it on double-click or keyboard activation; blur and Enter submit, while Escape cancels. The app validates names and compares the starting project name with the latest snapshot within the existing queued mutation. Failed writes retain the draft and show the error. Existing project identity, task ownership, sync schema and independent rename menus remain unchanged.
+
 ## Timetable creation visibility and Enter (Windows 0.6.153)
 
 The app owns the device-local timetable scope so all creation entry points use the same `timetableCreationCategory` default as the rendered filter. `TimeBlockClassification` previews incompatible ownership and offers an explicit All action; successful hidden saves report their status without revealing other tasks. `QuickTaskInput.enterSubmits` is enabled only for the time-block dialog: Enter submits the parsed text, Tab applies autocomplete, and existing ordinary/inline editor behavior and IME guards remain. The current snapshot validates project availability inside the queued atomic mutation. Creation stays in Time Table, adopts the saved scheduled date and sends a one-shot reveal request; the timetable scrolls/focuses the saved block after the date reset and consumes the request. This does not alter later drag/resize scroll behavior. Pending submissions keep their draft through Escape/close attempts; failures retain the title for retry. No data migration or sync changes.
