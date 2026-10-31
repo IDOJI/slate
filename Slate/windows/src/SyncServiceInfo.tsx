@@ -4,9 +4,8 @@ import type {SyncStatus} from './sync';
 import type {GoogleStatus} from './googleCalendar';
 import {syncServerOrigin} from './syncEndpointLabel';
 import './sync-service-info.css';
-import {SyncConflicts} from './SyncConflicts';
 
-export function SyncServiceInfo({status,calendarStatus,onResolved}:{status:SyncStatus|null;calendarStatus:GoogleStatus|null;onResolved?:()=>Promise<void>}) {
+export function SyncServiceInfo({status,calendarStatus}:{status:SyncStatus|null;calendarStatus:GoogleStatus|null}) {
   const origin=syncServerOrigin(status?.url??'');
   const syncState=!status?tr('확인 중…'):status.secureStorageBlocked?tr('동기화 일시 중지'):status.authenticated?tr('연결됨'):tr('연결 안 됨');
   const calendarState=!calendarStatus?tr('확인 중…'):calendarStatus.connecting?tr('연결 중…'):calendarStatus.connected?(calendarStatus.mode==='oauth'?tr('양방향'):tr('읽기 전용')):tr('연결 안 됨');
@@ -22,6 +21,5 @@ export function SyncServiceInfo({status,calendarStatus,onResolved}:{status:SyncS
       <p>{tr('캘린더 연동 · 기기 간 할일 동기화와 별도')}</p>
       <small>{tr('연결 관리는 캘린더 탭에서 할 수 있습니다.')}</small>
     </div>
-    <SyncConflicts onResolved={onResolved}/>
   </section>;
 }

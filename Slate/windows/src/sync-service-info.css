@@ -8,11 +8,3 @@
 .sync-service-card dl{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 0;font-size:12px}
 .sync-service-card dt{color:var(--text-secondary)}
 .sync-service-card dd{margin:0;min-width:0;overflow-wrap:anywhere;user-select:text}
-.sync-conflicts { border: 1px solid var(--line); padding: 14px; border-radius: 9px; }
-.sync-conflicts > p { color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
-.sync-conflict-item { border-top: 1px solid var(--line); padding: 12px 0; }
-.sync-conflict-item summary { cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
-.sync-conflict-field { margin: 14px 0; }
-.sync-conflict-field > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-.sync-conflict-field label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
-.sync-conflict-field textarea { width: 100%; resize: vertical; color: var(--text); background: var(--surface); }

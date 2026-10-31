@@ -142,7 +142,7 @@ namespace Slate {
                     var touched=Fields(entity).Where(delegate(string f){return f!="id" && f!="updatedAt" && f!="createdAt" && (current==null || !EqualValue(current[f],row[f]));}).ToArray();
                     effects.Add(new Dictionary<string,object>{{"entity",entity},{"id",id},{"before",current},{"after",row},{"fields",touched}});
                 }
-                foreach(string table in Tables) foreach(var effect in effects.Where(delegate(Dictionary<string,object> e){return (string)e["entity"]==table;})) { var row=Obj(effect["after"]); var syncBase=SyncRow(table,row["id"]); Upsert(table,row); Enqueue(table,row); CaptureSyncBase(syncBase); }
+                foreach(string table in Tables) foreach(var effect in effects.Where(delegate(Dictionary<string,object> e){return (string)e["entity"]==table;})) { var row=Obj(effect["after"]); Upsert(table,row); Enqueue(table,row); }
                 CheckRelationships(effects.Select(delegate(Dictionary<string,object> e){return new KeyValuePair<string,Dictionary<string,object>>((string)e["entity"],Obj(e["after"]));}).ToList(),false);
                 ValidateLocalNames(effects);
                 ValidateProjectLifecycle(effects.Select(e=>new KeyValuePair<string,Dictionary<string,object>>((string)e["entity"],Obj(e["after"]))));
@@ -203,7 +203,7 @@ namespace Slate {
                 if(found.Count==0) throw new ArgumentException("UNDO_UNAVAILABLE: 실행 취소 또는 재실행할 변경이 없습니다.");
                 var operation=found[0]; var rows=InverseRows(operation,redo); var effects=new List<Dictionary<string,object>>();
                 foreach(var pair in rows) effects.Add(new Dictionary<string,object>{{"entity",pair.Key},{"before",ReadRow(pair.Key,(string)pair.Value["id"])},{"after",pair.Value}});
-                foreach(string table in Tables) foreach(var pair in rows.Where(delegate(KeyValuePair<string,Dictionary<string,object>> p){return p.Key==table;})) {var syncBase=SyncRow(table,pair.Value["id"]);Upsert(table,pair.Value);Enqueue(table,pair.Value);CaptureSyncBase(syncBase);}
+                foreach(string table in Tables) foreach(var pair in rows.Where(delegate(KeyValuePair<string,Dictionary<string,object>> p){return p.Key==table;})) {Upsert(table,pair.Value);Enqueue(table,pair.Value);}
                 CheckRelationships(rows,false); ValidateLocalNames(effects); ValidateProjectLifecycle(rows);
                 AnnotateActivity(effects);
                 db.Execute("INSERT INTO local_operation_actions(command_id,operation_id,kind,effects,created_at) VALUES(?,?,?,?,?)",commandId,operation["id"],redo?"redo":"undo",Json.Serialize(effects),Now());

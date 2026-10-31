@@ -1,4 +1,4 @@
-param([switch]$SkipTests,[string]$OutputDirectory='release',[string]$GoogleOAuthJson=$env:SLATE_GOOGLE_OAUTH_JSON)
+param([switch]$SkipTests,[string]$OutputDirectory='release')
 $ErrorActionPreference = 'Stop'
 $slateRoot = [System.IO.Path]::GetFullPath($PSScriptRoot)
 if ($slateRoot -notmatch '^[CD]:\\') { throw 'Slate must be built in a normal folder on C: or D:.' }

@@ -1,7 +1,6 @@
 import { assertLegacySyncSafe } from './syncLegacySafety';
 import { bridge as nativeBridge } from './bridge';
 import type { Category, Change, EntityName, Section, Task } from './types';
-import {SyncV4,type SyncConflict} from './syncV4';
 
 export type Bridge = <T>(method: string, args?: unknown) => Promise<T>;
 export interface SyncConfiguration { url: string; publishableKey: string }
@@ -17,7 +16,6 @@ export interface SyncStatus {
   lastError: string | null;
   busy: boolean;
   secureStorageBlocked?: boolean;
-  conflictCount?: number;
 }
 interface Session { access_token: string; refresh_token: string; expires_at: number; user: { id: string; email?: string } }
 interface Binding { url: string; userId: string }
@@ -113,15 +111,8 @@ export class SyncEngine {
   private secureStorageBlocked = false;
   private secureStorageFailure: Error | null = null;
   private inFlightSecureRetry: Promise<SyncStatus> | null = null;
-  private v4Instance?:SyncV4;
-  private get v4(){return this.v4Instance??=new SyncV4(this.call,(path,body)=>this.authenticated(path,{method:'POST',body:JSON.stringify(body)}));}
 
   constructor(private call: Bridge = nativeBridge, private fetcher: typeof fetch = globalThis.fetch.bind(globalThis)) {}
-  async getConflicts(){await this.init();return this.v4.conflicts();}
-  async resolveConflict(conflict:SyncConflict,choice:'local'|'remote'){
-    await this.serialized(()=>this.v4.resolve(conflict,choice));
-    return this.getStatus();
-  }
 
   private rememberFailure(error: unknown): void {
     const detail = message(error);
@@ -188,14 +179,13 @@ export class SyncEngine {
   async getStatus(): Promise<SyncStatus> {
     try { await this.init(); }
     catch (error) { if (!this.secureStorageBlocked) throw error; }
-    const metadata = await this.call<{ pendingCount: number;syncProtocol?:number }>('metadata');
+    const metadata = await this.call<{ pendingCount: number }>('metadata');
     return {
       configured: !!this.config, authenticated: !!this.session && !this.secureStorageBlocked,
       url: this.config?.url ?? '', publishableKey: this.config?.publishableKey ?? '',
       userId: this.session?.user.id ?? null, email: this.session?.user.email ?? null,
       pendingCount: metadata.pendingCount, lastSyncedAt: this.lastSyncedAt,
       lastError: this.lastError, busy: this.busy, secureStorageBlocked: this.secureStorageBlocked,
-      conflictCount:metadata.syncProtocol===4?(await this.v4.conflicts()).length:0,
     };
   }
 
@@ -331,21 +321,12 @@ export class SyncEngine {
       if (!this.binding || this.binding.url !== this.config.url || this.binding.userId !== this.session.user.id) throw new Error('동기화 계정 연결이 일치하지 않습니다.');
       // Old RPCs silently ignore unknown JSON fields. Schema 3 deploys the time
       // columns and preserving RPC atomically, before any edits can be pushed.
-      let serverVersion=0;
       try {
         const version = await this.authenticated('/rest/v1/rpc/slate_schema_version');
         if (typeof version !== 'number' || version < 3) throw new Error('Slate schema version is older than 3');
-        serverVersion=version;
       } catch (error) {
         if (/slate_schema_version|Slate schema version|PGRST202|Supabase 404/i.test(message(error))) throw new Error('시간표 동기화에는 Supabase 스키마 업데이트가 필요합니다. supabase/schema.sql을 SQL Editor에서 다시 실행하세요. 로컬 변경사항은 보관됩니다.');
         throw error;
-      }
-      const host=await this.call<{syncProtocol?:number}>('metadata');
-      if(host.syncProtocol===4){
-        if(serverVersion<4)throw new Error('안전한 동기화를 위한 서버 업데이트가 필요합니다. 로컬 변경사항은 보관됩니다.');
-        await this.v4.run(this.installation,this.session.user.id);
-        const completedAt=new Date().toISOString();await this.set('sync.lastSyncedAt',completedAt);this.lastSyncedAt=completedAt;
-        return;
       }
       const pending = await this.call<Pending[]>('sync.pending');
       // Coalesce old edits while acknowledging only the exact captured outbox IDs.

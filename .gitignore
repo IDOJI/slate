@@ -25,3 +25,7 @@
 **/.cache/
 **/.build/
 
+
+# Local preservation and migration validation outputs
+/_local/
+

@@ -76,7 +76,7 @@ test('two devices exchange task notes/checklist, time, completion and tombstones
 type Pending = { id: number; entity: 'categories' | 'tasks'; entityId: string; payload: Category | Task; legacyDdayMissing?: boolean; legacyScheduleTimeMissing?: boolean };
 type RequestRecord = { url: URL; init: RequestInit };
 
-function fixture(options: { signedIn?: boolean; schemaVersion?: number; hostProtocol?:number; fetch?: (request: RequestRecord) => Response | Promise<Response>; beforeCall?: (method: string, args: unknown) => void } = {}) {
+function fixture(options: { signedIn?: boolean; schemaVersion?: number; fetch?: (request: RequestRecord) => Response | Promise<Response>; beforeCall?: (method: string, args: unknown) => void } = {}) {
   const settings = new Map<string, string>([
     ['sync.config', JSON.stringify(config)], ['sync.installation', JSON.stringify('test-installation')],
   ]);
@@ -94,9 +94,7 @@ function fixture(options: { signedIn?: boolean; schemaVersion?: number; hostProt
       case 'settings.get': result = settings.get(data.key) ?? null; break;
       case 'settings.set': if (data.value === null) settings.delete(data.key); else settings.set(data.key, data.value); break;
       case 'settings.retrySecureAccess': result = true; break;
-      case 'metadata': result = { pendingCount: state.pending.length,syncProtocol:options.hostProtocol }; break;
-      case 'sync.cache.get': result=settings.get(`cache:${data.key}`)??null;break;
-      case 'sync.cache.set': settings.set(`cache:${data.key}`,data.value!);break;
+      case 'metadata': result = { pendingCount: state.pending.length }; break;
       case 'sync.pending': result = structuredClone(state.pending); break;
       case 'sync.ack': state.acked.push(...data.ids); state.pending = state.pending.filter(item => !data.ids.includes(item.id)); break;
       case 'sync.merge': state.merges.push(...data.changes); break;
@@ -378,23 +376,6 @@ test('a pull without time columns is rejected without clearing local blocks', as
 });
 
 const locked = () => new Error('[SLATE_KEYCHAIN_LOCKED] 저장된 로그인 정보에 접근할 수 없어 동기화를 일시 중지했습니다.');
-
-test('v4 host pauses before writes until its safe server migration is installed',async()=>{
-  const {engine,state}=fixture({hostProtocol:4,schemaVersion:3});
-  state.pending=[{id:51,entity:'tasks',entityId:task.id,payload:task}];
-  await assert.rejects(engine.syncOnce(),/서버 업데이트/);
-  assert.equal(state.pending.length,1);assert.equal(state.acked.length,0);
-  assert.ok(state.requests.every(r=>r.url.pathname.endsWith('slate_schema_version')));
-});
-test('v4 host uses incremental RPC and stores its cursor without full-table polling',async()=>{
-  const {engine,state,settings}=fixture({hostProtocol:4,schemaVersion:4,fetch:request=>{
-    assert.ok(request.url.pathname.endsWith('slate_pull_changes'));
-    return response({cursor:'12',has_more:false,changes:[]});
-  }});
-  await engine.syncOnce();assert.equal(settings.get('cache:cursor'),'12');
-  const status=await engine.getStatus();assert.equal(status.conflictCount,0);assert.ok(status.lastSyncedAt);
-  assert.equal(state.requests.filter(r=>r.url.pathname.endsWith('slate_pull_changes')).length,1);
-});
 
 test('unreadable config, binding or session pauses 100 background checks without another storage read or any upload', async () => {
   for (const protectedKey of ['sync.config', 'sync.binding', 'sync.session']) {

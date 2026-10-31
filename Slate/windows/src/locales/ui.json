@@ -9,6 +9,31 @@
     "タスクの選択を追加 / 解除",
     "添加或取消任务选择"
   ],
+  "날짜": [
+    "Date",
+    "日付",
+    "日期"
+  ],
+  "종일": [
+    "All day",
+    "終日",
+    "全天"
+  ],
+  "Google 일정 만들기": [
+    "Create Google event",
+    "Googleの予定を作成",
+    "创建Google日程"
+  ],
+  "새 일정 캘린더": [
+    "Calendar for new event",
+    "新しい予定のカレンダー",
+    "新日程的日历"
+  ],
+  "Google에 생성": [
+    "Create in Google",
+    "Googleに作成",
+    "在Google中创建"
+  ],
   "D-Day 추가": [
     "Add D-Day",
     "D-Dayを追加",
@@ -88,6 +113,16 @@
     "Time",
     "時刻",
     "时间"
+  ],
+  "시작 시간": [
+    "Start time",
+    "開始時刻",
+    "开始时间"
+  ],
+  "종료 시간": [
+    "End time",
+    "終了時刻",
+    "结束时间"
   ],
   "시간 해제": [
     "Clear time",
@@ -324,76 +359,6 @@
     "この月に続くD-Day期間はありません。上の項目を選ぶと基準月へ移動します。",
     "本月没有延续的D-Day期间，点击上方项目可跳转至其基准月份。"
   ],
-  "정렬": [
-    "Order",
-    "並び順",
-    "排序"
-  ],
-  "시작 시간": [
-    "Start time",
-    "開始時刻",
-    "开始时间"
-  ],
-  "종료 시간": [
-    "End time",
-    "終了時刻",
-    "结束时间"
-  ],
-  "사용": [
-    "Enabled",
-    "有効",
-    "启用"
-  ],
-  "사용 안 함": [
-    "Disabled",
-    "無効",
-    "禁用"
-  ],
-  "기기 간 수정 충돌": [
-    "Conflicting device changes",
-    "デバイス間の変更の競合",
-    "设备修改冲突"
-  ],
-  "같은 부분이 두 기기에서 변경되어 양쪽 내용을 보관했습니다. 내용을 확인하고 적용할 변경을 선택하세요.": [
-    "Both versions were kept because two devices changed the same field. Review them and choose which changes to apply.",
-    "2台のデバイスで同じ項目が変更されたため、両方を保存しました。確認して適用する変更を選んでください。",
-    "两台设备修改了同一字段，两个版本均已保留。请查看并选择要应用的修改。"
-  ],
-  "내 변경": [
-    "My changes",
-    "このデバイスの変更",
-    "我的修改"
-  ],
-  "다른 기기": [
-    "Other device",
-    "別のデバイス",
-    "其他设备"
-  ],
-  "내 변경 적용": [
-    "Apply my changes",
-    "このデバイスの変更を適用",
-    "应用我的修改"
-  ],
-  "다른 기기 변경 사용": [
-    "Use other device changes",
-    "別のデバイスの変更を使用",
-    "使用其他设备的修改"
-  ],
-  "수정 충돌 {0}건": [
-    "{0} conflicting changes",
-    "変更の競合 {0}件",
-    "{0} 项修改冲突"
-  ],
-  "완료 시각": [
-    "Completed at",
-    "完了日時",
-    "完成时间"
-  ],
-  "삭제 시각": [
-    "Deleted at",
-    "削除日時",
-    "删除时间"
-  ],
   "{0} D-Day 항목 메뉴": [
     "{0} D-Day item menu",
     "{0} D-Day項目メニュー",
@@ -468,31 +433,6 @@
     "D-Day details",
     "D-Dayの詳細",
     "D-Day详情"
-  ],
-  "날짜": [
-    "Date",
-    "日付",
-    "日期"
-  ],
-  "종일": [
-    "All day",
-    "終日",
-    "全天"
-  ],
-  "Google 일정 만들기": [
-    "Create Google event",
-    "Googleの予定を作成",
-    "创建Google日程"
-  ],
-  "새 일정 캘린더": [
-    "Calendar for new event",
-    "新しい予定のカレンダー",
-    "新日程的日历"
-  ],
-  "Google에 생성": [
-    "Create in Google",
-    "Googleに作成",
-    "在Google中创建"
   ],
   "복구함": [
     "Recovery",

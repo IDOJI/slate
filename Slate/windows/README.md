@@ -1,11 +1,8 @@
-# Slate shared Windows UI 0.7.21 — upstream 0.6.155
+# Slate shared Windows UI 0.6.135 — upstream 0.6.135
 
 2026-10-25: Windows 0.6.135 (`2a307e2`) is reflected locally: task project/group selection saves immediately, and Alt+[ (Option+[ on Mac) reveals the Time Table task panel. Mac 0.9.32 / shared 0.6.135 is prepared and tested but **not installed**; the actual online app remains 0.9.30 / shared 0.6.120 because the existing signing Keychain still fails. Integrated source is Mac 0.10.22 / shared 0.7.19, with Sync v4 staged only. No credentials, user tasks or server configuration changed. [Current port status](../docs/MAC_UPDATE_20261025.md). Earlier release notes below are historical; the 0.6.134 immediate-save behavior supersedes the former explicit Save step.
 
 2026-10-24: Windows 0.6.133 is integrated and tested. Mac 0.9.31 is prepared but **not installed**: stable signing is blocked by the existing macOS Keychain. The actual installed app remains 0.9.30; credentials/data are untouched. Integrated source is Mac 0.10.21 / shared 0.7.18. See [port status](../docs/MAC_UPDATE_20261024.md) for imported features, verification and Mac compatibility limits. Earlier release notes below are historical.
-
-Sync v4 requires the additive server migration in [SYNC.md](../docs/SYNC.md) before installation. On Windows, run `powershell -NoProfile -ExecutionPolicy Bypass -File tests/run-sync-offline.ps1` for synthetic native SQLite baseline/conflict/restart checks; this harness has been prepared but not run on the Mac build host.
-
 
 
 # Slate Windows 0.6.155
@@ -146,7 +143,7 @@ Google Calendar offers a read-only private iCal connection and optional bidirect
 
 ## Build on Windows
 
-Use a checkout on **C:**. Install Node.js 22.13+ (baseline tested with Node 24), pnpm 11.19.0, .NET Framework 4.7.2+, and Microsoft Edge WebView2 Evergreen Runtime.
+Use a checkout on **C:**. Install Node.js 22.12+ (baseline tested with Node 24), pnpm 11.19.0, .NET Framework 4.7.2+, and Microsoft Edge WebView2 Evergreen Runtime.
 
 ```powershell
 cd Slate/windows
@@ -183,10 +180,3 @@ Run UI suites sequentially: they share port 19371. Some older standalone suites 
 See [features](../docs/FEATURES.md), [architecture](../docs/ARCHITECTURE.md) and `supabase/schema.sql`. Apply server migrations deliberately to an existing project, not automatically on app startup.
 
 Validation for Windows 0.6.111: TypeScript, classic-script bundle parsing, 337 domain checks, 92 native checks and 32 isolated UI checks passed (11 tags/startup/shortcut, 8 matrix/library/routines, 8 attachment paste and 5 checklist shortcut). Light/dark/narrow screenshots were inspected. Only synthetic data was used; no Mac binary was built or installed.
-
-
-## Preserved Windows upstream release notes
-
-The PDF preview suite (`tests/ui-pdf-attachment-preview.mjs`) generates only synthetic PDFs through `tests/pdf-preview-fixtures.py`. Set `SLATE_PYTHON` to a Python installation with ReportLab, pypdf, Pillow and AES support. It covers Korean/CJK fonts, JPEG2000, encrypted and invalid documents, page/zoom/text selection, light/dark/narrow layouts, all languages, both preview entry points and restart preservation. Existing image-preview and attachment-paste suites remain regression checks.
-
-Windows 0.6.109 validation: 325 domain checks, 92 isolated native checks, 9 PDF UI checks and 15 image/paste UI checks; TypeScript and classic-script bundle parsing pass. Synthetic profiles and document bytes stay under ignored test directories. The single embedded `app.js` grows to about 5.36 MB (2.53 MB gzip) to keep the worker, fonts/CMaps and decoders available offline. Only the current page is rendered; this is a viewer, with no PDF editing, forms or annotation actions. Mac source includes the matching content policy, but its binary was not built or installed on Windows.

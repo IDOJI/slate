@@ -137,7 +137,7 @@ namespace Slate {
             Stream stream=name==null?null:Assembly.GetExecutingAssembly().GetManifestResourceStream(name);
             string contentType=path.EndsWith(".js")?"application/javascript; charset=utf-8":path.EndsWith(".css")?"text/css; charset=utf-8":"text/html; charset=utf-8";
             string headers="Content-Type: "+contentType+"\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n";
-            if(path=="/index.html") headers+="Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https: wss:; font-src 'self' blob: data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'\r\n";
+            if(path=="/index.html") headers+="Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https: wss:; font-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'\r\n";
             e.Response=environment.CreateWebResourceResponse(stream??new MemoryStream(Encoding.UTF8.GetBytes("Not found")),stream==null?404:200,stream==null?"Not Found":"OK",headers);
         }
         private async void OnMessage(object sender,CoreWebView2WebMessageReceivedEventArgs e) {
