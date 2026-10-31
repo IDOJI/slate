@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {nativeHarness} from './native-ui-harness.mjs';
-process.env.SLATE_UI_RELEASE??='release-v0.6.50';
+process.env.SLATE_UI_RELEASE??='release-v0.6.90';
 const h=await nativeHarness('timetable-carry');
 try{
  let p=await h.boot();
@@ -23,7 +23,7 @@ try{
  assert.equal(await chips.count(),3);assert.equal(await p.locator('.timetable-block').filter({hasText:'재배치할 연구'}).count(),1);
  h.check('Dragging carries the same task into today, preserves 75-minute duration and metadata, and removes it from the old-task tab');
  await p.waitForTimeout(400);const mail=chips.filter({hasText:'지난 마감일 메일 테스트'});assert.match(await mail.getAttribute('title'),/시간 미배치/);await mail.dragTo(p.getByRole('button',{name:'11:30에 새 할 일',exact:true}),{sourcePosition:{x:25,y:20},targetPosition:{x:20,y:2}});
- const mailSaved=await h.until(d=>d.tasks.find(t=>t.id==='deadline-only').scheduledDate===today);const mailTask=mailSaved.tasks.find(t=>t.id==='deadline-only');assert.equal(mailTask.scheduledStartMinute,690);assert.equal(mailTask.scheduledEndMinute,720);assert.equal(mailTask.deadlineDate,yesterday);assert.equal(await chips.filter({hasText:'지난 마감일 메일 테스트'}).count(),0);h.check('Overdue deadline-only item appears, places as 30 minutes today, keeps its deadline and leaves previous incomplete');
+ const mailSaved=await h.until(d=>d.tasks.find(t=>t.id==='deadline-only').scheduledDate===today);const mailTask=mailSaved.tasks.find(t=>t.id==='deadline-only');assert.equal(mailTask.scheduledStartMinute,690);assert.equal(mailTask.scheduledEndMinute,720);assert.equal(mailTask.deadlineDate,yesterday);assert.equal(await chips.filter({hasText:'지난 마감일 메일 테스트'}).count(),0);h.check('Overdue deadline-only item places as 30 minutes today, keeps its deadline and leaves the backlog');
  await p.waitForTimeout(400);
  const overdue=chips.filter({hasText:'배치 안 한 일'});
  await overdue.scrollIntoViewIfNeeded();await p.getByRole('button',{name:'09:30에 새 할 일',exact:true}).scrollIntoViewIfNeeded();const source=await overdue.boundingBox(),target=await p.getByRole('button',{name:'09:30에 새 할 일',exact:true}).boundingBox();

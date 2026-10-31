@@ -92,6 +92,7 @@ namespace Slate {
         }
 
         private string CalendarId(Dictionary<string,object> args) { string id=Str(args,"calendarId");if(id==""||id.Length>1000||id.IndexOfAny(new char[]{'\r','\n'})>=0)throw new SafeError("캘린더를 선택해 주세요.");return id; }
+        internal void CancelConnection() { Cancel();lastError=""; }
         private void Cancel() { epoch++;connecting=false;if(listener!=null){listener.Stop();listener=null;}lock(requests){foreach(var request in requests)request.Abort();} }
         public void Dispose() { if(disposed)return;disposed=true;Cancel(); }
         private static string RandomUrl(int bytes) { var buffer=new byte[bytes];using(var rng=RandomNumberGenerator.Create())rng.GetBytes(buffer);return Url64(buffer); }

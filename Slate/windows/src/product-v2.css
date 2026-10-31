@@ -1,0 +1,45 @@
+/* Product v2: compact work surface, resizable navigation and explicit commands. */
+[data-theme] .refined-workspace .sidebar{width:var(--v2-sidebar-width,224px);min-width:176px;max-width:360px;position:relative;flex-shrink:0}
+.sidebar-resize{position:absolute;right:-3px;top:0;bottom:0;width:7px;cursor:col-resize;z-index:10;touch-action:none;background:transparent;padding:0}
+.sidebar-resize:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+[data-theme] .refined-workspace .content-scroll{padding:24px}
+[data-theme] .refined-workspace .page-header h1{font-size:24px}
+[data-theme] .refined-workspace .detail-polished{width:360px}
+[data-theme] .refined-workspace .task-row{min-height:46px;border-radius:8px;padding-top:7px;padding-bottom:7px}
+.refined-workspace .task-row.selected .task-text>span{white-space:normal;overflow-wrap:anywhere}
+.refined-workspace .task-note-marker,.refined-workspace .task-text>.task-tags{display:none}
+.refined-workspace .attachment-add input::placeholder,.refined-workspace .subtask-add input::placeholder{color:var(--text-secondary);opacity:1}
+.v2-dialog{width:480px;max-width:calc(100vw - 32px);max-height:85vh;overflow:auto;border-radius:12px}
+.v2-dialog .dialog-heading h2{font-size:20px}
+.v2-dialog label{display:grid;gap:7px;margin:14px 0;font-size:13px}
+.v2-dialog input,.v2-dialog select{width:100%;min-width:0}
+.v2-dialog .button-row{justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap}
+.v2-dialog button{min-height:32px}
+.operation-history{width:620px}
+.operation-history ol{list-style:none;padding:0;margin:0}
+.operation-history li{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.operation-history li>div{min-width:0}
+.operation-history li strong,.operation-history li small{display:block}
+.operation-history li small{margin-top:4px;font-size:11px;color:var(--text-secondary)}
+.operation-history li button{flex-shrink:0;font-size:12px}
+.list-move-summary{display:grid;grid-template-columns:90px 1fr;gap:10px;font-size:13px}
+.list-move-summary dd{margin:0;overflow-wrap:anywhere}
+.move-destination{padding:12px;border-radius:8px;background:var(--accent-soft);color:var(--text)}
+.v2-list-back{display:flex;gap:8px;align-items:center;min-height:32px;margin-bottom:8px;color:var(--text-secondary);font-size:12px}
+.settings-operations{margin-top:12px;width:100%;text-align:left}
+.command-pending{position:fixed;z-index:150;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:12px 16px;background:var(--surface);border:1px solid var(--danger);border-radius:8px;box-shadow:0 5px 24px var(--shadow);font-size:13px}
+.organization-manager>div>section{border-bottom:1px solid var(--line);padding:10px 0}
+.organization-management-row{display:flex;gap:8px;align-items:center;min-height:36px}
+.organization-management-row>button:first-child{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+.organization-management-row .text-button,.organization-management-row small{font-size:11px;flex-shrink:0;color:var(--text-secondary)}
+.organization-management-list{padding-left:16px}
+@media(max-width:760px){[data-theme] .refined-workspace .sidebar{min-width:160px;max-width:200px}.refined-workspace .content-scroll{padding:16px!important}}
+@media(prefers-reduced-motion:reduce){.refined-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.v2-dialog.organization-manager{width:min(820px,calc(100vw - 48px));height:min(720px,calc(100dvh - 64px));display:flex;flex-direction:column;gap:12px}
+.project-manager-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.project-lifecycle-tabs{display:flex;gap:6px}.project-lifecycle-tabs button{padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--text);font:inherit;font-size:12px}.project-lifecycle-tabs button[aria-selected=true]{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}.project-lifecycle-tabs small{margin-left:5px;color:var(--text-secondary)}
+.project-manager-search{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--text);font:inherit;font-size:12px}
+.project-management-content{min-height:0;flex:1;overflow:auto}.project-management-content>section{padding:12px 0;border-bottom:1px solid var(--line)}.organization-manager .hint{margin:0;font-size:12px}
+.legacy-project-name{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}.legacy-project-date{font-size:10px;color:var(--text-secondary)}.legacy-project-tasks{margin-top:10px;font-size:12px}.legacy-project-tasks summary{cursor:pointer;color:var(--text-secondary)}.legacy-project-tasks ul{list-style:none;padding:0;margin:10px 0}.legacy-project-tasks li{display:flex;gap:10px;margin:8px 0;overflow-wrap:anywhere}.legacy-project-tasks small{display:block;color:var(--text-secondary);margin-top:3px}
+@media(max-width:620px){.organization-management-row{flex-wrap:wrap}.organization-management-row>button:first-child,.legacy-project-name{flex-basis:100%}}

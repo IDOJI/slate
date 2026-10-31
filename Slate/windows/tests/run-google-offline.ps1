@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 $slateRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-if(-not $slateRoot.StartsWith('C:\',[StringComparison]::OrdinalIgnoreCase)){throw 'C: only'}
+if($slateRoot -notmatch '^[CD]:\\'){throw 'C: or D: only'}
 $slateRun=Join-Path $PSScriptRoot ('native/google-write-'+(Get-Date -Format 'yyyyMMdd-HHmmss')+'-'+[Guid]::NewGuid().ToString('N').Substring(0,8))
 New-Item -ItemType Directory -Path $slateRun | Out-Null
 $slateTestExe=Join-Path $slateRun 'GoogleOffline.exe'

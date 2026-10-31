@@ -1,13 +1,15 @@
+import {isLegacyProject} from './projectLifecycle';
+import {tagName,uniqueTags} from './tagNames';
 import {addDays,dateKey} from './domain';
 import type {Category} from './types';
 
-export type QuickInputKind='category'|'scheduled'|'dday';
+export type QuickInputKind='category'|'tag'|'scheduled'|'dday';
 export interface QuickInputToken {start:number;end:number;raw:string;kind:QuickInputKind}
 export interface QuickInputResult {
   title:string;categoryId:string|null;newCategoryName:string|null;scheduledDate:string|null;deadlineDate:string|null;
-  ddayEnabled:boolean;tokens:QuickInputToken[];errors:string[];
+  ddayEnabled:boolean;tags:string[];tokens:QuickInputToken[];errors:string[];
 }
-export interface CaretToken {start:number;end:number;prefix:'#'|'@'|'$';query:string}
+export interface CaretToken {start:number;end:number;prefix:'#'|'##'|'@'|'$';query:string}
 const isSpace=(value:string|undefined)=>value===undefined||/\s/u.test(value);
 const isPrefix=(value:string|undefined):value is '#'|'@'|'$'=>value==='#'||value==='@'||value==='$';
 const isLiteralEscape=(text:string,start:number)=>{
@@ -16,8 +18,8 @@ const isLiteralEscape=(text:string,start:number)=>{
   return isPrefix(text[end]);
 };
 const plainEnd=(text:string,start:number)=>{let end=start;while(end<text.length&&!isSpace(text[end]))end++;return end;};
-function quotedCategory(text:string,start:number){
-  let end=start+2,name='',closed=false;
+function quotedCategory(text:string,start:number,prefixLength=2){
+  let end=start+prefixLength+1,name='',closed=false;
   while(end<text.length){
     if(text[end]==='\\'&&(text[end+1]==='"'||text[end+1]==='\\')){name+=text[end+1];end+=2;continue;}
     if(text[end]==='"'){end++;closed=true;break;}
@@ -37,9 +39,9 @@ function quotedCategory(text:string,start:number){
 // Quoting also keeps spaces and literal marker characters inside a name.
 export function categoryInputToken(category:Category,categories:Category[]):string{
   const duplicates=categories.filter(c=>!c.deletedAt&&c.name===category.name).length>1;
-  const quoted=`#"${category.name.replace(/\\/g,'\\\\').replace(/"/g,'\\"')}"`;
+  const quoted=`##"${category.name.replace(/\\/g,'\\\\').replace(/"/g,'\\"')}"`;
   if(duplicates)return `${quoted}[${category.id}]`;
-  return /^[^\s"\\\[\]]+$/u.test(category.name)?`#${category.name}`:quoted;
+  return /^[^\s"\\\[\]]+$/u.test(category.name)?`##${category.name}`:quoted;
 }
 
 export function quickInputTokenAtCaret(text:string,caret:number):CaretToken|null{
@@ -48,12 +50,12 @@ export function quickInputTokenAtCaret(text:string,caret:number):CaretToken|null
     if(start>0&&!isSpace(text[start-1]))continue;
     if(isLiteralEscape(text,start)){start=plainEnd(text,start)-1;continue;}
     const prefix=text[start];if(!isPrefix(prefix))continue;
-    const quoted=prefix==='#'&&text[start+1]==='"';
+    const category=prefix==='#'&&text[start+1]==='#',marker=category?'##':prefix,quoted=category&&text[start+2]==='"';
     const end=quoted?quotedCategory(text,start).end:plainEnd(text,start);
     if(caret>start&&caret<=end){
-      let query=text.slice(start+1,caret);
+      let query=text.slice(start+marker.length,caret);
       if(quoted)query=query.slice(1).replace(/"(?:\[[^\]]*\]?)?$/u,'').replace(/\\(["\\])/g,'$1');
-      return {start,end,prefix,query};
+      return {start,end,prefix:marker,query};
     }
     start=end-1;
   }
@@ -101,35 +103,35 @@ function removeMetadata(text:string,tokens:QuickInputToken[],literalEscapes:numb
 
 /** A failed directive stays in the title, and errors block creation in the UI. */
 export function parseQuickInput(text:string,categories:Category[],today=dateKey()):QuickInputResult{
-  const result:QuickInputResult={title:text.trim(),categoryId:null,newCategoryName:null,scheduledDate:null,deadlineDate:null,ddayEnabled:false,tokens:[],errors:[]};
-  const live=categories.filter(c=>!c.deletedAt),seen=new Set<QuickInputKind>(),literalEscapes:number[]=[];
+  const result:QuickInputResult={title:text.trim(),categoryId:null,newCategoryName:null,scheduledDate:null,deadlineDate:null,ddayEnabled:false,tags:[],tokens:[],errors:[]};
+  const live=categories.filter(c=>!c.deletedAt&&!isLegacyProject(c)),seen=new Set<QuickInputKind>(),literalEscapes:number[]=[];
   for(let start=0;start<text.length;start++){
     if(start>0&&!isSpace(text[start-1]))continue;
     if(isLiteralEscape(text,start)){literalEscapes.push(start);start=plainEnd(text,start)-1;continue;}
     const prefix=text[start];if(!isPrefix(prefix))continue;
-    const kind:QuickInputKind=prefix==='#'?'category':prefix==='@'?'scheduled':'dday';
+    const kind:QuickInputKind=prefix==='#'?(text[start+1]==='#'?'category':'tag'):prefix==='@'?'scheduled':'dday';
     let end=plainEnd(text,start),value:string|null=null,newCategoryName:string|null=null,error='';
-    if(prefix==='#'){
+    if(kind==='tag'){value=tagName(text.slice(start+1,end));if(!value)error='태그는 공백 없이 글자·숫자·밑줄·하이픈으로 1~64자까지 입력해 주세요.';}else if(kind==='category'){
       let matches:Category[]=[],name='',explicitId:string|null=null;
-      if(text[start+1]==='"'){
+      if(text[start+2]==='"'){
         const quoted=quotedCategory(text,start);end=quoted.end;
         name=quoted.name;explicitId=quoted.id;
         if(!quoted.valid)error='카테고리의 큰따옴표와 표기를 확인해 주세요.';
         else matches=live.filter(c=>quoted.id!==null?c.id===quoted.id:c.name===quoted.name.trim());
       }else{
-        const tail=text.slice(start+1);
+        const tail=text.slice(start+2);
         // Exact names with spaces are accepted; autocomplete inserts quotes.
         const names=live.filter(c=>c.name&&tail.startsWith(c.name)&&isSpace(tail[c.name.length]));
         const longest=names.reduce((length,c)=>Math.max(length,c.name.length),0);
-        if(longest){matches=names.filter(c=>c.name.length===longest);end=start+1+longest;}
-        name=text.slice(start+1,end);
-        if(/["\\\[\]]/u.test(name))error='공백이나 특수 표기가 있는 카테고리는 #"카테고리 이름"으로 입력해 주세요.';
+        if(longest){matches=names.filter(c=>c.name.length===longest);end=start+2+longest;}
+        name=text.slice(start+2,end);
+        if(/["\\\[\]]/u.test(name))error='공백이나 특수 표기가 있는 카테고리는 ##"카테고리 이름"으로 입력해 주세요.';
       }
       if(!error&&(!name.trim()||name.trim().length>120||/\p{Cc}/u.test(name)))error='카테고리 이름은 제어문자 없이 1~120자로 입력해 주세요.';
       if(!error){
         if(matches.length===1)value=matches[0].id;
         else if(matches.length>1)error='이름이 같은 카테고리가 여러 개예요. 목록에서 카테고리를 선택해 주세요.';
-        else if(explicitId!==null)error='선택한 카테고리를 찾을 수 없어요. # 목록에서 다시 선택해 주세요.';
+        else if(explicitId!==null)error='선택한 카테고리를 찾을 수 없어요. ## 목록에서 다시 선택해 주세요.';
         else newCategoryName=name.trim();
       }
     }else{
@@ -137,10 +139,11 @@ export function parseQuickInput(text:string,categories:Category[],today=dateKey(
       value=prefix==='@'?scheduledDate(body,today):/^\d{8}$/.test(body)||body.includes('-')?validDate(body):offsetDate(today,body);
       if(!value)error=prefix==='@'?'날짜는 @오늘, @내일, @모레 또는 @YYYYMMDD로 입력해 주세요.':'D-Day는 $30 또는 실제 날짜 $YYYYMMDD로 입력해 주세요.';
     }
-    if(seen.has(kind))error=kind==='category'?'카테고리는 한 개만 지정할 수 있어요.':kind==='scheduled'?'예정일은 한 개만 지정할 수 있어요.':'D-Day는 한 개만 지정할 수 있어요.';
+    if(kind!=='tag'&&seen.has(kind))error=kind==='category'?'카테고리는 한 개만 지정할 수 있어요.':kind==='scheduled'?'예정일은 한 개만 지정할 수 있어요.':'D-Day는 한 개만 지정할 수 있어요.';
     seen.add(kind);
     if(error)result.errors.push(error);
     else if(value!==null||newCategoryName!==null){
+      if(kind==='tag'&&value)result.tags=uniqueTags([...result.tags,value]);
       if(kind==='category'){result.categoryId=value;result.newCategoryName=newCategoryName;}
       if(kind==='scheduled')result.scheduledDate=value;
       if(kind==='dday'){result.deadlineDate=value;result.ddayEnabled=true;}

@@ -22,3 +22,13 @@ test('rename re-sorts default mode but never silently rearranges manual mode',()
 test('reset removes all manual markers including tombstones; preserves deleted state and inbox',()=>{let rows=apply(initial(),reorderCategories(initial(),'z','a','before'));rows=rows.map(row=>row.id==='z'?{...row,deletedAt:at}:row);const reset=apply(rows,resetCategoryOrder(rows));assert.equal(hasManualCategoryOrder(reset),false);assert.deepEqual(ids(reset),['a','b']);assert.equal(reset.find(row=>row.id==='z')!.deletedAt,at);assert.deepEqual(reset[0],rows[0]);assert.deepEqual(resetCategoryOrder(initial()),[]);const restored=reset.map(row=>row.id==='z'?{...row,deletedAt:null}:row);assert.deepEqual(ids(restored),['a','b','z']);});
 test('manual mode remains when marked rows are deleted; restored rows keep ranks; existing binary-order clients remain compatible',()=>{const rows=apply(initial(),reorderCategories(initial(),'z','a','before')),deleted=rows.map(row=>row.id==='z'?{...row,deletedAt:at}:row);assert.equal(hasManualCategoryOrder(deleted),true);assert.deepEqual(ids(deleted),['a','b']);assert.deepEqual(rows.filter(row=>!row.deletedAt&&row.id!=='inbox').sort(compare).map(row=>row.id),['z','a','b']);});
 test('hidden internal categories do not enter ordering/mode detection or reorder mutations; colors follow IDs',()=>{const rows=[...initial(),row('slate_recovery_v1','Recovery',CATEGORY_MANUAL_PREFIX+'1'),row('slate_history_v1','History','0'),row('slate_routines_v1','Routines','0')],normal=regularData({categories:rows,sections:[],tasks:[]}).categories;assert.equal(hasManualCategoryOrder(normal),false);assert.deepEqual(ids(normal),['a','b','z']);const changes=reorderCategories(normal,'z','a','before');assert.ok(changes.every(change=>['a','b','z'].includes(change.value.id)));for(const category of normal)assert.equal(categoryDotIndex(category.id),categoryDotIndex(category.id));});
+
+test('name view leaves manual ranks intact and a later manual view restores them',()=>{
+ const manual=apply(initial(),reorderCategories(initial(),'z','a','before')),before=structuredClone(manual);
+ assert.deepEqual(sidebarCategories(manual,'name').map(row=>row.id),['a','b','z']);
+ assert.deepEqual(manual,before);
+ assert.deepEqual(sidebarCategories(manual,'manual').map(row=>row.id),['z','a','b']);
+ const sortedMove=apply(manual,reorderCategories(manual,'a','z','after','name'));
+ assert.deepEqual(sidebarCategories(sortedMove,'manual').map(row=>row.id),['b','z','a']);
+ assert.deepEqual(manual,before);
+});

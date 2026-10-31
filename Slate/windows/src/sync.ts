@@ -1,3 +1,4 @@
+import { assertLegacySyncSafe } from './syncLegacySafety';
 import { bridge as nativeBridge } from './bridge';
 import type { Category, Change, EntityName, Section, Task } from './types';
 import {SyncV4,type SyncConflict} from './syncV4';
@@ -357,6 +358,29 @@ export class SyncEngine {
         group.ids.push(item.id);
         if (item.id > group.latest.id) group.latest = item;
         groups.set(key, group);
+      }
+      // V3 has no atomic baseline comparison. Read before writing so recovery
+      // cannot silently replay days of offline edits over another device.
+      if (groups.size) {
+        const remote = new Map<string, Row>();
+        for (const entity of ENTITIES) {
+          let after: string | null = null;
+          for (let page = 0; ; page++) {
+            if (page >= 10000) throw new Error('동기화 사전 조회 한도를 초과해 대기열을 보존했습니다.');
+            const params = new URLSearchParams({ select: '*', owner_id: 'eq.' + this.session.user.id, order: 'id.asc', limit: '500' });
+            if (after !== null) params.set('id', 'gt.' + after);
+            const batch = await this.authenticated('/rest/v1/' + entity + '?' + params);
+            if (!Array.isArray(batch)) throw new Error('동기화 사전 조회 응답이 올바르지 않습니다.');
+            if (!batch.length) break;
+            for (const row of batch as Row[]) {
+              if (row.owner_id !== this.session.user.id || typeof row.id !== 'string' || !row.id || (after !== null && row.id <= after)) throw new Error('동기화 사전 조회의 계정·순서가 일치하지 않습니다.');
+              fromServerRow(entity, row);
+              remote.set(entity + ':' + row.id, row);
+              after = row.id;
+            }
+          }
+        }
+        assertLegacySyncSafe([...groups.values()].map(group => group.latest), remote, this.lastSyncedAt);
       }
       for (const entity of ENTITIES) {
         for (const { latest, ids } of groups.values()) {

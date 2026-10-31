@@ -51,9 +51,9 @@ test('layout is deterministic, skips invalid entries and retains original input 
   assert.deepEqual(positionOverlaps(input).map(x=>x.id),['a','z']);assert.deepEqual(input.map(x=>x.id),['z','a','bad']);
 });
 
- test('carry-over includes overdue planned dates and deadlines regardless of prior placement, but excludes today placed',()=>{
+ test('carry-over includes overdue planned dates and deadlines regardless of prior placement',()=>{
  const day='2026-09-12';const rows=[task('late',{scheduledStartMinute:600,scheduledEndMinute:675}),task('early',{scheduledStartMinute:480,scheduledEndMinute:510}),task('unplaced'),task('done',{scheduledStartMinute:480,scheduledEndMinute:510,completedAt:day}),task('deleted',{scheduledStartMinute:480,scheduledEndMinute:510,deletedAt:day}),task('today',{scheduledDate:day,scheduledStartMinute:480,scheduledEndMinute:510}),task('future',{scheduledDate:'2026-09-13',scheduledStartMinute:480,scheduledEndMinute:510}),task('invalid',{scheduledStartMinute:600,scheduledEndMinute:500})];
  const before=JSON.stringify(rows);assert.deepEqual(tasksForCarryOver(rows,day).map(t=>t.id),['early','late','invalid','unplaced']);assert.equal(JSON.stringify(rows),before);
  });
 
-test('deadline-only carry-over becomes placed today without rewriting the overdue deadline',()=>{const old=task('mail',{scheduledDate:null,deadlineDate:'2026-09-10'});assert.deepEqual(tasksForCarryOver([old],'2026-09-12').map(t=>t.id),['mail']);assert.deepEqual(tasksForCarryOver([{...old,scheduledDate:'2026-09-12',scheduledStartMinute:540,scheduledEndMinute:570}],'2026-09-12'),[]);});
+test('an overdue deadline is excluded from previous incomplete while its task is placed today',()=>{const old=task('mail',{scheduledDate:null,deadlineDate:'2026-09-10'});assert.deepEqual(tasksForCarryOver([old],'2026-09-12').map(t=>t.id),['mail']);assert.deepEqual(tasksForCarryOver([{...old,scheduledDate:'2026-09-12',scheduledStartMinute:540,scheduledEndMinute:570}],'2026-09-12'),[]);});

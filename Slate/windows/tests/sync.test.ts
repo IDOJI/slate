@@ -208,7 +208,7 @@ test('a lost HTTP response retains outbox and retry uses the exact same mutation
 });
 
 test('does not acknowledge a successful HTTP response without a valid mutation receipt', async () => {
-  const { engine, state } = fixture({ fetch: () => response({}) });
+  const { engine, state } = fixture({ fetch: request => response(request.url.pathname.endsWith("slate_apply_change") ? {} : []) });
   state.pending = [{ id: 1, entity: 'tasks', entityId: task.id, payload: task }];
   await assert.rejects(engine.syncOnce(), /저장 확인/);
   assert.equal(state.acked.length, 0);
@@ -487,4 +487,44 @@ test('ordinary storage failures retain existing retry behavior and never invoke 
   assert.equal((await engine.retrySecureAccess()).authenticated, true);
   await engine.syncOnce();
   assert.equal(state.calls.filter(item => item.method === 'settings.retrySecureAccess').length, 0);
+});
+test('legacy recovery refuses remote edits before any RPC or acknowledgment, including retries', async () => {
+  const remote = { ...toServerRow('tasks', task), owner_id: owner, title: 'remote edit', updated_at: '2026-09-12T00:00:00Z' };
+  const f = fixture({ fetch: request => {
+    if (request.url.pathname === '/rest/v1/tasks' && !request.url.searchParams.has('id')) return response([remote]);
+    if (request.url.pathname.includes('slate_apply_change')) throw Error('must never write');
+    return response([]);
+  }});
+  f.settings.set('sync.lastSyncedAt', JSON.stringify(time));
+  f.state.pending = [{ id: 1, entity: 'tasks', entityId: task.id, payload: task }];
+  for (let retry = 0; retry < 2; retry++) {
+    await assert.rejects(f.engine.syncOnce(), /양쪽에서 변경된 항목 1개/);
+    assert.equal(f.state.pending.length, 1);
+    assert.equal(f.state.acked.length, 0);
+    assert.equal(f.settings.get('sync.lastSyncedAt'), JSON.stringify(time));
+  }
+  assert.equal(f.state.requests.filter(r => r.url.pathname.includes('slate_apply_change')).length, 0);
+});
+
+test('legacy recovery permits identical rows despite server timestamp normalization', async () => {
+  let writes = 0;
+  const remote = { ...toServerRow('tasks', task), owner_id: owner, completed_at: '2026-09-11T00:00:00+00:00', updated_at: '2026-09-12T00:00:00Z' };
+  const f = fixture({ fetch: request => {
+    if (request.url.pathname === '/rest/v1/tasks' && !request.url.searchParams.has('id')) return response([remote]);
+    if (request.url.pathname.includes('slate_apply_change')) { writes++; return response({ applied: true, row: remote }); }
+    return response([]);
+  }});
+  f.settings.set('sync.lastSyncedAt', JSON.stringify(time));
+  f.state.pending = [{ id: 1, entity: 'tasks', entityId: task.id, payload: { ...task, completedAt: time } }];
+  await f.engine.syncOnce();assert.equal(writes, 1);assert.equal(f.state.pending.length, 0);
+});
+
+test('legacy recovery stops on malformed or cross-account preflight before writes', async () => {
+  for (const row of [{ ...toServerRow('tasks', task), owner_id: otherOwner }, { ...toServerRow('tasks', task), owner_id: owner, updated_at: 'bad' }]) {
+    const f = fixture({ fetch: request => request.url.pathname === '/rest/v1/tasks' ? response([row]) : response([]) });
+    f.settings.set('sync.lastSyncedAt', JSON.stringify(time));
+    f.state.pending = [{ id: 1, entity: 'tasks', entityId: task.id, payload: task }];
+    await assert.rejects(f.engine.syncOnce());assert.equal(f.state.pending.length, 1);
+    assert.equal(f.state.requests.filter(r => r.url.pathname.includes('slate_apply_change')).length, 0);
+  }
 });

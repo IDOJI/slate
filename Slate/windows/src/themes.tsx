@@ -92,7 +92,7 @@ export function useTheme(): {themeId: ThemeId; setTheme: (id: ThemeId) => Promis
   return {...state, setTheme: settings.setTheme};
 }
 
-function MythEmblem({id}: {id: ThemeId}) {
+export function MythEmblem({id}: {id: ThemeId}) {
   const symbols = {
     achilles: <><circle cx="27" cy="25" r="13"/><circle cx="27" cy="25" r="9"/><path d="m9 41 5-31-3-5-4 4 2 1M21 21q3-4 6 0t6 0m-12 8q3-4 6 0t6 0M27 16v18"/></>,
     eros: <path d="M24 36C-4 18 17 2 24 16 31 2 52 18 24 36M9 38l30-28m-8 0h8v8"/>,

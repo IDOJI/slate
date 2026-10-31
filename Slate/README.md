@@ -1,8 +1,112 @@
+# Slate — Windows and Mac
+
+Mac additions include native settings/quit shortcuts, Command-[ timetable controls, multi-task movement across sections, theme-specific section headings and WebKit PDF support. See [Mac build/features](mac/README.md) and [branch/merge notes](docs/MAC_WINDOWS_MERGE_20261031.md). The original Windows release notes are retained below.
+
 # Slate
 
-2026-10-13: Installed Mac **0.9.22** includes Windows **0.6.82** timetable category colors/labels, top-edge time resizing and scheduled-date D-Day defaults from [windows/installed-0.6.82](https://github.com/IDOJI/slate/tree/windows/installed-0.6.82). Installed shared UI is **0.6.82** on Sync v3; integrated source **0.7.11 / Mac 0.10.12** keeps Sync v4 staged. See Mac/shared documentation for verification and deployment boundaries.
-
 Developer: **Ido**.
+
+Windows **0.6.155** adds searchable group selection to time-block creation. Results follow the selected project and include a no-group option.
+
+Windows **0.6.154** allows a project title to be renamed inline by double-clicking. Enter or blur saves, Escape cancels, and validation and failed-write retry retain the draft.
+
+Windows **0.6.153** fixes new timetable blocks appearing to fail after Enter. Complete title directives save immediately, Work/Personal defaults to a matching active project, and saved blocks open on their actual date and scroll into view. Explicitly incompatible projects show a hidden-status notice with an optional All action; scope privacy is preserved. IME, failed-save retry and pending-save guards remain supported.
+
+Windows **0.6.152** adds one-click carry-over scheduling in Time Table → Previous incomplete. Eligible unfinished past blocks move to today at their original times within the current All/Work/Personal view. Untimed/future/already-today items stay put; dates, notes, membership and IDs are preserved. The batch saves atomically with Windows Undo/Redo and failure retry.
+
+Windows **0.6.151** assigns Ctrl+Shift+D to open D-Day and restores Ctrl+D to toggle the selected task's D-Day registration. Existing deadlines are preserved, with scheduled date/today used when no deadline exists; input and modal guards remain. This supersedes 0.6.148's Ctrl+D navigation binding.
+
+Windows **0.6.150** lets D-Day creation choose/search any active project directly in both Timeline and Calendar. All defaults to Inbox and a project tab defaults to that project; changing the selection preserves the title/date. Existing title metadata, D-Day dates and v3 sync remain supported.
+
+Windows **0.6.149** adds All / Work / Personal visibility to Time Table. The existing 업무/work and 개인/personal project-name families filter both time blocks and the unplaced/carry-over lists. The device remembers the selection. Google events and other/unclassified projects appear only in All, keeping them off filtered screens. No task or sync data changes.
+
+Windows **0.6.148** changes Ctrl+D to open D-Day from any workspace view without requiring task selection. It preserves the saved timeline/calendar choice and does not toggle task registration. Existing flag/detail controls handle registration; input, drafts, IME, modal dialogs and held-key repeats are guarded. Settings documents the new shortcut; task data and sync v3 remain unchanged.
+
+Windows **0.6.147** enables task right-click details in ordinary project/group lists and other task lists, including search/history. Keyboard context actions open the same panel. Inline edits save before switching, failed saves keep the editor, and new-task drafts are preserved. Opening details does not change completion or other stored fields. Existing D-Day/calendar behavior, double-click rename, Ctrl+Enter and sync v3 remain available.
+
+Windows **0.6.146** makes memo URLs clickable. When you leave memo editing, HTTP/HTTPS and www addresses appear as underlined links and open in your browser. Memo text remains editable and unchanged in storage; wrapping, scroll, file paste, notes metadata and the fixed bottom subtask entry remain compatible. URLs are not fetched automatically.
+
+Windows **0.6.145** fixes the Add subtask row moving into the middle of the checklist after reordering. The entry row stays below all stored items; Ctrl+Up/Down and mouse moves retain the draft/caret. Enter/Ctrl+N focus that bottom row and new items append. Existing notes, IDs, completion, dates and sync data remain compatible.
+
+Windows **0.6.144** makes subtask entry an inline checklist: write, press Enter and keep typing on the next line. Borderless text wraps/grows, clicking elsewhere saves a new item once, and multiline paste adds separate items. Empty Enter/Escape leave entry and empty Backspace returns to the previous row. Memo, tags, priority, task dates and existing sync data remain compatible.
+
+Windows **0.6.143** starts D-Day Calendar on a real deadline's week instead of the empty beginning of the month. Scroll up/down to continue through months and years; the heading follows the visible week, weekday labels stay pinned, and loading earlier weeks preserves the screen position. Today, month arrows, project filters and reference shortcuts remain available. This is a view change with the existing v3 data/sync contract.
+
+Windows **0.6.142** lets any ordinary project be archived as Legacy from its sidebar right-click menu, including projects with unfinished tasks. The project and its children leave the sidebar and ordinary search/assignment; tasks, groups, notes, completion state, dates, IDs, colors and original order remain stored. The folder beside Projects → Legacy offers inspection, activity history and Restore. Archiving changes only the project row through the existing v3 mutation/outbox; Inbox stays protected.
+
+Windows **0.6.141** fixes startup after moving Slate to D:. Program/data/profile paths now accept normal local folders on C: or D:; other drives, UNC paths and directory junctions remain blocked. Build, packaging, snapshots and the optional OAuth file picker follow the same drive policy. No database migration or credential rewrite is involved.
+
+Windows **0.6.140** aligns each compact-sidebar project color dot and abbreviation on the same horizontal row. The 64px width, project colors and collapse/expand behavior are retained.
+
+Windows **0.6.139** adds Ctrl+/ to open/close the project sidebar through the same action as its header button. The shortcut works across workspace screens while preserving the saved full width, current view and task data; editing, IME, dialogs and held-key repeats are guarded. The button tooltip and Settings shortcut list show the chord.
+
+Windows **0.6.138** adds a collapse/expand button beside Projects. The 64px compact rail keeps project abbreviations, color markers, full-name tooltips, selection/context menus, search, theme/settings and save/sync indicators available while reclaiming workspace width. Expand restores the saved 240–320px width; collapsed state is device-local and survives restart. Task/project data and schema v3 are unchanged.
+
+Windows **0.6.137** adds Ctrl+Tab to alternate between Unplaced and Previous incomplete while Time Table’s task panel is open. Mouse and keyboard use the same selection action, including returning to today for Previous incomplete. Focus follows the chosen filter; collapsed panels, editing, IME, dialogs and held-key repeats remain unaffected. Alt+[ still opens/closes the panel.
+
+Windows **0.6.136** changes Alt+[ into the same open/close toggle as Time Table’s task-panel button. Each fresh press reverses the current state; holding the keys does not repeatedly toggle. Date, filter, scroll and input/modal guards are preserved. Both open and closed states remain device-local across restart.
+
+Windows **0.6.135** adds Alt+[ to reveal Time Table’s left task panel without changing the viewed date, filter or scroll position. Repeated presses keep the panel open; typing, IME and modal dialogs retain their existing input. The preference remains device-local, and the toggle tooltip and Settings shortcut list expose the new chord.
+
+Windows **0.6.134** saves task project/group changes as soon as a search result is selected, with no Apply/Save step. Selecting a different project clears the former group atomically; selecting a group or No group saves immediately. Search typing and cancellation stay non-mutating, duplicate submissions are blocked, and failed choices retain retry/cancel controls with stale-ownership protection. Notes, checklists, schedules, IDs and schema v3 remain unchanged.
+
+Windows **0.6.133** adds position-based top-tab shortcuts and Ctrl-drag ordering. Ctrl+1–9 opens slots 1–9, Ctrl+0 slot 10, and Ctrl+Shift+1 slot 11; hover labels and accessible shortcut hints follow the saved order. Reordering is device-local and never edits tasks. Modifier release, Escape, outside drops and pointer cancellation retain the prior order. Editing and modal dialogs block numeric navigation. Zoom reset moves to Ctrl+Shift+0.
+
+Windows **0.6.132** replaces the dropdown Menu with eleven direct icon buttons across the top: workspace destinations, tags and search. Hover/focus reveals names, selected pages are highlighted, and arrows/Home/End move between buttons. Theme and general settings remain in the footer only. Sidebar backgrounds, text, highlights and focus rings again use each selected myth palette, alongside the themed top bar and workspace; independent project pastels remain unchanged.
+
+Windows **0.6.131** gives every project an independent pastel identity in Time Table, even when its saved project-family color matches other projects. More hues, saturation and lightness variations improve separation in light and dark themes. Sidebar family colors, manual color choices and task data are unchanged.
+
+Windows **0.6.130** recognizes project name families such as `업무_…`, `개인_…` and `PhD_…`, assigns matching colors and persists them through the existing category/outbox path. Existing explicit colors remain pinned; automatic colors follow renamed prefixes and can be restored from the color picker. Order, groups, tasks and schema v3 are preserved.
+
+Windows **0.6.129** restores the original screen icons beside labels in the global Menu, including Time Table, Inbox, Today, Upcoming, D-Day, Calendar, Matrix, Routines and Attachments. Tags, search, theme and settings also retain their corresponding symbols. Menu navigation, counts and task data remain unchanged.
+
+Windows **0.6.128** puts project search, name/manual ordering, group management and creation into small icon-only controls beside the sidebar project title. The global Menu no longer duplicates these controls. Two accessible footer dots show online sync and local saving independently: lime for ready, red for disconnected/failed, amber for processing or confirmation. Hover/focus reveals their meaning.
+
+Windows **0.6.127** moves the current-theme emblem beside the Settings gear in the sidebar footer. It remains an icon-only entry to Theme Settings, with the current theme in its tooltip; general settings remain separate.
+
+Windows **0.6.126** applies the project-sidebar implementation specification: a flat, neutral project-only rail with a fixed header/footer, whole-row ordering, project colors and scoped group management. Routines, attachments, tags and workspace destinations move to the top global menu. Task ownership uses searchable project/group drafts with explicit Save/Cancel; existing identifiers, content, order, count rules and schema v3 remain. See [implementation, UI strings, access paths and validation](docs/PROJECT_SIDEBAR_IMPLEMENTATION.md).
+
+Windows **0.6.125** presents areas as **projects** in all four interface languages. Completed projects can be archived as Legacy from the project menu or project/list manager. Legacy projects, their tasks and their names leave normal navigation/search/assignment; the manager’s Legacy tab retains task/list inspection, activity text and Restore. No tasks, notes, IDs, dates or lists are deleted.
+
+Windows **0.6.124** adds searchable area selection to time-block creation from slots, Ctrl+N and the planning-panel add button. Mouse and keyboard choices preserve family colors, dependent lists and the draft date/time; searching or cancelling never creates or reassigns a task.
+
+Windows **0.6.123** makes the Activity History area filter searchable. Type part of an area name and choose a result with the mouse or keyboard; cancellation keeps the previous filter. All, date and task-title filters remain available.
+
+Windows **0.6.122** adds Activity History from Settings → History and each area menu. Existing local command and completion records become a chronological, area/date/search-filtered report with copy and UTF-8 TXT export. New commands capture historical area/list names in their existing immutable effect JSON; task data, native schema v3 and sync payloads are unchanged. This records saved actions, not measured working time.
+
+Windows **0.6.121** replaces task detail area/list selects with searchable comboboxes and saves ownership immediately when a result is selected. Query typing/cancellation is non-mutating; failure retains the prior saved location and the attempted choice for retry.
+
+Windows **0.6.120** applies the compatible Product v2 workspace: areas/lists, atomic ownership drafts, compact matrix and quick classification, parent/checklist completion confirmation, field-checked commands and persistent local Undo/Redo. IDs and existing data remain. Server-atomic moves/merges and blob migration are gated rather than simulated; see [implementation and release gates](docs/PRODUCT_V2_IMPLEMENTATION.md).
+
+Windows installed-baseline release: **0.6.155**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+
+Windows **0.6.119** keeps the matrix Unassigned column within the visible matrix height, scrolling long queues internally while retaining the title-only cards and Inbox category assignment from 0.6.118.
+
+Windows **0.6.118** reduces Eisenhower cards to task titles and removes instructional/empty-zone text and redundant priority selectors. Inbox adds an Unassigned tab with a flat queue of unfinished Inbox tasks and adjacent category drop targets. Assignments preserve existing task content/schedules and keep the queue open for consecutive sorting.
+
+Windows **0.6.117** fixes upside-down text on the Eisenhower Matrix vertical axis. Native upright vertical text keeps Korean and other supported languages readable without rotating the labels.
+
+Windows **0.6.116** adds an A–Z button beside My Categories to restore name order directly. It reuses the existing category-order mutation, preserves task/section data and still allows manual dragging afterward.
+
+Windows **0.6.115** places Time Table first in the sidebar, directly above Inbox. Eisenhower Matrix remains a separate destination before Routines; navigation behavior and task data are unchanged.
+
+Windows **0.6.114** frees sidebar space by placing a single icon-only Settings button beside sync status. Completed tasks, Trash and Recovery are available with counts under Settings → History; existing task/restore screens and data are preserved.
+
+Windows **0.6.113** moves Eisenhower Matrix into its own sidebar destination directly between Time Table and Routines. It opens with one click; the nested Routines tab is removed. Existing classifications, tags and tasks are preserved.
+
+Windows **0.6.112** adds compact up/down controls to each editable subtask and supports Ctrl+Up/Down (Cmd on Mac shared source) while retaining Ctrl+Shift+Up/Down. Moves preserve completion, memo, tags, task placement and a partially entered subtask draft; the chosen order survives restart. No database/sync schema change or Mac binary build/install.
+
+Windows **0.6.111** adds `#tag` task metadata, a dedicated Tags popup with predefined priority tags, and drag-and-drop Eisenhower planning under Routines. Default tags are never assigned automatically. Startup opens today’s Time Table; Ctrl+Shift+T returns to today and the current time. Category quick entry now uses `##category`. Existing notes/checklists, placements and schema v3 are preserved. See [tags and priority planning](docs/TAGS_PRIORITY.md). No Mac binary was built or installed.
+
+Windows **0.6.110** distinguishes attachment paste fields with blue fills, dashed borders and paperclip icons from rose checklist inputs. Keyboard/paste behavior and existing data are preserved.
+
+Windows **0.6.109** adds local PDF attachment preview to task details and Attachment Manager. Page navigation, fit/percentage zoom, selectable text and password-protected documents use bundled PDF.js with no online document viewer or CDN. Existing attachment bytes and task data remain unchanged.
+
+Windows **0.6.108** adds a persistent, focusable Add attachment paste field in task details, including tasks with no attachments. It matches the rose checklist field, supports clipboard images/documents and repeated batches, preserves memo/checklist content and keeps existing previews/storage intact.
+
+Windows **0.6.107** adds an in-app image attachment preview to task details and Attachment Manager. Click a thumbnail or filename to fit the image to the window or inspect its actual size; Escape, the close button and the backdrop dismiss it. Existing attachment data and local storage are preserved.
+
+Windows **0.6.106** makes the D-Day Calendar deadline-first: two deadline chips per date with a full-date list, three date spans per week with a separate hidden-span list, two display modes, compact upcoming legend and category-filtered summaries. Colors match the Timeline and the existing detail/completion/undo flow is retained. See [requirements and validation](docs/DDAY_CALENDAR_UX.md).
 
 D-Day category tabs in both Timeline and Calendar include direct creation with a native reference-date field. Cmd/Ctrl+N follows the current category, All uses Inbox, and calendar creation reveals the new reference month. Installed Mac **0.9.17** / shared **0.6.75** preserves existing data/sync/credentials and excludes staged v4/Google extensions.
 

@@ -8,7 +8,7 @@ using System.Text;
 using System.Web.Script.Serialization;
 
 namespace Slate {
-    internal static class SelfTest {
+    internal static partial class SelfTest {
         private static readonly List<string> Passed=new List<string>();
         private static Dictionary<string,object> D(params object[] pairs) { var d=new Dictionary<string,object>(); for(int i=0;i<pairs.Length;i+=2)d[(string)pairs[i]]=pairs[i+1]; return d; }
         private static Dictionary<string,object> Category(string id,string name) { return D("id",id,"name",name,"sortKey","a1","createdAt",Repository.Now(),"updatedAt",Repository.Now(),"deletedAt",null); }
@@ -141,14 +141,31 @@ namespace Slate {
             }
             using(var reopened=new Repository(folder)) Assert((bool)Rows(reopened,"tasks")[0]["ddayEnabled"] && Rows(reopened,"tasks")[0]["deletedAt"]==null && (string)Rows(reopened,"tasks")[0]["deadlineDate"]=="2026-10-11","D-Day designation, restored state and target date survive restart");
         }
+        private static void PathTests() {
+            Repository.CheckPath(@"C:\Slate-path-validation\synthetic");
+            Assert(true,"ordinary C drive paths remain supported");
+            Repository.CheckPath(@"D:\Slate-path-validation\synthetic");
+            Assert(true,"ordinary D drive paths are supported");
+            Repository.CheckPath(@"d:\Slate-path-validation\synthetic");
+            Assert(true,"drive validation is case insensitive");
+            // Rejection happens before DirectoryInfo probes: these drives/shares are never accessed.
+            Reject(delegate {Repository.CheckPath(@"S:\Slate-blocked");},"S drive is rejected before filesystem access");
+            Reject(delegate {Repository.CheckPath(@"T:\Slate-blocked");},"T drive is rejected before filesystem access");
+            Reject(delegate {Repository.CheckPath(@"E:\Slate-blocked");},"other drives are rejected before filesystem access");
+            Reject(delegate {Repository.CheckPath(@"\\example.invalid\Slate-blocked");},"UNC paths are rejected before filesystem access");
+        }
         internal static int Run(string outputDirectory) {
             Repository.CheckPath(outputDirectory); Directory.CreateDirectory(outputDirectory); string databaseFolder=Path.Combine(outputDirectory,"data");
             string report=Path.Combine(outputDirectory,"native-self-test.json");
             try {
+                PathTests();
                 MigrationTests(outputDirectory,1);
                 MigrationTests(outputDirectory,2);
                 ScheduleTimeTests(outputDirectory);
                 DdayTests(outputDirectory);
+                CommandTests(outputDirectory);
+                ActivityTests(outputDirectory);
+                ProjectLifecycleTests(outputDirectory);
                 string backupPath;
                 using(var r=new Repository(databaseFolder)) {
                     Assert(Rows(r,"categories").Count==1 && (string)Rows(r,"categories")[0]["id"]=="inbox","deterministic inbox seed");

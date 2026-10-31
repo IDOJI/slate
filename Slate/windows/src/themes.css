@@ -9,6 +9,7 @@
   --warning:#79551d; --warning-bg:#f7eed8; --danger:#a53c36; --danger-bg:#fce9e5;
   --shadow:#243a581f; --overlay:#15243d60; --on-toast:#ffffff; --toast:#494235;
   --category-1:#9a721e; --category-2:#4e825c; --category-3:#8c62a3;
+  --section-band-bg:#d5b150; --section-band-text:#574208; --section-band-edge:#795c0b;
 }
 html[data-theme] { --accent:var(--blue); --surface-raised:var(--surface); color:var(--text); background:var(--canvas); accent-color:var(--blue); }
 [data-theme] body,[data-theme] .workspace { color:var(--text); background:var(--canvas); }

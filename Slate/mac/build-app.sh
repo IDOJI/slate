@@ -14,7 +14,16 @@ helper_flags='-fobjc-arc -fblocks -fmodules -O2 -mmacosx-version-min=13.0 -frame
 
 # An ad-hoc designated requirement changes on every build. Never silently
 # replace an installed app with that identity: legacy Keychain trust is lost.
+local_only=${SLATE_LOCAL_ONLY:-0}
+[[ "$local_only" == 0 || "$local_only" == 1 ]] || { print -u2 'SLATE_LOCAL_ONLY는 0 또는 1만 허용합니다.'; exit 1; }
 signing_identity=${SLATE_SIGNING_IDENTITY:-}
+if [[ "$local_only" == 1 ]]; then
+  # Explicit owner-requested local release: use valid ad-hoc signing without a
+  # private Keychain key. Credential/XPC/Google paths are compiled closed.
+  signing_identity=-
+  [[ -n "${SLATE_SIGNING_CERT_SHA1:-}" ]] || { print -u2 '고정 helper 보존 검증용 공개 인증서 지문이 필요합니다.'; exit 1; }
+  print '로컬 전용 업데이트: 계정 접근 중지, 기존 로그인·고정 helper 보존'
+fi
 if [[ -z "$signing_identity" ]]; then
   if [[ "${SLATE_ALLOW_ADHOC:-0}" != 1 ]]; then
     print -u2 '고정 코드 서명 인증서가 필요합니다. SLATE_SIGNING_IDENTITY를 설정하세요.'
@@ -38,6 +47,14 @@ fi
 client_requirement="identifier \"com.idoji.slate\" and certificate leaf = H\"$signing_certificate\""
 
 fail_build() { print -u2 -- "$*"; exit 1; }
+sign_bundle() {
+  if [[ "$signing_identity" == - ]]; then
+    # Explicit local/test mode only; ad-hoc signing never accesses a private key.
+    /usr/bin/codesign --force --sign - --options runtime "$1"
+  else
+    node "$script_dir/sign-without-ui.mjs" "$signing_certificate" "$1"
+  fi
+}
 plist_value() { /usr/libexec/PlistBuddy -c "Print :$2" "$1"; }
 helper_cdhash() { /usr/bin/codesign -d --verbose=4 "$1" 2>&1 | /usr/bin/sed -n 's/^CDHash=//p'; }
 helper_bundle_digest() {
@@ -76,7 +93,7 @@ fi
 # dependency reinstallation/network checks when the dependency tree was copied.
 node --import tsx --test tests/*.test.ts
 node node_modules/typescript/bin/tsc --noEmit
-node node_modules/vite/bin/vite.js build
+node node_modules/vite/bin/vite.js build --configLoader runner
 
 cd "$script_dir"
 mkdir -p ".build/ModuleCache" "$release_dir"
@@ -91,7 +108,8 @@ helper_source_digest=$({
   print -r -- "protocol=$helper_protocol" "flags=$helper_flags" "signing=--options runtime;no-entitlements" "leaf=$signing_certificate" "client=$client_requirement"
 } | /usr/bin/shasum -a 256 | /usr/bin/awk '{print $1}')
 
-installed_app=/Applications/Slate.app
+installed_app=${SLATE_SIGNED_BASELINE_APP:-/Applications/Slate.app}
+[[ "$installed_app" == /* && "$installed_app" == *.app ]] || fail_build '검증 기준은 보존된 서명 앱의 절대 경로여야 합니다.'
 installed_helper="$installed_app/Contents/XPCServices/$helper_name"
 installed_cdhash=''
 installed_bundle_digest=''
@@ -111,8 +129,8 @@ fi
 
 helper_cache=${SLATE_CREDENTIAL_SERVICE_CACHE:-}
 if [[ -z "$helper_cache" ]]; then
-  if [[ -d "/Applications/Slate.app/Contents/XPCServices/$helper_name" ]]; then
-    helper_cache="/Applications/Slate.app/Contents/XPCServices/$helper_name"
+  if [[ -d "$installed_helper" ]]; then
+    helper_cache="$installed_helper"
   else
     helper_cache="$script_dir/.build/frozen/$helper_name"
   fi
@@ -135,7 +153,7 @@ if [[ "${SLATE_CREATE_CREDENTIAL_SERVICE:-0}" == 1 ]]; then
     "-DSLATE_CLIENT_REQUIREMENT=\"${client_requirement//\"/\\\"}\"" \
     native/SlateCredentialService.m -o "$helper_bundle/Contents/MacOS/SlateCredentials"
   "$helper_bundle/Contents/MacOS/SlateCredentials" --self-test
-  /usr/bin/codesign --sign "$signing_identity" --options runtime "$helper_bundle"
+  sign_bundle "$helper_bundle"
   verify_frozen_helper "$helper_bundle"
   mkdir -p "${helper_cache:h}"
   # Atomic publication of a new cache only; never replace an existing helper.
@@ -152,7 +170,7 @@ if [[ -n "$installed_cdhash" ]]; then
   [[ "$frozen_cdhash" == "$installed_cdhash" && "$frozen_bundle_digest" == "$installed_bundle_digest" ]] || fail_build '선택한 cache는 설치된 고정 Credential helper와 다릅니다. 별도 계정 이관 없이 교체할 수 없습니다.'
 fi
 
-CLANG_MODULE_CACHE_PATH="$script_dir/.build/ModuleCache" clang -fobjc-arc -fmodules -O2 -mmacosx-version-min=13.0 \
+CLANG_MODULE_CACHE_PATH="$script_dir/.build/ModuleCache" clang -fobjc-arc -fmodules -O2 -mmacosx-version-min=13.0 -DSLATE_LOCAL_ONLY="$local_only" \
   -framework Cocoa -framework WebKit -framework Security -framework LocalAuthentication -lsqlite3 \
   "native/SlateMac.m" -o ".build/Slate"
 app_stage=$(mktemp -d "$build_tmp/app-stage.XXXXXX")
@@ -160,6 +178,8 @@ staged_app="$app_stage/Slate.app"
 mkdir -p "$staged_app/Contents/MacOS" "$staged_app/Contents/Resources/web" "$staged_app/Contents/XPCServices"
 cp ".build/Slate" "$staged_app/Contents/MacOS/Slate"
 cp "Resources/Info.plist" "$staged_app/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Add :SlateLocalOnly bool $([[ "$local_only" == 1 ]] && print true || print false)" "$staged_app/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c 'Add :SlateWindowsBaseline string 0.6.155' "$staged_app/Contents/Info.plist"
 zsh "$script_dir/build-icon.sh" "$staged_app/Contents/Resources/Slate.icns"
 zsh "$script_dir/tests/icon-bundle.sh" "$staged_app"
 cp -R "$windows_dir/dist/." "$staged_app/Contents/Resources/web/"
@@ -183,7 +203,7 @@ const html = fs.readFileSync(file, 'utf8');
 if (html.split('<head>').length !== 2 || /http-equiv\s*=\s*["']Content-Security-Policy/i.test(html)) {
   throw new Error('Expected one unmodified web document head for the Mac CSP');
 }
-const policy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+const policy = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src https:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
 fs.writeFileSync(file, html.replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${policy}">`));
 SLATE_CSP
 cp -R "$helper_cache" "$staged_app/Contents/XPCServices/$helper_name"
@@ -192,8 +212,13 @@ cp -R "$helper_cache" "$staged_app/Contents/XPCServices/$helper_name"
 /usr/libexec/PlistBuddy -c "Add :SlateCredentialServiceSourceDigest string $helper_source_digest" "$staged_app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Add :SlateCredentialServiceBundleDigest string $frozen_bundle_digest" "$staged_app/Contents/Info.plist"
 # Nested helper is already signed. Never use --deep to sign it again.
-codesign --force --sign "$signing_identity" --options runtime "$staged_app"
-codesign --verify --strict --verbose=2 -R="$client_requirement" "$staged_app"
+sign_bundle "$staged_app"
+if [[ "$local_only" == 1 ]]; then
+  codesign --verify --strict --verbose=2 -R='identifier "com.idoji.slate"' "$staged_app"
+  [[ "$(codesign -d --verbose=4 "$staged_app" 2>&1)" == *'Signature=adhoc'* ]] || fail_build '로컬 전용 앱 서명이 ad-hoc이 아닙니다.'
+else
+  codesign --verify --strict --verbose=2 -R="$client_requirement" "$staged_app"
+fi
 verify_frozen_helper "$staged_app/Contents/XPCServices/$helper_name"
 [[ "$(helper_cdhash "$staged_app/Contents/XPCServices/$helper_name")" == "$frozen_cdhash" && "$(helper_bundle_digest "$staged_app/Contents/XPCServices/$helper_name")" == "$frozen_bundle_digest" ]] || fail_build 'Main 서명 후 Credential helper가 변경됐습니다.'
 "$staged_app/Contents/MacOS/Slate" --self-test

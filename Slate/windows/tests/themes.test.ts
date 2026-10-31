@@ -27,7 +27,7 @@ test('saved myth IDs remain stable and all six legacy settings map explicitly', 
 });
 
 test('every theme supplies complete semantic colors with readable text across all surfaces', () => {
-  const required = ['--canvas','--surface','--surface-raised','--sidebar','--field','--text','--text-secondary','--muted','--line','--blue','--accent','--accent-hover','--accent-soft','--on-accent','--hover','--focus','--success','--success-bg','--warning','--warning-bg','--danger','--danger-bg','--shadow','--overlay','--toast','--on-toast','--category-1','--category-2','--category-3','--myth-primary','--ornament','--myth-secondary','--strong'];
+  const required = ['--canvas','--surface','--surface-raised','--sidebar','--field','--text','--text-secondary','--muted','--line','--blue','--accent','--accent-hover','--accent-soft','--on-accent','--hover','--focus','--success','--success-bg','--warning','--warning-bg','--danger','--danger-bg','--shadow','--overlay','--toast','--on-toast','--category-1','--category-2','--category-3','--myth-primary','--ornament','--myth-secondary','--strong','--section-band-bg','--section-band-text','--section-band-edge'];
   for (const theme of THEMES) {
     const p: Record<string, string> = theme.palette;
     assert.deepEqual(Object.keys(p).sort(), [...required].sort(), theme.id);

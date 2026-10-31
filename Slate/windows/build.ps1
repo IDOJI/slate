@@ -1,7 +1,7 @@
 param([switch]$SkipTests,[string]$OutputDirectory='release',[string]$GoogleOAuthJson=$env:SLATE_GOOGLE_OAUTH_JSON)
 $ErrorActionPreference = 'Stop'
 $slateRoot = [System.IO.Path]::GetFullPath($PSScriptRoot)
-if (-not $slateRoot.StartsWith('C:\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Slate must be built in a normal folder on C:.' }
+if ($slateRoot -notmatch '^[CD]:\\') { throw 'Slate must be built in a normal folder on C: or D:.' }
 $compiler = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $sdk = Join-Path $slateRoot 'tools\WebView2-1.0.2903.40'
 $release = [IO.Path]::GetFullPath((Join-Path $slateRoot $OutputDirectory))
@@ -21,6 +21,7 @@ if (Test-Path -LiteralPath (Join-Path $slateRoot 'native\slate.ico')) {
     $arguments += "/resource:$slateRoot\native\slate.ico,Slate.Icon"
 }
 if ($GoogleOAuthJson) {
+    if ([IO.Path]::GetFullPath($GoogleOAuthJson) -notmatch '^[CD]:\\') { throw 'Copy the Desktop OAuth JSON to a normal C: or D: folder first.' }
     $oauthFile = Get-Item -LiteralPath $GoogleOAuthJson
     if ($oauthFile.Length -gt 65536 -or ($oauthFile.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Use a regular Desktop OAuth JSON under 64 KiB.' }
     $oauth = Get-Content -LiteralPath $oauthFile.FullName -Raw | ConvertFrom-Json

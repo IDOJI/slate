@@ -40,3 +40,30 @@
 .dday-timeline-workspace .page-header h1{font-size:26px;line-height:1.25}
 .dday-timeline-workspace .dday-summary{display:none}
 .dday-timeline-workspace .dday-view-tabs{margin:12px 0}
+.dday-range-control{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 10px;font-size:11px}
+.dday-range-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.dday-range-tabs button,.dday-range-add,.dday-range-create button{padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--text);font-size:11px;line-height:1.3}
+[data-theme] .dday-range-tabs button[aria-selected=true],[data-theme] .dday-range-create .dday-range-save{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff);font-weight:700}
+.dday-range-control .dday-range-add{border-style:dashed;color:var(--accent);white-space:nowrap}
+.dday-range-tabs button:focus-visible,.dday-range-add:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dday-range-create{display:flex;align-items:end;flex-wrap:wrap;gap:8px;padding:10px;margin:0 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
+.dday-range-create label{display:grid;gap:4px;font-size:11px;color:var(--text-secondary)}
+.dday-range-create input,.dday-range-create select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);font-size:12px;max-width:180px}
+.dday-range-create input[type=number]{width:90px}
+.dday-range-create button:disabled{opacity:.5}
+.dday-range-create [role=alert]{width:100%;color:var(--danger);font-size:11px}
+.dday-range-control small{font-size:10px;color:var(--muted)}
+.dday-auto-range{display:inline-flex;align-items:center;gap:5px;padding-left:9px;border-left:1px solid var(--line);font-size:10px;color:var(--text-secondary);white-space:nowrap}
+.dday-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(136px,15vw,180px);align-items:start;gap:18px}
+.dday-main{min-width:0}
+.dday-layout .dday-group-rail{position:sticky;top:12px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:10px;min-width:0;max-height:calc(100dvh - 180px);margin:0;padding:0 0 0 12px;border-left:1px solid var(--line)}
+.dday-layout .dday-group-rail .timeline-group-tabs{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;width:100%;gap:5px;min-height:0;flex-basis:auto;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.dday-layout .dday-calendar-grid{min-width:360px}
+.dday-group-rail .timeline-group-tabs button{width:100%;min-height:31px;text-align:left}
+.dday-group-rail .timeline-group-tabs button>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dday-group-rail .timeline-group-tabs button small{font-variant-numeric:tabular-nums;flex-shrink:0}
+.dday-group-rail .timeline-group-tabs button[aria-selected=true]{box-shadow:inset 3px 0 var(--timeline-group-color)}
+.dday-layout .dday-group-rail .dday-group-add{justify-content:center;width:100%;margin:0}
+@media(max-width:1050px){.dday-layout{grid-template-columns:minmax(0,1fr) 136px;gap:12px}.dday-layout .dday-group-rail{padding-left:9px}.dday-group-rail .dday-group-add kbd{display:none}}
+.dday-range-empty{padding:16px 6px;font-size:12px;color:var(--text-secondary)}
+.dday-range-empty button{margin-left:8px;color:var(--accent);text-decoration:underline}

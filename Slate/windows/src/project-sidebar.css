@@ -1,0 +1,92 @@
+/* Project navigation shares the selected theme's complete semantic palette. */
+[data-theme] .app-shell .sidebar.project-sidebar-shell{--project-sidebar-bg:var(--sidebar);--project-sidebar-text:var(--text);--project-sidebar-muted:var(--muted);--project-sidebar-hover:var(--hover);--project-sidebar-active:var(--accent-soft);--project-sidebar-line:var(--line);position:relative;display:flex;flex-direction:column;width:var(--v2-sidebar-width,280px);min-width:240px;max-width:320px;padding:0!important;background:var(--project-sidebar-bg);color:var(--project-sidebar-text);border-right:1px solid var(--project-sidebar-line);overflow:hidden}
+[data-theme] .app-shell .project-sidebar-shell button{transition:none}
+[data-theme] .app-shell .project-sidebar-shell .project-sidebar-header{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;margin:0;padding:24px 24px 16px;min-height:68px;font-size:14px;font-weight:650;line-height:24px;color:var(--project-sidebar-text);letter-spacing:0}
+[data-theme] .app-shell .project-sidebar-shell .project-sidebar-header button{display:grid;place-items:center;width:20px;height:28px;padding:0;min-height:28px;border:0;color:var(--project-sidebar-muted);border-radius:5px}
+[data-theme] .app-shell .project-sidebar-shell .project-list{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 24px 16px;margin:0;gap:4px;overscroll-behavior:contain;scrollbar-width:thin}
+.project-sidebar-row{position:relative;flex-shrink:0}
+[data-theme] .app-shell .project-sidebar-shell .project-row{display:flex;align-items:center;gap:14px;width:100%;height:44px;min-height:44px;margin:0;padding:0 14px;border:0;border-radius:8px;background:transparent;box-shadow:none;color:var(--project-sidebar-text);font-size:14px;font-weight:400;line-height:20px;text-align:left;user-select:none;cursor:pointer}
+[data-theme] .app-shell .project-sidebar-shell .project-row:hover{background:var(--project-sidebar-hover)}
+[data-theme] .app-shell .project-sidebar-shell .project-row[aria-current=page]{background:var(--project-sidebar-active);color:var(--project-sidebar-text);font-weight:600}
+[data-theme] .app-shell .project-sidebar-shell .project-row::before,[data-theme] .app-shell .project-sidebar-shell .project-row::after{display:none}
+[data-theme] .app-shell .project-sidebar-shell .project-row .category-dot{display:block;flex:0 0 12px;width:12px;height:12px;border-radius:50%;margin:0}
+[data-theme] .app-shell .project-sidebar-shell .project-row .category-name{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-theme] .app-shell .project-sidebar-shell .project-row small{flex-shrink:0;margin-left:auto;font-size:12px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--project-sidebar-muted)}
+[data-theme] .app-shell .project-sidebar-shell .project-row[aria-current=page] small{color:var(--accent)}
+.project-row-menu{position:absolute;right:7px;top:8px;display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border-radius:5px;background:transparent;color:var(--project-sidebar-muted);opacity:0;pointer-events:none}
+.project-sidebar-row:hover .project-row-menu,.project-sidebar-row:focus-within .project-row-menu{opacity:1;pointer-events:auto}
+[data-theme] .app-shell .project-sidebar-shell .project-sidebar-row:hover .project-row,[data-theme] .app-shell .project-sidebar-shell .project-sidebar-row:focus-within .project-row{padding-right:40px}
+.project-row:focus-visible,.project-row-menu:focus-visible,.project-sidebar-header button:focus-visible{outline:2px solid var(--focus)!important;outline-offset:-2px}
+.project-list-empty{padding:12px 0;font-size:12px;color:var(--project-sidebar-muted)}.project-list-empty button{color:var(--project-sidebar-text)}
+.project-name-tooltip{position:fixed;z-index:1300;max-width:300px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);font-size:12px;overflow-wrap:anywhere;box-shadow:0 4px 16px var(--shadow);pointer-events:none}
+[data-theme] .app-shell .project-sidebar-shell .sidebar-bottom{flex-shrink:0;padding:12px 20px!important;margin:0;border-top:1px solid var(--project-sidebar-line);color:var(--project-sidebar-muted)}
+[data-theme] .app-shell .project-sidebar-shell .sidebar-bottom .sync-copy,[data-theme] .app-shell .project-sidebar-shell .sidebar-bottom .save-state,[data-theme] .app-shell .project-sidebar-shell .sidebar-settings{color:var(--project-sidebar-muted)}
+.global-toolbar{display:flex;align-items:center;flex:0 0 52px;min-height:52px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;border-bottom:1px solid var(--line);background:var(--field);color:var(--text-secondary)}
+.global-navigation{display:flex;align-items:center;gap:12px;min-width:max-content;padding:6px 20px}
+.global-navigation-group{display:flex;align-items:center;gap:4px}
+.global-navigation-group+ .global-navigation-group{padding-left:12px;border-left:1px solid var(--line)}
+.global-navigation-button{position:relative;display:grid;place-items:center;width:36px;height:36px;min-height:36px;padding:0;border:1px solid transparent;border-radius:8px;color:var(--text-secondary);transition:none;user-select:none}
+.global-toolbar[data-reordering=true]{cursor:grabbing;touch-action:none}
+.global-navigation-button[data-dragging=true]{opacity:.4}
+.global-navigation-button[data-drop-edge]::after{content:'';position:absolute;top:2px;bottom:2px;width:3px;border-radius:2px;background:var(--focus);pointer-events:none}
+.global-navigation-button[data-drop-edge=before]::after{left:-3px}.global-navigation-button[data-drop-edge=after]::after{right:-3px}
+.global-navigation-button>span,.global-navigation-button svg{display:block;width:20px;height:20px}
+[data-theme] .global-navigation-button:hover{background:var(--hover);color:var(--accent)}
+[data-theme] .global-navigation-button[aria-current=page]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+.global-navigation-button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.navigation-tooltip{position:fixed;z-index:1400;transform:translateX(-50%);padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);box-shadow:0 3px 12px var(--shadow);font-size:12px;white-space:nowrap;pointer-events:none}
+.navigation-tooltip kbd{margin-left:10px;font-size:10px}
+@media(max-width:850px){.global-navigation{padding-left:12px;padding-right:12px;gap:8px}.global-navigation-group{gap:2px}.global-navigation-group+ .global-navigation-group{padding-left:8px}.global-navigation-button{width:34px;height:34px;min-height:34px}}
+[data-theme] .app-shell .sidebar-bottom .sidebar-preferences{display:flex;align-items:center;gap:4px;flex-shrink:0}
+[data-theme] .app-shell .sidebar-bottom .myth-identity{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;min-height:30px;margin:0;padding:0;border:0;border-radius:7px;background:transparent;box-shadow:none;color:var(--project-sidebar-muted)}
+[data-theme] .app-shell .sidebar-bottom .myth-identity .myth-identity-caption{display:none}
+[data-theme] .app-shell .sidebar-bottom .myth-identity .myth-identity-emblem{width:22px;min-width:22px;height:22px}
+[data-theme] .app-shell .sidebar-bottom .myth-identity .myth-identity-emblem svg{width:22px;height:22px}
+[data-theme] .app-shell .sidebar-bottom .myth-identity:hover{background:var(--project-sidebar-hover);color:var(--project-sidebar-text)}
+[data-theme] .app-shell .sidebar-bottom .myth-identity:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+[data-theme] .app-shell .sidebar-bottom .sync-copy{flex-flow:column nowrap;align-items:flex-start;gap:1px}
+[data-theme] .app-shell .sidebar-bottom .sync-copy>span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+[data-theme] .app-shell .sidebar-bottom .sync-copy .save-state::before{content:none}
+.global-menu-toggle{display:flex;align-items:center;gap:8px;min-height:32px;padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);font-size:12px}
+.global-menu{position:absolute;right:24px;top:calc(100% - 2px);width:250px;max-height:calc(100dvh - 90px);overflow:auto;z-index:1200;padding:5px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);box-shadow:0 8px 28px var(--shadow)}
+.global-menu>div+div{margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}.global-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;min-height:32px;text-align:left;font-size:12px;color:var(--text);border-radius:5px}.global-menu button small{margin-left:auto;color:var(--muted)}.global-menu button:hover,.global-menu button:focus-visible,.global-menu button[aria-current=page]{background:var(--accent-soft);outline:1px solid var(--accent)}
+.project-color-options{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}.project-color-option{width:36px;height:36px;min-height:36px;border-radius:50%;color:white;font-weight:700;border:2px solid transparent}.project-color-option[aria-pressed=true]{outline:2px solid var(--text);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.project-row,.project-row-menu{transition:none}}
+
+[data-theme] .app-shell .project-sidebar-header>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.project-header-actions{display:flex;align-items:center;gap:0;flex-shrink:0}
+[data-theme] .app-shell .project-sidebar-header .project-header-actions button:hover{background:var(--project-sidebar-hover);color:var(--project-sidebar-text)}
+[data-theme] .app-shell .project-sidebar-header .project-header-actions button[aria-pressed=true]{background:var(--project-sidebar-active);color:var(--project-sidebar-text)}
+.sidebar-status-lights{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+.sidebar-state-light{position:relative;display:grid;place-items:center;width:24px;height:30px;flex:0 0 24px;border-radius:5px;cursor:help}
+.sidebar-state-dot{display:block;width:10px;height:10px;border-radius:50%;background:#a3e635;box-shadow:inset 0 0 0 1px #0003}
+.sidebar-state-light[data-state=error] .sidebar-state-dot{background:#ef4444}
+.sidebar-state-light[data-state=pending] .sidebar-state-dot{background:#fbbf24}
+.sidebar-state-light:focus-visible{outline:2px solid var(--focus);outline-offset:-1px}
+.sidebar-state-light::after{content:attr(data-tooltip);display:none;position:absolute;bottom:calc(100% + 6px);left:0;width:max-content;max-width:160px;padding:7px 9px;border-radius:6px;background:var(--project-sidebar-text);color:var(--project-sidebar-bg);font-size:11px;line-height:1.5;text-align:left;white-space:normal;z-index:10;pointer-events:none}
+.sidebar-state-light:hover::after,.sidebar-state-light:focus-visible::after{display:block}
+
+.global-menu-icon{display:grid;place-items:center;flex:0 0 18px;width:18px;height:18px}.global-menu-icon svg{display:block;width:18px;height:18px}
+
+/* Compact project rail keeps navigation and preferences available. */
+[data-theme] .app-shell .sidebar.project-sidebar-shell.is-collapsed{width:64px;min-width:64px;max-width:64px;overflow:visible}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-sidebar-header{justify-content:center;padding:16px 8px 8px}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-sidebar-header>span{display:none}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-header-actions{flex-direction:column;gap:4px}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-header-actions button{width:32px;height:32px;min-height:32px}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-header-actions button:not([data-project-action=toggle-sidebar]):not([data-project-action=find-project]){display:none}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-list{padding:4px 8px 12px}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-row,
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-sidebar-row:hover .project-row,
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-sidebar-row:focus-within .project-row{position:relative;display:flex;align-items:center;justify-content:center;padding:0 4px;gap:5px}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-row .category-name,
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-row small{display:none}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-row .project-abbreviation{display:block;font-size:11px;font-weight:600;line-height:18px;white-space:nowrap}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-row .category-dot{position:static;flex:0 0 6px;width:6px;height:6px}
+[data-theme] .app-shell .sidebar.project-sidebar-shell.is-collapsed .sidebar-bottom{flex-direction:column;gap:6px;padding:10px 8px!important}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .sidebar-status-lights{flex:none;justify-content:center;gap:0;width:100%}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .sidebar-state-light{width:22px;flex-basis:22px}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .sidebar-preferences{flex-direction:column;gap:4px}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-list-empty{padding:4px 0}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-list-empty p{display:none}
+[data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-list-empty button{width:100%;min-height:36px;padding:0;font-size:20px}

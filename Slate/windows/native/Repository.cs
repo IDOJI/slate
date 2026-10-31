@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 
 namespace Slate {
     internal sealed partial class Repository : IDisposable {
-        internal const string Version="0.7.8";
+        internal const string Version="0.7.21";
         private const int SchemaVersion=3;
         private const string TimeRangeCheck="CHECK((scheduled_start_minute IS NULL AND scheduled_end_minute IS NULL) OR (scheduled_start_minute IS NOT NULL AND scheduled_end_minute IS NOT NULL AND typeof(scheduled_start_minute)='integer' AND typeof(scheduled_end_minute)='integer' AND scheduled_start_minute>=0 AND scheduled_start_minute<scheduled_end_minute AND scheduled_end_minute<=1440 AND scheduled_date IS NOT NULL))";
         internal readonly string DataDirectory;
@@ -23,10 +23,10 @@ namespace Slate {
         private static readonly byte[] Entropy=Encoding.UTF8.GetBytes("Slate.Settings.v1");
         internal static void CheckPath(string path) {
             string full=Path.GetFullPath(path);
-            if(!full.StartsWith("C:\\",StringComparison.OrdinalIgnoreCase)) throw new IOException("Slate 데이터와 프로그램은 C: 드라이브에서만 사용할 수 있습니다.");
+            if(!full.StartsWith("C:\\",StringComparison.OrdinalIgnoreCase) && !full.StartsWith("D:\\",StringComparison.OrdinalIgnoreCase)) throw new IOException("Slate 데이터와 프로그램은 C: 또는 D: 드라이브의 일반 폴더에서 사용할 수 있습니다.");
             // Refuse directory junctions as they can redirect a seemingly safe path onto another drive.
             DirectoryInfo current=new DirectoryInfo(full);
-            while(current!=null) { if(current.Exists && (current.Attributes & FileAttributes.ReparsePoint)!=0) throw new IOException("연결 폴더 대신 C: 드라이브의 일반 폴더를 사용하세요."); current=current.Parent; }
+            while(current!=null) { if(current.Exists && (current.Attributes & FileAttributes.ReparsePoint)!=0) throw new IOException("연결 폴더 대신 C: 또는 D: 드라이브의 일반 폴더를 사용하세요."); current=current.Parent; }
         }
         internal Repository(string dataDirectory) {
             CheckPath(dataDirectory); DataDirectory=Path.GetFullPath(dataDirectory); Directory.CreateDirectory(DataDirectory);
@@ -40,6 +40,7 @@ namespace Slate {
             if(version>SchemaVersion) throw new IOException("이 데이터베이스는 더 최신 Slate 버전에서 저장되었습니다. 최신 버전으로 실행하세요.");
             bool existing=db.Query("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('categories','sections','tasks','sync_outbox','sync_state') LIMIT 1").Count>0;
             if(version<SchemaVersion && existing) CreateBackup("before-v"+version+"-to-v"+SchemaVersion+"-");
+            if(version==SchemaVersion && existing && db.Query("SELECT name FROM sqlite_master WHERE type='table' AND name='local_operations'").Count==0) CreateBackup("before-local-commands-");
             db.Transaction(delegate {
                 db.Execute("CREATE TABLE IF NOT EXISTS categories (id TEXT PRIMARY KEY, name TEXT NOT NULL, sort_key TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT)");
                 db.Execute("CREATE TABLE IF NOT EXISTS sections (id TEXT PRIMARY KEY, category_id TEXT NOT NULL REFERENCES categories(id), name TEXT NOT NULL, sort_key TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT)");
@@ -50,6 +51,7 @@ namespace Slate {
                 db.Execute("CREATE INDEX IF NOT EXISTS ix_outbox_pending ON sync_outbox(acknowledged_at,entity,entity_id)");
                 db.Execute("CREATE INDEX IF NOT EXISTS ix_tasks_category ON tasks(category_id,section_id,sort_key)");
                 db.Execute("CREATE INDEX IF NOT EXISTS ix_tasks_dates ON tasks(scheduled_date,deadline_date)");
+                InitializeCommands();
                 bool hasDday=db.Query("PRAGMA table_info(tasks)").Any(delegate(Dictionary<string,object> column) { return (string)column["name"]=="dday_enabled"; });
                 if(!hasDday) {
                     if(version>=2) throw new IOException("Slate 데이터베이스 스키마가 올바르지 않습니다: D-Day 필드가 없습니다.");
@@ -137,7 +139,7 @@ namespace Slate {
                 if(table=="categories" && (db.Query("SELECT s.id FROM sections s JOIN categories c ON c.id=s.category_id WHERE c.id=? AND c.deleted_at IS NOT NULL AND s.deleted_at IS NULL LIMIT 1",id).Count>0 || db.Query("SELECT t.id FROM tasks t JOIN categories c ON c.id=t.category_id WHERE c.id=? AND c.deleted_at IS NOT NULL AND t.deleted_at IS NULL LIMIT 1",id).Count>0)) throw new ArgumentException("보관한 카테고리에 활성 자식 항목이 남아 있습니다.");
             }
         }
-        private object Mutate(Dictionary<string,object> args,bool remote) {
+        private object MutateLegacy(Dictionary<string,object> args,bool remote) {
             IList changes=Get(args,"changes") as IList; if(changes==null || changes.Count>5000) throw new ArgumentException("changes 배열이 필요합니다(최대 5000개).");
             var parsed=new List<KeyValuePair<string,Dictionary<string,object>>>();
             foreach(object item in changes) {
@@ -200,8 +202,14 @@ namespace Slate {
                 case "sync.cache.set": return SyncCache(args,true);
                 case "sync.resolve": return ResolveSync(args);
                 case "snapshot": return Snapshot();
-                case "mutation": return Mutate(args,false);
-                case "sync.merge": return Mutate(args,true);
+                case "mutation": return MutateCommand(args);
+                case "sync.merge": return MutateLegacy(args,true);
+                case "activity.page": return ActivityPage(args);
+                case "activity.export": return ActivityExport(args);
+                case "operations.list": case "history.list": return OperationsList(args);
+                case "operations.undo": case "history.undo": return InvertOperation(args,false);
+                case "operations.redo": case "history.redo": return InvertOperation(args,true);
+                case "operations.undoPriority": return InvertOperation(args,false,true);
                 case "sync.pending": return Pending();
                 case "sync.ack": {
                     IList ids=Get(args,"ids") as IList; if(ids==null || ids.Count>10000) throw new ArgumentException("유효한 ids 배열이 필요합니다.");
@@ -214,7 +222,7 @@ namespace Slate {
                     string encrypted=value==null?null:Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(value),Entropy,DataProtectionScope.CurrentUser));
                     db.Execute("INSERT INTO sync_state(key,protected_value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET protected_value=excluded.protected_value",key,encrypted); return true;
                 }
-                case "metadata": return new {dataDirectory=DataDirectory,databasePath=DatabasePath,version=Version,syncProtocol=4,pendingCount=db.Query("SELECT count(*) AS n FROM sync_outbox WHERE acknowledged_at IS NULL")[0]["n"]};
+                case "metadata": return new {dataDirectory=DataDirectory,databasePath=DatabasePath,version=Version,syncProtocol=4,pendingCount=db.Query("SELECT count(*) AS n FROM sync_outbox WHERE acknowledged_at IS NULL")[0]["n"],capabilities=new {commands=1,fieldBaselines=1,operationHistory=1}};
                 case "backup": {
                     return new {path=CreateBackup("")};
                 }

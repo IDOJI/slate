@@ -40,7 +40,7 @@ namespace Slate {
                     try { Repository.CheckPath(args[1]); File.WriteAllText(Path.Combine(args[1],"startup-error-"+Guid.NewGuid().ToString("N")+".txt"),ex.ToString()); } catch {}
                     return 1;
                 }
-                MessageBox.Show("Slate를 시작할 수 없습니다.\n\n"+ex.Message+"\n\n압축을 C: 드라이브의 쓰기 가능한 일반 폴더에 풀고 다시 실행하세요.","Slate",MessageBoxButtons.OK,MessageBoxIcon.Error);
+                MessageBox.Show("Slate를 시작할 수 없습니다.\n\n"+ex.Message+"\n\n압축을 C: 또는 D: 드라이브의 쓰기 가능한 일반 폴더에 풀고 다시 실행하세요.","Slate",MessageBoxButtons.OK,MessageBoxIcon.Error);
                 return 1;
             }
         }
@@ -137,7 +137,7 @@ namespace Slate {
             Stream stream=name==null?null:Assembly.GetExecutingAssembly().GetManifestResourceStream(name);
             string contentType=path.EndsWith(".js")?"application/javascript; charset=utf-8":path.EndsWith(".css")?"text/css; charset=utf-8":"text/html; charset=utf-8";
             string headers="Content-Type: "+contentType+"\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n";
-            if(path=="/index.html") headers+="Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https: wss:; font-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'\r\n";
+            if(path=="/index.html") headers+="Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https: wss:; font-src 'self' blob: data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'\r\n";
             e.Response=environment.CreateWebResourceResponse(stream??new MemoryStream(Encoding.UTF8.GetBytes("Not found")),stream==null?404:200,stream==null?"Not Found":"OK",headers);
         }
         private async void OnMessage(object sender,CoreWebView2WebMessageReceivedEventArgs e) {
@@ -170,6 +170,18 @@ namespace Slate {
                 if(uiTest && method=="test.close") {
                     browser.CoreWebView2.PostWebMessageAsJson(repo.Json.Serialize(new {id=id,result=true}));
                     BeginInvoke(new Action(Close)); return;
+                }
+                if(method=="shell.openUrl") {
+                    object urlValue; Uri url;
+                    if(!args.TryGetValue("url",out urlValue)||!(urlValue is string)||((string)urlValue).Length>4096||!Uri.TryCreate((string)urlValue,UriKind.Absolute,out url)||(url.Scheme!="https"&&url.Scheme!="http")||String.IsNullOrEmpty(url.Host)||!String.IsNullOrEmpty(url.UserInfo)||((string)urlValue).IndexOf('\\')>=0)throw new ArgumentException("HTTP 또는 HTTPS 웹 주소만 열 수 있습니다.");
+                    // Synthetic UI tests validate the same URL gate without launching another app.
+                    if(!uiTest)System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url.AbsoluteUri){UseShellExecute=true});
+                    browser.CoreWebView2.PostWebMessageAsJson(repo.Json.Serialize(new {id=id,result=new {openedUrl=url.AbsoluteUri}}));return;
+                }
+                if(method=="activity.copy") {
+                    object value;if(!args.TryGetValue("text",out value)||!(value is string)||((string)value).Length>8*1024*1024||String.IsNullOrEmpty((string)value))throw new ArgumentException("Invalid activity text.");
+                    if(!uiTest)Clipboard.SetText((string)value);
+                    browser.CoreWebView2.PostWebMessageAsJson(repo.Json.Serialize(new {id=id,result=true}));return;
                 }
                 if(method=="ui.zoom.get"||method=="ui.zoom.step") {
                     if(method=="ui.zoom.step") {

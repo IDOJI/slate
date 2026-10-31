@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {nativeHarness} from './native-ui-harness.mjs';
+process.env.SLATE_UI_RELEASE??='release-v0.6.100';
+const h=await nativeHarness('dday-due');
+try{
+ let p=await h.boot();assert.equal((await h.call('metadata')).version,'0.6.100');
+ const dates=await p.evaluate(()=>{const date=n=>{const d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};return [-10,-3,0,1,31].map(date);}),now=new Date().toISOString();
+ const category={id:'future',name:'Future',sortKey:'a',createdAt:now,updatedAt:now,deletedAt:null};
+ const tasks=[-10,-3,0,1,31].map((days,i)=>({id:`due-${days}`,title:`Reference ${days}`,notes:'Preserved notes',categoryId:days>0?'future':'inbox',sectionId:null,sortKey:String(i).padStart(30,'0'),scheduledDate:null,scheduledStartMinute:null,scheduledEndMinute:null,deadlineDate:dates[i],ddayEnabled:true,completedAt:null,deletedAt:null,createdAt:now,updatedAt:now}));
+ await h.call('mutation',{changes:[{entity:'categories',value:category},...tasks.map(value=>({entity:'tasks',value}))]});await h.close();p=await h.boot();
+ const open=()=>p.getByRole('navigation',{name:'주요 화면'}).getByRole('button',{name:/^D-Day/}).click(),tabs=()=>p.getByRole('tablist',{name:'D-Day 보기 기간',exact:true}),rows=()=>p.locator('.timeline-entry');
+ await open();assert.deepEqual(await tabs().getByRole('tab').allTextContents(),['전체 기간','D-Day','D-30','D-90','D-365']);
+ await tabs().getByRole('tab',{name:'D-Day',exact:true}).click();await p.keyboard.press('Escape');assert.equal(await rows().count(),3);assert.deepEqual(await rows().locator('.timeline-values strong').allTextContents(),['D+10','D+3','D-Day']);
+ await tabs().getByRole('tab',{name:'D-Day',exact:true}).hover();
+ const contrast=await tabs().getByRole('tab',{name:'D-Day',exact:true}).evaluate(el=>{const s=getComputedStyle(el),lum=color=>{const rgb=color.match(/[\d.]+/g).slice(0,3).map(Number).map(value=>{const v=value/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];},a=lum(s.backgroundColor),b=lum(s.color);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);});assert(contrast>=4.5,'Selected tab label stays readable under the pointer');
+ assert.equal(await p.locator('.dday-timeline').getAttribute('data-axis-start'),dates[0]);assert.equal(await p.locator('.dday-timeline').getAttribute('data-axis-end'),dates[2]);assert.equal(await p.locator('.timeline-tick[data-day-offset="0"] small').innerText(),'0 · 오늘');h.check('D-Day tab follows All and shows today/past only with an explicit zero/today axis');
+ const geometry=await rows().evaluateAll(items=>items.map(el=>{const span=el.querySelector('.timeline-span'),origin=el.querySelector('.timeline-origin'),end=el.querySelector('.timeline-end');return {left:parseFloat(span.style.left),width:parseFloat(span.style.width),zero:parseFloat(origin.style.left),end:parseFloat(end.style.left)};}));
+ for(const bar of geometry.slice(0,2)){assert(bar.left<bar.zero);assert(bar.width>0);assert(Math.abs(bar.left+bar.width-bar.zero)<.001);assert.equal(bar.left,bar.end);}
+ assert(Math.abs(geometry[0].width/geometry[1].width-10/3)<.001);assert.equal(geometry[2].width,0);assert.equal(geometry[2].end,geometry[2].zero);await h.screenshot('past-bars-left-of-zero');h.check('Overdue bars extend left from the same zero with proportional lengths; today is exactly at zero');
+ const groups=p.getByRole('tablist',{name:'타임라인 그룹'});assert.equal(await groups.locator('[data-dday-group-id="future"] small').innerText(),'0');await groups.locator('[data-dday-group-id="future"]').click();assert.equal(await rows().count(),0);await p.locator('.dday-range-empty').filter({hasText:'선택한 기간의 D-Day가 없습니다.'}).waitFor();await groups.locator('[data-dday-group-id="all"]').click();assert.equal(await rows().count(),3);h.check('Category counts and empty states follow the due-date filter');
+ assert.deepEqual((await h.snapshot()).tasks,tasks);await h.close();p=await h.boot();await open();assert.equal(await tabs().getByRole('tab',{name:'D-Day',exact:true}).getAttribute('aria-selected'),'true');assert.equal(await rows().count(),3);assert.deepEqual((await h.snapshot()).tasks,tasks);assert.deepEqual(h.errors,[]);h.check('D-Day period selection survives restart without changing task dates or content');await h.close();await h.report();
+}catch(error){try{await h.screenshot('failure');}catch{}await h.report(error);try{await h.close();}catch{}throw error;}

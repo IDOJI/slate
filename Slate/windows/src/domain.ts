@@ -1,3 +1,5 @@
+import {projectOrderKey,isLegacyProject} from './projectLifecycle';
+import {matchesTagQuery} from './taskTagModel';
 import type {Base, Category, Change, CompletionDisplay, Section, Snapshot, Task, View} from './types';
 import {taskMatchesDay,taskListDate} from './taskDates';
 
@@ -29,10 +31,10 @@ export function dayDifference(day:string,today=dateKey()){
 }
 export function dDay(task:Task,today=dateKey()){if(!task.ddayEnabled||!task.deadlineDate||task.completedAt)return '';const n=dayDifference(task.deadlineDate,today);return n===0?'D-Day':n>0?`D-${n}`:`D+${-n}`;}
 export function visibleTasks(data:Snapshot,view:View,today=dateKey(),calendarDay=today,query='',completionDisplay:CompletionDisplay='hide'):Task[]{
-  if(view==='recovery')return [];
+  if(view==='recovery'||(view==='matrix'&&!query))return [];
   const liveCategories=new Set(active(data.categories).map(c=>c.id));
   const liveSections=new Map(active(data.sections).map(s=>[s.id,s.categoryId]));
-  const matchesQuery=(task:Task)=>`${task.title}\n${task.notes}`.toLocaleLowerCase().includes(query.toLocaleLowerCase());
+  const matchesQuery=(task:Task)=>matchesTagQuery(task,query)??[task.title,task.notes,data.categories.find(c=>c.id===task.categoryId)?.name??'',data.sections.find(s=>s.id===task.sectionId)?.name??''].join('\n').toLocaleLowerCase().includes(query.toLocaleLowerCase());
   const sectionOrder=new Map(orderedGroups(data,view==='inbox'?'inbox':view.slice(9)).map((id,index)=>[id,index]));
   return data.tasks.filter(t=>{
     const availableParent=liveCategories.has(t.categoryId)&&(!t.sectionId||liveSections.get(t.sectionId)===t.categoryId);
@@ -85,6 +87,7 @@ function allocate(rows:Task[],index:number,now:string):{key:string;changes:Chang
   return {key:(gap*BigInt(index+1)).toString().padStart(30,'0'),changes};
 }
 export function newTask(data:Snapshot,context:{categoryId:string;sectionId:string|null;afterId?:string|null;scheduledDate?:string|null;scheduledStartMinute?:number|null;scheduledEndMinute?:number|null;deadlineDate?:string|null;ddayEnabled?:boolean},title:string):{task:Task;changes:Change[]}{
+  if(data.categories.some(row=>row.id===context.categoryId&&isLegacyProject(row)))throw Error('레거시 프로젝트는 복원한 뒤 수정할 수 있습니다.');
   const now=new Date().toISOString(),rows=groupTasks(data,context.categoryId,context.sectionId);
   const after=rows.findIndex(t=>t.id===context.afterId),index=after<0?0:after+1;
   const order=allocate(rows,index,now);
@@ -188,7 +191,7 @@ export function moveSectionToCategory(data:Snapshot,id:string,categoryId:string)
     ...data.tasks.filter(t=>t.sectionId===id).map(t=>({entity:'tasks' as const,value:{...t,categoryId,updatedAt:now}}))];
 }
 export function createCategory(data:Snapshot,name:string):Category{
-  const now=new Date().toISOString();return {id:crypto.randomUUID(),name:name.trim(),sortKey:appendGroupKey(data.categories.filter(c=>c.id!=='inbox')),createdAt:now,updatedAt:now,deletedAt:null};
+  const now=new Date().toISOString();return {id:crypto.randomUUID(),name:name.trim(),sortKey:appendGroupKey(data.categories.filter(c=>c.id!=='inbox').map(c=>({...c,sortKey:projectOrderKey(c)}))),createdAt:now,updatedAt:now,deletedAt:null};
 }
 export function createSection(data:Snapshot,categoryId:string,name:string):Section{
   const now=new Date().toISOString();return {id:crypto.randomUUID(),categoryId,name:name.trim(),sortKey:appendGroupKey(data.sections.filter(s=>s.categoryId===categoryId)),createdAt:now,updatedAt:now,deletedAt:null};
