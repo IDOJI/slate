@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {nativeHarness} from './isolated-shared-ui-harness.mjs';
+const h=await nativeHarness('timeblock-create-group');
+try{
+ const p=await h.boot(),now=new Date().toISOString();
+ await h.call('mutation',{changes:[{entity:'categories',value:{id:'project',name:'Study',sortKey:'b',createdAt:now,updatedAt:now,deletedAt:null}}]});
+ await h.close();await h.boot();const page=h.page;
+ await page.locator('[data-global-action=timetable]').click();
+ const modal=()=>page.getByRole('dialog',{name:'시간 블록 만들기',exact:true});
+ const project=()=>modal().locator('.time-draft-classification input').nth(0),group=()=>modal().locator('.time-draft-classification input').nth(1);
+ const popup=()=>page.locator('.organization-search-results');
+ const open=async()=>{await page.getByRole('button',{name:'＋ 할 일',exact:true}).click();await modal().waitFor();await project().fill('Study');await project().press('Enter');};
+ await open();assert.equal(await group().isDisabled(),false);
+ const before=await h.snapshot();await group().fill('SOPHAS');await popup().getByRole('option',{name:'＋ “SOPHAS” 그룹 만들기',exact:true}).click();
+ assert.equal(await group().inputValue(),'SOPHAS · 새 그룹');assert.deepEqual(await h.snapshot(),before);
+ await page.getByRole('button',{name:'시간 블록 취소',exact:true}).click();assert.deepEqual(await h.snapshot(),before);
+ h.check('An empty project allows a new group draft; choosing/cancelling creates no data');
+ await open();await group().fill('SOPHAS');await group().evaluate(input=>input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',isComposing:true,bubbles:true})));assert.equal(await popup().count(),1);
+ await group().press('Enter');assert.equal(await group().inputValue(),'SOPHAS · 새 그룹');
+ const title=modal().getByRole('combobox',{name:'새 할 일 제목',exact:true});await title.fill('Synthetic application');h.failNextMutation();await title.press('Enter');
+ await page.locator('.toast').filter({hasText:'Synthetic mutation failure'}).waitFor();assert.deepEqual(await h.snapshot(),before);assert.equal(await modal().count(),1);
+ await title.press('Enter');let saved=await h.until(d=>d.tasks.some(t=>t.title==='Synthetic application'));
+ const section=saved.sections.find(s=>s.name==='SOPHAS'),task=saved.tasks.find(t=>t.title==='Synthetic application');
+ assert(section);assert.equal(section.categoryId,'project');assert.equal(task.sectionId,section.id);assert.equal(task.categoryId,'project');assert.equal(task.scheduledEndMinute-task.scheduledStartMinute,30);
+ const batch=h.mutationLog.at(-1);assert(batch.some(c=>c.entity==='sections')&&batch.some(c=>c.entity==='tasks'));
+ h.check('IME is protected; failed save retains the draft; retry saves group and time block in one mutation');
+ await open();await group().fill('ｓｏｐｈａｓ');assert.equal(await popup().getByRole('option').count(),1);await group().press('Enter');assert.equal(await group().inputValue(),'SOPHAS');
+ await modal().getByRole('combobox',{name:'새 할 일 제목',exact:true}).fill('Synthetic second block');await modal().getByRole('combobox',{name:'새 할 일 제목',exact:true}).press('Enter');saved=await h.until(d=>d.tasks.length===2);assert.equal(saved.sections.length,1);
+ h.check('Existing normalized group names are selected and reused without duplicates');
+ await h.close();await h.boot();assert.deepEqual(await h.snapshot(),saved);assert.deepEqual(h.errors,[]);await h.close();h.check('Group ownership and both time blocks survive reload');await h.report();
+}catch(error){await h.report(error);throw error;}

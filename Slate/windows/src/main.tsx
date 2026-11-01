@@ -67,6 +67,7 @@ import {MonthCalendar} from './MonthCalendar';
 import {TimeTable,type TimeTableExternalEvent} from './TimeTable.tsx';
 import {timetableCandidates,planCarryOverToToday} from './timetable';
 import {readTimetableScope,scopedTimetableTasks,timetableCreationCategory,timetableScopeKey,type TimetableScope} from './timetableScope';
+import {prepareTimeBlockTask} from './timeBlockCreation';
 import {TimeBlockClassification} from './TimeBlockClassification';
 import {ProjectOverview} from './ProjectOverview';
 import {ProjectTitle} from './ProjectTitle';
@@ -142,7 +143,7 @@ const SHORTCUTS:[string,string][]=[
   ['Ctrl + F',tr("카테고리·할 일 검색")],[tr("Alt + ← / 마우스 뒤로"),tr("타임테이블에서 이전 캘린더로 돌아가기")],[tr("Alt + → / 마우스 앞으로"),tr("캘린더에서 이전 타임테이블로 다시 이동")],['Ctrl + − / +',tr("화면 축소 / 확대")],['Ctrl + Shift + 0',tr("화면 배율 100%")],['Esc',tr("입력 취소 또는 창 닫기")]
 ];
 const NAV:{id:View;label:string;icon:string}[]=[{id:'timetable',label:'Time Table',icon:'timetable'},{id:'inbox',label:tr("수집함"),icon:'inbox'},{id:'today',label:tr("오늘"),icon:'today'},{id:'upcoming',label:tr("예정"),icon:'upcoming'},{id:'dday',label:'D-Day',icon:'flag'},{id:'calendar',label:tr("캘린더"),icon:'calendar'},{id:'matrix',label:'매트릭스',icon:'matrix'},{id:'routines',label:tr("루틴"),icon:'completed'},{id:'attachments',label:tr("첨부파일"),icon:'notes'}];
-type Draft={categoryId:string;sectionId:string|null;afterId?:string|null;scheduledDate?:string|null;deadlineDate?:string|null;ddayEnabled?:boolean;scheduledStartMinute?:number|null;scheduledEndMinute?:number|null;title:string};
+type Draft={categoryId:string;sectionId:string|null;newSectionName?:string;afterId?:string|null;scheduledDate?:string|null;deadlineDate?:string|null;ddayEnabled?:boolean;scheduledStartMinute?:number|null;scheduledEndMinute?:number|null;title:string};
 type NamedEditor={kind:'category'|'section';id?:string;categoryId?:string;name:string};
 
 function App(){
@@ -387,7 +388,7 @@ function App(){
     let created:Task|null=null;const context=draft,isTimeBlock=timeDraft;
     try{await mutate(current=>{
       if(view==='dday'){const error=ddayCreationError(context.title,context.deadlineDate??'',workspaceData(regularData(current)).categories,today,context.categoryId);if(error)throw Error(tr(error));}
-      const result=prepareQuickTask(current,context,context.title,today);
+      const result=isTimeBlock?prepareTimeBlockTask(current,context,context.title,today):prepareQuickTask(current,context,context.title,today);
       if(isTimeBlock){const live=workspaceData(regularData(current));if(!live.categories.some(c=>c.id===result.task.categoryId&&!c.deletedAt)&&!result.changes.some(c=>c.entity==='categories'&&c.value.id===result.task.categoryId))throw Error(tr('프로젝트를 찾을 수 없습니다.'));}
       created=result.task;return result.changes;
     });setDraft(null);setTimeDraft(false);if(created){const added=created as Task;
