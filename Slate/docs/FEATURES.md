@@ -1,4 +1,8 @@
-# Windows 0.6.155 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.156 / Mac 0.9.21 installed-baseline features
+
+- Timetable Non-work (Windows 0.6.156): the former Personal tab includes every live project outside the 업무/work family and Inbox. The existing local preference value is retained. Google events remain visible in All. Scope filters also apply to backlog and carry-over; no ownership, database or sync changes.
+
+Validation: TypeScript/Vite, nine scope/language checks, 174 native checks and 21 synthetic UI scenarios passed, covering scope classification, Inbox and other projects, saved settings, creation, carry-over, privacy and restart.
 
 - Searchable time-block groups (Windows 0.6.155): group selection filters active groups belonging to the chosen project and supports an explicit no-group choice. The shared searchable picker supports keyboard and IME input, cancellation and normalized matching; switching project clears an incompatible group.
 

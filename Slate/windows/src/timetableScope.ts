@@ -15,8 +15,11 @@ export function timetableScopeCategories(categories:Category[],scope:TimetableSc
  return categories.filter(category=>!category.deletedAt&&timetableCategoryVisible(category.name,scope));
 }
 export function timetableCategoryVisible(name:string,scope:TimetableScope):boolean{
- return scope==='all'||(scope==='work'?['업무','work']:['개인','personal']).includes(categoryFamilyKey(name));
+ const work=['업무','work'].includes(categoryFamilyKey(name));
+ return scope==='all'||(scope==='work'?work:!work);
 }
 export function timetableCreationCategory(categories:Category[],scope:TimetableScope):string{
- return scope==='all'?'inbox':timetableScopeCategories(categories,scope)[0]?.id??'inbox';
+ if(scope==='all')return 'inbox';
+ if(scope==='personal')return categories.find(category=>!category.deletedAt&&['개인','personal'].includes(categoryFamilyKey(category.name)))?.id??'inbox';
+ return timetableScopeCategories(categories,scope)[0]?.id??'inbox';
 }

@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## Timetable Non-work scope (Windows 0.6.156)
+
+The existing stored personal scope value now selects the complement of the 업무/work category family among live categories. Shared category and task filtering applies to timetable blocks, planning lists, carry-over and creation visibility; deleted or missing parents remain excluded. New blocks continue to prefer an explicit personal-family project and otherwise use Inbox. The All and Work scopes and external Google calendar visibility are unchanged.
+
 ## Searchable time-block groups (Windows 0.6.155)
 
 TimeBlockClassification supplies the shared SearchableOrganizationField with only active sections in the effective project and an empty-ID option for no group. It retains stable section IDs and the existing project-change clearing rules. New-project previews cannot select existing groups. No schema or sync change is needed.

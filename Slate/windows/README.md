@@ -1,4 +1,8 @@
-# Slate Windows 0.6.155
+# Slate Windows 0.6.156
+
+Time Table now labels the former Personal view Non-work and includes all active non-work projects and Inbox. Work continues to match the existing 업무/work project-name family. Google events remain under All. The stored local Personal scope is retained and automatically uses the new behavior. Task and project data are unchanged.
+
+Validation: TypeScript/Vite, nine scope/language checks, 174 native checks and 21 synthetic UI scenarios passed, covering scope classification, Inbox and other projects, saved settings, creation, carry-over, privacy and restart.
 
 The time-block Group field now offers searchable selection, matching the Project field. Results contain only active groups in the selected project, plus a no-group choice; changing projects clears incompatible groups. Keyboard, IME, cancellation and normalized text search follow the existing picker behavior.
 
