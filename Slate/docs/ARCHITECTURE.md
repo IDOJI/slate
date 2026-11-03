@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## Compact sidebar D-Days (Windows 0.6.158)
+
+The existing filtered D-Day section remains mounted when the project sidebar is collapsed; CSS adapts it to the 64px rail. Accessible button text and native full-title hover remain available even when the visible title is truncated. There is no visual section heading. The stored sidebar state and Work scope remain unchanged.
+
 ## Important D-Days (Windows 0.6.157)
 
 Task row stars update the existing priority notes envelope through the queued latest-snapshot priority mutation, preserving urgency and other task fields. The sidebar derives its unfinished, valid deadline list from live D-Day tasks and priority state, ordered by date. The Work timetable scope also filters the sidebar; clicking a deadline opens its details in the D-Day view. Existing task data and synchronization schema remain compatible.

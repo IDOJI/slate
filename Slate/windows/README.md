@@ -1,4 +1,8 @@
-# Slate Windows 0.6.157
+# Slate Windows 0.6.158
+
+Important D-Days remain visible when Ctrl+/ collapses the project sidebar. Compact entries show the D-Day and a truncated title, with the full title available on hover and to assistive technology; clicking still opens the task. The separate heading is removed. Work timetable privacy filtering and the existing sidebar preference remain unchanged.
+
+Validation: TypeScript/Vite, five language checks, 174 native checks and five synthetic UI scenarios passed, including collapsed and expanded navigation, title accessibility, click-through, privacy and restart.
 
 Task rows now have an importance star using the existing priority metadata; urgency is preserved. Unfinished important D-Days appear in the left sidebar in deadline order, with clickable D-Day counts and titles. The Work timetable scope restricts this list to Work projects, preserving filtered-view privacy. The existing local preference and synced task schema are unchanged.
 

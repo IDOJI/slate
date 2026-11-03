@@ -1,4 +1,6 @@
-# Windows 0.6.157 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.158 / Mac 0.9.21 installed-baseline features
+
+- Compact sidebar D-Days (Windows 0.6.158): important D-Days remain accessible when the project sidebar is collapsed. Compact items show the countdown and truncated title, expose the full title on hover, and open the task on click. The separate heading is removed; Work privacy and sidebar preferences are retained. Validation: TypeScript/Vite, five language checks, 174 native checks and five synthetic UI scenarios passed.
 
 - Important D-Days (Windows 0.6.157): task rows expose an importance star backed by the existing priority flags, preserving urgency. The sidebar shows unfinished valid important D-Days sorted by deadline with clickable D-Day counts and titles. Work timetable filters the sidebar to Work projects. The star, notes and task metadata persist across native restart; schema and sync are unchanged. Validation: TypeScript/Vite, 30 priority/calendar/language checks, 174 native checks and four synthetic UI scenarios passed.
 
