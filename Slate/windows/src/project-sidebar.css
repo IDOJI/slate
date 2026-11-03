@@ -90,3 +90,11 @@
 [data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-list-empty{padding:4px 0}
 [data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-list-empty p{display:none}
 [data-theme] .app-shell .project-sidebar-shell.is-collapsed .project-list-empty button{width:100%;min-height:36px;padding:0;font-size:20px}
+
+.important-ddays{flex:0 1 auto;min-height:0;max-height:32%;padding:10px 20px;border-top:1px solid var(--project-sidebar-line)}
+.important-ddays-heading{font-size:12px;font-weight:700;color:#d5a223;margin-bottom:6px}
+.important-ddays-list{max-height:150px;overflow-y:auto;scrollbar-width:thin}
+.important-ddays-list button{display:flex;align-items:center;gap:8px;width:100%;padding:6px 4px;text-align:left;border-radius:5px;color:var(--project-sidebar-text)}
+.important-ddays-list button:hover{background:var(--project-sidebar-hover)}
+.important-ddays-list strong{flex:none;font-size:11px;color:#d5a223;font-variant-numeric:tabular-nums}.important-ddays-list span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.task-important-star{flex:none;width:24px;height:28px;padding:0;color:var(--muted);font-size:18px;line-height:1;opacity:.55}.task-important-star.is-important{color:#e8b52a;opacity:1}.task-important-star:hover,.task-important-star:focus-visible{opacity:1}

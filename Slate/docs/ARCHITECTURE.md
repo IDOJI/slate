@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## Important D-Days (Windows 0.6.157)
+
+Task row stars update the existing priority notes envelope through the queued latest-snapshot priority mutation, preserving urgency and other task fields. The sidebar derives its unfinished, valid deadline list from live D-Day tasks and priority state, ordered by date. The Work timetable scope also filters the sidebar; clicking a deadline opens its details in the D-Day view. Existing task data and synchronization schema remain compatible.
+
 ## Timetable Non-work scope (Windows 0.6.156)
 
 The existing stored personal scope value now selects the complement of the 업무/work category family among live categories. Shared category and task filtering applies to timetable blocks, planning lists, carry-over and creation visibility; deleted or missing parents remain excluded. New blocks continue to prefer an explicit personal-family project and otherwise use Inbox. The All and Work scopes and external Google calendar visibility are unchanged.

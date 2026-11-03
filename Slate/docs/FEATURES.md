@@ -1,4 +1,6 @@
-# Windows 0.6.156 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.157 / Mac 0.9.21 installed-baseline features
+
+- Important D-Days (Windows 0.6.157): task rows expose an importance star backed by the existing priority flags, preserving urgency. The sidebar shows unfinished valid important D-Days sorted by deadline with clickable D-Day counts and titles. Work timetable filters the sidebar to Work projects. The star, notes and task metadata persist across native restart; schema and sync are unchanged. Validation: TypeScript/Vite, 30 priority/calendar/language checks, 174 native checks and four synthetic UI scenarios passed.
 
 - Timetable Non-work (Windows 0.6.156): the former Personal tab includes every live project outside the 업무/work family and Inbox. The existing local preference value is retained. Google events remain visible in All. Scope filters also apply to backlog and carry-over; no ownership, database or sync changes.
 

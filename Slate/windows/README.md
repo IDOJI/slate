@@ -1,4 +1,8 @@
-# Slate Windows 0.6.156
+# Slate Windows 0.6.157
+
+Task rows now have an importance star using the existing priority metadata; urgency is preserved. Unfinished important D-Days appear in the left sidebar in deadline order, with clickable D-Day counts and titles. The Work timetable scope restricts this list to Work projects, preserving filtered-view privacy. The existing local preference and synced task schema are unchanged.
+
+Validation: TypeScript/Vite, 30 priority/calendar/language checks, 174 native checks and four synthetic UI scenarios passed, covering star persistence, urgency, deadline navigation, work-view privacy, unstar and native restart.
 
 Time Table now labels the former Personal view Non-work and includes all active non-work projects and Inbox. Work continues to match the existing 업무/work project-name family. Google events remain under All. The stored local Personal scope is retained and automatically uses the new behavior. Task and project data are unchanged.
 
