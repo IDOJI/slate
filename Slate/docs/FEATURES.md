@@ -1,4 +1,6 @@
-# Windows 0.6.158 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.159 / Mac 0.9.21 installed-baseline features
+
+- Create groups in time blocks (Windows 0.6.159): group search can select a new name even when no groups exist. A pending group is created with its project and task in one parent-first mutation; cancel or save failure creates nothing. Existing normalized names are reused on concurrent creation, deleted names remain reserved, and project changes clear the pending group. Validation: TypeScript/Vite, 34 relevant creation/language checks, 174 native checks and 10 synthetic UI scenarios passed.
 
 - Compact sidebar D-Days (Windows 0.6.158): important D-Days remain accessible when the project sidebar is collapsed. Compact items show the countdown and truncated title, expose the full title on hover, and open the task on click. The separate heading is removed; Work privacy and sidebar preferences are retained. Validation: TypeScript/Vite, five language checks, 174 native checks and five synthetic UI scenarios passed.
 

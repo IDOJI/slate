@@ -1,12 +1,25 @@
 import {isLegacyProject} from './projectLifecycle';
-import {normalizeOrganizationName} from './organizationModel';
+import {normalizeOrganizationName,validateOrganizationName} from './organizationModel';
 import {formatTaskNotes,parseTaskNotes} from './subtasks';
 import {uniqueTags} from './tagNames';
-import {createCategory,dateKey,moveTaskToCategory,newTask} from './domain';
+import {createCategory,createSection,dateKey,moveTaskToCategory,newTask} from './domain';
 import {parseQuickInput} from './quickInput';
 import type {Change,Snapshot,Task} from './types';
 
 export type QuickTaskContext=Parameters<typeof newTask>[1];
+/** Create a pending group and its task in one mutation, using the latest snapshot. */
+export function prepareTimeBlockWithGroup(data:Snapshot,context:QuickTaskContext,text:string,groupName:string,today=dateKey()):{task:Task;changes:Change[]}{
+ const prepared=prepareQuickTask(data,context,text,today),projectId=prepared.task.categoryId;
+ const siblings=data.sections.filter(section=>section.categoryId===projectId);
+ const match=siblings.filter(section=>!section.deletedAt&&normalizeOrganizationName(section.name)===normalizeOrganizationName(groupName));
+ if(match.length>1)throw Error('이름이 같은 그룹이 여러 개 있습니다. 그룹을 직접 선택해 주세요.');
+ const existing=match[0],name=existing?existing.name:validateOrganizationName(groupName,siblings);
+ const section=existing??createSection(data,projectId,name),task={...prepared.task,sectionId:section.id};
+ const changes=prepared.changes.map(change=>change.entity==='tasks'&&change.value.id===task.id?{...change,value:task}:change);
+ const insertion=changes.findIndex(change=>change.entity==='tasks');
+ if(!existing)changes.splice(insertion<0?changes.length:insertion,0,{entity:'sections',value:section});
+ return {task,changes};
+}
 
 /** Build one atomic mutation from the current snapshot; this function never writes. */
 export function prepareQuickTask(data:Snapshot,context:QuickTaskContext,text:string,today=dateKey()):{task:Task;changes:Change[]}{

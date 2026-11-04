@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## New groups in time-block drafts (Windows 0.6.159)
+
+The shared searchable picker offers an optional create action. The time-block draft stores a proposed group name and its effective project identity, without writing until submission. The queued mutation reparses the latest project, validates or reuses a matching live group, and plans any new project, group and task in parent-first order in a single mutation. Project changes discard an incompatible pending group; a synced project matching a new-project preview retains it. Duplicate/deleted group names and failures preserve the draft. No schema or sync changes.
+
 ## Compact sidebar D-Days (Windows 0.6.158)
 
 The existing filtered D-Day section remains mounted when the project sidebar is collapsed; CSS adapts it to the 64px rail. Accessible button text and native full-title hover remain available even when the visible title is truncated. There is no visual section heading. The stored sidebar state and Work scope remain unchanged.

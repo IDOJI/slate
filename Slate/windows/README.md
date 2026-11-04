@@ -1,4 +1,8 @@
-# Slate Windows 0.6.158
+# Slate Windows 0.6.159
+
+Time-block creation can add a new group directly from group search, including in projects without groups. Select the create option and save the block; the project, new group and task are committed parent-first in one atomic mutation. Canceling or a failed write leaves no new group. A matching group created meanwhile is reused, project changes clear the pending choice, and title directives and an initially new project are supported.
+
+Validation: TypeScript/Vite, 34 relevant creation and language checks, 174 native checks and 10 isolated UI scenarios passed, covering new/empty projects, group search, keyboard and IME, duplicate names, project changes, cancellation, failure retry, atomic creation and restart.
 
 Important D-Days remain visible when Ctrl+/ collapses the project sidebar. Compact entries show the D-Day and a truncated title, with the full title available on hover and to assistive technology; clicking still opens the task. The separate heading is removed. Work timetable privacy filtering and the existing sidebar preference remain unchanged.
 

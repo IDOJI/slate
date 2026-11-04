@@ -8,12 +8,12 @@ export type OrganizationOption={value:string;label:string;style?:CSSProperties};
 export function matchingOrganizationOptions(options:OrganizationOption[],query:string){
  const key=normalizeOrganizationName(query);return key?options.filter(option=>normalizeOrganizationName(option.label).includes(key)):options;
 }
-export function SearchableOrganizationField({label,placeholder,value,options,onSelect,disabled=false,busy=false,style,previewLabel}:{label:string;placeholder:string;value:string;options:OrganizationOption[];onSelect:(value:string)=>void;disabled?:boolean;busy?:boolean;style?:CSSProperties;previewLabel?:string}){
+export function SearchableOrganizationField({label,placeholder,value,options,onSelect,disabled=false,busy=false,style,previewLabel,onCreate,canCreate}:{label:string;placeholder:string;value:string;options:OrganizationOption[];onSelect:(value:string)=>void;disabled?:boolean;busy?:boolean;style?:CSSProperties;previewLabel?:string;onCreate?:(name:string)=>void;canCreate?:(name:string)=>boolean}){
  const [open,setOpen]=useState(false),[query,setQuery]=useState(''),[index,setIndex]=useState(0),[placement,setPlacement]=useState<CSSProperties>({}),input=useRef<HTMLInputElement>(null),popup=useRef<HTMLDivElement>(null),id=useId();
- const selected=options.find(option=>option.value===value),matches=matchingOrganizationOptions(options,query),active=Math.min(index,Math.max(0,matches.length-1)),locked=disabled||busy;
+ const selected=options.find(option=>option.value===value),candidate=query.trim(),createOption:OrganizationOption|null=onCreate&&candidate&&(!canCreate||canCreate(candidate))?{value:'__slate_create_option__',label:tr('새 그룹 만들기: {0}',candidate)}:null,matches=[...matchingOrganizationOptions(options,query),...(createOption?[createOption]:[])],active=Math.min(index,Math.max(0,matches.length-1)),locked=disabled||busy;
  const close=()=>{setOpen(false);setQuery('');};
  function show(){if(locked)return;setQuery('');setIndex(Math.max(0,options.findIndex(option=>option.value===value)));setOpen(true);}
- function choose(option:OrganizationOption){if(locked)return;close();onSelect(option.value);}
+ function choose(option:OrganizationOption){if(locked)return;const create=option===createOption,name=candidate;close();if(create)onCreate?.(name);else onSelect(option.value);}
  useEffect(()=>{if(locked)close();},[locked]);
  useLayoutEffect(()=>{
   if(!open)return;
