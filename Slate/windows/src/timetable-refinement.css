@@ -145,3 +145,9 @@
 .time-table .timetable-block-category{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .time-table .timetable-block .timetable-resize-start{top:0;bottom:auto;height:6px;padding-top:1px;align-items:flex-start}
 .time-table .timetable-resize-start>span{height:2px}
+
+.time-table .timetable-carry-now{display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text-secondary);font-size:12px;white-space:nowrap}
+.time-table .timetable-carry-now:hover:not(:disabled){background:var(--accent-soft);color:var(--text)}
+.time-table .timetable-carry-now:disabled{opacity:.5;cursor:default}.time-table .timetable-carry-now span{font-variant-numeric:tabular-nums}.time-table .timetable-carry-status{margin:0 0 8px;font-size:12px;color:var(--text-secondary)}
+
+.time-table .timetable-toolbar-actions{margin-left:auto}

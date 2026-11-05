@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## Timetable carry-over access (Windows 0.6.160)
+
+The toolbar and the timetable-local Ctrl+Shift+B handler call the same guarded carry-over operation. The shortcut is ignored for text controls, dialogs, menus, IME and repeats. Its eligible tasks are still derived from the current scope and revalidated by the existing latest-snapshot atomic mutation. The button and status are independent of the task-panel filter and collapsed state.
+
 ## New groups in time-block drafts (Windows 0.6.159)
 
 The shared searchable picker offers an optional create action. The time-block draft stores a proposed group name and its effective project identity, without writing until submission. The queued mutation reparses the latest project, validates or reuses a matching live group, and plans any new project, group and task in parent-first order in a single mutation. Project changes discard an incompatible pending group; a synced project matching a new-project preview retains it. Duplicate/deleted group names and failures preserve the draft. No schema or sync changes.

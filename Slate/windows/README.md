@@ -1,4 +1,8 @@
-# Slate Windows 0.6.159
+# Slate Windows 0.6.160
+
+The “Move to today at previous times” action is now beside Current time at the top right of the timetable, including while the task panel is closed. Ctrl+Shift+B invokes it when the timetable is active; inputs, dialogs, IME composition and key repeats are guarded. Existing scoped selection, atomic save, undo and retry behavior remain.
+
+Validation: TypeScript/Vite, 19 shortcut/timetable/language checks, 174 native checks and seven isolated UI scenarios passed, including narrow layout, Work filtering, input guards, keyboard activation, undo, failure retry and restart.
 
 Time-block creation can add a new group directly from group search, including in projects without groups. Select the create option and save the block; the project, new group and task are committed parent-first in one atomic mutation. Canceling or a failed write leaves no new group. A matching group created meanwhile is reused, project changes clear the pending choice, and title directives and an initially new project are supported.
 

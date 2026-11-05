@@ -1,4 +1,6 @@
-# Windows 0.6.159 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.160 / Mac 0.9.21 installed-baseline features
+
+- Timetable carry-over access (Windows 0.6.160): the “Move to today at previous times” action and eligible count appear beside Current time; Ctrl+Shift+B invokes the same action on the timetable, including when the task panel is closed. Editing, dialogs, IME and repeat keys are guarded; scoped batching, undo and retry remain. Validation: TypeScript/Vite, 19 shortcut/timetable/language checks, 174 native checks and seven synthetic UI scenarios passed.
 
 - Create groups in time blocks (Windows 0.6.159): group search can select a new name even when no groups exist. A pending group is created with its project and task in one parent-first mutation; cancel or save failure creates nothing. Existing normalized names are reused on concurrent creation, deleted names remain reserved, and project changes clear the pending group. Validation: TypeScript/Vite, 34 relevant creation/language checks, 174 native checks and 10 synthetic UI scenarios passed.
 

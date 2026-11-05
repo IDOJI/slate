@@ -2,6 +2,8 @@
 
 Developer: **Ido**.
 
+Windows **0.6.160** moves timetable carry-over beside Current time and adds Ctrl+Shift+B, available regardless of the task panel state.
+
 Windows **0.6.159** lets time-block creation choose a new group from search. The group and task save atomically; cancellation leaves no group, and an already-created matching group is reused.
 
 Windows **0.6.158** keeps important D-Days visible in the compact Ctrl+/ project sidebar, with a full-title hover and click-through, and removes the separate heading.
@@ -82,7 +84,7 @@ Windows **0.6.121** replaces task detail area/list selects with searchable combo
 
 Windows **0.6.120** applies the compatible Product v2 workspace: areas/lists, atomic ownership drafts, compact matrix and quick classification, parent/checklist completion confirmation, field-checked commands and persistent local Undo/Redo. IDs and existing data remain. Server-atomic moves/merges and blob migration are gated rather than simulated; see [implementation and release gates](docs/PRODUCT_V2_IMPLEMENTATION.md).
 
-Windows installed-baseline release: **0.6.159**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
+Windows installed-baseline release: **0.6.160**. This ports Mac **0.9.21** (`700625a`) screen/features to WebView2 and completes the Windows Google account bridge. It retains Supabase schema/protocol **v3**; staged v4 source on `main` requires separate server migration and is not deployed by this Windows release. Existing Windows database/account files are preserved. See [Windows build notes](windows/README.md).
 
 Windows **0.6.119** keeps the matrix Unassigned column within the visible matrix height, scrolling long queues internally while retaining the title-only cards and Inbox category assignment from 0.6.118.
 

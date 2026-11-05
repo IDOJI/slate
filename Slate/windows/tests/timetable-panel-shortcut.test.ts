@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {isTimeTableTaskPanelShortcut,isTimeTableTaskFilterShortcut} from '../src/timetableShortcut';
+import {isTimeTableTaskPanelShortcut,isTimeTableTaskFilterShortcut,isTimeTableCarryShortcut} from '../src/timetableShortcut';
 
 const chord={key:'[',code:'BracketLeft',ctrlKey:false,metaKey:false,shiftKey:false,altKey:true,isComposing:false,keyCode:219};
 
@@ -23,4 +23,10 @@ test('Ctrl+Tab cycles task filters without claiming plain Tab, IME or other modi
  for(const patch of [{ctrlKey:false},{metaKey:true},{altKey:true},{shiftKey:true},{isComposing:true},{keyCode:229},{key:'t',code:'KeyT'}]){
   assert.equal(isTimeTableTaskFilterShortcut({...cycle,...patch}),false,JSON.stringify(patch));
  }
+});
+
+test('Ctrl+Shift+B matches physical B and rejects IME or unrelated modifiers',()=>{
+ const carry={...chord,key:'B',code:'KeyB',keyCode:66,ctrlKey:true,shiftKey:true,altKey:false};
+ assert(isTimeTableCarryShortcut(carry));assert(isTimeTableCarryShortcut({...carry,key:'ㅠ'}));assert(isTimeTableCarryShortcut({...carry,ctrlKey:false,metaKey:true}));
+ for(const patch of [{ctrlKey:false},{shiftKey:false},{altKey:true},{isComposing:true},{keyCode:229},{key:'n',code:'KeyN'}])assert.equal(isTimeTableCarryShortcut({...carry,...patch}),false,JSON.stringify(patch));
 });
