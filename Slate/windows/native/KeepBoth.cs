@@ -51,7 +51,7 @@ namespace Slate {
                         if(title.Length+suffix.Length>limit){int length=limit-suffix.Length;if(length>0 && Char.IsHighSurrogate(title[length-1]))length--;title=title.Substring(0,length);}copy[label]=title+suffix;
                         foreach(string field in new[]{"categoryId","sectionId"})if(copy.ContainsKey(field) && copy[field]!=null){string key=(field=="categoryId"?"categories:":"sections:")+copy[field];if(copies.ContainsKey(key))copy[field]=copies[key];}
                         Validate(entity,copy);Upsert(entity,copy);changes.Add(new KeyValuePair<string,Dictionary<string,object>>(entity,copy));
-                        db.Execute("INSERT INTO sync_outbox(entity,entity_id,payload,created_at) VALUES(?,?,?,?)",entity,copy["id"],Json.Serialize(copy),now);CaptureSyncBase(null);
+                        db.Execute("INSERT INTO sync_outbox(entity,entity_id,payload,created_at) VALUES(?,?,?,?)",entity,copy["id"],Json.Serialize(copy),now);if(db.Query("SELECT name FROM sqlite_master WHERE type='table' AND name='sync_bases'").Count>0)db.Execute("INSERT INTO sync_bases(outbox_id,payload) VALUES(last_insert_rowid(),NULL)");
                     }
                 }
                 CheckRelationships(changes,true);

@@ -1,5 +1,8 @@
 # Shared UI 0.7.23 feature baseline
 
+2026-11-08: the deployed Windows branch now has **0.6.161** with the same default **keep-both** Sync v3 policy as installed Mac 0.9.37. The Windows release source is `fec0986` on `codex/windows-0.6.95`; it must be rebuilt/replaced on Windows to change an existing 0.6.160 executable. Shared source is **0.7.26 / Mac 0.10.28**, with v4 still staged. [Windows policy and checks](WINDOWS_SYNC_KEEP_BOTH.md).
+
+
 2026-11-08: **Mac 0.9.37 is installed** with Windows **0.6.160** features: Non-work timetable scope, important D-Days in the compact sidebar, atomic group creation, and toolbar carry-over with **Command-Shift-B**. The keep-both sync policy is active; 31 conflict pairs were preserved and the live pending queue reached zero. Integrated source is Mac **0.10.27 / shared 0.7.25**. [Deployment and checks](MAC_UPDATE_20261108.md).
 
 

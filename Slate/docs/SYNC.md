@@ -1,5 +1,8 @@
 # Windows ↔ Mac 온라인 동기화
 
+2026-11-08: the deployed Windows branch now has **0.6.161** with the same default **keep-both** Sync v3 policy as installed Mac 0.9.37. The Windows release source is `fec0986` on `codex/windows-0.6.95`; it must be rebuilt/replaced on Windows to change an existing 0.6.160 executable. Shared source is **0.7.26 / Mac 0.10.28**, with v4 still staged. [Windows policy and checks](WINDOWS_SYNC_KEEP_BOTH.md).
+
+
 2026-11-08 deployment: Mac 0.9.37 is running with default keep-both preservation. All 31 detected conflict pairs were preserved; server originals remain unchanged, local copies are synchronized and live pending is zero. Existing account access and SQLite integrity are verified. [Deployment details](MAC_UPDATE_20261108.md).
 
 2026-11-08: Mac 0.9.36 introduces the default keep-both policy for detected v3 conflicts, with atomic local archives and separate synchronized copies. No hosted schema change is performed. See [policy, verification and protocol limits](SYNC_KEEP_BOTH.md).

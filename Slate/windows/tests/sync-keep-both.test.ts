@@ -7,7 +7,7 @@ const owner='11111111-1111-4111-8111-111111111111';
 const stamp='2026-11-01T00:00:00.000Z',newStamp='2026-11-03T00:00:00.000Z';
 const local:Task={id:'source',categoryId:'inbox',sectionId:null,title:'Local',notes:'Exact local memo\n<!-- checklist -->',sortKey:'a0',scheduledDate:'2026-11-08',scheduledStartMinute:600,scheduledEndMinute:660,deadlineDate:'2026-11-09',ddayEnabled:true,completedAt:stamp,deletedAt:stamp,createdAt:stamp,updatedAt:newStamp};
 const remote={...local,title:'Server',notes:'Server memo',scheduledDate:'2026-11-09',deletedAt:null,updatedAt:newStamp};
-function fixture(fail=false,support=true){
+function fixture(fail=false,support=true,fault?:'owner'|'dday'|'time'){
   const settings=new Map<string,string>([['sync.config',JSON.stringify({url:'https://test.supabase.co',publishableKey:'sb_publishable_test'})],['sync.binding',JSON.stringify({url:'https://test.supabase.co',userId:owner})],['sync.installation',JSON.stringify('test-device')],['sync.lastSyncedAt',JSON.stringify(stamp)],['sync.session',JSON.stringify({access_token:'synthetic',refresh_token:'synthetic',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:owner}})]]);
   let pending=[{id:1,entity:'tasks' as const,entityId:'source',payload:local}],sequence=1;
   const rows=new Map<string,Task>([['source',local]]),server=new Map<string,Task>([['source',remote]]),archives:any[]=[],writes:any[]=[];
@@ -15,7 +15,7 @@ function fixture(fail=false,support=true){
     let result:unknown;
     if(method==='settings.get')result=settings.get(args.key)??null;
     else if(method==='settings.set')settings.set(args.key,args.value);
-    else if(method==='metadata')result={pendingCount:pending.length,keepBoth:support?1:undefined};
+    else if(method==='metadata')result={pendingCount:pending.length,syncProtocol:3,keepBoth:support?1:undefined};
     else if(method==='sync.pending')result=structuredClone(pending);
     else if(method==='sync.keepBoth'){
       if(fail)throw Error('disk unavailable');
@@ -31,6 +31,7 @@ function fixture(fail=false,support=true){
     if(url.pathname.endsWith('slate_schema_version'))value=3;
     else if(url.pathname.endsWith('slate_apply_change')){const request=JSON.parse(String(init.body));writes.push(request);const row=fromServerRow('tasks',request.p_value).value as Task;server.set(row.id,row);value={applied:true,row:{...toServerRow('tasks',row),owner_id:owner}};}
     else {const entity=url.pathname.split('/').at(-1);const after=url.searchParams.get('id')?.slice(3)??'';value=entity==='tasks'?[...server.values()].filter(r=>r.id>after).sort((a,b)=>a.id<b.id?-1:1).map(r=>({...toServerRow('tasks',r),owner_id:owner})):[];}
+    if(Array.isArray(value)&&url.pathname.endsWith('/tasks')&&value.length){if(fault==='owner')value[0].owner_id='other';if(fault==='dday')delete value[0].dday_enabled;if(fault==='time')delete value[0].scheduled_end_minute;}
     return new Response(JSON.stringify(value),{status:200});
   };
   return {engine:new SyncEngine(call,fetcher),call,fetcher,server,rows,archives,writes,pending:()=>pending};
@@ -50,3 +51,5 @@ test('v4 keep-both mode preserves the exact local row instead of a merged candid
 });
 
 test('v3 settings never request unsupported v4 conflict-cache methods',async()=>{const f=fixture();assert.deepEqual(await f.engine.getConflicts(),[]);assert.equal(f.pending().length,1);});
+
+for(const fault of ['owner','dday','time'] as const)test(`invalid ${fault} preflight cannot retire originals or create copies`,async()=>{const f=fixture(false,true,fault);await assert.rejects(f.engine.syncOnce());assert.equal(f.archives.length,0);assert.equal(f.pending().length,1);assert.equal(f.writes.length,0);});

@@ -10,7 +10,7 @@ namespace Slate {
             string copyID="conflict_0123456789abcdef0123456789abcdef";
             using(var r=new Repository(folder)) {
                 var local=TaskRow("keep-both-source","inbox",null);local["notes"]="Exact local memo\n<!-- checklist -->";local["completedAt"]=Repository.Now();local["deletedAt"]=Repository.Now();
-                Mutate(r,Change("tasks",local));
+                Mutate(r,Change("tasks",local));local=Repository.Obj(Pending(r).Last()["payload"]);
                 var remote=new Dictionary<string,object>(local);remote["title"]="Remote original";remote["notes"]="Remote memo";remote["deletedAt"]=null;
                 var ids=Pending(r).Select(p=>p["id"]).ToArray();
                 var item=D("entity","tasks","local",local,"remote",remote,"ids",ids,"copyId",copyID);

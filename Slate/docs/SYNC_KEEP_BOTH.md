@@ -1,5 +1,7 @@
 # Keep both versions on sync conflicts — 2026-11-08
 
+Windows deployment-source status: 0.6.160 did not include this policy. **0.6.161** (`fec0986`, `codex/windows-0.6.95`) now implements it on v3 with an automatic pre-upgrade backup. Shared 0.7.26 / Mac 0.10.28 keeps the staged v4 boundary. [Windows checks and installation limits](WINDOWS_SYNC_KEEP_BOTH.md).
+
 Mac 0.9.36 changes the deployed Sync v3 default from stopping the entire queue to preserving both versions. Integrated Mac 0.10.26 / shared Windows 0.7.24 contains the matching implementation. Settings → Sync explains the fixed keep-both policy.
 
 When a pending local item differs from a server item changed since the last successful sync, the server retains its original ID and content. The local version becomes a new item whose title/name ends with ` (충돌 사본)`. Notes and checklists, dates and times, D-Day, completion, trash state and original timestamps are retained. Completed copies stay completed; deleted copies remain in Trash. This is a whole-version copy, with no automatic field merging. Conflicting project/group copies receive their own IDs; a copied child's parent is remapped when that parent is part of the same preservation batch.

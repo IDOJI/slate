@@ -1,4 +1,6 @@
-# Slate shared Windows UI 0.7.25 — upstream 0.6.160
+# Slate shared Windows UI 0.7.26 — upstream 0.6.161
+
+For the existing hosted v3 service, build **Windows 0.6.161 from `codex/windows-0.6.95` (`fec0986`)**. It enables keep-both copies without a server migration. Shared main retains its separate v4 deployment gate; updating source alone does not replace an installed Windows executable. [Policy and verification](../docs/WINDOWS_SYNC_KEEP_BOTH.md).
 
 2026-11-08: Mac 0.9.37 now runs the 0.6.160 feature set on its existing v3 host. Shared 0.7.25 keeps v3 settings away from unsupported v4 conflict-cache methods; integrated v4 remains staged. See [Mac deployment](../docs/MAC_UPDATE_20261108.md).
 

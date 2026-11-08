@@ -376,6 +376,10 @@ export class SyncEngine {
             if (!batch.length) break;
             for (const row of batch as Row[]) {
               if (row.owner_id !== this.session.user.id || typeof row.id !== 'string' || !row.id || (after !== null && row.id <= after)) throw new Error('동기화 사전 조회의 계정·순서가 일치하지 않습니다.');
+              if(entity==='tasks'){
+                if(typeof row.dday_enabled!=='boolean')throw new Error('서버 D-Day 필드가 없어 모든 로컬 변경사항을 보관했습니다.');
+                validateServerScheduleTime(row,true);
+              }
               fromServerRow(entity, row);
               remote.set(entity + ':' + row.id, row);
               after = row.id;
