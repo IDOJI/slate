@@ -39,15 +39,16 @@ export async function nativeHarness(label){
   res.end(await readFile(file));
  }catch{res.statusCode=404;res.end();}});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
- async function boot(){
+ async function boot({host='mac'}={}){
   browser??=await chromium.launch({headless:true,executablePath:process.env.SLATE_CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
   context=await browser.newContext({viewport:{width:1342,height:850},reducedMotion:'reduce',locale:'ko-KR',timezoneId:'Asia/Seoul',storageState:state});
   await context.route('https://**/*',route=>route.abort());
-  await context.addInitScript(()=>{
+  await context.addInitScript(host=>{
    const request=async(method,args={})=>{const response=await fetch('/bridge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method,args})});const result=await response.json();if(result.error)throw Error(result.error);window.dispatchEvent(new MessageEvent('slate-test-response',{data:result}));return result.result;};
    window.__isolatedFixtureRPC=request;window.testBridge=request;
-   window.webkit={messageHandlers:{slate:{postMessage:async({id,method,args})=>{try{return {id,result:await request(method,args)};}catch(error){return {id,error:error.message};}}}}};
-  });
+   if(host==='mac')window.webkit={messageHandlers:{slate:{postMessage:async({id,method,args})=>{try{return {id,result:await request(method,args)};}catch(error){return {id,error:error.message};}}}}};
+   else window.__SLATE_TEST_BRIDGE__=request;
+  },host);
   page=await context.newPage();page.setDefaultTimeout(10000);page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:'+server.address().port+'/');await page.locator('.sidebar').waitFor();return page;
  }

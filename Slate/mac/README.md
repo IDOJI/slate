@@ -1,5 +1,7 @@
 # Slate for macOS
 
+2026-11-08: Mac **0.9.38** fixes task details closing immediately after **Control-click**. Secondary clicks on completion, importance and D-Day controls inspect the task without changing it. Command-click on Mac and Control-click on Windows still select multiple tasks. Integrated source is **shared 0.7.27 / Mac 0.10.29**; the installed app retains Sync v3 and existing custom themes. [Fix and checks](../docs/MAC_CONTROL_CLICK.md).
+
 Windows 0.6.161 now matches the installed Mac 0.9.37 keep-both policy on v3. No Mac application replacement or hosted migration is performed by this source update. Integrated source is Mac 0.10.28 / shared 0.7.26. [Windows rollout](../docs/WINDOWS_SYNC_KEEP_BOTH.md).
 
 2026-11-08: **Mac 0.9.37 is installed** with Windows **0.6.160** features: Non-work timetable scope, important D-Days in the compact sidebar, atomic group creation, and toolbar carry-over with **Command-Shift-B**. The keep-both sync policy is active; 31 conflict pairs were preserved and the live pending queue reached zero. Integrated source is Mac **0.10.27 / shared 0.7.25**. [Deployment and checks](../docs/MAC_UPDATE_20261108.md).
@@ -9,7 +11,7 @@ Windows 0.6.161 now matches the installed Mac 0.9.37 keep-both policy on v3. No 
 
 ## Source and release branches
 
-- `main`: integrated Mac 0.10.28 / shared UI 0.7.26. Sync v4 is staged and requires a separate server migration before deployment.
+- `main`: integrated Mac 0.10.29 / shared UI 0.7.27. Sync v4 is staged and requires a separate server migration before deployment.
 - `mac/installed-0.9.34`: Mac 0.9.34 / shared Windows UI 0.6.155, using Sync v3.
 - `codex/windows-0.6.95`: original Windows 0.6.155 source, preserved unchanged.
 
