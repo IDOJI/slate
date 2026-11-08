@@ -3,11 +3,11 @@ import test from 'node:test';
 import {readTimetableScope,scopedTimetableTasks,timetableCreationCategory,timetableScopeKey} from '../src/timetableScope';
 import type {Category,Task} from '../src/types';
 
-const categories=[['w','업무_분석'],['p','개인_운동'],['en','Work / Review'],['pe','PERSONAL Study'],['other','PhD'],['tricky','업무외']].map(([id,name])=>({id,name,sortKey:'',createdAt:'',updatedAt:'',deletedAt:null} as Category));
+const categories=[['w','업무_분석'],['p','개인_운동'],['en','Work / Review'],['pe','PERSONAL Study'],['other','PhD'],['tricky','업무외'],['inbox','Inbox']].map(([id,name])=>({id,name,sortKey:'',createdAt:'',updatedAt:'',deletedAt:null} as Category));
 const tasks=['w','p','en','pe','other','tricky','inbox','missing'].map(categoryId=>({id:categoryId,categoryId} as Task));
-test('work and personal filters use explicit project families and exclude unknown or misleading names',()=>{
+test('work and non-work filters partition existing projects while excluding missing parents',()=>{
  assert.deepEqual(scopedTimetableTasks(tasks,categories,'work').map(t=>t.id),['w','en']);
- assert.deepEqual(scopedTimetableTasks(tasks,categories,'personal').map(t=>t.id),['p','pe']);
+ assert.deepEqual(scopedTimetableTasks(tasks,categories,'personal').map(t=>t.id),['p','pe','other','tricky','inbox']);
  assert.deepEqual(scopedTimetableTasks(tasks,categories,'all'),tasks);
 });
 test('renaming or deleting a project immediately changes visibility without changing tasks',()=>{

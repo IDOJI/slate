@@ -11,7 +11,7 @@ try{
  const popup=()=>page.locator('.organization-search-results');
  const open=async()=>{await page.getByRole('button',{name:'＋ 할 일',exact:true}).click();await modal().waitFor();await project().fill('Study');await project().press('Enter');};
  await open();assert.equal(await group().isDisabled(),false);
- const before=await h.snapshot();await group().fill('SOPHAS');await popup().getByRole('option',{name:'＋ “SOPHAS” 그룹 만들기',exact:true}).click();
+ const before=await h.snapshot();await group().fill('SOPHAS');await popup().getByRole('option',{name:'새 그룹 만들기: SOPHAS',exact:true}).click();
  assert.equal(await group().inputValue(),'SOPHAS · 새 그룹');assert.deepEqual(await h.snapshot(),before);
  await page.getByRole('button',{name:'시간 블록 취소',exact:true}).click();assert.deepEqual(await h.snapshot(),before);
  h.check('An empty project allows a new group draft; choosing/cancelling creates no data');

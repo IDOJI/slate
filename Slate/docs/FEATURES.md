@@ -1,4 +1,8 @@
-# Shared UI 0.7.20 feature baseline
+# Shared UI 0.7.23 feature baseline
+
+2026-11-08: shared UI **0.7.23** integrates Windows **0.6.160** (`098430d`) with the existing main/Mac changes (`5621fe1`). Mac source remains **0.10.25**; Sync v4 remains staged and requires the existing deployment checks. This source update does not install an app or migrate a server.
+
+Validation for this integration (2026-11-08): TypeScript checking, production web build, the full TypeScript unit suite, 174 Windows native self-tests and synthetic SQLite sync baseline/conflict/restart checks passed. Twenty-two headless UI checks passed for group creation, important D-Days, compact sidebar, timetable scopes and carry-over. The UI runs used an isolated Mac bridge; Windows durable Undo/Redo is covered by native tests, and Mac carry-over Undo/Redo is not added. No Mac binary, installed-user profile, hosted migration or live two-device synchronization was tested.
 
 2026-10-30: Windows 0.6.155 changes are integrated in prepared Mac 0.9.33 (Sync v3) and staged Mac 0.10.23 (Sync v4). The actual installed app is still 0.9.30 because no-prompt code signing failed. See [Mac update status](MAC_UPDATE_20261030.md).
 
@@ -13,7 +17,19 @@
 
 
 
-# Windows 0.6.155 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.160 / Mac 0.9.21 installed-baseline features
+
+- Timetable carry-over access (Windows 0.6.160): the “Move to today at previous times” action and eligible count appear beside Current time; Ctrl+Shift+B invokes the same action on the timetable, including when the task panel is closed. Editing, dialogs, IME and repeat keys are guarded; scoped batching, undo and retry remain. Validation: TypeScript/Vite, 19 shortcut/timetable/language checks, 174 native checks and seven synthetic UI scenarios passed.
+
+- Create groups in time blocks (Windows 0.6.159): group search can select a new name even when no groups exist. A pending group is created with its project and task in one parent-first mutation; cancel or save failure creates nothing. Existing normalized names are reused on concurrent creation, deleted names remain reserved, and project changes clear the pending group. Validation: TypeScript/Vite, 34 relevant creation/language checks, 174 native checks and 10 synthetic UI scenarios passed.
+
+- Compact sidebar D-Days (Windows 0.6.158): important D-Days remain accessible when the project sidebar is collapsed. Compact items show the countdown and truncated title, expose the full title on hover, and open the task on click. The separate heading is removed; Work privacy and sidebar preferences are retained. Validation: TypeScript/Vite, five language checks, 174 native checks and five synthetic UI scenarios passed.
+
+- Important D-Days (Windows 0.6.157): task rows expose an importance star backed by the existing priority flags, preserving urgency. The sidebar shows unfinished valid important D-Days sorted by deadline with clickable D-Day counts and titles. Work timetable filters the sidebar to Work projects. The star, notes and task metadata persist across native restart; schema and sync are unchanged. Validation: TypeScript/Vite, 30 priority/calendar/language checks, 174 native checks and four synthetic UI scenarios passed.
+
+- Timetable Non-work (Windows 0.6.156): the former Personal tab includes every live project outside the 업무/work family and Inbox. The existing local preference value is retained. Google events remain visible in All. Scope filters also apply to backlog and carry-over; no ownership, database or sync changes.
+
+Validation: TypeScript/Vite, nine scope/language checks, 174 native checks and 21 synthetic UI scenarios passed, covering scope classification, Inbox and other projects, saved settings, creation, carry-over, privacy and restart.
 
 - Searchable time-block groups (Windows 0.6.155): group selection filters active groups belonging to the chosen project and supports an explicit no-group choice. The shared searchable picker supports keyboard and IME input, cancellation and normalized matching; switching project clears an incompatible group.
 

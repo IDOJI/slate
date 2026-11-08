@@ -1,4 +1,8 @@
-# Slate shared Windows UI 0.7.21 — upstream 0.6.155
+# Slate shared Windows UI 0.7.23 — upstream 0.6.160
+
+2026-11-08: shared UI **0.7.23** integrates Windows **0.6.160** (`098430d`) with the existing main/Mac changes (`5621fe1`). Mac source remains **0.10.25**; Sync v4 remains staged and requires the existing deployment checks. This source update does not install an app or migrate a server.
+
+Validation for this integration (2026-11-08): TypeScript checking, production web build, the full TypeScript unit suite, 174 Windows native self-tests and synthetic SQLite sync baseline/conflict/restart checks passed. Twenty-two headless UI checks passed for group creation, important D-Days, compact sidebar, timetable scopes and carry-over. The UI runs used an isolated Mac bridge; Windows durable Undo/Redo is covered by native tests, and Mac carry-over Undo/Redo is not added. No Mac binary, installed-user profile, hosted migration or live two-device synchronization was tested.
 
 2026-10-25: Windows 0.6.135 (`2a307e2`) is reflected locally: task project/group selection saves immediately, and Alt+[ (Option+[ on Mac) reveals the Time Table task panel. Mac 0.9.32 / shared 0.6.135 is prepared and tested but **not installed**; the actual online app remains 0.9.30 / shared 0.6.120 because the existing signing Keychain still fails. Integrated source is Mac 0.10.22 / shared 0.7.19, with Sync v4 staged only. No credentials, user tasks or server configuration changed. [Current port status](../docs/MAC_UPDATE_20261025.md). Earlier release notes below are historical; the 0.6.134 immediate-save behavior supersedes the former explicit Save step.
 
@@ -8,7 +12,27 @@ Sync v4 requires the additive server migration in [SYNC.md](../docs/SYNC.md) bef
 
 
 
-# Slate Windows 0.6.155
+# Slate Windows 0.6.160
+
+The “Move to today at previous times” action is now beside Current time at the top right of the timetable, including while the task panel is closed. Ctrl+Shift+B invokes it when the timetable is active; inputs, dialogs, IME composition and key repeats are guarded. Existing scoped selection, atomic save, undo and retry behavior remain.
+
+Validation: TypeScript/Vite, 19 shortcut/timetable/language checks, 174 native checks and seven isolated UI scenarios passed, including narrow layout, Work filtering, input guards, keyboard activation, undo, failure retry and restart.
+
+Time-block creation can add a new group directly from group search, including in projects without groups. Select the create option and save the block; the project, new group and task are committed parent-first in one atomic mutation. Canceling or a failed write leaves no new group. A matching group created meanwhile is reused, project changes clear the pending choice, and title directives and an initially new project are supported.
+
+Validation: TypeScript/Vite, 34 relevant creation and language checks, 174 native checks and 10 isolated UI scenarios passed, covering new/empty projects, group search, keyboard and IME, duplicate names, project changes, cancellation, failure retry, atomic creation and restart.
+
+Important D-Days remain visible when Ctrl+/ collapses the project sidebar. Compact entries show the D-Day and a truncated title, with the full title available on hover and to assistive technology; clicking still opens the task. The separate heading is removed. Work timetable privacy filtering and the existing sidebar preference remain unchanged.
+
+Validation: TypeScript/Vite, five language checks, 174 native checks and five synthetic UI scenarios passed, including collapsed and expanded navigation, title accessibility, click-through, privacy and restart.
+
+Task rows now have an importance star using the existing priority metadata; urgency is preserved. Unfinished important D-Days appear in the left sidebar in deadline order, with clickable D-Day counts and titles. The Work timetable scope restricts this list to Work projects, preserving filtered-view privacy. The existing local preference and synced task schema are unchanged.
+
+Validation: TypeScript/Vite, 30 priority/calendar/language checks, 174 native checks and four synthetic UI scenarios passed, covering star persistence, urgency, deadline navigation, work-view privacy, unstar and native restart.
+
+Time Table now labels the former Personal view Non-work and includes all active non-work projects and Inbox. Work continues to match the existing 업무/work project-name family. Google events remain under All. The stored local Personal scope is retained and automatically uses the new behavior. Task and project data are unchanged.
+
+Validation: TypeScript/Vite, nine scope/language checks, 174 native checks and 21 synthetic UI scenarios passed, covering scope classification, Inbox and other projects, saved settings, creation, carry-over, privacy and restart.
 
 The time-block Group field now offers searchable selection, matching the Project field. Results contain only active groups in the selected project, plus a no-group choice; changing projects clears incompatible groups. Keyboard, IME, cancellation and normalized text search follow the existing picker behavior.
 
@@ -146,7 +170,7 @@ Google Calendar offers a read-only private iCal connection and optional bidirect
 
 ## Build on Windows
 
-Use a checkout on **C:**. Install Node.js 22.13+ (baseline tested with Node 24), pnpm 11.19.0, .NET Framework 4.7.2+, and Microsoft Edge WebView2 Evergreen Runtime.
+Use a checkout in a regular folder on **C:** or **D:**. Install Node.js 22.13+ (baseline tested with Node 24), pnpm 11.19.0, .NET Framework 4.7.2+, and Microsoft Edge WebView2 Evergreen Runtime.
 
 ```powershell
 cd Slate/windows

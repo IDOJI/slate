@@ -12,7 +12,8 @@ import {OrganizationManager} from './OrganizationManager';
 import {V2Dialog} from './V2Dialog';
 import {ListMoveDialog,planListMove} from './ListMoveDialog';
 import {reorderLists,validateOrganizationName} from './organizationModel';
-import {setTaskPriority} from './eisenhowerModel';
+import {setTaskPriority,taskPriorityValue} from './eisenhowerModel';
+import {ddayCalendarLabel,validDdayItems} from './ddayCalendarModel';
 import {TaskTags} from './TaskTags';
 import {SettingsHistory,type HistoryView} from './SettingsHistory';
 import {TagLibrary} from './TagLibrary';
@@ -29,7 +30,8 @@ import {active,addDays,compare,createCategory,createSection,dateKey,dDay,dayDiff
 import {moveTasksInView} from './taskReorder';
 import {syncEngine} from './sync';
 import {SyncServiceInfo} from './SyncServiceInfo';
-import {prepareQuickTask,prepareQuickTaskEdit,editableTaskTitle} from './quickTask';
+import {prepareQuickTask,prepareTimeBlockWithGroup,prepareQuickTaskEdit,editableTaskTitle} from './quickTask';
+import {timeBlockProjectKey,timeBlockProjectMatches} from './timeBlockClassificationModel';
 import {QuickTaskInput} from './QuickTaskInput';
 import {DdayCreateInput} from './DdayCreateInput';
 import {ddayCreationContext,ddayCreationError} from './ddayCreation';
@@ -67,7 +69,6 @@ import {MonthCalendar} from './MonthCalendar';
 import {TimeTable,type TimeTableExternalEvent} from './TimeTable.tsx';
 import {timetableCandidates,planCarryOverToToday} from './timetable';
 import {readTimetableScope,scopedTimetableTasks,timetableCreationCategory,timetableScopeKey,type TimetableScope} from './timetableScope';
-import {prepareTimeBlockTask} from './timeBlockCreation';
 import {TimeBlockClassification} from './TimeBlockClassification';
 import {ProjectOverview} from './ProjectOverview';
 import {ProjectTitle} from './ProjectTitle';
@@ -130,6 +131,7 @@ const SHORTCUTS:[string,string][]=[
   [isMacHost?'⌘ ,':'Ctrl + ,','설정 열기'],
   ['Ctrl + /',tr('프로젝트 사이드바 열기 / 닫기')],
   ['Ctrl + Shift + T','오늘 타임테이블의 현재 시간으로 이동'],
+  [isMacHost?'⌘ + Shift + B':'Ctrl + Shift + B',tr('이전 시간대로 오늘 배치')],
   [isMacHost?'⌘ + [':'Alt + [',tr('타임테이블의 왼쪽 할 일 패널 열기 / 닫기')],
   [isMacHost?'⌃ + Tab':'Ctrl + Tab',tr('열린 할 일 패널에서 미배치 / 이전 미완료 전환')],
   ['Ctrl + 1…9','현재 순서의 첫 번째~아홉 번째 상단 탭 열기'],['Ctrl + 0 / Ctrl + Shift + 1','현재 순서의 열 번째 / 열한 번째 상단 탭 열기'],['Ctrl + 드래그','상단 탭 순서 변경 · 숫자 단축키도 함께 변경'],
@@ -143,7 +145,7 @@ const SHORTCUTS:[string,string][]=[
   ['Ctrl + F',tr("카테고리·할 일 검색")],[tr("Alt + ← / 마우스 뒤로"),tr("타임테이블에서 이전 캘린더로 돌아가기")],[tr("Alt + → / 마우스 앞으로"),tr("캘린더에서 이전 타임테이블로 다시 이동")],['Ctrl + − / +',tr("화면 축소 / 확대")],['Ctrl + Shift + 0',tr("화면 배율 100%")],['Esc',tr("입력 취소 또는 창 닫기")]
 ];
 const NAV:{id:View;label:string;icon:string}[]=[{id:'timetable',label:'Time Table',icon:'timetable'},{id:'inbox',label:tr("수집함"),icon:'inbox'},{id:'today',label:tr("오늘"),icon:'today'},{id:'upcoming',label:tr("예정"),icon:'upcoming'},{id:'dday',label:'D-Day',icon:'flag'},{id:'calendar',label:tr("캘린더"),icon:'calendar'},{id:'matrix',label:'매트릭스',icon:'matrix'},{id:'routines',label:tr("루틴"),icon:'completed'},{id:'attachments',label:tr("첨부파일"),icon:'notes'}];
-type Draft={categoryId:string;sectionId:string|null;newSectionName?:string;afterId?:string|null;scheduledDate?:string|null;deadlineDate?:string|null;ddayEnabled?:boolean;scheduledStartMinute?:number|null;scheduledEndMinute?:number|null;title:string};
+type Draft={categoryId:string;sectionId:string|null;newSectionName?:string|null;newSectionProject?:string|null;afterId?:string|null;scheduledDate?:string|null;deadlineDate?:string|null;ddayEnabled?:boolean;scheduledStartMinute?:number|null;scheduledEndMinute?:number|null;title:string};
 type NamedEditor={kind:'category'|'section';id?:string;categoryId?:string;name:string};
 
 function App(){
@@ -234,6 +236,7 @@ function App(){
   const inboxTriage=view==='inbox'&&!query&&inboxTab==='unclassified';
   const allShown=visibleTasks(data,view,today,view==='timetable'?timeTableDay:calendarDay,query,completionDisplay);
   const allDdayTasks=visibleTasks(data,'dday',today,calendarDay,'',completionDisplay);
+  const importantDdays=validDdayItems(scopedTimetableTasks(allDdayTasks,data.categories,view==='timetable'?timeTableScope:'all')).filter(task=>!task.completedAt&&taskPriorityValue(task).important===true).sort((a,b)=>a.deadlineDate!.localeCompare(b.deadlineDate!)||a.title.localeCompare(b.title)||a.id.localeCompare(b.id));
   const effectiveDdayGroup=ddayGroup==='all'||data.categories.some(category=>category.id===ddayGroup&&!category.deletedAt)?ddayGroup:'all';
   const unboundedShown=view==='dday'&&effectiveDdayGroup!=='all'?allShown.filter(task=>task.categoryId===effectiveDdayGroup):allShown;
   const filteredShown=view==='dday'&&ddayDisplay==='timeline'?tasksInDdayRange(unboundedShown,ddayRange,today):inboxTriage?unboundedShown.filter(task=>!task.completedAt):unboundedShown;
@@ -385,10 +388,10 @@ function App(){
     if(draftSubmission.current||!draft?.title.trim())return;
     if(view==='dday'){const error=ddayCreationError(draft.title,draft.deadlineDate??'',workspaceData(regularData(dataRef.current)).categories,today,draft.categoryId);if(error){inform(tr(error));return;}}
     draftSubmission.current=true;
-    let created:Task|null=null;const context=draft,isTimeBlock=timeDraft;
+    let created:Task|null=null;const context=draft,isTimeBlock=timeDraft,pendingGroup=timeDraft&&draft.newSectionName&&timeBlockProjectMatches(draft.newSectionProject,draft.title,draft.categoryId,workspaceData(regularData(dataRef.current)).categories,today)?draft.newSectionName:null;
     try{await mutate(current=>{
       if(view==='dday'){const error=ddayCreationError(context.title,context.deadlineDate??'',workspaceData(regularData(current)).categories,today,context.categoryId);if(error)throw Error(tr(error));}
-      const result=isTimeBlock?prepareTimeBlockTask(current,context,context.title,today):prepareQuickTask(current,context,context.title,today);
+      const result=pendingGroup?prepareTimeBlockWithGroup(current,context,context.title,pendingGroup,today):prepareQuickTask(current,context,context.title,today);
       if(isTimeBlock){const live=workspaceData(regularData(current));if(!live.categories.some(c=>c.id===result.task.categoryId&&!c.deletedAt)&&!result.changes.some(c=>c.entity==='categories'&&c.value.id===result.task.categoryId))throw Error(tr('프로젝트를 찾을 수 없습니다.'));}
       created=result.task;return result.changes;
     });setDraft(null);setTimeDraft(false);if(created){const added=created as Task;
@@ -584,17 +587,19 @@ function App(){
   const navCount=(id:View)=>id==='calendar'||id==='timetable'||id==='routines'||id==='matrix'||id==='attachments'?0:visibleTasks(data,id,today).filter(t=>id==='completed'||id==='trash'||!t.completedAt).length;
   const title=query?tr("검색 결과"):view==='matrix'?tr('우선순위'):view.startsWith('category:')?(listFilter?data.sections.find(s=>s.id===listFilter)?.name:category?.name)??tr("카테고리"):view==='completed'?tr("완료한 일"):view==='trash'?tr("휴지통"):view==='recovery'?tr('복구함'):tr(NAV.find(n=>n.id===view)?.label??'');
 
+  const openImportantDday=(item:Task)=>{void closeInline.current().then(saved=>{if(!saved)return;navigate('dday');setDdayGroup('all');setDdayRange(current=>({...current,mode:'all'}));if(item.deadlineDate)setDdayCalendarMonth(item.deadlineDate.slice(0,7));setSelected(item.id);setDetailId(item.id);});};
+  const toggleImportant=(id:string)=>{void mutate(current=>{const item=current.tasks.find(task=>task.id===id&&!task.deletedAt&&!task.completedAt);if(!item)return [];const previous=taskPriorityValue(item);return setTaskPriority(current,id,{...previous,important:previous.important===true?null:true},{expected:previous,strict:true});}).catch(()=>{});};
   const searchTag=(tag:string)=>{navigate('inbox');setQuery('#'+tag);setSearchOpen(true);setSelected(null);setSelectedSection(null);setDetailId(null);};
   function taskRow(item:Task){
     if(inlineEdit?.id===item.id)return <div key={item.id} data-edit-task-id={item.id}><QuickTaskInput mode="edit" value={inlineEdit.value} onChange={value=>setInlineEdit({...inlineEdit,value})} onSubmit={()=>void saveInline()} onToggleComplete={()=>void saveInline(true)} onCancel={()=>{setInlineEdit(null);setSelected(item.id);}} categories={data.categories} knownTags={knownTaskTags(data.tasks)} today={today} saving={saving>0} context={item}/></div>;
     const day=dDay(item,today),cat=data.categories.find(c=>c.id===item.categoryId),notes=parseTaskNotes(item.notes),projectRow=!query&&(view==='inbox'||view.startsWith('category:')),parentSection=data.sections.find(s=>s.id===item.sectionId&&!s.deletedAt);
     return <div key={item.id} data-task-id={item.id} role="option" aria-selected={selectedIds.includes(item.id)} tabIndex={view==='dday'||view==='calendar'||view==='timetable'?0:-1} className={`task-row ${view==='dday'?'dday-task':''} ${selectedIds.includes(item.id)?'selected':''} ${item.completedAt?'done':''}`} draggable={view!=='trash'&&!draft&&!inlineEdit} onDragStart={e=>{if(view==='trash'||draft||inlineEdit){e.preventDefault();return;}const ids=selectedIds.includes(item.id)?keyboardShown.filter(t=>selectedIds.includes(t.id)).map(t=>t.id):[item.id];draggingTasks.current=ids;setDragging(true);if(!selectedIds.includes(item.id))setSelected(item.id);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('application/x-slate-tasks',JSON.stringify(ids));}} onDragEnd={endTaskDrag} onContextMenu={e=>{e.preventDefault();e.stopPropagation();openTaskRowDetail(item.id);}} onKeyDown={e=>{const context=e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'),enter=(view==='calendar'||view==='timetable')&&e.target===e.currentTarget&&e.key==='Enter';if(!context&&!enter)return;e.preventDefault();e.stopPropagation();if(!e.repeat)openTaskRowDetail(item.id);}} onClick={e=>{if(view==='dday')e.currentTarget.focus();if(e.shiftKey){const anchor=selectionAnchor.current??selected??item.id;setSelection(selectRange(keyboardShown.map(t=>t.id),anchor,item.id));selectionAnchor.current=anchor;setSelectedFocus(item.id);setDetailId(null);}else if(e.metaKey||e.ctrlKey){const next=selection.includes(item.id)?selection.filter(id=>id!==item.id):[...selection,item.id];setSelection(next);setSelectedFocus(next.includes(item.id)?item.id:next.at(-1)??null);selectionAnchor.current=item.id;setDetailId(null);}else{setSelected(item.id);setDetailId(current=>current?item.id:null);}setSelectedSection(null);}} onDoubleClick={()=>beginInline(item)}>
       {view==='trash'?<button className="check-circle restore" title={tr("할 일 복원")} aria-label={tr("{0} 복원", item.title)} onClick={e=>{e.stopPropagation();void mutate(current=>restoreTask(current,item)).then(()=>inform(tr("복원했습니다."))).catch(()=>{});}}><Icon name="upcoming" size={16}/></button>:<button className="check-circle" aria-label={`${item.title} ${item.completedAt?tr("완료 취소"):tr("완료")}`} onClick={e=>{e.stopPropagation();setSelected(item.id);setSelectedSection(null);toggle(item);}}>{item.completedAt&&<Icon name="check" size={14}/>}</button>}
-      <div className="task-text"><span>{item.title}</span><TaskTags tags={notes.tags??[]} onSelect={searchTag}/>{!projectRow&&<small>{cat?.name}{parentSection&&<> / {parentSection.name}</>}{notes.memo.trim()&&<> · <Icon name="notes" size={11}/></>}</small>}</div>
+      {!item.completedAt&&view!=='trash'&&<button type="button" className={`task-important-star ${taskPriorityValue(item).important===true?'is-important':''}`} aria-label={tr(taskPriorityValue(item).important===true?'{0} 중요 표시 해제':'{0} 중요 표시',item.title)} aria-pressed={taskPriorityValue(item).important===true} title={tr(taskPriorityValue(item).important===true?'{0} 중요 표시 해제':'{0} 중요 표시',item.title)} onDoubleClick={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();toggleImportant(item.id);}}>★</button>}<div className="task-text"><span>{item.title}</span><TaskTags tags={notes.tags??[]} onSelect={searchTag}/>{!projectRow&&<small>{cat?.name}{parentSection&&<> / {parentSection.name}</>}{notes.memo.trim()&&<> · <Icon name="notes" size={11}/></>}</small>}</div>
       <div className="task-badges">{projectRow&&notes.memo.trim()&&<span className="task-note-marker" title={tr("메모 있음")}><Icon name="notes" size={13}/></span>}{notes.subtasks.length>0&&<span className="task-subtask-marker" title={tr("하위 할 일 {0}/{1} 완료",notes.subtasks.filter(s=>s.completed).length,notes.subtasks.length)}><Icon name="completed" size={12}/>{notes.subtasks.filter(s=>s.completed).length}/{notes.subtasks.length}</span>}{item.scheduledStartMinute!=null&&item.scheduledEndMinute!=null&&<span className="task-time-label">{formatMinute(item.scheduledStartMinute)}–{formatMinute(item.scheduledEndMinute)}</span>}{item.deadlineDate&&<DeadlineBadge date={item.deadlineDate} today={today}/>}{item.scheduledDate&&item.scheduledDate!==item.deadlineDate&&(view==='inbox'||view.startsWith('category:'))&&<span className="date-badge"><Icon name="calendar" size={12}/>{item.scheduledDate.slice(5).replace('-','/')}</span>}{day&&<span className={`day-badge ${dayDifference(item.deadlineDate!,today)<=0?'urgent':''}`}>{day}</span>}{canUseTaskQuickActions(view)&&<button className={`dday-pin ${item.ddayEnabled?'enabled':''}`} aria-label={`${item.title} D-Day ${item.ddayEnabled?tr("해제"):tr("등록")}`} aria-pressed={!!item.ddayEnabled} title={tr("D-Day 목록에 표시")} onClick={e=>{e.stopPropagation();void patchTask(item.id,ddayTogglePatch(item,today)).catch(()=>{});}}><Icon name="flag" size={14}/></button>}{view==='dday'?<button className="task-detail-shortcut dday-menu-button" aria-label={tr('{0} D-Day 항목 메뉴',item.title)} aria-haspopup="menu" aria-expanded={ddayMenu?.id===item.id} title={tr('{0} D-Day 항목 메뉴',item.title)} onClick={e=>{e.stopPropagation();const box=e.currentTarget.getBoundingClientRect();openDdayMenu(item.id,box.left,box.bottom);}}>⋯</button>:<button className="task-detail-shortcut" aria-label={tr("{0} 자세히", item.title)} title={tr("자세히 · Ctrl Enter")} onClick={e=>{e.stopPropagation();setInlineEdit(null);setDetailId(item.id);}}><Icon name="chevron" size={14}/></button>}</div>
     </div>;
   }
-  const draftRow=()=>draft&&(view==='dday'?<DdayCreateInput title={draft.title} deadlineDate={draft.deadlineDate??''} categoryId={draft.categoryId} categories={data.categories} today={today} saving={saving>0} onTitle={title=>setDraft({...draft,title})} onDate={deadlineDate=>setDraft({...draft,deadlineDate})} onCategory={(categoryId,title)=>setDraft(current=>current?{...current,categoryId,sectionId:null,afterId:undefined,title}:null)} onSubmit={()=>void submitDraft()} onCancel={()=>setDraft(null)}/>:<QuickTaskInput enterSubmits={timeDraft} value={draft.title} onChange={title=>setDraft({...draft,title})} onSubmit={()=>void submitDraft()} onCancel={cancelDraft} categories={data.categories} knownTags={knownTaskTags(data.tasks)} today={today} saving={saving>0} context={draft}/>);
+  const draftRow=()=>draft&&(view==='dday'?<DdayCreateInput title={draft.title} deadlineDate={draft.deadlineDate??''} categoryId={draft.categoryId} categories={data.categories} today={today} saving={saving>0} onTitle={title=>setDraft({...draft,title})} onDate={deadlineDate=>setDraft({...draft,deadlineDate})} onCategory={(categoryId,title)=>setDraft(current=>current?{...current,categoryId,sectionId:null,afterId:undefined,title}:null)} onSubmit={()=>void submitDraft()} onCancel={()=>setDraft(null)}/>:<QuickTaskInput enterSubmits={timeDraft} value={draft.title} onChange={title=>setDraft(current=>{if(!current)return current;const categories=workspaceData(regularData(dataRef.current)).categories,changed=timeDraft&&timeBlockProjectKey(current.title,current.categoryId,categories,today)!==timeBlockProjectKey(title,current.categoryId,categories,today);return {...current,title,...(changed?{newSectionName:null,newSectionProject:null}: {})};})} onSubmit={()=>void submitDraft()} onCancel={cancelDraft} categories={data.categories} knownTags={knownTaskTags(data.tasks)} today={today} saving={saving>0} context={draft}/>);
   function listGroup(label:string,rows:Task[],sectionId?:string|null,section?:Section,allowDraft=false,overdue=false){
     const matches=draft&&((view==='inbox'||view.startsWith('category:'))?draft.sectionId===sectionId:allowDraft);
     const editing=!!matches||!!(inlineEdit&&rows.some(t=>t.id===inlineEdit.id));
@@ -641,6 +646,7 @@ function App(){
        <button type="button" className="icon-button" data-project-action="add" aria-label={tr('프로젝트 추가')} title={tr('프로젝트 추가')} onClick={()=>setNamed({kind:'category',name:''})}><Icon name="plus" size={16}/></button>
       </div></div>
       <CategorySidebar collapsed={sidebarCollapsed} orderMode={categoryOrderMode} categories={data.categories} view={view} busy={saving>0} count={id=>navCount(`category:${id}`)} onNavigate={id=>navigate(`category:${id}`)} onMenu={(id,x,y)=>setCategoryMenu({id,x,y})} onReorder={(id,targetId,edge)=>changeCategoryOrder(rows=>reorderCategories(rows,id,targetId,edge,categoryOrderMode))} taskDropTarget={id=>dropTarget(id,null)} onCategoryDragStart={endTaskDrag} onAdd={()=>setNamed({kind:'category',name:''})} filtering={!!query}/>
+      {importantDdays.length>0&&<section className="important-ddays" aria-label={tr('중요 D-Day')}><div className="important-ddays-list">{importantDdays.map(item=><button type="button" key={item.id} title={item.title} onClick={()=>openImportantDday(item)}><strong>{ddayCalendarLabel(item.deadlineDate!,today)}</strong><span>{item.title}</span></button>)}</div></section>}
       <div className="sidebar-bottom">
         <SidebarStatus remote={syncStatus} pending={saving} error={fatal||(writeError.current&&!uncertainCommand?tr('저장 실패'):'')} loading={loading} uncertain={uncertainCommand}/>
         <div className="sidebar-preferences"><MythThemeIdentity id={themeId} onOpen={()=>{setHistoryProjectId(null);setSettingsSurface('theme');setSettings(true);}}/><button className="icon-button sidebar-settings" aria-label={tr("설정")} title={tr("설정")+" · "+(isMacHost?"⌘ ,":"Ctrl ,")} onClick={()=>openSettings()}><Icon name="settings" size={18}/></button></div>
@@ -730,7 +736,7 @@ function Settings({historyCounts,historyDisabled,onOpenHistory,onOpenOperations,
         <section className="settings-section language-settings"><label htmlFor="ui-language">{tr("언어")}</label><select id="ui-language" aria-label={tr("언어 선택")} value={language} onChange={e=>void setLanguage(e.target.value as typeof language)}>{LANGUAGES.map(item=><option key={item.id} value={item.id} lang={item.id}>{item.name}</option>)}</select><p className="hint">{tr("메뉴 언어만 바뀝니다. 작성한 내용은 그대로 유지됩니다.")}</p>{languageError&&<p className="inline-error" role="alert">{tr(languageError)}</p>}</section>
         <div className="local-card"><Icon name="completed" size={23}/><div><strong>{tr("인터넷 없이도 언제든")}</strong><p>{tr("모든 할 일은 이 기기의 SQLite에 먼저 저장됩니다.")}</p></div><span>LOCAL</span></div>
         <section className="settings-section"><h3>{tr("완료한 할 일 표시")}</h3><CompletionDisplayPicker value={completionDisplay} onChange={onCompletionDisplay}/>{completionDisplayError&&<p className="inline-error" role="alert">{tr(completionDisplayError)}</p>}<p className="hint">{tr("{0}로 이번 실행의 완료·삭제·D-Day 변경을 최근 순서대로 되돌립니다.",isMacHost?'⌘Z':'Ctrl+Z')}<br/>{tr("글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.")}</p></section>
-        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.10.23':'0.6.155')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
+        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.10.25':'0.7.23')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
       </>}
       {tab==='history'&&<><SettingsHistory counts={historyCounts} disabled={historyDisabled} onOpen={onOpenHistory} onActivity={onOpenActivity} Icon={Icon}/>{!isMacHost&&<button className="secondary settings-operations" disabled={historyDisabled} onClick={onOpenOperations}>{tr('변경 기록')} · {tr('실행 취소 / 재실행')}</button>}</>}
       {tab==='calendar'&&<><GoogleCalendarSettings calendar={googleCalendar}/><CalendarDateSettings/></>}

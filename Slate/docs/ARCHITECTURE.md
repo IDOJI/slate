@@ -44,6 +44,25 @@ A task uses independent title, notes, order and completion groups; category/sect
 
 No live hosted credentials or real task data are used by offline tests. SQL/client tests execute both distributed migrations in PGlite; native Mac tests use synthetic SQLite; a Windows native harness is provided separately. Hosted migration, installed-client behavior and live cross-device exchange are separate release gates.
 
+## Timetable carry-over access (Windows 0.6.160)
+
+The toolbar and the timetable-local Ctrl+Shift+B handler call the same guarded carry-over operation. The shortcut is ignored for text controls, dialogs, menus, IME and repeats. Its eligible tasks are still derived from the current scope and revalidated by the existing latest-snapshot atomic mutation. The button and status are independent of the task-panel filter and collapsed state.
+
+## New groups in time-block drafts (Windows 0.6.159)
+
+The shared searchable picker offers an optional create action. The time-block draft stores a proposed group name and its effective project identity, without writing until submission. The queued mutation reparses the latest project, validates or reuses a matching live group, and plans any new project, group and task in parent-first order in a single mutation. Project changes discard an incompatible pending group; a synced project matching a new-project preview retains it. Duplicate/deleted group names and failures preserve the draft. No schema or sync changes.
+
+## Compact sidebar D-Days (Windows 0.6.158)
+
+The existing filtered D-Day section remains mounted when the project sidebar is collapsed; CSS adapts it to the 64px rail. Accessible button text and native full-title hover remain available even when the visible title is truncated. There is no visual section heading. The stored sidebar state and Work scope remain unchanged.
+
+## Important D-Days (Windows 0.6.157)
+
+Task row stars update the existing priority notes envelope through the queued latest-snapshot priority mutation, preserving urgency and other task fields. The sidebar derives its unfinished, valid deadline list from live D-Day tasks and priority state, ordered by date. The Work timetable scope also filters the sidebar; clicking a deadline opens its details in the D-Day view. Existing task data and synchronization schema remain compatible.
+
+## Timetable Non-work scope (Windows 0.6.156)
+
+The existing stored personal scope value now selects the complement of the 업무/work category family among live categories. Shared category and task filtering applies to timetable blocks, planning lists, carry-over and creation visibility; deleted or missing parents remain excluded. New blocks continue to prefer an explicit personal-family project and otherwise use Inbox. The All and Work scopes and external Google calendar visibility are unchanged.
 
 ## Searchable time-block groups (Windows 0.6.155)
 
