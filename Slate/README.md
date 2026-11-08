@@ -1,5 +1,7 @@
 # Slate
 
+Windows **0.6.161** enables the default **keep both versions** policy on the deployed Sync v3 path, matching Mac 0.9.37. Server originals stay in place and differing local versions become synchronized conflict copies, with exact original archives and atomic queue handling. First startup preserves a pre-upgrade SQLite backup. No server migration is required. [Policy and verification](docs/WINDOWS_SYNC_KEEP_BOTH.md).
+
 Developer: **Ido**.
 
 Windows **0.6.160** moves timetable carry-over beside Current time and adds Ctrl+Shift+B, available regardless of the task panel state.

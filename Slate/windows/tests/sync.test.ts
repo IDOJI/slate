@@ -206,7 +206,7 @@ test('a lost HTTP response retains outbox and retry uses the exact same mutation
 });
 
 test('does not acknowledge a successful HTTP response without a valid mutation receipt', async () => {
-  const { engine, state } = fixture({ fetch: () => response({}) });
+  const { engine, state } = fixture({ fetch: request => response(request.url.pathname.endsWith('slate_apply_change')?{}:[]) });
   state.pending = [{ id: 1, entity: 'tasks', entityId: task.id, payload: task }];
   await assert.rejects(engine.syncOnce(), /저장 확인/);
   assert.equal(state.acked.length, 0);

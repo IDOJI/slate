@@ -1,5 +1,8 @@
 # Windows ↔ Mac 온라인 동기화
 
+2026-11-08: Windows **0.6.161** enables the default **keep both versions** policy on the deployed Sync v3 path, matching Mac 0.9.37. Server originals stay in place and differing local versions become synchronized conflict copies, with exact original archives and atomic queue handling. First startup preserves a pre-upgrade SQLite backup. No server migration is required. [Policy and verification](WINDOWS_SYNC_KEEP_BOTH.md).
+
+
 할 일 데이터는 Supabase로 동기화합니다. GitHub는 Windows·Mac 소스와 설계 문서를 보관하며 할 일 DB·비밀번호·로그인 토큰을 업로드하지 않습니다.
 
 ## 이미 Windows에서 동기화 중인 경우

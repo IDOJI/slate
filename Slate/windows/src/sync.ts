@@ -1,3 +1,5 @@
+import {assertLegacySyncSafe,legacySyncConflicts} from './syncLegacySafety';
+import {keepBoth} from './syncKeepBoth';
 import { bridge as nativeBridge } from './bridge';
 import type { Category, Change, EntityName, Section, Task } from './types';
 
@@ -327,17 +329,53 @@ export class SyncEngine {
         if (/slate_schema_version|Slate schema version|PGRST202|Supabase 404/i.test(message(error))) throw new Error('시간표 동기화에는 Supabase 스키마 업데이트가 필요합니다. supabase/schema.sql을 SQL Editor에서 다시 실행하세요. 로컬 변경사항은 보관됩니다.');
         throw error;
       }
-      const pending = await this.call<Pending[]>('sync.pending');
+      const host = await this.call<{keepBoth?:number}>('metadata');
+      let pending = await this.call<Pending[]>('sync.pending');
       // Coalesce old edits while acknowledging only the exact captured outbox IDs.
       // New UI edits created during this sync stay pending, and merge must preserve them.
       const groups = new Map<string, { latest: Pending; ids: number[] }>();
-      for (const item of pending) {
+      const groupPending = () => {groups.clear();for (const item of pending) {
         if (!ENTITIES.includes(item.entity) || item.entityId !== item.payload.id || !Number.isSafeInteger(item.id)) throw new Error('로컬 동기화 대기열이 올바르지 않습니다.');
         const key = `${item.entity}:${item.entityId}`;
         const group = groups.get(key) ?? { latest: item, ids: [] };
         group.ids.push(item.id);
         if (item.id > group.latest.id) group.latest = item;
         groups.set(key, group);
+      }};
+      groupPending();
+      // V3 has no atomic baseline comparison. Read before writing so recovery
+      // cannot silently replay days of offline edits over another device.
+      if (groups.size) {
+        const remote = new Map<string, Row>();
+        for (const entity of ENTITIES) {
+          let after: string | null = null;
+          for (let page = 0; ; page++) {
+            if (page >= 10000) throw new Error('동기화 사전 조회 한도를 초과해 대기열을 보존했습니다.');
+            const params = new URLSearchParams({ select: '*', owner_id: 'eq.' + this.session.user.id, order: 'id.asc', limit: '500' });
+            if (after !== null) params.set('id', 'gt.' + after);
+            const batch = await this.authenticated('/rest/v1/' + entity + '?' + params);
+            if (!Array.isArray(batch)) throw new Error('동기화 사전 조회 응답이 올바르지 않습니다.');
+            if (!batch.length) break;
+            for (const row of batch as Row[]) {
+              if (row.owner_id !== this.session.user.id || typeof row.id !== 'string' || !row.id || (after !== null && row.id <= after)) throw new Error('동기화 사전 조회의 계정·순서가 일치하지 않습니다.');
+              if(entity==='tasks'){
+                if(typeof row.dday_enabled!=='boolean')throw new Error('서버 D-Day 필드가 없어 모든 로컬 변경사항을 보관했습니다.');
+                validateServerScheduleTime(row,true);
+              }
+              fromServerRow(entity, row);
+              remote.set(entity + ':' + row.id, row);
+              after = row.id;
+            }
+          }
+        }
+        const collisions = legacySyncConflicts([...groups.values()].map(group => group.latest), remote, this.lastSyncedAt);
+        if (collisions.length && host.keepBoth === 1) {
+          await keepBoth(this.call, collisions.map(item=>({entity:item.entity,ids:groups.get(`${item.entity}:${item.entityId}`)!.ids,local:item.payload,remote:fromServerRow(item.entity,remote.get(`${item.entity}:${item.entityId}`)!).value})),
+            [...remote.entries()].filter(([key])=>!key.startsWith('tasks:')).map(([key,row])=>fromServerRow(key.split(':')[0] as EntityName,row)));
+          pending = await this.call<Pending[]>('sync.pending');
+          groupPending();
+        }
+        assertLegacySyncSafe([...groups.values()].map(group => group.latest), remote, this.lastSyncedAt);
       }
       for (const entity of ENTITIES) {
         for (const { latest, ids } of groups.values()) {

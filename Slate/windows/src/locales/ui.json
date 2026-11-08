@@ -3331,5 +3331,7 @@
   "프로젝트 사이드바 접기": ["Collapse project sidebar", "プロジェクトサイドバーを折りたたむ", "收起项目侧边栏"],
   "프로젝트 사이드바 펼치기": ["Expand project sidebar", "プロジェクトサイドバーを展開", "展开项目侧边栏"],
   "프로젝트 사이드바 열기 / 닫기": ["Open / close the project sidebar", "プロジェクトサイドバーを開く / 閉じる", "展开 / 收起项目侧边栏"],
-  "하위 할 일은 총 100개, 항목당 500자까지 입력할 수 있어요.": ["Use up to 100 subtasks, with at most 500 characters per item.", "サブタスクは合計100件、1件につき500文字まで入力できます。", "最多可添加100个子任务，每项最多500个字符。"]
+  "하위 할 일은 총 100개, 항목당 500자까지 입력할 수 있어요.": ["Use up to 100 subtasks, with at most 500 characters per item.", "サブタスクは合計100件、1件につき500文字まで入力できます。", "最多可添加100个子任务，每项最多500个字符。"],
+  "충돌 처리: 양쪽 모두 보존": ["Conflict handling: keep both versions", "競合の処理：両方を保持", "冲突处理：保留双方版本"],
+  "서버 원본은 유지하고 이 기기의 다른 버전은 별도 충돌 사본으로 저장합니다. 메모·일정·완료·휴지통 상태를 유지하며 자동으로 합치지 않습니다.": ["The server original stays in place. This device’s differing version is saved as a separate conflict copy, preserving notes, schedule, completion and trash state without merging.", "サーバーの原本を維持し、このデバイスの異なる版を別の競合コピーとして保存します。メモ、予定、完了、ゴミ箱の状態を保持し、自動結合は行いません。", "保留服务器原件，并将此设备的不同版本保存为单独的冲突副本。保留备注、日程、完成和回收站状态，不自动合并。"]
 }
