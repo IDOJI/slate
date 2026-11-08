@@ -13,7 +13,8 @@
 }
 html[data-theme] { --accent:var(--blue); --surface-raised:var(--surface); color:var(--text); background:var(--canvas); accent-color:var(--blue); }
 [data-theme] body,[data-theme] .workspace { color:var(--text); background:var(--canvas); }
-[data-theme] ::selection { color:var(--text); background:var(--accent-soft); }
+/* Text selection must remain distinct from pale row and focus backgrounds. */
+[data-theme] ::selection { color:var(--on-accent); background:var(--blue); text-shadow:none; }
 [data-theme] button:hover { background:var(--hover); }
 [data-theme] button:focus-visible,[data-theme] input:focus-visible,[data-theme] textarea:focus-visible,[data-theme] select:focus-visible { outline-color:var(--focus); }
 [data-theme] input,[data-theme] textarea,[data-theme] select { color:var(--text); }

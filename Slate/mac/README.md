@@ -1,5 +1,7 @@
 # Slate for macOS
 
+2026-11-08: Mac **0.9.39** is prepared with clearer keyboard text selection in task titles and memos. Selected text uses a solid theme emphasis fill with contrasting text, while the existing theme schedule and Sync v3 host are retained. Integrated source is **shared 0.7.28 / Mac 0.10.30**. [Contrast checks](../docs/TEXT_SELECTION_CONTRAST.md).
+
 2026-11-08: Mac **0.9.38** fixes task details closing immediately after **Control-click**. Secondary clicks on completion, importance and D-Day controls inspect the task without changing it. Command-click on Mac and Control-click on Windows still select multiple tasks. Integrated source is **shared 0.7.27 / Mac 0.10.29**; the installed app retains Sync v3 and existing custom themes. [Fix and checks](../docs/MAC_CONTROL_CLICK.md).
 
 Windows 0.6.161 now matches the installed Mac 0.9.37 keep-both policy on v3. No Mac application replacement or hosted migration is performed by this source update. Integrated source is Mac 0.10.28 / shared 0.7.26. [Windows rollout](../docs/WINDOWS_SYNC_KEEP_BOTH.md).
@@ -11,7 +13,7 @@ Windows 0.6.161 now matches the installed Mac 0.9.37 keep-both policy on v3. No 
 
 ## Source and release branches
 
-- `main`: integrated Mac 0.10.29 / shared UI 0.7.27. Sync v4 is staged and requires a separate server migration before deployment.
+- `main`: integrated Mac 0.10.30 / shared UI 0.7.28. Sync v4 is staged and requires a separate server migration before deployment.
 - `mac/installed-0.9.34`: Mac 0.9.34 / shared Windows UI 0.6.155, using Sync v3.
 - `codex/windows-0.6.95`: original Windows 0.6.155 source, preserved unchanged.
 
