@@ -1,5 +1,7 @@
 # Windows ↔ Mac 온라인 동기화
 
+2026-11-08: Mac 0.9.36 introduces the default keep-both policy for detected v3 conflicts, with atomic local archives and separate synchronized copies. No hosted schema change is performed. See [policy, verification and protocol limits](SYNC_KEEP_BOTH.md).
+
 ## 2026-10-19 · 설치 앱 복구 상태
 
 Mac 0.9.30은 로컬 전용 차단을 해제하고 원래 서명·동일한 고정 자격 증명 helper로 기존 계정 세션을 복구했습니다. 비밀번호 재입력 없이 인증 갱신과 schema v3 조회를 확인했습니다. 기존 대기열 422개/77항목 중 충돌한 19개 할 일은 소유자의 선택대로 Mac 버전과 전체 대기 이력을 별도 로컬 보관하고 원래 ID에는 서버 버전을 연결했습니다. 이 19개에 속한 144개 이력은 명시적 선택 해결 처리했으며, 나머지 278개 이력/58항목은 실제 서버 저장 확인을 받아 전송 완료했습니다.

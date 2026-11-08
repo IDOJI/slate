@@ -10,8 +10,8 @@
   <key>CFBundleName</key><string>Slate</string>
   <key>CFBundleIconFile</key><string>Slate.icns</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.10.25</string>
-  <key>CFBundleVersion</key><string>1025</string>
+  <key>CFBundleShortVersionString</key><string>0.10.26</string>
+  <key>CFBundleVersion</key><string>1026</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSPrincipalClass</key><string>NSApplication</string>

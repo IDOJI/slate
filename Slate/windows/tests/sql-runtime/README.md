@@ -26,3 +26,5 @@ suite uses the parent Windows project's installed `tsx` development dependency.
 These are offline tests, not proof of a hosted migration or live Windows sync.
 
 PGlite documentation: https://pglite.dev/docs/
+
+The keep-both RPC additionally checks that disjoint concurrent edits return untouched whole versions rather than a field merge, that the original server row is unchanged, and that new-copy receipts retry without duplicates.

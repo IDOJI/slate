@@ -8,10 +8,10 @@ const normalize = (key: string, value: unknown): unknown => key.endsWith('_at') 
  * writes when a remote row changed after the last successful full pull.
  * This is a recovery guard, not a substitute for the staged V4 server protocol.
  */
-export function assertLegacySyncSafe(pending: Pending[], remote: Map<string, Row>, lastSyncedAt: string | null): void {
+export function legacySyncConflicts<T extends Pending>(pending: T[], remote: Map<string, Row>, lastSyncedAt: string | null): T[] {
   const watermark = lastSyncedAt === null ? -Infinity : Date.parse(lastSyncedAt);
   if (Number.isNaN(watermark)) throw new Error('마지막 동기화 시각을 확인할 수 없어 대기열을 보존했습니다.');
-  let conflicts = 0;
+  const conflicts: T[] = [];
   for (const item of pending) {
     const row = remote.get(item.entity + ':' + item.entityId);
     if (!row) continue;
@@ -21,7 +21,12 @@ export function assertLegacySyncSafe(pending: Pending[], remote: Map<string, Row
     const fields = Object.entries(item.payload).filter(([key]) => !['createdAt', 'updatedAt'].includes(key)
       && !(item.legacyDdayMissing && key === 'ddayEnabled')
       && !(item.legacyScheduleTimeMissing && ['scheduledStartMinute', 'scheduledEndMinute'].includes(key)));
-    if (fields.some(([key, value]) => JSON.stringify(normalize(snake(key), value)) !== JSON.stringify(normalize(snake(key), row[snake(key)])))) conflicts++;
+    if (fields.some(([key, value]) => JSON.stringify(normalize(snake(key), value)) !== JSON.stringify(normalize(snake(key), row[snake(key)])))) conflicts.push(item);
   }
-  if (conflicts) throw new Error('Mac과 서버 양쪽에서 변경된 항목 ' + conflicts + '개가 있습니다. 덮어쓰기를 중지하고 모든 로컬 변경을 보존했습니다. 충돌 해결이 필요합니다.');
+  return conflicts;
+}
+
+export function assertLegacySyncSafe(pending: Pending[], remote: Map<string, Row>, lastSyncedAt: string | null): void {
+  const conflicts = legacySyncConflicts(pending, remote, lastSyncedAt);
+  if (conflicts.length) throw new Error('Mac과 서버 양쪽에서 변경된 항목 ' + conflicts.length + '개가 있습니다. 덮어쓰기를 중지하고 모든 로컬 변경을 보존했습니다. 충돌 해결이 필요합니다.');
 }

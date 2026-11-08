@@ -4,6 +4,8 @@
 
 Validation for this integration (2026-11-08): TypeScript checking, production web build, the full TypeScript unit suite, 174 Windows native self-tests and synthetic SQLite sync baseline/conflict/restart checks passed. Twenty-two headless UI checks passed for group creation, important D-Days, compact sidebar, timetable scopes and carry-over. The UI runs used an isolated Mac bridge; Windows durable Undo/Redo is covered by native tests, and Mac carry-over Undo/Redo is not added. No Mac binary, installed-user profile, hosted migration or live two-device synchronization was tested.
 
+2026-11-08: Detected sync conflicts preserve both whole versions by default: server original plus a local `충돌 사본`, with exact original archives and durable copy outbox entries in one transaction. Mac 0.9.36 is prepared; integrated Mac 0.10.26 / shared 0.7.24 includes the matching platform code. See [keep-both sync](SYNC_KEEP_BOTH.md).
+
 2026-10-30: Windows 0.6.155 changes are integrated in prepared Mac 0.9.33 (Sync v3) and staged Mac 0.10.23 (Sync v4). The actual installed app is still 0.9.30 because no-prompt code signing failed. See [Mac update status](MAC_UPDATE_20261030.md).
 
 

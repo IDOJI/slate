@@ -1,8 +1,10 @@
 # Slate for macOS
 
+2026-11-08: Mac **0.9.36** is prepared with a **keep both versions** sync policy. Detected divergent edits retain the server original and a separate local conflict copy, preserving notes, schedules, completion and Trash state. Integrated source is Mac **0.10.26 / shared 0.7.24**. Hosted v3 is unchanged; v4 remains staged. See [policy and verification](../docs/SYNC_KEEP_BOTH.md).
+
 ## Source and release branches
 
-- `main`: integrated Mac 0.10.24 / shared UI 0.7.21. Sync v4 is staged and requires a separate server migration before deployment.
+- `main`: integrated Mac 0.10.26 / shared UI 0.7.24. Sync v4 is staged and requires a separate server migration before deployment.
 - `mac/installed-0.9.34`: Mac 0.9.34 / shared Windows UI 0.6.155, using Sync v3.
 - `codex/windows-0.6.95`: original Windows 0.6.155 source, preserved unchanged.
 

@@ -144,6 +144,35 @@ end $$;
 revoke execute on function public.slate_apply_change_v4(text,text,jsonb,jsonb,boolean) from public,anon;
 grant execute on function public.slate_apply_change_v4(text,text,jsonb,jsonb,boolean) to authenticated;
 
+-- Keep-both clients must never enter the older field-merge path for divergent
+-- concurrent content. The owner lock is the same lock used by both write RPCs.
+create or replace function public.slate_apply_change_keep_both(p_entity text,p_mutation_id text,p_value jsonb,p_base jsonb,p_base_known boolean)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare
+  u uuid:=auth.uid(); current_row jsonb; desired jsonb; remote jsonb; old jsonb; differences text[];
+begin
+  if u is null then raise exception 'Authentication required' using errcode='42501'; end if;
+  if p_entity is null or p_entity not in ('categories','sections','tasks') then raise exception 'Invalid entity'; end if;
+  if p_mutation_id is null or length(p_mutation_id) not between 1 and 180 or jsonb_typeof(p_value) is distinct from 'object'
+    or p_value->>'id' is null or p_value->>'id' !~ '^[A-Za-z0-9_-]{1,128}$' then raise exception 'Invalid mutation'; end if;
+  if p_base_known is null or (p_base is not null and p_base<>'null'::jsonb and jsonb_typeof(p_base)<>'object') then raise exception 'Invalid base'; end if;
+  perform pg_advisory_xact_lock(hashtextextended(u::text,0));
+  -- Retries use the original receipt, including pre-upgrade v3 receipts.
+  if exists(select 1 from public.slate_v4_receipts where owner_id=u and mutation_id=p_mutation_id)
+    or exists(select 1 from public.slate_mutation_receipts where owner_id=u and mutation_id=p_mutation_id) then
+    return public.slate_apply_change_v4(p_entity,p_mutation_id,p_value,p_base,p_base_known);
+  end if;
+  execute format('select to_jsonb(t) from public.%I t where owner_id=$1 and id=$2',p_entity) into current_row using u,p_value->>'id';
+  desired:=public.slate_sync_content(p_value);remote:=public.slate_sync_content(current_row);old:=public.slate_sync_content(p_base);
+  differences:=array(select key from jsonb_each(desired) where value is distinct from remote->key);
+  if current_row is not null and cardinality(differences)>0 and (not p_base_known or old is null or remote is distinct from old) then
+    return jsonb_build_object('conflict',true,'fields',differences,'row',current_row,'candidate',p_value||jsonb_build_object('owner_id',u));
+  end if;
+  return public.slate_apply_change_v4(p_entity,p_mutation_id,p_value,p_base,p_base_known);
+end $$;
+revoke execute on function public.slate_apply_change_keep_both(text,text,jsonb,jsonb,boolean) from public,anon;
+grant execute on function public.slate_apply_change_keep_both(text,text,jsonb,jsonb,boolean) to authenticated;
+
 create or replace function public.slate_pull_changes(p_cursor bigint default 0,p_limit integer default 300)
 returns jsonb language sql stable security definer set search_path='' as $$
   with page as (

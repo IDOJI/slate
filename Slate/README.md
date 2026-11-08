@@ -6,6 +6,8 @@ Mac additions include native settings/quit shortcuts, Command-[ timetable contro
 
 # Slate
 
+2026-11-08: Mac **0.9.36** is prepared with a **keep both versions** sync policy. Detected divergent edits retain the server original and a separate local conflict copy, preserving notes, schedules, completion and Trash state. Integrated source is Mac **0.10.26 / shared 0.7.24**. Hosted v3 is unchanged; v4 remains staged. See [policy and verification](docs/SYNC_KEEP_BOTH.md).
+
 Developer: **Ido**.
 
 Windows **0.6.160** moves timetable carry-over beside Current time and adds Ctrl+Shift+B, available regardless of the task panel state.

@@ -5598,5 +5598,15 @@
     "Several groups have this name. Select a group directly.",
     "同じ名前のグループが複数あります。直接選択してください。",
     "存在多个同名分组，请直接选择分组。"
+  ],
+  "충돌 처리: 양쪽 모두 보존": [
+    "Conflict handling: keep both versions",
+    "競合の処理：両方を保持",
+    "冲突处理：保留双方版本"
+  ],
+  "서버 원본은 유지하고 이 기기의 다른 버전은 별도 충돌 사본으로 저장합니다. 메모·일정·완료·휴지통 상태를 유지하며 자동으로 합치지 않습니다.": [
+    "The server original stays in place. This device’s differing version is saved as a separate conflict copy, preserving notes, schedule, completion and trash state without merging.",
+    "サーバーの原本を維持し、このデバイスの異なる版を別の競合コピーとして保存します。メモ、予定、完了、ゴミ箱の状態を保持し、自動結合は行いません。",
+    "保留服务器原件，并将此设备的不同版本保存为单独的冲突副本。保留备注、日程、完成和回收站状态，不自动合并。"
   ]
 }
