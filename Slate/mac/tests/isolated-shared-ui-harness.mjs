@@ -15,7 +15,7 @@ export async function nativeHarness(label){
   if(method==='snapshot')return structuredClone(snapshot);
   if(method==='sync.merge'){for(const change of args.changes??[]){const rows=snapshot[change.entity];assert(rows&&change.value?.id);const i=rows.findIndex(row=>row.id===change.value.id);if(i>=0)rows[i]=structuredClone(change.value);else rows.push(structuredClone(change.value));}return structuredClone(snapshot);}
   if(method==='mutation'){mutationLog.push(structuredClone(args.changes??[]));if(mutationDelay)await new Promise(resolve=>setTimeout(resolve,mutationDelay));if(mutationFailure){const message=mutationFailure;mutationFailure=null;throw Error(message);}for(const change of args.changes??[]){const rows=snapshot[change.entity];assert(rows&&change.value?.id);const i=rows.findIndex(row=>row.id===change.value.id);if(i>=0)rows[i]=structuredClone(change.value);else rows.push(structuredClone(change.value));}return structuredClone(snapshot);}
-  if(method==='metadata')return {version:'0.6.155',pendingCount:0,dataDirectory:run};
+  if(method==='metadata')return {version:'0.6.160',pendingCount:0,dataDirectory:run};
   if(method==='settings.get')return settings.get(args.key)??null;
   if(method==='settings.set'){settings.set(args.key,args.value);return true;}
   if(method==='sync.pending')return [];

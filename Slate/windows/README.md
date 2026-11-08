@@ -1,4 +1,6 @@
-# Slate shared Windows UI 0.7.23 — upstream 0.6.160
+# Slate shared Windows UI 0.7.25 — upstream 0.6.160
+
+2026-11-08: Mac 0.9.37 now runs the 0.6.160 feature set on its existing v3 host. Shared 0.7.25 keeps v3 settings away from unsupported v4 conflict-cache methods; integrated v4 remains staged. See [Mac deployment](../docs/MAC_UPDATE_20261108.md).
 
 Shared source **0.7.24** adds default keep-both conflict preservation and matching native archive/copy transactions. Integrated Sync v4 requires the updated staged migration; it is not deployed to the hosted v3 service. See [policy and checks](../docs/SYNC_KEEP_BOTH.md).
 

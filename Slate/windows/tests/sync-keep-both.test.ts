@@ -48,3 +48,5 @@ test('v4 keep-both mode preserves the exact local row instead of a merged candid
   const engine=new SyncV4(call,async(path)=>{paths.push(path);if(path.endsWith('slate_pull_changes'))return {cursor:'0',has_more:false,changes:[]};return {conflict:true,row:{...toServerRow('tasks',remote),owner_id:owner},candidate:{...toServerRow('tasks',{...remote,title:local.title}),owner_id:owner},fields:['title']};});
   await engine.run('installation',owner,true);assert.ok(paths[0].endsWith('slate_apply_change_keep_both'));assert.deepEqual(preserved.conflicts[0].local,local);assert.equal(preserved.deferRemote,true);assert.deepEqual(await engine.conflicts(),[]);
 });
+
+test('v3 settings never request unsupported v4 conflict-cache methods',async()=>{const f=fixture();assert.deepEqual(await f.engine.getConflicts(),[]);assert.equal(f.pending().length,1);});

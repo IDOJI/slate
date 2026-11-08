@@ -118,7 +118,7 @@ export class SyncEngine {
   private get v4(){return this.v4Instance??=new SyncV4(this.call,(path,body)=>this.authenticated(path,{method:'POST',body:JSON.stringify(body)}));}
 
   constructor(private call: Bridge = nativeBridge, private fetcher: typeof fetch = globalThis.fetch.bind(globalThis)) {}
-  async getConflicts(){await this.init();return this.v4.conflicts();}
+  async getConflicts(){await this.init();const host=await this.call<{syncProtocol?:number}>('metadata');return host.syncProtocol===4?this.v4.conflicts():[];}
   async resolveConflict(conflict:SyncConflict,choice:'local'|'remote'){
     await this.serialized(()=>this.v4.resolve(conflict,choice));
     return this.getStatus();

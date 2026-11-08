@@ -1,5 +1,8 @@
 # Shared UI 0.7.23 feature baseline
 
+2026-11-08: **Mac 0.9.37 is installed** with Windows **0.6.160** features: Non-work timetable scope, important D-Days in the compact sidebar, atomic group creation, and toolbar carry-over with **Command-Shift-B**. The keep-both sync policy is active; 31 conflict pairs were preserved and the live pending queue reached zero. Integrated source is Mac **0.10.27 / shared 0.7.25**. [Deployment and checks](MAC_UPDATE_20261108.md).
+
+
 2026-11-08: shared UI **0.7.23** integrates Windows **0.6.160** (`098430d`) with the existing main/Mac changes (`5621fe1`). Mac source remains **0.10.25**; Sync v4 remains staged and requires the existing deployment checks. This source update does not install an app or migrate a server.
 
 Validation for this integration (2026-11-08): TypeScript checking, production web build, the full TypeScript unit suite, 174 Windows native self-tests and synthetic SQLite sync baseline/conflict/restart checks passed. Twenty-two headless UI checks passed for group creation, important D-Days, compact sidebar, timetable scopes and carry-over. The UI runs used an isolated Mac bridge; Windows durable Undo/Redo is covered by native tests, and Mac carry-over Undo/Redo is not added. No Mac binary, installed-user profile, hosted migration or live two-device synchronization was tested.

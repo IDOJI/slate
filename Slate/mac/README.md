@@ -1,10 +1,13 @@
 # Slate for macOS
 
+2026-11-08: **Mac 0.9.37 is installed** with Windows **0.6.160** features: Non-work timetable scope, important D-Days in the compact sidebar, atomic group creation, and toolbar carry-over with **Command-Shift-B**. The keep-both sync policy is active; 31 conflict pairs were preserved and the live pending queue reached zero. Integrated source is Mac **0.10.27 / shared 0.7.25**. [Deployment and checks](../docs/MAC_UPDATE_20261108.md).
+
+
 2026-11-08: Mac **0.9.36** is prepared with a **keep both versions** sync policy. Detected divergent edits retain the server original and a separate local conflict copy, preserving notes, schedules, completion and Trash state. Integrated source is Mac **0.10.26 / shared 0.7.24**. Hosted v3 is unchanged; v4 remains staged. See [policy and verification](../docs/SYNC_KEEP_BOTH.md).
 
 ## Source and release branches
 
-- `main`: integrated Mac 0.10.26 / shared UI 0.7.24. Sync v4 is staged and requires a separate server migration before deployment.
+- `main`: integrated Mac 0.10.27 / shared UI 0.7.25. Sync v4 is staged and requires a separate server migration before deployment.
 - `mac/installed-0.9.34`: Mac 0.9.34 / shared Windows UI 0.6.155, using Sync v3.
 - `codex/windows-0.6.95`: original Windows 0.6.155 source, preserved unchanged.
 
