@@ -1,5 +1,7 @@
 # Slate for macOS
 
+2026-11-11: Mac **0.9.40** is prepared with **Command-Shift-C** to open a compact scheduled-date calendar for the selected task. Arrow keys move by day/week; Enter saves and Escape cancels. Integrated source is **shared UI 0.7.29 / Mac 0.10.31**. The prepared app retains Sync v3; installation/restart is pending the owner’s confirmation. [Behavior and verification](../docs/TASK_DATE_SHORTCUT.md).
+
 2026-11-08: Mac **0.9.39** is installed with clearer keyboard text selection in task titles and memos. Selected text uses a solid theme emphasis fill with contrasting text, while the existing theme schedule and Sync v3 host are retained. Integrated source is **shared 0.7.28 / Mac 0.10.30**. [Contrast checks](../docs/TEXT_SELECTION_CONTRAST.md).
 
 2026-11-08: Mac **0.9.38** fixes task details closing immediately after **Control-click**. Secondary clicks on completion, importance and D-Day controls inspect the task without changing it. Command-click on Mac and Control-click on Windows still select multiple tasks. Integrated source is **shared 0.7.27 / Mac 0.10.29**; the installed app retains Sync v3 and existing custom themes. [Fix and checks](../docs/MAC_CONTROL_CLICK.md).
@@ -13,7 +15,7 @@ Windows 0.6.161 now matches the installed Mac 0.9.37 keep-both policy on v3. No 
 
 ## Source and release branches
 
-- `main`: integrated Mac 0.10.30 / shared UI 0.7.28. Sync v4 is staged and requires a separate server migration before deployment.
+- `main`: integrated Mac 0.10.31 / shared UI 0.7.29. Sync v4 is staged and requires a separate server migration before deployment.
 - `mac/installed-0.9.34`: Mac 0.9.34 / shared Windows UI 0.6.155, using Sync v3.
 - `codex/windows-0.6.95`: original Windows 0.6.155 source, preserved unchanged.
 
@@ -24,6 +26,7 @@ The Cocoa/WebKit host provides local SQLite storage, online task synchronization
 - Command-Q: quit after saving.
 - Command-comma: settings.
 - Command-[: toggle the timetable task panel. Option-[ remains an alias.
+- Command-Shift-C: choose the selected task’s scheduled date with arrow keys and Enter.
 - Command-click: add/remove a task from selection.
 - Command-Up/Down: move selected tasks together, including across project sections.
 

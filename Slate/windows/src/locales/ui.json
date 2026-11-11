@@ -5608,5 +5608,40 @@
     "The server original stays in place. This device’s differing version is saved as a separate conflict copy, preserving notes, schedule, completion and trash state without merging.",
     "サーバーの原本を維持し、このデバイスの異なる版を別の競合コピーとして保存します。メモ、予定、完了、ゴミ箱の状態を保持し、自動結合は行いません。",
     "保留服务器原件，并将此设备的不同版本保存为单独的冲突副本。保留备注、日程、完成和回收站状态，不自动合并。"
+  ],
+  "선택한 할 일의 예정일 선택 · 방향키 이동 · Enter 저장": [
+    "Choose the selected task’s scheduled date · Arrow keys to move · Enter to save",
+    "選択したタスクの予定日を選択 · 矢印で移動 · Enterで保存",
+    "选择所选任务的计划日期 · 方向键移动 · Enter保存"
+  ],
+  "예정일 선택": [
+    "Choose scheduled date",
+    "予定日を選択",
+    "选择计划日期"
+  ],
+  "날짜 선택 취소": [
+    "Cancel date selection",
+    "日付選択をキャンセル",
+    "取消日期选择"
+  ],
+  "← → 하루 · ↑ ↓ 일주일 · Enter 선택 · Esc 취소": [
+    "← → one day · ↑ ↓ one week · Enter to select · Esc to cancel",
+    "← → 1日 · ↑ ↓ 1週間 · Enterで選択 · Escでキャンセル",
+    "← → 一天 · ↑ ↓ 一周 · Enter选择 · Esc取消"
+  ],
+  "올바른 날짜를 선택하세요.": [
+    "Choose a valid date.",
+    "有効な日付を選択してください。",
+    "请选择有效日期。"
+  ],
+  "이 할 일은 더 이상 수정할 수 없습니다.": [
+    "This task can no longer be edited.",
+    "このタスクは編集できなくなりました。",
+    "此任务已无法编辑。"
+  ],
+  "예정일이 다른 곳에서 변경되었습니다. 창을 닫고 다시 열어 주세요.": [
+    "The scheduled date changed elsewhere. Close and reopen this window.",
+    "予定日が別の場所で変更されました。閉じてから開き直してください。",
+    "计划日期已在其他位置更改。请关闭后重新打开此窗口。"
   ]
 }

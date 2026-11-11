@@ -3,7 +3,7 @@
 #import <Security/Security.h>
 #import <sqlite3.h>
 
-static NSString * const SlateVersion = @"0.10.30";
+static NSString * const SlateVersion = @"0.10.31";
 static NSString * const KeychainService = @"com.idoji.slate.settings";
 static NSException *SlateFailure(NSString *message) { return [NSException exceptionWithName:@"SlateError" reason:message userInfo:nil]; }
 #import "SlateSettings.h"
