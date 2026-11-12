@@ -1,6 +1,6 @@
 # Mac task date shortcut
 
-Mac **0.9.40** is prepared with **Command-Shift-C** to choose the selected task's scheduled date. Integrated source is **shared UI 0.7.29 / Mac 0.10.31**. Application replacement and restart require the owner's confirmation because Slate is currently running. The prepared build retains the deployed Sync v3 host; integrated Sync v4 remains separately gated.
+Mac **0.9.40** was installed and restarted on **2026-11-12** with **Command-Shift-C** to choose the selected task's scheduled date. Integrated source is **shared UI 0.7.29 / Mac 0.10.31**. The owner explicitly approved installation, restart and push to `IDOJI/slate` main. The installed build retains the deployed Sync v3 host; integrated Sync v4 remains separately gated.
 
 ## Interaction
 
@@ -18,6 +18,12 @@ The calendar traps Tab focus and returns focus after closing. It stays inside th
 - Prepared deployed-source suite: **476 passed**, plus production/type checks, native synthetic persistence/rollback/restart, keep-both sync, settings, credential-boundary and local-only-boundary checks.
 - Nine isolated browser UI checks cover opening/focus, arrows and year boundaries, non-mutating cancellation, Enter/mouse saving, retry and duplicate protection, reload, input/IME/dialog guards, narrow viewports, timetable blocks/chips and Windows behavior. Screenshots were inspected using synthetic tasks only.
 - Offscreen, nonpersistent macOS WKWebView verified the file-URL build, keyboard calendar navigation, Escape/focus restoration, opening guards, and Enter saving with other fields preserved. These use DOM keyboard events; actual hardware input in the installed app is not claimed.
-- The prepared application passes strict verification with the existing signing identity. The frozen credential helper and embedded Google configuration are preserved. No live task was modified for testing and no server migration was performed.
+- The installed application and prepared candidate pass strict verification with the existing signing identity. The frozen credential helper and embedded Google configuration are preserved. No live task was modified for testing and no server migration was performed.
 
 The prepared app and exact deployed-source ZIP are retained privately under `_local/prepared-mac-0.9.40-task-date/`. Executables, local profiles, private data, authorization files and backups are excluded from Git. The owner's unrelated edits remain in the original checkout; this feature is developed in an isolated worktree based on the latest remote main.
+
+## Installation verification — 2026-11-12
+
+The running application’s Settings reports **0.9.40** and lists **Command-Shift-C** with arrow-key movement and Enter saving. Startup reaches connected sync and locally saved status. The native save-and-quit path was used before the atomic application exchange. The previous app, a consistent verified SQLite backup, preferences and the installation report remain in a private local backup.
+
+All category, section, task, outbox and preserved-conflict table content hashes match before replacement and after restart. Preferences were identical across the app exchange; the original frozen credential helper and embedded provider configuration remain byte-identical. Post-restart database integrity is `ok`, there are no foreign-key violations and pending sync changes are **0**. No live task date was changed for verification. The owner resumed using the app, so no further UI manipulation or installed-app calendar save test was performed.

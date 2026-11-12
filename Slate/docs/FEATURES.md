@@ -1,6 +1,6 @@
 # Shared UI 0.7.29 feature baseline
 
-2026-11-11: Mac **0.9.40** is prepared with **Command-Shift-C** to open a compact scheduled-date calendar for the selected task. Arrow keys move by day/week; Enter saves and Escape cancels. Integrated source is **shared UI 0.7.29 / Mac 0.10.31**. The prepared app retains Sync v3; installation/restart is pending the owner’s confirmation. [Behavior and verification](TASK_DATE_SHORTCUT.md).
+2026-11-12: Mac **0.9.40 is installed and restarted** with **Command-Shift-C** to choose the selected task’s scheduled date. Settings verifies the version and shortcut; existing data, preferences and frozen credential helper are preserved, with zero pending sync changes. Integrated source remains **shared UI 0.7.29 / Mac 0.10.31**; the installed app retains Sync v3. [Behavior and verification](TASK_DATE_SHORTCUT.md).
 
 2026-11-08: Mac **0.9.39** is installed with clearer keyboard text selection in task titles and memos. Selected text uses a solid theme emphasis fill with contrasting text, while the existing theme schedule and Sync v3 host are retained. Integrated source is **shared 0.7.28 / Mac 0.10.30**. [Contrast checks](TEXT_SELECTION_CONTRAST.md).
 
