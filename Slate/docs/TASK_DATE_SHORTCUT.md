@@ -1,5 +1,7 @@
 # Mac task date shortcut
 
+Mac **0.9.41** is prepared with the visible keyboard-help footer removed. The shorter calendar retains its existing keyboard and mouse controls; Settings continues to list the shortcut. Integrated source is **shared UI 0.7.30 / Mac 0.10.32**. Type checking, production builds, 476 deployed-source unit tests, native synthetic checks and the existing nine isolated UI checks passed. The synthetic screenshot confirms the footer is absent. Application replacement and restart await approval; the running app remains 0.9.40.
+
 Mac **0.9.40** was installed and restarted on **2026-11-12** with **Command-Shift-C** to choose the selected task's scheduled date. Integrated source is **shared UI 0.7.29 / Mac 0.10.31**. The owner explicitly approved installation, restart and push to `IDOJI/slate` main. The installed build retains the deployed Sync v3 host; integrated Sync v4 remains separately gated.
 
 ## Interaction

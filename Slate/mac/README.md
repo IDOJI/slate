@@ -1,5 +1,7 @@
 # Slate for macOS
 
+2026-11-12: Mac **0.9.41** is prepared with a cleaner task-date calendar: the footer’s keyboard explanation is removed and the popup is shorter. Existing keyboard controls are unchanged. Integrated source is **shared UI 0.7.30 / Mac 0.10.32**. Installation/restart is awaiting approval; the running app remains 0.9.40. [Details](../docs/TASK_DATE_SHORTCUT.md).
+
 2026-11-12: Mac **0.9.40 is installed and restarted** with **Command-Shift-C** to choose the selected task’s scheduled date. Settings verifies the version and shortcut; existing data, preferences and frozen credential helper are preserved, with zero pending sync changes. Integrated source remains **shared UI 0.7.29 / Mac 0.10.31**; the installed app retains Sync v3. [Behavior and verification](../docs/TASK_DATE_SHORTCUT.md).
 
 2026-11-08: Mac **0.9.39** is installed with clearer keyboard text selection in task titles and memos. Selected text uses a solid theme emphasis fill with contrasting text, while the existing theme schedule and Sync v3 host are retained. Integrated source is **shared 0.7.28 / Mac 0.10.30**. [Contrast checks](../docs/TEXT_SELECTION_CONTRAST.md).
@@ -15,7 +17,7 @@ Windows 0.6.161 now matches the installed Mac 0.9.37 keep-both policy on v3. No 
 
 ## Source and release branches
 
-- `main`: integrated Mac 0.10.31 / shared UI 0.7.29. Sync v4 is staged and requires a separate server migration before deployment.
+- `main`: integrated Mac 0.10.32 / shared UI 0.7.30. Sync v4 is staged and requires a separate server migration before deployment.
 - `mac/installed-0.9.34`: Mac 0.9.34 / shared Windows UI 0.6.155, using Sync v3.
 - `codex/windows-0.6.95`: original Windows 0.6.155 source, preserved unchanged.
 

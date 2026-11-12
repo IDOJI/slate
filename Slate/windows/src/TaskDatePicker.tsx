@@ -1,4 +1,4 @@
-import {useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {localeTag,t as tr,weekdayLabels} from './i18n';
 import {pickerDay,pickerKeyDate,pickerMonth,validPickerDate} from './taskDatePickerModel';
@@ -6,7 +6,7 @@ import './task-date-picker.css';
 
 export function TaskDatePicker({taskId,title,initialDate,today,anchor,onSave,onClose}:{taskId:string;title:string;initialDate:string|null;today:string;anchor:HTMLElement|null;onSave:(day:string)=>Promise<void>;onClose:()=>void}){
   const [day,setDay]=useState(initialDate&&validPickerDate(initialDate)?initialDate:today),[busy,setBusy]=useState(false),[error,setError]=useState('');
-  const ref=useRef<HTMLDivElement>(null),pending=useRef(false),opener=useRef(document.activeElement),description=useId();
+  const ref=useRef<HTMLDivElement>(null),pending=useRef(false),opener=useRef(document.activeElement);
   const month=day.slice(0,7),first=`${month}-01`,offset=(new Date(`${first}T12:00:00`).getDay()+6)%7;
   const position=()=>{const el=ref.current;if(!el)return;const box=el.getBoundingClientRect(),a=anchor?.isConnected?anchor.getBoundingClientRect():null;
     el.style.left=`${Math.max(8,Math.min(a?a.left+a.width/2-box.width/2:(innerWidth-box.width)/2,innerWidth-box.width-8))}px`;
@@ -21,7 +21,7 @@ export function TaskDatePicker({taskId,title,initialDate,today,anchor,onSave,onC
   },[]);
   const save=async(value:string)=>{if(pending.current)return;pending.current=true;setBusy(true);setError('');try{await onSave(value);onClose();}catch(issue){setError(issue instanceof Error?tr(issue.message):String(issue));}finally{pending.current=false;setBusy(false);}};
   return createPortal(<div className="task-date-picker-layer" onMouseDown={event=>{if(event.button===0&&event.target===event.currentTarget&&!pending.current)onClose();}}>
-    <div ref={ref} className="task-date-picker" role="dialog" aria-modal="true" aria-label={tr('예정일 선택')} aria-describedby={description} aria-busy={busy} onKeyDown={event=>{
+    <div ref={ref} className="task-date-picker" role="dialog" aria-modal="true" aria-label={tr('예정일 선택')} aria-busy={busy} onKeyDown={event=>{
       event.stopPropagation();if(event.nativeEvent.isComposing||event.nativeEvent.keyCode===229)return;
       if(event.key==='Escape'){event.preventDefault();if(!pending.current)onClose();return;}
       if(event.key==='Tab'){const buttons=[...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')].filter(button=>button.tabIndex===0);const index=buttons.indexOf(document.activeElement as HTMLButtonElement);if(event.shiftKey&&index<=0){event.preventDefault();buttons.at(-1)?.focus();}else if(!event.shiftKey&&(index<0||index===buttons.length-1)){event.preventDefault();buttons[0]?.focus();}return;}
@@ -36,7 +36,6 @@ export function TaskDatePicker({taskId,title,initialDate,today,anchor,onSave,onC
         {Array.from({length:6},(_,week)=><div role="row" key={week}>{Array.from({length:7},(_,weekday)=>{const value=pickerDay(first,week*7+weekday-offset);return <span role="gridcell" aria-selected={value===day} key={weekday}>{value?<button type="button" data-picker-day={value} tabIndex={value===day?0:-1} disabled={busy} aria-label={new Date(`${value}T12:00:00`).toLocaleDateString(localeTag(),{year:'numeric',month:'long',day:'numeric',weekday:'long'})} aria-current={value===today?'date':undefined} className={`${value.slice(0,7)!==month?'outside ':''}${value===day?'chosen':''}`} onClick={()=>{setDay(value);void save(value);}}>{Number(value.slice(-2))}</button>:null}</span>;})}</div>)}
       </div>
       <div className="task-date-picker-actions"><button type="button" className="text-button" disabled={busy} onClick={()=>setDay(today)}>{tr('오늘')}</button><button type="button" className="primary" disabled={busy} onClick={()=>void save(day)}>{tr(busy?'저장 중…':'선택')}</button></div>
-      <p className="hint" id={description}>{tr('← → 하루 · ↑ ↓ 일주일 · Enter 선택 · Esc 취소')}</p>
       {error&&<p className="inline-error" role="alert">{error}</p>}
     </div>
   </div>,document.body);
