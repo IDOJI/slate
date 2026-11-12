@@ -1,6 +1,6 @@
 # Slate for macOS
 
-2026-11-12: Mac **0.9.41** is prepared with a cleaner task-date calendar: the footer’s keyboard explanation is removed and the popup is shorter. Existing keyboard controls are unchanged. Integrated source is **shared UI 0.7.30 / Mac 0.10.32**. Installation/restart is awaiting approval; the running app remains 0.9.40. [Details](../docs/TASK_DATE_SHORTCUT.md).
+2026-11-12: Mac **0.9.41 is installed and restarted** with the task-date calendar’s keyboard explanation removed and a shorter popup. Settings verifies 0.9.41; task content and schedules are preserved, with zero pending sync changes. Integrated source is **shared UI 0.7.30 / Mac 0.10.32**. [Details](../docs/TASK_DATE_SHORTCUT.md).
 
 2026-11-12: Mac **0.9.40 is installed and restarted** with **Command-Shift-C** to choose the selected task’s scheduled date. Settings verifies the version and shortcut; existing data, preferences and frozen credential helper are preserved, with zero pending sync changes. Integrated source remains **shared UI 0.7.29 / Mac 0.10.31**; the installed app retains Sync v3. [Behavior and verification](../docs/TASK_DATE_SHORTCUT.md).
 
