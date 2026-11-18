@@ -1,5 +1,7 @@
 # Slate
 
+Windows **0.6.165** adds a read-only context menu to timed and all-day Google events with the calendar name and an action to open Google Calendar. Blocks show only title/time. OAuth event colors override calendar colors; iCal uses supplied colors or stable calendar defaults, with local display-color controls in Settings. [Display contract and limitations](docs/GOOGLE_CALENDAR_READONLY.md).
+
 Windows **0.6.164** lets you add multiple private Google iCal calendars, name them and show/hide or disconnect each independently. Existing feeds and Google account connections remain available together; the lower-left sync button reloads all readable calendars. [Connection contract](docs/GOOGLE_CALENDAR_READONLY.md).
 
 Windows **0.6.163** adds a Google Calendar sync button beside theme/settings in the lower-left sidebar. It reloads every connected readable calendar, including hidden calendars, without changing display selections or enabling Google edits.

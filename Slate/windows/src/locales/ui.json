@@ -1,4 +1,10 @@
 {
+  "일정 메뉴": ["Event menu", "予定メニュー", "日程菜单"],
+  "구글 캘린더에서 열기": ["Open in Google Calendar", "Googleカレンダーで開く", "在Google日历中打开"],
+  "{0} 표시 색상": ["{0} display color", "{0}の表示色", "{0}显示颜色"],
+  "{0} 기본색 복원": ["Restore {0} default color", "{0}の既定の色に戻す", "恢复{0}默认颜色"],
+  "기본색": ["Default color", "既定の色", "默认颜色"],
+  "iCal에 색상이 없으면 캘린더별 기본색을 사용합니다. 표시 색상은 Slate에서만 변경됩니다.": ["When iCal omits colors, each calendar uses a distinct default. Display color changes apply only in Slate.", "iCalに色がない場合はカレンダーごとの既定色を使用します。表示色の変更はSlateのみに適用されます。", "iCal未提供颜色时，每个日历使用不同的默认颜色。显示颜色的更改仅适用于Slate。"],
   "여러 캘린더를 추가해 함께 표시할 수 있습니다. 일정 수정은 Google Calendar에서 진행해 주세요.": ["Add multiple calendars and display them together. Edit events in Google Calendar.", "複数のカレンダーを追加して一緒に表示できます。予定の編集はGoogle Calendarで行ってください。", "可添加多个日历并同时显示。请在Google Calendar中修改日程。"],
   "캘린더를 추가했습니다.": ["Calendar added.", "カレンダーを追加しました。", "已添加日历。"],
   "이미 연결된 캘린더입니다.": ["This calendar is already connected.", "このカレンダーは接続済みです。", "此日历已连接。"],

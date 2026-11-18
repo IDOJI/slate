@@ -1,4 +1,6 @@
-# Windows 0.6.164 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.165 / Mac 0.9.21 installed-baseline features
+
+- Google event identity and colors (Windows 0.6.165): timed/all-day context menus show the calendar display name and open Google Calendar; blocks omit repeated Google labels. OAuth event colors override calendar colors. iCal uses supported color metadata or stable per-feed defaults, with local color selection/reset in Settings. Menus support keyboard access and viewport bounds. Read-only, scope and task/sync behavior remain intact.
 
 - Multiple Google calendars (Windows 0.6.164): add private iCal addresses with optional names, show/hide each and disconnect one without affecting others. Existing legacy feeds and OAuth calendars remain available together. New feeds are shown automatically; duplicates reuse their saved connection. Credentials/caches remain encrypted and source updates are transactional. Global sync and read-only task/sync boundaries are preserved.
 

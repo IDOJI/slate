@@ -5,12 +5,13 @@ import {validTimeRange} from './timetable';
 import {googleTaskId} from './googleImport';
 import type {Task} from './types';
 import type {TimeTableExternalEvent} from './TimeTable.tsx';
-import {icalEventsForDay} from './icalCalendar';
+import {icalFeedForDay} from './icalCalendar';
+import {googleHex,googleCalendarColor,googleEventColor,type GooglePalette} from './googleColors';
 import {GoogleSync} from './googleSync';
 
 export interface GoogleStatus {configured:boolean;connected:boolean;connecting:boolean;lastError:string;calendarName?:string;lastSyncedAt?:string;mode?:string;accountEmail?:string;needsReconnect?:boolean;readOnly?:boolean;canCreate?:boolean;canDelete?:boolean;developerSettings?:boolean;incrementalSync?:boolean;multiCalendar?:boolean;icalConnected?:boolean;oauth?:GoogleStatus}
-export interface GoogleCalendar {id:string;summary:string;primary?:boolean;accessRole:string;timeZone?:string;source?:'ical'|'oauth'}
-export interface GoogleEvent {id:string;etag?:string;recurringEventId?:string;summary?:string;description?:string;htmlLink?:string;status?:string;start:{date?:string;dateTime?:string};end:{date?:string;dateTime?:string};extendedProperties?:{private?:Record<string,string>}}
+export interface GoogleCalendar {id:string;summary:string;summaryOverride?:string;primary?:boolean;accessRole:string;timeZone?:string;source?:'ical'|'oauth';colorId?:string;backgroundColor?:string;foregroundColor?:string}
+export interface GoogleEvent {id:string;etag?:string;recurringEventId?:string;summary?:string;description?:string;htmlLink?:string;status?:string;colorId?:string;backgroundColor?:string;start:{date?:string;dateTime?:string};end:{date?:string;dateTime?:string};extendedProperties?:{private?:Record<string,string>}}
 export interface GoogleDayEvent extends TimeTableExternalEvent {calendarId:string;googleId:string;etag?:string;notes:string;htmlLink:string;scheduledDate:string}
 export type GoogleEdit={title?:string;notes?:string;startMinute?:number;endMinute?:number};
 export type GoogleCreate={requestId:string;calendarId:string;title:string;notes:string;date:string;allDay:boolean;start:string;end:string};
@@ -92,11 +93,13 @@ export function useGoogleCalendar(date:string,call:GoogleBridge=bridge) {
   const [status,setStatus]=useState<GoogleStatus|null>(null),[calendars,setCalendars]=useState<GoogleCalendar[]>([]),[calendarId,setCalendarIdState]=useState(''),[events,setEvents]=useState<GoogleDayEvent[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const [selectionLoaded,setSelectionLoaded]=useState(false),[selectionError,setSelectionError]=useState('');
   const [selectedIds,setSelectedIds]=useState<string[]|null>(null),[autoSync,setAutoSyncState]=useState(true);
+  const [calendarColors,setCalendarColors]=useState<Record<string,string>>({});
+  const palette=useRef<GooglePalette|null>(null),savedColors=useRef<Record<string,string>>({});
   const sync=useRef(new GoogleSync()),account=useRef('');
   const revision=useRef(0),mounted=useRef(true),choiceRevision=useRef(0),committedChoice=useRef('');
   const saving=false;
   useEffect(()=>{setEvents([]);},[date]);
-  useEffect(()=>{let alive=true;void Promise.all(['google.calendarId','google.calendarIds','google.autoSync'].map(key=>call<string|null>('settings.get',{key}))).then(([saved,ids,automatic])=>{if(!alive)return;committedChoice.current=typeof saved==='string'?saved:'';setCalendarIdState(committedChoice.current);if(ids){const parsed:unknown=JSON.parse(ids);if(Array.isArray(parsed)&&parsed.every(id=>typeof id==='string'))setSelectedIds(parsed);}setAutoSyncState(automatic!=='false');}).catch(()=>{if(alive)setSelectionError('저장된 Google 캘린더 선택을 불러오지 못했습니다.');}).finally(()=>{if(alive)setSelectionLoaded(true);});return()=>{alive=false;};},[call]);
+  useEffect(()=>{let alive=true;void Promise.all(['google.calendarId','google.calendarIds','google.autoSync','google.calendarColors'].map(key=>call<string|null>('settings.get',{key}))).then(([saved,ids,automatic,colors])=>{if(!alive)return;committedChoice.current=typeof saved==='string'?saved:'';setCalendarIdState(committedChoice.current);if(ids){const parsed:unknown=JSON.parse(ids);if(Array.isArray(parsed)&&parsed.every(id=>typeof id==='string'))setSelectedIds(parsed);}if(colors){const parsed:unknown=JSON.parse(colors);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed)){const valid=Object.fromEntries(Object.entries(parsed).filter(([,color])=>googleHex(color)));savedColors.current=valid;setCalendarColors(valid);}}setAutoSyncState(automatic!=='false');}).catch(()=>{if(alive)setSelectionError('저장된 Google 캘린더 선택을 불러오지 못했습니다.');}).finally(()=>{if(alive)setSelectionLoaded(true);});return()=>{alive=false;};},[call]);
   const loadStatus=useCallback(async()=>{const next=googleReadOnlyStatus(await call<GoogleStatus>('google.status'));if(mounted.current)setStatus(next);return next;},[call]);
   const refresh=useCallback(async(force=false,allCalendars=false):Promise<boolean>=>{
     const version=++revision.current;setBusy(true);setError('');
@@ -104,15 +107,20 @@ export function useGoogleCalendar(date:string,call:GoogleBridge=bridge) {
       const state=await loadStatus();
       if(version!==revision.current||!mounted.current)return false;
       const identity=state.mode+':'+(state.accountEmail??'');
-      if(identity!==account.current){sync.current.clear();account.current=identity;setEvents([]);}
+      if(identity!==account.current){sync.current.clear();palette.current=null;account.current=identity;setEvents([]);}
       if(!state.connected||state.connecting){sync.current.clear();setCalendars([]);setEvents([]);return false;}
       const result=await call<{items:GoogleCalendar[]}>('google.calendars');
       if(version!==revision.current||!mounted.current)return false;
-      const list=result.items.filter(item=>item.id&&item.accessRole!=='freeBusyReader');setCalendars(list);
+      const list=result.items.filter(item=>item.id&&item.accessRole!=='freeBusyReader').map(item=>({...item,summary:item.summaryOverride||item.summary}));
+      if(list.some(item=>item.source!=='ical'&&!item.id.startsWith('ical-'))&&(!palette.current||force)){
+        try{const colors=await call<GooglePalette>('google.colors');if(version!==revision.current||!mounted.current)return false;if(colors?.event)palette.current=colors;}catch{/* Calendar colors still work when the optional palette request fails. */}
+      }
+      if(version!==revision.current||!mounted.current)return false;
+      setCalendars(list);
       const chosen=list.find(item=>item.id===calendarId)??list.find(item=>item.primary)??list[0];
       if(!chosen){setEvents([]);return true;}setCalendarIdState(chosen.id);
       const visible=selectedIds!==null?list.filter(item=>selectedIds.includes(item.id)):[chosen];
-      const combined:GoogleDayEvent[]=[],failures:unknown[]=[];
+      const combined:GoogleDayEvent[]=[],failures:unknown[]=[],feedColors=new Map<string,string>();
       const visibleIds=new Set(visible.map(calendar=>calendar.id));
       for(const calendar of allCalendars?list:visible){
         if(version!==revision.current||!mounted.current)return false;
@@ -120,16 +128,19 @@ export function useGoogleCalendar(date:string,call:GoogleBridge=bridge) {
           const resultEvents=state.incrementalSync&&calendar.source!=='ical'?await sync.current.read<GoogleEvent>(call,identity,calendar.id,date,googleDayBounds(date),force):await call<{items?:GoogleEvent[];ics?:string;lastSyncedAt?:string}>('google.events',{calendarId:calendar.id,...googleDayBounds(date),force});
           if(version!==revision.current||!mounted.current)return false;
           if(!visibleIds.has(calendar.id))continue;
-          const dayEvents='ics' in resultEvents&&typeof resultEvents.ics==='string'?icalEventsForDay(resultEvents.ics,date):resultEvents.items??[];
-          for(const item of dayEvents){const event=googleEventForDay(item,calendar.id,date);if(event)combined.push({...event,editable:false,timeEditable:false});}
+          const feed='ics' in resultEvents&&typeof resultEvents.ics==='string'?icalFeedForDay(resultEvents.ics,date):null;
+          if(feed?.color)feedColors.set(calendar.id,feed.color);
+          const isIcal=calendar.source==='ical'||calendar.id.startsWith('ical-');
+          const color=googleCalendarColor({...calendar,backgroundColor:feed?.color??calendar.backgroundColor},palette.current??{},isIcal?calendarColors[calendar.id]:undefined);
+          for(const item of feed?.items??resultEvents.items??[]){const event=googleEventForDay(item,calendar.id,date);if(event)combined.push({...event,calendarName:calendar.summary,color:googleEventColor(item,color,palette.current??{}),editable:false,timeEditable:false});}
         }catch(cause){if(!allCalendars)throw cause;failures.push(cause);}
       }
       if(failures.length)throw failures[0];
-      if(version===revision.current&&mounted.current){setEvents(combined);setStatus(previous=>previous?{...previous,lastSyncedAt:new Date().toISOString(),lastError:''}:previous);return true;}
+      if(version===revision.current&&mounted.current){setCalendars(list.map(item=>feedColors.has(item.id)?{...item,backgroundColor:feedColors.get(item.id)}:item));setEvents(combined);setStatus(previous=>previous?{...previous,lastSyncedAt:new Date().toISOString(),lastError:''}:previous);return true;}
       return false;
     } catch(cause) {if(version===revision.current&&mounted.current)setError(cause instanceof Error?cause.message:String(cause));return false;}
     finally {if(version===revision.current&&mounted.current)setBusy(false);}
-  },[call,calendarId,date,loadStatus,selectedIds]);
+  },[call,calendarId,date,loadStatus,selectedIds,calendarColors]);
   const refreshLatest=useRef(refresh);refreshLatest.current=refresh;
   const fullRefresh=useRef<Promise<boolean>|null>(null);
   const refreshAll=()=>{
@@ -150,5 +161,6 @@ export function useGoogleCalendar(date:string,call:GoogleBridge=bridge) {
   const persist=(key:string,value:string,success:()=>void)=>{selectionQueue=selectionQueue.then(async()=>{try{await call('settings.set',{key,value});if(mounted.current){success();setSelectionError('');}}catch{if(mounted.current)setSelectionError('캘린더 설정을 저장하지 못했습니다. 다시 시도해 주세요.');}});return selectionQueue;};
   const toggleCalendar=(id:string,enabled:boolean)=>{const current=selectedIds??[calendarId];const next=enabled?[...new Set([...current,id].filter(Boolean))]:current.filter(value=>value!==id);return persist('google.calendarIds',JSON.stringify(next),()=>{setSelectedIds(next);setEvents([]);});};
   const setAutoSync=(enabled:boolean)=>persist('google.autoSync',String(enabled),()=>setAutoSyncState(enabled));
-  return {date,status,calendars,calendarId,setCalendarId,selectedIds:selectedIds??[calendarId],toggleCalendar,autoSync,setAutoSync,events,busy:busy||saving,saving,error:error||selectionError,refresh,refreshAll,update,push,create,remove,canPush};
+  const setCalendarColor=(id:string,value:string)=>{const color=googleHex(value);if(value&&!color)return Promise.resolve();selectionQueue=selectionQueue.then(async()=>{const next={...savedColors.current};if(color)next[id]=color;else delete next[id];try{await call('settings.set',{key:'google.calendarColors',value:JSON.stringify(next)});savedColors.current=next;if(mounted.current){setCalendarColors(next);setSelectionError('');}}catch{if(mounted.current)setSelectionError('캘린더 설정을 저장하지 못했습니다. 다시 시도해 주세요.');}});return selectionQueue;};
+  return {date,status,calendars,calendarId,setCalendarId,selectedIds:selectedIds??[calendarId],toggleCalendar,autoSync,setAutoSync,calendarColors,setCalendarColor,events,busy:busy||saving,saving,error:error||selectionError,refresh,refreshAll,update,push,create,remove,canPush};
 }

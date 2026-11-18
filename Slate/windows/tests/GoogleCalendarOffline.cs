@@ -33,10 +33,12 @@ namespace Slate {
                 Assert(stable==GoogleCalendarService.EventId("test-task")&&stable!=GoogleCalendarService.EventId("other-task")&&System.Text.RegularExpressions.Regex.IsMatch(stable,"^[0-9a-v]{5,1024}$"),"deterministic Google-compatible event identity");
                 var listener=new TcpListener(IPAddress.Loopback,0);try{listener.Start();var endpoint=(IPEndPoint)listener.LocalEndpoint;Assert(endpoint.Address.Equals(IPAddress.Loopback)&&endpoint.Port>0,"non-admin random IPv4 loopback binding");}finally{listener.Stop();}
                 using(var repo=new Repository(Path.Combine(output,"data"))) {
-                    string role="owner",mode="normal",pushedBody="",ifMatch="";int postCount=0,patchCount=0,requestCount=0,deleteCount=0;
+                    string role="owner",mode="normal",pushedBody="",ifMatch="",lastUrl="";int postCount=0,patchCount=0,requestCount=0,deleteCount=0;
                     var gate=new TaskCompletionSource<object>();
                     Func<string,string,string,string,string,Task<object>> fake=(url,method,body,bearer,etag)=>{
                         requestCount++;
+                        lastUrl=url;
+                        if(url.EndsWith("/colors",StringComparison.Ordinal)){Assert(method=="GET"&&body==null,"color palette uses GET without a write body");return Reply(200,D("event",D("2",D("background","#dc2127")),"calendar",D("1",D("background","#16a765"))));}
                         if(mode=="pending")return gate.Task;
                         if(mode=="forbidden")return Reply(403,D("error",D("message","TEST_ACCESS_NATIVE_ONLY TEST_SECRET_NATIVE_ONLY")));
                         if(url=="https://oauth2.googleapis.com/token")return Reply(200,D("access_token","TEST_NEW_ACCESS_NATIVE_ONLY","expires_in",3600,"scope",GoogleCalendarService.Scopes));
@@ -71,6 +73,9 @@ namespace Slate {
                             }
                         }
                         role="owner";Seed(repo);var events=Normalize(repo,Call(service,"google.events",D("calendarId","test-calendar","timeMin","2026-09-11T00:00:00+09:00","timeMax","2026-09-12T00:00:00+09:00")));Assert(((IList)events["items"]).Count==1,"read-only account still loads events");
+                        Assert(Uri.UnescapeDataString(lastUrl).Contains("htmlLink,colorId,start"),"bounded event read requests event color and original link");
+                        var colors=Normalize(repo,Call(service,"google.colors"));Assert(colors.ContainsKey("event")&&colors.ContainsKey("calendar"),"read-only account receives both provider color palettes");
+                        Call(service,"google.calendars");Assert(Uri.UnescapeDataString(lastUrl).Contains("summaryOverride")&&Uri.UnescapeDataString(lastUrl).Contains("colorId,backgroundColor,foregroundColor"),"calendar read requests display name and actual RGB colors");
                         var delta=Normalize(repo,Call(service,"google.changes",D("calendarId","test-calendar","syncToken","old","pageToken","next")));Assert((string)delta["nextSyncToken"]=="checkpoint","delta returns checkpoint");
                         mode="sync-expired";Assert((bool)Normalize(repo,Call(service,"google.changes",D("calendarId","test-calendar","syncToken","old")))["reset"],"expired sync token requests full refresh");
                         mode="pages";var pages=Normalize(repo,Call(service,"google.calendars"));Assert(((IList)pages["items"]).Count==2,"calendar pagination reads all pages");

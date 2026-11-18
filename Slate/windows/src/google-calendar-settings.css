@@ -46,6 +46,8 @@
 .google-security-note{font-size:11px;line-height:1.7;color:var(--muted);margin:19px 0 0;padding-top:13px;border-top:1px solid var(--line);word-break:keep-all}
 .google-calendar-settings>label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;flex-direction:row}
 .google-calendar-settings>label>input[type=checkbox]{margin:0;flex:0 0 16px}
+.google-calendar-settings .google-calendar-row input.google-calendar-color{width:30px;height:30px;min-width:30px;flex:0 0 30px;padding:2px;border:1px solid var(--line);border-radius:5px;background:var(--field);cursor:pointer}
+.google-calendar-row>.text-button{font-size:11px;padding:4px;white-space:nowrap}
 .google-account-setup{margin-top:20px;padding:14px;border:1px solid var(--line);border-radius:9px;color:var(--text-secondary);font-size:12px;line-height:1.7;background:var(--field)}
 .google-account-setup summary{cursor:pointer;color:var(--text);font-weight:600}.google-account-setup p,.google-account-setup ol{margin-top:12px}.google-account-setup ol{padding-left:20px}.google-account-setup a{display:inline-block;margin-top:12px;color:var(--blue)}.google-account-setup .button-row{margin-top:12px;flex-wrap:wrap}
 .google-event-editor label{display:block;margin:14px 0;color:var(--text-secondary)}.google-event-editor input,.google-event-editor textarea{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:6px;color:var(--text);background:var(--field)}.google-event-times{display:flex;gap:15px}.google-event-times label{flex:1;min-width:0}.google-block.google-editable{cursor:grab}.google-block.google-editable .timetable-resize{color:var(--blue)}

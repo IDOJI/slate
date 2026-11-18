@@ -74,11 +74,14 @@ namespace Slate {
                         Cancel();generation=epoch;Save("google.tokens",null,generation);Save("google.account",null,generation);needsReconnect=false;lastError="";
                         return Status();
                     }
-                    case "google.calendars": return await Pages("users/me/calendarList?maxResults=250&fields="+Uri.EscapeDataString("items(id,summary,primary,accessRole,timeZone),nextPageToken"),generation);
+                    case "google.colors": {
+                        string token=await AccessToken(generation);var response=await Request(Api+"colors","GET",null,token,generation);Check(generation);RequireSuccess(response);return response.Data;
+                    }
+                    case "google.calendars": return await Pages("users/me/calendarList?maxResults=250&fields="+Uri.EscapeDataString("items(id,summary,summaryOverride,primary,accessRole,timeZone,colorId,backgroundColor,foregroundColor),nextPageToken"),generation);
                     case "google.events": {
                         string calendar=CalendarId(args),min=Str(args,"timeMin"),max=Str(args,"timeMax");DateTimeOffset from,to;
                         if(!DateTimeOffset.TryParse(min,CultureInfo.InvariantCulture,DateTimeStyles.RoundtripKind,out from)||!DateTimeOffset.TryParse(max,CultureInfo.InvariantCulture,DateTimeStyles.RoundtripKind,out to)||to<=from||(to-from).TotalHours>48)throw new SafeError("Google 일정을 읽을 날짜 범위가 올바르지 않습니다.");
-                        return await Pages("calendars/"+Uri.EscapeDataString(calendar)+"/events?singleEvents=true&orderBy=startTime&showDeleted=false&maxResults=2500&timeMin="+Uri.EscapeDataString(min)+"&timeMax="+Uri.EscapeDataString(max)+"&fields="+Uri.EscapeDataString("items(id,etag,summary,description,htmlLink,start,end,status,recurringEventId,originalStartTime,extendedProperties),nextPageToken,timeZone"),generation);
+                        return await Pages("calendars/"+Uri.EscapeDataString(calendar)+"/events?singleEvents=true&orderBy=startTime&showDeleted=false&maxResults=2500&timeMin="+Uri.EscapeDataString(min)+"&timeMax="+Uri.EscapeDataString(max)+"&fields="+Uri.EscapeDataString("items(id,etag,summary,description,htmlLink,colorId,start,end,status,recurringEventId,originalStartTime,extendedProperties),nextPageToken,timeZone"),generation);
                     }
                     case "google.update":
                     case "google.push":

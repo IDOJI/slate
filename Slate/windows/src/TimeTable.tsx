@@ -15,8 +15,10 @@ import {DEFAULT_LANE_SPLIT,MIN_LANE_SPLIT,MAX_LANE_SPLIT,clampLaneSplit,laneBoun
 import {timetableCategoryColors,timetableCategoryColor,timetableTone,type TimetableTone} from './timetableColors';
 import {isTimeTableTaskPanelShortcut,isTimeTableTaskFilterShortcut,isTimeTableCarryShortcut} from './timetableShortcut';
 import {scopedTimetableTasks,type TimetableScope} from './timetableScope';
+import {ExternalEventMenu} from './ExternalEventMenu';
+import {googleColorStyle} from './googleColors';
 
-export type TimeTableExternalEvent = {id: string; title: string; startMinute: number; endMinute: number; allDay?: boolean;editable?:boolean;timeEditable?:boolean;notes?:string;recurring?:boolean};
+export type TimeTableExternalEvent = {id: string; title: string; startMinute: number; endMinute: number; allDay?: boolean;editable?:boolean;timeEditable?:boolean;notes?:string;recurring?:boolean;calendarName?:string;color?:string};
 export type ExternalEdit={title?:string;notes?:string;startMinute?:number;endMinute?:number};
 export interface TimeTableProps {
   tasks: Task[]; date: string; completionDisplay?: CompletionDisplay; selectedId?: string | null;
@@ -41,6 +43,9 @@ type TaskDrag={id:string;external?:TimeTableExternalEvent;pointerId:number;eleme
 export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,revealTask,onRevealHandled,nowRequest=false,onNowRequestHandled,completionDisplay='hide',selectedId,onDateChange,onCreate,onReschedule,onUnplace,onCarryOver,onSelect,onOpenTask,externalEvents=[],onOpenExternal,externalBusy=false,googleToolbar}: TimeTableProps) {
   const dateDisplay=useCalendarDateDisplay();
   const tableRef=useRef<HTMLElement>(null);
+  const [eventMenu,setEventMenu]=useState<{event:TimeTableExternalEvent;x:number;y:number;anchor:HTMLElement}|null>(null);
+  useEffect(()=>setEventMenu(null),[date,scope,externalEvents]);
+  const showEventMenu=(event:TimeTableExternalEvent,anchor:HTMLElement,x?:number,y?:number)=>{const box=anchor.getBoundingClientRect();setEventMenu({event,anchor,x:x??box.left+8,y:y??box.top+Math.min(box.height,28)});};
   const [colorTone,setColorTone]=useState<TimetableTone>('light');
   useLayoutEffect(()=>{
     const table=tableRef.current;if(!table)return;
@@ -270,7 +275,9 @@ export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,re
     void commit(id,next.start,next.end);
   };
   const externalKey=(key:KeyboardEvent,event:TimeTableExternalEvent)=>{
-    if(key.target!==key.currentTarget||externalBusy)return;
+    if(key.target!==key.currentTarget)return;
+    if(key.key==='ContextMenu'||key.shiftKey&&key.key==='F10'){key.preventDefault();key.stopPropagation();showEventMenu(event,key.currentTarget as HTMLElement);return;}
+    if(externalBusy)return;
     if(key.key==='Enter'&&onOpenExternal){key.preventDefault();key.stopPropagation();void runExternal(()=>onOpenExternal(event));}
   };
   useEffect(()=>{
@@ -316,7 +323,7 @@ export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,re
       <div className="timetable-day">
       <div className="timetable-split-track"><div className="timetable-lane-divider" role="separator" tabIndex={0} aria-orientation="vertical" aria-label={tr("Google Calendar와 오늘 할 일 너비 조절")} aria-valuemin={MIN_LANE_SPLIT*100} aria-valuemax={MAX_LANE_SPLIT*100} aria-valuenow={Math.round(laneSplit*100)} aria-valuetext={tr("Google Calendar {0}%, 오늘 할 일 {1}%",Math.round(laneSplit*100),Math.round((1-laneSplit)*100))} title={tr("좌우로 드래그해 너비 조절 · 두 번 클릭해 반반으로 복원")} onPointerDown={startSplit} onKeyDown={splitKey} onDoubleClick={()=>setLaneSplit(DEFAULT_LANE_SPLIT)}><span aria-hidden="true"/></div></div>
       <div className="timetable-column-headings"><span>Google Calendar</span><span>{tr("오늘 할 일")}</span></div>
-      {!!allDay.length&&<div className="timetable-all-day"><span>{tr("Google 종일")}</span>{allDay.map(event=><button type="button" key={event.id} disabled={externalBusy||!onOpenExternal} onClick={()=>{if(onOpenExternal)void runExternal(()=>onOpenExternal(event));}}>{event.title}{onOpenExternal?tr(" · 열기"):''}</button>)}</div>}
+      {!!allDay.length&&<div className="timetable-all-day"><span>{tr("종일")}</span>{allDay.map(event=><button type="button" key={event.id} style={googleColorStyle(event.color) as CSSProperties} disabled={externalBusy||!onOpenExternal} title={event.calendarName} onContextMenu={e=>{e.preventDefault();e.stopPropagation();showEventMenu(event,e.currentTarget,e.clientX,e.clientY);}} onKeyDown={e=>{if(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10'){e.preventDefault();e.stopPropagation();showEventMenu(event,e.currentTarget);}}} onClick={()=>{if(onOpenExternal)void runExternal(()=>onOpenExternal(event));}}>{event.title}</button>)}</div>}
       <div className="timetable-scroll" ref={scrollRef}>
         <div className="timetable-canvas" style={{height:DAY_MINUTES*MINUTE_HEIGHT+1}}>
           <div className="timetable-hours-axis" aria-hidden="true">{Array.from({length:25},(_,hour)=><span key={hour} style={{top:hour*60*MINUTE_HEIGHT}}>{minuteLabel(hour*60)}</span>)}</div>
@@ -329,19 +336,19 @@ export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,re
             {items.map(item=>{const task=item.task,event=item.event,lane=laneBounds(laneSplit,!!event);return <div key={item.id} className={`timetable-block ${item.end-item.start<=30?'compact-block':''} ${item.end-item.start<30?'short-block':''} ${event?'google-block':''}  ${task?.completedAt?'is-complete':''} ${(task?.id??(event?`google:${event.id}`:null))===draggingId?'is-drag-preview':''} ${task?.id===selectedId?'is-selected':''}`}
               role="group" data-timetable-task={task?.id} tabIndex={task||(event&&onOpenExternal)?0:undefined} aria-label={`${task?.title??event?.title} ${minuteLabel(item.start)}–${minuteLabel(item.end)}${event?tr(" Google 일정"):''}`}
               title={task?`${task.title}\n${categories.find(c=>c.id===task.categoryId)?.name??tr("수집함")}${task.sectionId?' / '+(sections.find(s=>s.id===task.sectionId)?.name??''):''}`:event&&onOpenExternal?tr("{0} · 더블클릭 또는 Enter로 Google Calendar에서 열기", event.title):undefined}
-              style={{...(task?taskGroupStyle(task):{}),top:item.start*MINUTE_HEIGHT,height:Math.max(2,(item.end-item.start)*MINUTE_HEIGHT-2),left:`calc(${(lane.left+item.column*lane.width/item.columns)*100}% + 4px)`,width:`calc(${lane.width*100/item.columns}% - 8px)`} as CSSProperties}
+              style={{...(task?taskGroupStyle(task):googleColorStyle(event?.color)),top:item.start*MINUTE_HEIGHT,height:Math.max(2,(item.end-item.start)*MINUTE_HEIGHT-2),left:`calc(${(lane.left+item.column*lane.width/item.columns)*100}% + 4px)`,width:`calc(${lane.width*100/item.columns}% - 8px)`} as CSSProperties}
               draggable={false} onPointerDown={pointer=>{if(task)startDrag(pointer,task,true);}}
-              onContextMenu={mouseEvent=>{if(task){mouseEvent.preventDefault();mouseEvent.stopPropagation();onOpenTask(task.id);}}}
+              onContextMenu={mouseEvent=>{if(task||event){mouseEvent.preventDefault();mouseEvent.stopPropagation();if(task)onOpenTask(task.id);else if(event)showEventMenu(event,mouseEvent.currentTarget,mouseEvent.clientX,mouseEvent.clientY);}}}
               onFocus={()=>onSelect(task?.id??'')} onClick={()=>onSelect(task?.id??'')}
               onDoubleClick={mouseEvent=>{if(task)onOpenTask(task.id);else if(event&&!(mouseEvent.target as HTMLElement).closest('button')){if(onOpenExternal&&!externalBusy)void runExternal(()=>onOpenExternal(event));}}}
               onKeyDown={keyEvent=>{if(task)blockKey(keyEvent,task);else if(event)externalKey(keyEvent,event);}}>
-              <strong>{task?.title??event?.title}</strong>{item.end-item.start>=30&&<span className="timetable-block-meta"><span>{minuteLabel(item.start)} — {minuteLabel(item.end)}{event?' · Google':''}</span>{task&&<span className="timetable-block-category" title={categories.find(c=>c.id===task.categoryId)?.name??tr('수집함')}> · {categories.find(c=>c.id===task.categoryId)?.name??tr('수집함')}{taskTags(task).length>0&&<span className="timetable-inline-tags">{taskTags(task).map(tag=>'#'+tag).join(' ')}</span>}</span>}</span>}
-              {event&&onOpenExternal&&item.end-item.start>=45&&<button type="button" className="timetable-import" onClick={()=>void runExternal(()=>onOpenExternal(event))}>{tr("Google에서 열기")}</button>}
+              <strong>{task?.title??event?.title}</strong>{item.end-item.start>=30&&<span className="timetable-block-meta"><span>{minuteLabel(item.start)} — {minuteLabel(item.end)}</span>{task&&<span className="timetable-block-category" title={categories.find(c=>c.id===task.categoryId)?.name??tr('수집함')}> · {categories.find(c=>c.id===task.categoryId)?.name??tr('수집함')}{taskTags(task).length>0&&<span className="timetable-inline-tags">{taskTags(task).map(tag=>'#'+tag).join(' ')}</span>}</span>}</span>}
               {task&&(['start','end'] as const).map(edge=><button key={edge} type="button" draggable={false} className={`timetable-resize ${edge==='start'?'timetable-resize-start':''}`} aria-label={tr(edge==='start'?"{0} 시작 시간 조절":"{0} 종료 시간 조절",task.title)} onClick={e=>e.stopPropagation()} onPointerDown={e=>startResize(e,task,edge)} onKeyDown={key=>resizeKey(key,task.id,task.scheduledStartMinute!,task.scheduledEndMinute!,edge)}><span/></button>)}
             </div>;})}
           </div>
         </div>
       </div>
     </div></div></div>
+    {eventMenu&&<ExternalEventMenu {...eventMenu} busy={externalBusy} onClose={()=>setEventMenu(null)} onOpen={onOpenExternal?()=>void runExternal(()=>onOpenExternal(eventMenu.event)):undefined}/>}
   </section>;
 }
