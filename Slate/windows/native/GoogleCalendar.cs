@@ -19,7 +19,7 @@ namespace Slate {
         private const string Revoke="https://oauth2.googleapis.com/revoke";
         private const string Api="https://www.googleapis.com/calendar/v3/";
         private const string UserInfo="https://openidconnect.googleapis.com/v1/userinfo";
-        internal const string Scopes="openid email https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.events";
+        internal const string Scopes="openid email https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.events.readonly";
         private readonly Repository repo;
         private readonly Func<string,string,string,string,string,Task<object>> testTransport;
         private readonly HashSet<HttpWebRequest> requests=new HashSet<HttpWebRequest>();
@@ -46,7 +46,8 @@ namespace Slate {
             }
             return Read("google.config");
         }
-        private object Status() { var config=Config();var token=Read("google.tokens");bool stored=Str(token,"refresh_token")!=""||Str(token,"access_token")!="",write=Str(token,"permissionsVersion")=="events-write-v1";return new {mode="oauth",configured=ValidClient(Str(config,"clientId")),connected=stored&&write&&!needsReconnect,canCreate=true,canDelete=true,developerSettings=Environment.GetEnvironmentVariable("SLATE_DEVELOPER_SETTINGS")=="1",incrementalSync=true,needsReconnect=needsReconnect||(stored&&!write),accountEmail=Str(token,"accountEmail")!=""?Str(token,"accountEmail"):Str(Read("google.account"),"email"),connecting=connecting,lastError=lastError}; }
+        private static bool CanRead(Dictionary<string,object> token) {string version=Str(token,"permissionsVersion");return version=="events-read-v1"||version=="events-write-v1";}
+        private object Status() { var config=Config();var token=Read("google.tokens");bool stored=Str(token,"refresh_token")!=""||Str(token,"access_token")!="",read=CanRead(token);return new {mode="oauth",configured=ValidClient(Str(config,"clientId")),connected=stored&&read&&!needsReconnect,readOnly=true,canCreate=false,canDelete=false,developerSettings=Environment.GetEnvironmentVariable("SLATE_DEVELOPER_SETTINGS")=="1",incrementalSync=true,needsReconnect=needsReconnect||(stored&&!read),accountEmail=Str(token,"accountEmail")!=""?Str(token,"accountEmail"):Str(Read("google.account"),"email"),connecting=connecting,lastError=lastError}; }
         private static bool ValidClient(string id) { return id.EndsWith(".apps.googleusercontent.com",StringComparison.Ordinal)&&id.Length<250&&System.Text.RegularExpressions.Regex.IsMatch(id,"^[A-Za-z0-9._-]+$"); }
 
         internal async Task<object> Handle(string method,Dictionary<string,object> args) {
@@ -79,10 +80,10 @@ namespace Slate {
                         if(!DateTimeOffset.TryParse(min,CultureInfo.InvariantCulture,DateTimeStyles.RoundtripKind,out from)||!DateTimeOffset.TryParse(max,CultureInfo.InvariantCulture,DateTimeStyles.RoundtripKind,out to)||to<=from||(to-from).TotalHours>48)throw new SafeError("Google 일정을 읽을 날짜 범위가 올바르지 않습니다.");
                         return await Pages("calendars/"+Uri.EscapeDataString(calendar)+"/events?singleEvents=true&orderBy=startTime&showDeleted=false&maxResults=2500&timeMin="+Uri.EscapeDataString(min)+"&timeMax="+Uri.EscapeDataString(max)+"&fields="+Uri.EscapeDataString("items(id,etag,summary,description,htmlLink,start,end,status,recurringEventId,originalStartTime,extendedProperties),nextPageToken,timeZone"),generation);
                     }
-                    case "google.update": return await UpdateEvent(args,generation);
-                    case "google.push": return await CreateEvent(args,generation,true);
-                    case "google.create": return await CreateEvent(args,generation,false);
-                    case "google.delete": return await DeleteEvent(args,generation);
+                    case "google.update":
+                    case "google.push":
+                    case "google.create":
+                    case "google.delete": throw new SafeError("Google 일정은 읽기 전용입니다. Google Calendar에서 수정해 주세요.");
                     case "google.changes": return await Changes(args,generation);
                     default: throw new SafeError("지원하지 않는 Google Calendar 요청입니다.");
                 }
@@ -153,14 +154,15 @@ namespace Slate {
         private void StoreTokens(Dictionary<string,object> response,Dictionary<string,object> previous,int generation) {
             Check(generation);string refresh=Str(response,"refresh_token");if(refresh=="")refresh=Str(previous,"refresh_token");
             double seconds; if(!Double.TryParse(Convert.ToString(Value(response,"expires_in"),CultureInfo.InvariantCulture),out seconds)||seconds<1)seconds=3600;
-            string granted=Str(response,"scope");if((previous.Count==0&&(granted==""||refresh==""))||(granted!=""&&(Array.IndexOf(granted.Split(' '),"https://www.googleapis.com/auth/calendar.events")<0||Array.IndexOf(granted.Split(' '),"https://www.googleapis.com/auth/calendar.calendarlist.readonly")<0)))throw new SafeError("Google 일정 수정 권한을 승인해야 양방향 연결을 사용할 수 있습니다.");
-            Save("google.tokens",Map("accountEmail",Str(response,"accountEmail")!=""?Str(response,"accountEmail"):Str(previous,"accountEmail"),"access_token",Str(response,"access_token"),"refresh_token",refresh,"permissionsVersion","events-write-v1","expiresAt",DateTimeOffset.UtcNow.AddSeconds(seconds-60).ToString("o",CultureInfo.InvariantCulture)),generation);
+            string granted=Str(response,"scope");string[] scopes=granted.Split(' ');bool events=Array.IndexOf(scopes,"https://www.googleapis.com/auth/calendar.events.readonly")>=0||Array.IndexOf(scopes,"https://www.googleapis.com/auth/calendar.events")>=0;
+            if((previous.Count==0&&(granted==""||refresh==""))||(granted!=""&&(!events||Array.IndexOf(scopes,"https://www.googleapis.com/auth/calendar.calendarlist.readonly")<0)))throw new SafeError("Google 일정 조회 권한을 승인해 주세요.");
+            Save("google.tokens",Map("accountEmail",Str(response,"accountEmail")!=""?Str(response,"accountEmail"):Str(previous,"accountEmail"),"access_token",Str(response,"access_token"),"refresh_token",refresh,"permissionsVersion","events-read-v1","expiresAt",DateTimeOffset.UtcNow.AddSeconds(seconds-60).ToString("o",CultureInfo.InvariantCulture)),generation);
         }
         private async Task<string> AccessToken(int generation) {
             await refreshLock.WaitAsync();
             try {
                 Check(generation);if(connecting)throw new SafeError("Google 계정 연결이 끝난 뒤 다시 시도해 주세요.");var tokens=Read("google.tokens");DateTimeOffset expiry;
-                if(Str(tokens,"permissionsVersion")!="events-write-v1")throw new SafeError("일정 수정 권한으로 Google 계정을 다시 연결해 주세요.");
+                if(!CanRead(tokens))throw new SafeError("일정 조회 권한으로 Google 계정을 다시 연결해 주세요.");
                 if(Str(tokens,"access_token")!=""&&DateTimeOffset.TryParse(Str(tokens,"expiresAt"),out expiry)&&expiry>DateTimeOffset.UtcNow)return Str(tokens,"access_token");
                 if(Str(tokens,"refresh_token")=="")throw new SafeError("Google Calendar를 먼저 연결해 주세요.");
                 var config=Config();var values=Map("client_id",Str(config,"clientId"),"refresh_token",Str(tokens,"refresh_token"),"grant_type","refresh_token");if(Str(config,"clientSecret")!="")values["client_secret"]=Str(config,"clientSecret");

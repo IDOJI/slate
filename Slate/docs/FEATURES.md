@@ -1,4 +1,6 @@
-# Windows 0.6.160 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.162 / Mac 0.9.21 installed-baseline features
+
+- Google Calendar read-only display (Windows 0.6.162): selected timed, repeating and all-day events remain visible in All, Work and Non-work. Open in Google Calendar replaces editing, creating, deleting, sending and task imports. Native write requests are rejected before network access, while existing read connections and prior copies remain. [Behavior and porting contract](GOOGLE_CALENDAR_READONLY.md).
 
 2026-11-08: Windows **0.6.161** enables the default **keep both versions** policy on the deployed Sync v3 path, matching Mac 0.9.37. Server originals stay in place and differing local versions become synchronized conflict copies, with exact original archives and atomic queue handling. First startup preserves a pre-upgrade SQLite backup. No server migration is required. [Policy and verification](WINDOWS_SYNC_KEEP_BOTH.md).
 

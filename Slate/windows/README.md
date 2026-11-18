@@ -1,4 +1,6 @@
-# Slate Windows 0.6.161
+# Slate Windows 0.6.162
+
+Google Calendar is now read-only. Timed, repeating and all-day events and calendar controls remain visible in All, Work and Non-work. Event buttons, double-click and Enter open Google Calendar; in-app Google edits, creation, deletion, sending and task imports are unavailable. Existing connections and copied tasks remain. New OAuth grants request read-only event access; native writes are blocked even for previous owner grants. [Details and Mac porting contract](../docs/GOOGLE_CALENDAR_READONLY.md).
 
 Windows **0.6.161** enables the default **keep both versions** policy on the deployed Sync v3 path, matching Mac 0.9.37. Server originals stay in place and differing local versions become synchronized conflict copies, with exact original archives and atomic queue handling. First startup preserves a pre-upgrade SQLite backup. No server migration is required. [Policy and verification](../docs/WINDOWS_SYNC_KEEP_BOTH.md).
 

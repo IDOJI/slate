@@ -1,12 +1,23 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {canWriteGoogleCalendar,googleDayBounds,googleEventForDay,googleImportFields,googleImportedTaskId,googlePushPayload,googleUpdatePayload,type GoogleCalendar,type GoogleEvent} from '../src/googleCalendar';
+import {canWriteGoogleCalendar,googleDayBounds,googleEventForDay,googleEventUrl,googleReadOnlyStatus,googleImportFields,googleImportedTaskId,googlePushPayload,googleUpdatePayload,type GoogleCalendar,type GoogleEvent} from '../src/googleCalendar';
 import type {Task} from '../src/types';
 const day='2026-09-11';
 const local=(hour:number,minute=0)=>new Date(2026,8,11,hour,minute).toISOString();
 const event=(patch:Partial<GoogleEvent>={}):GoogleEvent=>({id:'evt',summary:'Google 공부',start:{dateTime:local(9)},end:{dateTime:local(10)},...patch});
 const calendar:GoogleCalendar={id:'calendar@example.com',summary:'개인',accessRole:'owner'};
 const task:Task={id:'task',title:'교재 공부',notes:'메모',categoryId:'inbox',sectionId:null,sortKey:'a',scheduledDate:day,scheduledStartMinute:1425,scheduledEndMinute:1440,deadlineDate:null,ddayEnabled:false,completedAt:null,deletedAt:null,createdAt:local(0),updatedAt:local(0)};
+
+test('old host write capabilities cannot enable editing or invalidate an existing connection',()=>{
+ const source={configured:true,connected:true,connecting:false,lastError:'',mode:'oauth',canCreate:true,canDelete:true};
+ const status=googleReadOnlyStatus({...source,oauth:source});
+ assert.equal(status.connected,true);assert.equal(status.readOnly,true);assert.equal(status.canCreate,false);assert.equal(status.canDelete,false);assert.equal(status.oauth?.canCreate,false);assert.equal(source.canCreate,true);
+});
+test('opening an event uses only secure Google Calendar links and falls back to its local date',()=>{
+ for(const htmlLink of ['https://calendar.google.com/calendar/event?eid=fixture','https://www.google.com/calendar/event?eid=fixture'])assert.equal(googleEventUrl({htmlLink,scheduledDate:day}),htmlLink);
+ for(const htmlLink of ['', 'javascript:alert(1)','https://calendar.google.com.evil.example/event','https://calendar.google.com@evil.example/event','http://calendar.google.com/calendar/event','https://calendar.google.com:444/calendar/event','https://www.google.com/search?q=fixture'])assert.equal(googleEventUrl({htmlLink,scheduledDate:day}),'https://calendar.google.com/calendar/u/0/r/day/2026/9/11');
+ assert.throws(()=>googleEventUrl({htmlLink:'',scheduledDate:'2026-02-30'}));
+});
 
 test('editing an ordinary Google event preserves identity, etag and date with next-day midnight',()=>{
  const source={...googleEventForDay(event({id:'series_20260911T000000Z',etag:'"version-1"'}),calendar.id,day)!,editable:true};

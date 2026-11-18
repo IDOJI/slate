@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## Google Calendar read-only boundary (Windows 0.6.162)
+
+Google event projection is independent of the timetable's task project scope. The hook normalizes even older host capabilities to read-only; the timetable exposes source-opening actions instead of mutation gestures. The native Google dispatcher rejects all four event write methods before any API/token refresh request. New OAuth grants use event read-only scopes; versioned previous write grants remain usable for reads without forced reconnection. The existing v3 task schema and sync/keep-both policy are unchanged. [Full contract and Mac porting requirements](GOOGLE_CALENDAR_READONLY.md).
+
 ## Timetable carry-over access (Windows 0.6.160)
 
 The toolbar and the timetable-local Ctrl+Shift+B handler call the same guarded carry-over operation. The shortcut is ignored for text controls, dialogs, menus, IME and repeats. Its eligible tasks are still derived from the current scope and revalidated by the existing latest-snapshot atomic mutation. The button and status are independent of the task-panel filter and collapsed state.

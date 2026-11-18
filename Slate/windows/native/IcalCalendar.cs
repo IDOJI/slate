@@ -51,7 +51,8 @@ namespace Slate {
                 if(method=="google.status")return Status();
                 if(method=="google.disconnect"){Cancel();generation=epoch;Save(null,generation);lastError="";return Status();}
                 if(method=="google.cancel"){Cancel();return Status();}
-                if(method=="google.push"||method=="google.configure")throw new InvalidOperationException("Google Calendar는 비공개 iCal 주소로 연결하는 읽기 전용 기능입니다.");
+                if(method=="google.push"||method=="google.update"||method=="google.create"||method=="google.delete")throw new InvalidOperationException("Google 일정은 읽기 전용입니다. Google Calendar에서 수정해 주세요.");
+                if(method=="google.configure")throw new InvalidOperationException("Google Calendar는 비공개 iCal 주소로 연결하는 읽기 전용 기능입니다.");
                 if(method=="google.connect"){
                     string url=Str(args,"url").Trim();if(!ValidUrl(url))throw new InvalidOperationException("Google Calendar의 ‘iCal 형식의 비공개 주소’를 붙여 넣어 주세요.");
                     Cancel();generation=epoch;await gate.WaitAsync();try{var text=await Download(url,generation);Save(Map("url",url,"ics",text,"name",CalendarName(text),"fetchedAt",DateTimeOffset.UtcNow.ToString("o")),generation);lastError="";return Status();}finally{gate.Release();}

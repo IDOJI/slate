@@ -10,7 +10,7 @@ import {earliestTaskDate,taskListDate} from './taskDates';
 import type {Category,CompletionDisplay,Section,Task} from './types';
 import {DAY_MINUTES, MINUTE_HEIGHT, SLOT_MINUTES, createTimeRange, minuteLabel, moveTimeRange, positionOverlaps, resizeTimeRange, tasksForTimeTable, tasksForUnplacedDay, tasksForCarryOver, tasksForCarryOverPlacement, validTimeRange} from './timetable';
 import './timetable.css';
-import {GoogleEventEditor} from './GoogleEventEditor';
+
 import {DEFAULT_LANE_SPLIT,MIN_LANE_SPLIT,MAX_LANE_SPLIT,clampLaneSplit,laneBounds,laneContains,laneSplitAt,readLaneSplit,saveLaneSplit} from './timetableLayout';
 import {timetableCategoryColors,timetableCategoryColor,timetableTone,type TimetableTone} from './timetableColors';
 import {isTimeTableTaskPanelShortcut,isTimeTableTaskFilterShortcut,isTimeTableCarryShortcut} from './timetableShortcut';
@@ -31,17 +31,14 @@ export interface TimeTableProps {
   onCarryOver: (ids:string[],scope:TimetableScope) => Promise<{date:string;count:number}>;
   onSelect: (id: string) => void; onOpenTask: (id: string) => void;
   externalEvents?: TimeTableExternalEvent[];
-  onImportExternal?: (event: TimeTableExternalEvent) => void | Promise<void>;
-  onSendExternal?: (task: Task) => void | Promise<void>;
-  onDeleteExternal?: (event:TimeTableExternalEvent)=>Promise<void>;
-  onUpdateExternal?: (event:TimeTableExternalEvent,changes:ExternalEdit)=>Promise<void>;
+  onOpenExternal?: (event: TimeTableExternalEvent) => void | Promise<void>;
   externalBusy?:boolean;
   googleToolbar?: React.ReactNode;
 }
 type GesturePointer=Pick<globalThis.PointerEvent,'pointerId'|'clientX'|'clientY'|'preventDefault'|'stopPropagation'>;
 type TaskDrag={id:string;external?:TimeTableExternalEvent;pointerId:number;element:HTMLElement;originX:number;originY:number;x:number;y:number;offset:number;duration:number;active:boolean;canUnplace:boolean};
 
-export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,revealTask,onRevealHandled,nowRequest=false,onNowRequestHandled,completionDisplay='hide',selectedId,onDateChange,onCreate,onReschedule,onUnplace,onCarryOver,onSelect,onOpenTask,externalEvents=[],onImportExternal,onSendExternal,onUpdateExternal,onDeleteExternal,externalBusy=false,googleToolbar}: TimeTableProps) {
+export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,revealTask,onRevealHandled,nowRequest=false,onNowRequestHandled,completionDisplay='hide',selectedId,onDateChange,onCreate,onReschedule,onUnplace,onCarryOver,onSelect,onOpenTask,externalEvents=[],onOpenExternal,externalBusy=false,googleToolbar}: TimeTableProps) {
   const dateDisplay=useCalendarDateDisplay();
   const tableRef=useRef<HTMLElement>(null);
   const [colorTone,setColorTone]=useState<TimetableTone>('light');
@@ -105,9 +102,8 @@ export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,re
     window.addEventListener('keydown',toggleTasks);
     return()=>window.removeEventListener('keydown',toggleTasks);
   },[listCollapsed,listFilter,date,today,onDateChange]);
-  const [editingExternal,setEditingExternal]=useState<TimeTableExternalEvent|null>(null);
   const visibleTasks=useMemo(()=>scopedTimetableTasks(tasks,categories,scope),[tasks,categories,scope]);
-  const visibleEvents=scope==='all'?externalEvents:[];
+  const visibleEvents=externalEvents;
   const {placed} = useMemo(()=>tasksForTimeTable(visibleTasks,date,completionDisplay,today),[visibleTasks,date,completionDisplay,today]);
   const unplacedDay=useMemo(()=>tasksForUnplacedDay(visibleTasks,date),[visibleTasks,date]);
   const carryOver=useMemo(()=>tasksForCarryOver(visibleTasks,today),[visibleTasks,today]);
@@ -119,10 +115,10 @@ export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,re
   ],[placed,visibleEvents,preview,draggingId,visibleTasks]);
   const allDay = visibleEvents.filter(event=>event.allDay);
   const selected = visibleTasks.find(task=>task.id===selectedId);
-  const changeScope=(next:TimetableScope)=>{if(next===scope)return;cancelSplit();cancelResize();cancelDrag();setEditingExternal(null);setPreview(null);setDropMinute(null);setCarryMessage('');onSelect('');setError(onScopeChange(next));};
+  const changeScope=(next:TimetableScope)=>{if(next===scope)return;cancelSplit();cancelResize();cancelDrag();setPreview(null);setDropMinute(null);setCarryMessage('');onSelect('');setError(onScopeChange(next));};
   const placeCarryOver=async()=>{if(carrying.current||!carryPlacements.length)return;carrying.current=true;setCarryBusy(true);setCarryMessage('');setError('');cancelSplit();cancelResize();cancelDrag();onSelect('');try{const result=await onCarryOver(carryPlacements.map(task=>task.id),scope);if(mounted.current){onDateChange(result.date);setCarryMessage(tr('{0}개를 오늘의 이전 시간대에 배치했습니다.',result.count));}}catch(cause){if(mounted.current)setError(cause instanceof Error?cause.message:String(cause));}finally{carrying.current=false;if(mounted.current)setCarryBusy(false);}};
   useEffect(()=>{const key=(event:globalThis.KeyboardEvent)=>{if(event.defaultPrevented||!isTimeTableCarryShortcut(event)||document.querySelector('[role="dialog"],.overlay,[role="menu"]')||(event.target instanceof Element&&event.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')))return;event.preventDefault();event.stopPropagation();if(!event.repeat)void placeCarryOver();};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);});
-  useEffect(()=>{cancelSplit();cancelResize();cancelDrag();setEditingExternal(null);setPreview(null);setDropMinute(null);setError('');if(pendingNow.current===date){pendingNow.current=null;scrollToNow();}else{pendingNow.current=null;if(scrollRef.current)scrollRef.current.scrollTop=7*60*MINUTE_HEIGHT;}return()=>{if(dragFrame.current!==null)cancelAnimationFrame(dragFrame.current);};},[date]);
+  useEffect(()=>{cancelSplit();cancelResize();cancelDrag();setPreview(null);setDropMinute(null);setError('');if(pendingNow.current===date){pendingNow.current=null;scrollToNow();}else{pendingNow.current=null;if(scrollRef.current)scrollRef.current.scrollTop=7*60*MINUTE_HEIGHT;}return()=>{if(dragFrame.current!==null)cancelAnimationFrame(dragFrame.current);};},[date]);
   useEffect(()=>{
     if(!revealTask||revealTask.date!==date)return;
     const task=placed.find(task=>task.id===revealTask.id),scroll=scrollRef.current;
@@ -137,7 +133,7 @@ export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,re
 
   const commit = async(id:string,start:number,end:number) => {
     setError('');
-    try { if(id.startsWith('google:')){const event=externalEvents.find(e=>`google:${e.id}`===id);if(!event||!onUpdateExternal)throw new Error(tr("Google 일정을 다시 불러와 주세요."));await onUpdateExternal(event,{startMinute:start,endMinute:end});}else await onReschedule(id,start,end); }
+    try { await onReschedule(id,start,end); }
     catch(cause) { setError(cause instanceof Error?cause.message:String(cause)); }
     finally { setPreview(null); }
   };
@@ -267,17 +263,6 @@ export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,re
     const next=resizeTimeRange(current.start+(current.edge==='start'?delta:0),current.end+(current.edge==='end'?delta:0),current.edge);
     suppressClickUntil.current=Date.now()+350;cancelResize();void commit(current.id,next.start,next.end);
   };
-  const startExternalDrag=(pointer:PointerEvent<HTMLElement>,event:TimeTableExternalEvent)=>{
-    if(pointer.button!==0||resize.current||externalBusy||!onUpdateExternal||!event.editable||!event.timeEditable||(pointer.target as HTMLElement).closest('button'))return;
-    const capture=tableRef.current;if(!capture)return;pointer.preventDefault();pointer.stopPropagation();pointer.currentTarget.focus({preventScroll:true});
-    const duration=event.endMinute-event.startMinute;
-    drag.current={id:`google:${event.id}`,external:event,pointerId:pointer.pointerId,element:capture,originX:pointer.clientX,originY:pointer.clientY,x:pointer.clientX,y:pointer.clientY,offset:Math.max(0,Math.min(duration,(pointer.clientY-pointer.currentTarget.getBoundingClientRect().top)/MINUTE_HEIGHT)),duration,active:false,canUnplace:false};onSelect('');setError('');
-  };
-  const startExternalResize=(pointer:PointerEvent<HTMLButtonElement>,event:TimeTableExternalEvent,edge:'start'|'end')=>{
-    if(pointer.button!==0||!tableRef.current||externalBusy||!event.timeEditable)return;
-    pointer.preventDefault();pointer.stopPropagation();cancelDrag();pointer.currentTarget.focus({preventScroll:true});const element=tableRef.current;element.setPointerCapture(pointer.pointerId);
-    const id=`google:${event.id}`;resize.current={id,start:event.startMinute,end:event.endMinute,edge,originMinute:minuteAt(pointer.clientY),x:pointer.clientX,y:pointer.clientY,pointerId:pointer.pointerId,element};setResizingId(id);dragFrame.current=requestAnimationFrame(scrollDrag);
-  };
   const resizeKey=(key:KeyboardEvent,id:string,start:number,end:number,edge:'start'|'end')=>{
     if(!['ArrowUp','ArrowDown'].includes(key.key))return;
     key.preventDefault();key.stopPropagation();const delta=key.key==='ArrowUp'?-SLOT_MINUTES:SLOT_MINUTES;
@@ -286,8 +271,7 @@ export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,re
   };
   const externalKey=(key:KeyboardEvent,event:TimeTableExternalEvent)=>{
     if(key.target!==key.currentTarget||externalBusy)return;
-    if(key.key==='Enter'){key.preventDefault();key.stopPropagation();if(event.editable&&onUpdateExternal)setEditingExternal(event);else if(onImportExternal)void runExternal(()=>onImportExternal(event));}
-    else if(event.editable&&event.timeEditable&&onUpdateExternal&&['ArrowUp','ArrowDown'].includes(key.key)&&!key.ctrlKey&&!key.metaKey&&!key.altKey){key.preventDefault();key.stopPropagation();const amount=key.key==='ArrowUp'?-15:15,range=key.shiftKey?resizeTimeRange(event.startMinute,event.endMinute+amount):moveTimeRange(event.startMinute+amount,event.endMinute-event.startMinute);void commit(`google:${event.id}`,range.start,range.end);}
+    if(key.key==='Enter'&&onOpenExternal){key.preventDefault();key.stopPropagation();void runExternal(()=>onOpenExternal(event));}
   };
   useEffect(()=>{
     const move=(event:globalThis.PointerEvent)=>{if(splitDrag.current)moveSplit(event);else if(resize.current)resizeMove(event);else moveDrag(event);};
@@ -317,7 +301,7 @@ export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,re
       <button type="button" className="secondary" onClick={jumpToToday} title={tr("오늘 날짜와 현재 시간으로 이동")}>{tr("오늘")}</button>
     </div><div className="timetable-toolbar-actions"><button type="button" className="timetable-carry-now" disabled={carryBusy||!carryPlacements.length} aria-busy={carryBusy} aria-keyshortcuts="Control+Shift+B Meta+Shift+B" title={tr('시간이 지정된 이전 할 일만 옮깁니다. 겹치는 시간은 나란히 표시됩니다.')+' · '+(window.webkit?.messageHandlers?.slate?'⌘ ⇧ B':'Ctrl + Shift + B')} onClick={()=>void placeCarryOver()}>{carryBusy?tr('배치 중…'):tr('이전 시간대로 오늘 배치')}<span>{carryPlacements.length}</span></button><button type="button" className="timetable-jump-now" onClick={scrollToNow} style={{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}} title={tr("보고 있는 날짜의 현재 시각 위치로 이동")}>{tr("◷ 현재 시간")}</button></div></div>
     {carryMessage&&<p className="timetable-carry-status" role="status">{carryMessage}</p>}
-    <div className="timetable-connections">{scope==='all'?googleToolbar:<span className="timetable-scope-hint">{tr('업무는 업무·Work로 시작하는 프로젝트이며, 업무 외에는 나머지 프로젝트와 수집함이 표시됩니다. Google 일정은 전체에서 볼 수 있습니다.')}</span>}</div>
+    <div className="timetable-connections">{googleToolbar}</div>
     {error&&<p className="inline-error" role="alert">{tr(error)}</p>}
     <div className={`timetable-layout ${listCollapsed?'is-list-collapsed':''}`}><aside id="timetable-task-panel" hidden={listCollapsed} ref={inboxRef} className={`timetable-unplaced ${unplaceTarget?'is-unplace-target':''}`} aria-label={tr("시간 미배치 할 일")}>
       {unplaceTarget&&<div className="timetable-unplace-hint" role="status">{tr("놓으면 시간 배치 해제")}</div>}
@@ -327,13 +311,12 @@ export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,re
       <div className="timetable-task-list">{taskGroups.filter(group=>group.rows.length).map(group=><section className="timetable-inbox-group" key={group.label}><h4>{group.label}<span>{group.rows.length}</span></h4>{group.rows.map(taskRow)}</section>)}</div>
       {!listTasks.length&&<p className="timetable-empty">{listFilter==='carry'?tr("이전 날짜의 미완료 할 일이 없습니다."):date===today?tr("오늘 미배치 할 일이 없습니다."):tr("이 날짜의 미배치 할 일이 없습니다.")}</p>}
       <button type="button" className="timetable-add-task" onClick={()=>{const range=createTimeRange(9*60);onCreate(range.start,range.end);}}>{tr("＋ 할 일")}</button>
-      {selected&&selected.scheduledDate===date&&onSendExternal&&selected.scheduledStartMinute!==null&&<div className="timetable-selection"><button type="button" className="secondary" onClick={()=>void runExternal(()=>onSendExternal(selected))}>{tr("Google로 보내기")}</button></div>}
     </aside><div className="timetable-day-shell">
       <button type="button" className="timetable-toggle-list" aria-label={listCollapsed?tr("할 일 펼치기"):tr("할 일 접기")} title={`${listCollapsed?tr("할 일 펼치기"):tr("할 일 접기")} · Alt + [`} aria-keyshortcuts="Alt+[" aria-expanded={!listCollapsed} aria-controls="timetable-task-panel" onClick={()=>{cancelSplit();cancelResize();cancelDrag();setListCollapsed(value=>!value);}}><span aria-hidden="true">{listCollapsed?'›':'‹'}</span></button>
       <div className="timetable-day">
       <div className="timetable-split-track"><div className="timetable-lane-divider" role="separator" tabIndex={0} aria-orientation="vertical" aria-label={tr("Google Calendar와 오늘 할 일 너비 조절")} aria-valuemin={MIN_LANE_SPLIT*100} aria-valuemax={MAX_LANE_SPLIT*100} aria-valuenow={Math.round(laneSplit*100)} aria-valuetext={tr("Google Calendar {0}%, 오늘 할 일 {1}%",Math.round(laneSplit*100),Math.round((1-laneSplit)*100))} title={tr("좌우로 드래그해 너비 조절 · 두 번 클릭해 반반으로 복원")} onPointerDown={startSplit} onKeyDown={splitKey} onDoubleClick={()=>setLaneSplit(DEFAULT_LANE_SPLIT)}><span aria-hidden="true"/></div></div>
       <div className="timetable-column-headings"><span>Google Calendar</span><span>{tr("오늘 할 일")}</span></div>
-      {!!allDay.length&&<div className="timetable-all-day"><span>{tr("Google 종일")}</span>{allDay.map(event=><button type="button" key={event.id} disabled={externalBusy||(!onImportExternal&&!onUpdateExternal)} onClick={()=>{if(event.editable&&onUpdateExternal)setEditingExternal(event);else if(onImportExternal)void runExternal(()=>onImportExternal(event));}}>{event.title}{event.editable?tr(" · 편집"):onImportExternal?tr(" · 가져오기"):''}</button>)}</div>}
+      {!!allDay.length&&<div className="timetable-all-day"><span>{tr("Google 종일")}</span>{allDay.map(event=><button type="button" key={event.id} disabled={externalBusy||!onOpenExternal} onClick={()=>{if(onOpenExternal)void runExternal(()=>onOpenExternal(event));}}>{event.title}{onOpenExternal?tr(" · 열기"):''}</button>)}</div>}
       <div className="timetable-scroll" ref={scrollRef}>
         <div className="timetable-canvas" style={{height:DAY_MINUTES*MINUTE_HEIGHT+1}}>
           <div className="timetable-hours-axis" aria-hidden="true">{Array.from({length:25},(_,hour)=><span key={hour} style={{top:hour*60*MINUTE_HEIGHT}}>{minuteLabel(hour*60)}</span>)}</div>
@@ -343,24 +326,22 @@ export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,re
               onFocus={()=>setFocusedSlot(slot)} onClick={()=>{const next=createTimeRange(slot*SLOT_MINUTES);onCreate(next.start,next.end);}}
               onKeyDown={event=>{if(['ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();event.stopPropagation();const next=Math.min(95,Math.max(0,slot+(event.key==='ArrowUp'?-1:1)));setFocusedSlot(next);(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('.timetable-slot')[next])?.focus();}}}/>)}
             <CurrentTimeLine/>{dropMinute!==null&&<div className="timetable-drop-guide" style={{top:dropMinute*MINUTE_HEIGHT}}>{minuteLabel(dropMinute)}</div>}
-            {items.map(item=>{const task=item.task,event=item.event,lane=laneBounds(laneSplit,!!event);return <div key={item.id} className={`timetable-block ${item.end-item.start<=30?'compact-block':''} ${item.end-item.start<30?'short-block':''} ${event?'google-block':''} ${event?.editable?'google-editable':''} ${task?.completedAt?'is-complete':''} ${(task?.id??(event?`google:${event.id}`:null))===draggingId?'is-drag-preview':''} ${task?.id===selectedId?'is-selected':''}`}
-              role="group" data-timetable-task={task?.id} tabIndex={task||(event&&onImportExternal)?0:undefined} aria-label={`${task?.title??event?.title} ${minuteLabel(item.start)}–${minuteLabel(item.end)}${event?tr(" Google 일정"):''}`}
-              title={task?`${task.title}\n${categories.find(c=>c.id===task.categoryId)?.name??tr("수집함")}${task.sectionId?' / '+(sections.find(s=>s.id===task.sectionId)?.name??''):''}`:event?.editable?tr("{0} · 더블클릭으로 Google 일정 수정{1}", event.title, event.recurring?tr(" · 이 날짜의 일정만 변경"):''):event&&onImportExternal?tr("{0} · 더블클릭 또는 Tab 선택 후 Enter로 할 일에 가져오기", event.title):undefined}
+            {items.map(item=>{const task=item.task,event=item.event,lane=laneBounds(laneSplit,!!event);return <div key={item.id} className={`timetable-block ${item.end-item.start<=30?'compact-block':''} ${item.end-item.start<30?'short-block':''} ${event?'google-block':''}  ${task?.completedAt?'is-complete':''} ${(task?.id??(event?`google:${event.id}`:null))===draggingId?'is-drag-preview':''} ${task?.id===selectedId?'is-selected':''}`}
+              role="group" data-timetable-task={task?.id} tabIndex={task||(event&&onOpenExternal)?0:undefined} aria-label={`${task?.title??event?.title} ${minuteLabel(item.start)}–${minuteLabel(item.end)}${event?tr(" Google 일정"):''}`}
+              title={task?`${task.title}\n${categories.find(c=>c.id===task.categoryId)?.name??tr("수집함")}${task.sectionId?' / '+(sections.find(s=>s.id===task.sectionId)?.name??''):''}`:event&&onOpenExternal?tr("{0} · 더블클릭 또는 Enter로 Google Calendar에서 열기", event.title):undefined}
               style={{...(task?taskGroupStyle(task):{}),top:item.start*MINUTE_HEIGHT,height:Math.max(2,(item.end-item.start)*MINUTE_HEIGHT-2),left:`calc(${(lane.left+item.column*lane.width/item.columns)*100}% + 4px)`,width:`calc(${lane.width*100/item.columns}% - 8px)`} as CSSProperties}
-              draggable={false} onPointerDown={pointer=>{if(task)startDrag(pointer,task,true);else if(event)startExternalDrag(pointer,event);}}
-              onContextMenu={mouseEvent=>{if(task||event?.editable){mouseEvent.preventDefault();mouseEvent.stopPropagation();if(task)onOpenTask(task.id);else if(event)setEditingExternal(event);}}}
+              draggable={false} onPointerDown={pointer=>{if(task)startDrag(pointer,task,true);}}
+              onContextMenu={mouseEvent=>{if(task){mouseEvent.preventDefault();mouseEvent.stopPropagation();onOpenTask(task.id);}}}
               onFocus={()=>onSelect(task?.id??'')} onClick={()=>onSelect(task?.id??'')}
-              onDoubleClick={mouseEvent=>{if(task)onOpenTask(task.id);else if(event&&!(mouseEvent.target as HTMLElement).closest('button')){if(event.editable&&onUpdateExternal&&!externalBusy)setEditingExternal(event);else if(onImportExternal)void runExternal(()=>onImportExternal(event));}}}
+              onDoubleClick={mouseEvent=>{if(task)onOpenTask(task.id);else if(event&&!(mouseEvent.target as HTMLElement).closest('button')){if(onOpenExternal&&!externalBusy)void runExternal(()=>onOpenExternal(event));}}}
               onKeyDown={keyEvent=>{if(task)blockKey(keyEvent,task);else if(event)externalKey(keyEvent,event);}}>
               <strong>{task?.title??event?.title}</strong>{item.end-item.start>=30&&<span className="timetable-block-meta"><span>{minuteLabel(item.start)} — {minuteLabel(item.end)}{event?' · Google':''}</span>{task&&<span className="timetable-block-category" title={categories.find(c=>c.id===task.categoryId)?.name??tr('수집함')}> · {categories.find(c=>c.id===task.categoryId)?.name??tr('수집함')}{taskTags(task).length>0&&<span className="timetable-inline-tags">{taskTags(task).map(tag=>'#'+tag).join(' ')}</span>}</span>}</span>}
-              {event&&onImportExternal&&item.end-item.start>=45&&<button type="button" className="timetable-import" onClick={()=>void runExternal(()=>onImportExternal(event))}>{tr("할 일로 가져오기")}</button>}
-              {event?.editable&&event.timeEditable&&onUpdateExternal&&(['start','end'] as const).map(edge=><button key={edge} type="button" draggable={false} disabled={externalBusy} className={`timetable-resize ${edge==='start'?'timetable-resize-start':''}`} aria-label={tr(edge==='start'?"{0} Google 시작 시간 조절":"{0} Google 종료 시간 조절",event.title)} onClick={e=>e.stopPropagation()} onPointerDown={e=>startExternalResize(e,event,edge)} onKeyDown={key=>resizeKey(key,`google:${event.id}`,event.startMinute,event.endMinute,edge)}><span/></button>)}
+              {event&&onOpenExternal&&item.end-item.start>=45&&<button type="button" className="timetable-import" onClick={()=>void runExternal(()=>onOpenExternal(event))}>{tr("Google에서 열기")}</button>}
               {task&&(['start','end'] as const).map(edge=><button key={edge} type="button" draggable={false} className={`timetable-resize ${edge==='start'?'timetable-resize-start':''}`} aria-label={tr(edge==='start'?"{0} 시작 시간 조절":"{0} 종료 시간 조절",task.title)} onClick={e=>e.stopPropagation()} onPointerDown={e=>startResize(e,task,edge)} onKeyDown={key=>resizeKey(key,task.id,task.scheduledStartMinute!,task.scheduledEndMinute!,edge)}><span/></button>)}
             </div>;})}
           </div>
         </div>
       </div>
     </div></div></div>
-    {editingExternal&&onUpdateExternal&&<GoogleEventEditor onDelete={onDeleteExternal?()=>onDeleteExternal(editingExternal):undefined} event={editingExternal} onClose={()=>setEditingExternal(null)} onSave={changes=>onUpdateExternal(editingExternal,changes)}/>}
   </section>;
 }

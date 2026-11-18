@@ -1,5 +1,7 @@
 # Slate
 
+Windows **0.6.162** makes Google Calendar read-only and displays its timed, repeating and all-day events in All, Work and Non-work timetable views. Open events in Google Calendar to edit them; existing connections, copied tasks and v3 sync are preserved. [Behavior and porting contract](docs/GOOGLE_CALENDAR_READONLY.md).
+
 Windows **0.6.161** enables the default **keep both versions** policy on the deployed Sync v3 path, matching Mac 0.9.37. Server originals stay in place and differing local versions become synchronized conflict copies, with exact original archives and atomic queue handling. First startup preserves a pre-upgrade SQLite backup. No server migration is required. [Policy and verification](docs/WINDOWS_SYNC_KEEP_BOTH.md).
 
 Developer: **Ido**.
