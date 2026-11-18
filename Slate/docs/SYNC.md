@@ -1,5 +1,7 @@
 # Windows ↔ Mac 온라인 동기화
 
+2026-11-18: Windows **0.6.166**에는 선택형 캘린더 설정 공유를 준비했다. 같은 Slate 계정과 기기별 1회 연결코드를 사용하며, 비공개 iCal 주소·이름·표시 여부·색상을 암호화해서 교환한다. 기존 할일 스키마 v3와 분리된 [추가 SQL](../windows/supabase/calendar-sharing.sql)이 필요하다. 실제 서버 적용과 Mac 실행본 적용은 완료하지 않았다. 사용자 요청에 따라 이번 범위는 Windows·공통 계약 준비까지다. [설정·호환성·검증 범위](CALENDAR_SHARING.md).
+
 2026-11-08: Windows **0.6.161** enables the default **keep both versions** policy on the deployed Sync v3 path, matching Mac 0.9.37. Server originals stay in place and differing local versions become synchronized conflict copies, with exact original archives and atomic queue handling. First startup preserves a pre-upgrade SQLite backup. No server migration is required. [Policy and verification](WINDOWS_SYNC_KEEP_BOTH.md).
 
 
@@ -27,7 +29,7 @@ Supabase 프로젝트에서 이메일/비밀번호 로그인을 준비하고, SQ
 - 카테고리, 섹션, 할 일, 메모와 하위 체크리스트, 완료 상태, 예정일·시간표, 마감일·D-Day, 루틴, 휴지통 상태를 기존 ID로 교환합니다.
 - 로컬 편집과 전송 대기열은 같은 SQLite transaction에 저장됩니다. 서버의 저장 확인 전에는 대기열을 유지하며 연결이 복구되면 재시도합니다.
 - 서버의 성공 기록만으로 Windows 설치 앱의 상태까지 검증됐다고 간주하지 않습니다. 실제 양방향 항목 확인이 완료 기준입니다.
-- 테마·화면 설정·섹션 수동 정렬 모드와 현재 첨부파일은 기기별입니다. 첨부파일은 아직 Supabase Storage에 연결되어 있지 않아 기기 간 동기화되지 않습니다. Google Calendar는 별도 연결이며 Mac은 비공개 iCal 읽기 전용 연결과 0.9.0부터 Desktop OAuth 양방향 편집을 지원합니다. 실제 Google 계정 승인은 기기별로 필요합니다.
+- 테마·화면 설정·섹션 수동 정렬 모드와 현재 첨부파일은 기기별입니다. 첨부파일은 아직 Supabase Storage에 연결되어 있지 않아 기기 간 동기화되지 않습니다. Google 일정 내용은 Google에서 별도로 조회합니다. Windows 0.6.166부터 캘린더 연결 설정은 선택형 암호화 공유로 교환할 수 있으며, Google 계정 승인은 기기별 1회 필요합니다. 현재 Mac 실행본에는 이 설정 공유와 Windows의 조회 전용 변경을 아직 적용하지 않았습니다.
 
 ## 연결되지 않을 때
 

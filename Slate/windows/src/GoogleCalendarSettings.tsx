@@ -5,6 +5,7 @@ import {googleEventUrl,type useGoogleCalendar} from './googleCalendar';
 
 import {isPrivateGoogleIcalUrl} from './icalCalendar';
 import {googleCalendarColor} from './googleColors';
+import {CalendarSharingSettings} from './CalendarSharingSettings';
 import './google-calendar-settings.css';
 
 type CalendarConnection=ReturnType<typeof useGoogleCalendar>;
@@ -17,6 +18,7 @@ export function GoogleCalendarSettings({calendar}:{calendar:CalendarConnection})
  const issue=error||calendar.error||status?.lastError;
  return <section className="settings-section google-calendar-settings" aria-busy={busy}>
   <div className="google-service-card"><div className="google-service-copy"><div className="google-service-title"><h3>Google Calendar</h3><span className={'google-connection-badge '+(issue?'needs-attention':connected?'connected':'' )}>{tr(issue?'동기화 확인 필요':status?.connecting?'승인 대기 중':connected?'연결됨':'연결 안 됨')}</span></div><p>{tr('여러 캘린더를 추가해 함께 표시할 수 있습니다. 일정 수정은 Google Calendar에서 진행해 주세요.')}</p></div></div>
+  <CalendarSharingSettings/>
   {connected&&<div className="google-connection-actions"><button className="primary" disabled={busy} onClick={()=>{setError('');void calendar.refreshAll();}}>{tr('지금 동기화')}</button></div>}
   {!!calendar.calendars.length&&<fieldset className="google-connected-calendars"><legend>{tr('연결된 캘린더')}</legend>{calendar.calendars.map(item=>{const ical=item.source==='ical'||item.id.startsWith('ical-'),color=googleCalendarColor(item,{},ical?calendar.calendarColors[item.id]:undefined);return <div className="google-calendar-row" key={item.id}><label><input type="checkbox" checked={calendar.selectedIds.includes(item.id)} disabled={busy} onChange={e=>void calendar.toggleCalendar(item.id,e.target.checked)}/><span><strong>{item.summary}</strong><small>{tr(ical?'비공개 iCal · 읽기 전용':'Google 계정 · 읽기 전용')}</small></span></label>{ical?<><input className="google-calendar-color" type="color" value={color} disabled={busy} aria-label={tr('{0} 표시 색상',item.summary)} title={tr('{0} 표시 색상',item.summary)} onChange={e=>void calendar.setCalendarColor(item.id,e.target.value)}/>{calendar.calendarColors[item.id]&&<button type="button" className="text-button" disabled={busy} aria-label={tr('{0} 기본색 복원',item.summary)} onClick={()=>void calendar.setCalendarColor(item.id,'')}>{tr('기본색')}</button>}<button type="button" className="secondary" disabled={busy} aria-label={tr('{0} 연결 해제',item.summary)} onClick={()=>void action(()=>bridge('google.disconnect',{calendarId:item.id}))}>{tr('연결 해제')}</button></>:<span className="google-event-color-dot" style={{background:color}} aria-hidden="true"/>}</div>;})}<p className="hint">{tr('iCal에 색상이 없으면 캘린더별 기본색을 사용합니다. 표시 색상은 Slate에서만 변경됩니다.')}</p></fieldset>}
   <form className="google-connect-form" onSubmit={e=>{e.preventDefault();if(!busy&&isPrivateGoogleIcalUrl(url))void add();}}>

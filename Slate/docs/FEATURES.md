@@ -1,4 +1,6 @@
-# Windows 0.6.165 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.166 / Mac 0.9.21 repository-baseline features
+
+- Calendar configuration sharing (Windows 0.6.166): an opt-in Calendar settings card pairs devices once using a random connection code. Private iCal registrations/names, visibility and iCal color overrides use authenticated AES-GCM encryption and per-field deterministic merging. Shared disconnects retain local cache archives; task sync errors remain separate. Requires the additive server SQL. Mac runtime integration is deferred; this repository snapshot must not replace the installed Mac 0.9.37 source. [Setup, wire contract and handoff](CALENDAR_SHARING.md).
 
 - Google event identity and colors (Windows 0.6.165): timed/all-day context menus show the calendar display name and open Google Calendar; blocks omit repeated Google labels. OAuth event colors override calendar colors. iCal uses supported color metadata or stable per-feed defaults, with local color selection/reset in Settings. Menus support keyboard access and viewport bounds. Read-only, scope and task/sync behavior remain intact.
 

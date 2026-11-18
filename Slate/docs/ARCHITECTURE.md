@@ -1,10 +1,14 @@
 # Architecture and data compatibility
 
+## Optional calendar configuration sharing (Windows 0.6.166)
+
+`calendarSharingModel.ts` and `calendarSharingCrypto.ts` define the portable document/merge and AES-GCM contract; `calendarSharing.ts` handles a separate, optional `slate_calendar_devices` table. Task schema v3, outbox and conflict handling are preserved. `GoogleCalendarSharing.cs` validates the authenticated project/user binding and native source identities, then applies settings and the merge baseline in one encrypted transaction with a fingerprint compare-and-swap. No OAuth grants or downloaded calendar contents enter the network document. Automatic sharing failures are recorded separately and cannot turn a successful task sync into a task-sync failure. The feature starts disabled. [Protocol, optional SQL and Mac implementation constraints](CALENDAR_SHARING.md).
+
 ## Google event presentation (Windows 0.6.165)
 
 The native read-only API requests calendar `summaryOverride`, RGB/palette fields and event `colorId`, and exposes GET `google.colors`. The hook caches the provider palette by connection identity, reloading it on forced sync. Calendar RGB supersedes its palette index; event color supersedes calendar color. Missing/invalid colors use a stable ID-derived fallback. Only validated hex values enter CSS; block text chooses a foreground with WCAG 4.5 contrast in either theme. Optional palette read failure leaves calendar colors usable.
 
-iCal projection returns root `COLOR`/`X-APPLE-CALENDAR-COLOR` and event `COLOR`/`URL` when supplied. No absent Google color is inferred as an exact match. Per-feed display overrides use `google.calendarColors`, serialized on the existing settings queue and committed to React only after persistence succeeds. Reset removes only the override entry. All color changes are local; source feeds, Google events, task data, outbox and Supabase v3 are unaffected.
+iCal projection returns root `COLOR`/`X-APPLE-CALENDAR-COLOR` and event `COLOR`/`URL` when supplied. No absent Google color is inferred as an exact match. Per-feed display overrides use `google.calendarColors`, serialized on the existing settings queue and committed to React only after persistence succeeds. Reset removes only the override entry. Colors change only Slate's display; source feeds and Google events are unaffected. Starting with 0.6.166, opted-in calendar sharing also exchanges these overrides. Task data, outbox and Supabase v3 are unaffected.
 
 Timed and all-day blocks share the read-only portal context menu. Calendar names are rendered as text, with `summaryOverride` honored. Original links still pass the existing Google HTTPS allowlist; absent/unsafe links open the selected day. Right-click/ContextMenu/Shift+F10 open the menu, Escape restores the anchor, and outside pointer, scroll, resize, date/scope or event replacement dismisses it. Mac ports must preserve these color priorities, source limitations and keyboard/read-only contracts.
 

@@ -48,6 +48,11 @@
 .google-calendar-settings>label>input[type=checkbox]{margin:0;flex:0 0 16px}
 .google-calendar-settings .google-calendar-row input.google-calendar-color{width:30px;height:30px;min-width:30px;flex:0 0 30px;padding:2px;border:1px solid var(--line);border-radius:5px;background:var(--field);cursor:pointer}
 .google-calendar-row>.text-button{font-size:11px;padding:4px;white-space:nowrap}
+.google-sharing-card{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.google-sharing-card h4{margin:0;color:var(--text);font-size:13px}.google-sharing-card .hint{white-space:normal;overflow-wrap:anywhere}
+.google-sharing-card .button-row{display:flex;gap:8px;flex-wrap:wrap}.google-sharing-card button{font-size:12px}
+.google-sharing-join,.google-sharing-code{margin-top:14px}.google-sharing-card label{display:block;font-size:12px;margin-bottom:7px;color:var(--text-secondary)}
+.google-sharing-card .google-connect-row input{min-width:0;flex:1;width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--text);font-size:12px}
 .google-account-setup{margin-top:20px;padding:14px;border:1px solid var(--line);border-radius:9px;color:var(--text-secondary);font-size:12px;line-height:1.7;background:var(--field)}
 .google-account-setup summary{cursor:pointer;color:var(--text);font-weight:600}.google-account-setup p,.google-account-setup ol{margin-top:12px}.google-account-setup ol{padding-left:20px}.google-account-setup a{display:inline-block;margin-top:12px;color:var(--blue)}.google-account-setup .button-row{margin-top:12px;flex-wrap:wrap}
 .google-event-editor label{display:block;margin:14px 0;color:var(--text-secondary)}.google-event-editor input,.google-event-editor textarea{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:6px;color:var(--text);background:var(--field)}.google-event-times{display:flex;gap:15px}.google-event-times label{flex:1;min-width:0}.google-block.google-editable{cursor:grab}.google-block.google-editable .timetable-resize{color:var(--blue)}

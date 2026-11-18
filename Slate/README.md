@@ -1,5 +1,7 @@
 # Slate
 
+Windows **0.6.166** prepares opt-in encrypted sharing of calendar connections, names, visibility and iCal display colors using the existing Slate account. Pair each device once with a connection code. The optional server SQL must be applied before enabling it; Mac implementation/build/install is deferred at the owner's request. Existing Google credentials and event contents stay on each device. [Setup, common protocol and Mac handoff](docs/CALENDAR_SHARING.md).
+
 Windows **0.6.165** adds a read-only context menu to timed and all-day Google events with the calendar name and an action to open Google Calendar. Blocks show only title/time. OAuth event colors override calendar colors; iCal uses supplied colors or stable calendar defaults, with local display-color controls in Settings. [Display contract and limitations](docs/GOOGLE_CALENDAR_READONLY.md).
 
 Windows **0.6.164** lets you add multiple private Google iCal calendars, name them and show/hide or disconnect each independently. Existing feeds and Google account connections remain available together; the lower-left sync button reloads all readable calendars. [Connection contract](docs/GOOGLE_CALENDAR_READONLY.md).

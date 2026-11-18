@@ -8,7 +8,7 @@ import './sync-service-info.css';
 export function SyncServiceInfo({status,calendarStatus}:{status:SyncStatus|null;calendarStatus:GoogleStatus|null}) {
   const origin=syncServerOrigin(status?.url??'');
   const syncState=!status?tr('확인 중…'):status.secureStorageBlocked?tr('동기화 일시 중지'):status.authenticated?tr('연결됨'):tr('연결 안 됨');
-  const calendarState=!calendarStatus?tr('확인 중…'):calendarStatus.connecting?tr('연결 중…'):calendarStatus.connected?(calendarStatus.mode==='oauth'?tr('양방향'):tr('읽기 전용')):tr('연결 안 됨');
+  const calendarState=!calendarStatus?tr('확인 중…'):calendarStatus.connecting?tr('연결 중…'):calendarStatus.connected?tr('읽기 전용'):tr('연결 안 됨');
   return <section className="sync-service-info" aria-label={tr('외부 서비스')}>
     <h3>{tr('외부 서비스')}</h3>
     <div className="sync-service-card">

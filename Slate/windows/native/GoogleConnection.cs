@@ -16,6 +16,7 @@ namespace Slate {
         private static bool Flag(Dictionary<string,object> value,string key){object raw;return value.TryGetValue(key,out raw)&&raw is bool&&(bool)raw;}
         private void Mode(string value){repo.Call("settings.set",new Dictionary<string,object>{{"key","google.connectionMode"},{"value",value}});}
         internal async Task<object> Handle(string method,Dictionary<string,object> args){
+            if(method.StartsWith("google.sharing.",StringComparison.Ordinal))return new GoogleCalendarSharing(repo,ical).Handle(method,args);
             if(method=="google.oauth.configure"){
                 using(var picker=new OpenFileDialog{Title="Google Desktop OAuth JSON 선택 (C: / D:)",Filter="Google OAuth JSON (*.json)|*.json",InitialDirectory=Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)}){
                     if(picker.ShowDialog()!=DialogResult.OK)return await Handle("google.status",args);

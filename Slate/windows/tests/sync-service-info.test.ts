@@ -15,7 +15,7 @@ test('service summary is read-only, uses live status, and has no key or token pr
   const source=fs.readFileSync(new URL('../src/SyncServiceInfo.tsx',import.meta.url),'utf8');
   assert.match(source,/Supabase/);assert.match(source,/Google Calendar/);
   assert.match(source,/syncServerOrigin\(status\?\.url/);
-  assert.match(source,/calendarStatus\.connected/);assert.match(source,/calendarStatus\.mode==='oauth'/);
+  assert.match(source,/calendarStatus\.connected\?tr\('읽기 전용'\)/);assert.doesNotMatch(source,/tr\('양방향'\)/);
   assert.match(source,/status\.secureStorageBlocked/);
   assert.doesNotMatch(source,/publishableKey|access_token|refresh_token|accountEmail|onClick|bridge\(/);
   const main=fs.readFileSync(new URL('../src/main.tsx',import.meta.url),'utf8');

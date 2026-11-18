@@ -1,4 +1,6 @@
-# Slate Windows 0.6.165
+# Slate Windows 0.6.166
+
+Settings → Calendar now includes opt-in **Calendar sharing across devices**. After the optional server migration, start sharing on one device and enter its connection code once on another compatible device signed into the same Slate account. Connections, names, visibility and iCal display colors are encrypted before upload. Google OAuth approval remains per device; event contents and credentials are excluded. Windows and the shared contract are prepared; Mac application is deferred. [Setup and compatibility](../docs/CALENDAR_SHARING.md).
 
 Right-click a timed or all-day Google event to see its calendar name and open it in Google Calendar. Shift+F10 also opens the menu; Escape restores block focus. Repeated Google labels and inline open buttons have been removed from blocks. OAuth colors follow event overrides, then the calendar RGB/palette; iCal colors use supplied metadata or distinct stable defaults. Settings → Calendar includes a local display-color picker and reset for each iCal feed. Private feeds may omit Google's colors, so exact provider color matching requires Google-account access. [Display and porting contract](../docs/GOOGLE_CALENDAR_READONLY.md).
 

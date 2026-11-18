@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 
 namespace Slate {
     internal sealed partial class Repository : IDisposable {
-        internal const string Version="0.6.165";
+        internal const string Version="0.6.166";
         private const int SchemaVersion=3;
         private const string TimeRangeCheck="CHECK((scheduled_start_minute IS NULL AND scheduled_end_minute IS NULL) OR (scheduled_start_minute IS NOT NULL AND scheduled_end_minute IS NOT NULL AND typeof(scheduled_start_minute)='integer' AND typeof(scheduled_end_minute)='integer' AND scheduled_start_minute>=0 AND scheduled_start_minute<scheduled_end_minute AND scheduled_end_minute<=1440 AND scheduled_date IS NOT NULL))";
         internal readonly string DataDirectory;
@@ -197,6 +197,11 @@ namespace Slate {
             if(values.Keys.Any(key=>key!="google.ical"&&!key.StartsWith("google.ical.",StringComparison.Ordinal)))throw new ArgumentException("Invalid calendar setting.");
             db.Transaction(delegate{foreach(var pair in values)Call("settings.set",new Dictionary<string,object>{{"key",pair.Key},{"value",pair.Value}});});
         }
+        internal void StoreSharedCalendarSettings(Dictionary<string,string> values) {
+            var allowed=new[]{"google.sharing.private","google.calendarIds","google.calendarId","google.calendarColors","google.multiCalendar"};
+            if(values.Keys.Any(key=>!allowed.Contains(key)&&key!="google.ical"&&!key.StartsWith("google.ical.",StringComparison.Ordinal)))throw new ArgumentException("Invalid shared calendar setting.");
+            db.Transaction(delegate{foreach(var pair in values)Call("settings.set",new Dictionary<string,object>{{"key",pair.Key},{"value",pair.Value}});});
+        }
         internal object Call(string method,Dictionary<string,object> args) {
             switch(method) {
                 case "sync.keepBoth": return KeepBoth(args);
@@ -221,7 +226,7 @@ namespace Slate {
                     string encrypted=value==null?null:Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(value),Entropy,DataProtectionScope.CurrentUser));
                     db.Execute("INSERT INTO sync_state(key,protected_value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET protected_value=excluded.protected_value",key,encrypted); return true;
                 }
-                case "metadata": return new {dataDirectory=DataDirectory,databasePath=DatabasePath,version=Version,syncProtocol=3,keepBoth=1,conflictPolicy="keep-both",preservedConflictCount=db.Query("SELECT count(*) AS n FROM sync_preserved_conflicts")[0]["n"],pendingCount=db.Query("SELECT count(*) AS n FROM sync_outbox WHERE acknowledged_at IS NULL")[0]["n"],capabilities=new {commands=1,fieldBaselines=1,operationHistory=1}};
+                case "metadata": return new {dataDirectory=DataDirectory,databasePath=DatabasePath,version=Version,syncProtocol=3,keepBoth=1,calendarSharing=1,conflictPolicy="keep-both",preservedConflictCount=db.Query("SELECT count(*) AS n FROM sync_preserved_conflicts")[0]["n"],pendingCount=db.Query("SELECT count(*) AS n FROM sync_outbox WHERE acknowledged_at IS NULL")[0]["n"],capabilities=new {commands=1,fieldBaselines=1,operationHistory=1}};
                 case "backup": {
                     return new {path=CreateBackup("")};
                 }

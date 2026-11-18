@@ -1,4 +1,8 @@
-# Google Calendar 조회 전용 — Windows 0.6.165
+# Google Calendar 조회 전용 — Windows 0.6.166
+
+## 기기 간 연결 설정 공유 준비 — Windows 0.6.166
+
+설정 → 캘린더에서 선택형 암호화 공유를 켜면 비공개 iCal 연결 주소·이름·표시 여부·Slate 색상을 같은 Slate 계정의 연결된 기기와 교환한다. 추가 서버 SQL과 기기별 1회 연결코드가 필요하다. Google 계정 승인과 일정 내용은 공유 대상이 아니다. 이번 작업은 Windows·공통 계약까지 준비했으며 실제 서버 적용과 Mac 실행본 적용은 하지 않았다. [설정과 이식 계약](CALENDAR_SHARING.md).
 
 ## 일정 우클릭 메뉴와 색상 — Windows 0.6.165
 

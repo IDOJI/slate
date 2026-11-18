@@ -2,6 +2,7 @@ import {assertLegacySyncSafe,legacySyncConflicts} from './syncLegacySafety';
 import {keepBoth} from './syncKeepBoth';
 import { bridge as nativeBridge } from './bridge';
 import type { Category, Change, EntityName, Section, Task } from './types';
+import {CalendarSharingClient,type CalendarSharingStatus} from './calendarSharing';
 
 export type Bridge = <T>(method: string, args?: unknown) => Promise<T>;
 export interface SyncConfiguration { url: string; publishableKey: string }
@@ -17,6 +18,7 @@ export interface SyncStatus {
   lastError: string | null;
   busy: boolean;
   secureStorageBlocked?: boolean;
+  calendarSharingError?:string|null;
 }
 interface Session { access_token: string; refresh_token: string; expires_at: number; user: { id: string; email?: string } }
 interface Binding { url: string; userId: string }
@@ -112,6 +114,7 @@ export class SyncEngine {
   private secureStorageBlocked = false;
   private secureStorageFailure: Error | null = null;
   private inFlightSecureRetry: Promise<SyncStatus> | null = null;
+  private calendarSharingError:string|null=null;
 
   constructor(private call: Bridge = nativeBridge, private fetcher: typeof fetch = globalThis.fetch.bind(globalThis)) {}
 
@@ -187,6 +190,7 @@ export class SyncEngine {
       userId: this.session?.user.id ?? null, email: this.session?.user.email ?? null,
       pendingCount: metadata.pendingCount, lastSyncedAt: this.lastSyncedAt,
       lastError: this.lastError, busy: this.busy, secureStorageBlocked: this.secureStorageBlocked,
+      calendarSharingError:this.calendarSharingError,
     };
   }
 
@@ -296,6 +300,32 @@ export class SyncEngine {
     return this.getStatus();
   }
 
+  private calendarClient():CalendarSharingClient {
+    if(!this.config||!this.session||!this.binding||this.binding.url!==this.config.url||this.binding.userId!==this.session.user.id)throw new Error('캘린더 공유를 사용하려면 같은 Slate 계정으로 로그인해 주세요.');
+    return new CalendarSharingClient(this.call,(path,init)=>this.authenticated(path,init),this.binding,()=>{if(typeof window!=='undefined')window.dispatchEvent(new Event('slate-calendar-sharing-applied'));});
+  }
+  private calendarOperation<T>(operation:()=>Promise<T>):Promise<T> {
+    const next=this.queue.then(async()=>{try{await this.init();this.requireSecureStorage();this.busy=true;const value=await operation();this.calendarSharingError=null;return value;}catch(error){this.calendarSharingError=message(error);if(message(error).startsWith(SECURE_STORAGE_LOCKED))this.rememberFailure(error);throw error;}finally{this.busy=false;}});
+    this.queue=next.catch(()=>undefined);return next;
+  }
+  async getCalendarSharingStatus():Promise<CalendarSharingStatus> {
+    await this.init();const host=await this.call<{calendarSharing?:number}>('metadata');
+    if(host.calendarSharing!==1)return {supported:false,enabled:false};
+    const status=await this.call<CalendarSharingStatus>('google.sharing.status');return {...status,lastError:this.calendarSharingError??undefined};
+  }
+  async enableCalendarSharing(code?:string):Promise<CalendarSharingStatus> {
+    await this.calendarOperation(()=>this.calendarClient().pair(code));return this.getCalendarSharingStatus();
+  }
+  async syncCalendarSharing():Promise<CalendarSharingStatus> {
+    await this.calendarOperation(()=>this.calendarClient().sync());return this.getCalendarSharingStatus();
+  }
+  async pauseCalendarSharing():Promise<CalendarSharingStatus> {
+    await this.calendarOperation(async()=>{this.calendarClient();await this.call('google.sharing.pause',{binding:this.binding});});return this.getCalendarSharingStatus();
+  }
+  async calendarSharingCode():Promise<string> {
+    await this.init();this.calendarClient();return this.call<string>('google.sharing.code',{binding:this.binding});
+  }
+
   private async accessToken(force = false): Promise<string> {
     if (!this.session) throw new Error('동기화하려면 로그인하세요.');
     if (force || this.session.expires_at < Math.floor(Date.now() / 1000) + 60) {
@@ -320,6 +350,8 @@ export class SyncEngine {
     this.inFlightSync = this.serialized(async () => {
       if (!this.config || !this.session) return;
       if (!this.binding || this.binding.url !== this.config.url || this.binding.userId !== this.session.user.id) throw new Error('동기화 계정 연결이 일치하지 않습니다.');
+      const host = await this.call<{keepBoth?:number;calendarSharing?:number}>('metadata');
+      try {
       // Old RPCs silently ignore unknown JSON fields. Schema 3 deploys the time
       // columns and preserving RPC atomically, before any edits can be pushed.
       try {
@@ -329,7 +361,6 @@ export class SyncEngine {
         if (/slate_schema_version|Slate schema version|PGRST202|Supabase 404/i.test(message(error))) throw new Error('시간표 동기화에는 Supabase 스키마 업데이트가 필요합니다. supabase/schema.sql을 SQL Editor에서 다시 실행하세요. 로컬 변경사항은 보관됩니다.');
         throw error;
       }
-      const host = await this.call<{keepBoth?:number}>('metadata');
       let pending = await this.call<Pending[]>('sync.pending');
       // Coalesce old edits while acknowledging only the exact captured outbox IDs.
       // New UI edits created during this sync stay pending, and merge must preserve them.
@@ -426,6 +457,12 @@ export class SyncEngine {
       const completedAt = new Date().toISOString();
       await this.set('sync.lastSyncedAt', completedAt);
       this.lastSyncedAt = completedAt;
+      } finally {
+      if(host.calendarSharing===1){
+        try{const sharing=await this.call<CalendarSharingStatus>('google.sharing.status');if(sharing.enabled)await this.calendarClient().sync();this.calendarSharingError=null;}
+        catch(error){this.calendarSharingError=message(error);}
+      }
+      }
     }).then(() => this.getStatus()).catch(error => {
       if (this.secureStorageBlocked) return this.getStatus();
       throw error;
