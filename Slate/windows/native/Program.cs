@@ -151,7 +151,7 @@ namespace Slate {
                 if(String.IsNullOrEmpty(method) || method.Length>100) throw new ArgumentException("메서드가 필요합니다.");
                 var args=message.TryGetValue("args",out raw) && raw!=null?Repository.Obj(raw):new Dictionary<string,object>();
                 object settingKey;
-                if((method=="settings.get"||method=="settings.set")&&args.TryGetValue("key",out settingKey)&&((settingKey as string)=="google.tokens"||(settingKey as string)=="google.config"||(settingKey as string)=="google.ical"))throw new InvalidOperationException("Google 연결 보안 정보는 전용 연결 기능으로만 사용할 수 있습니다.");
+                if((method=="settings.get"||method=="settings.set")&&args.TryGetValue("key",out settingKey)&&((settingKey as string)=="google.tokens"||(settingKey as string)=="google.config"||(settingKey as string)=="google.ical"||(((settingKey as string)??"").StartsWith("google.ical.",StringComparison.Ordinal)||((settingKey as string)??"").StartsWith("google.sharing.",StringComparison.Ordinal))))throw new InvalidOperationException("Google 연결 보안 정보는 전용 연결 기능으로만 사용할 수 있습니다.");
                 if(smokeDirectory!=null && method=="__smoke.result") { FinishSmoke(args.ContainsKey("passed") && args["passed"] is bool && (bool)args["passed"],args); return; }
                 if(method=="app.closeReady") {
                     if(args.ContainsKey("saved") && args["saved"] is bool && !(bool)args["saved"]) {

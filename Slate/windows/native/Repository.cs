@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 
 namespace Slate {
     internal sealed partial class Repository : IDisposable {
-        internal const string Version="0.7.30";
+        internal const string Version="0.7.31";
         private const int SchemaVersion=3;
         private const string TimeRangeCheck="CHECK((scheduled_start_minute IS NULL AND scheduled_end_minute IS NULL) OR (scheduled_start_minute IS NOT NULL AND scheduled_end_minute IS NOT NULL AND typeof(scheduled_start_minute)='integer' AND typeof(scheduled_end_minute)='integer' AND scheduled_start_minute>=0 AND scheduled_start_minute<scheduled_end_minute AND scheduled_end_minute<=1440 AND scheduled_date IS NOT NULL))";
         internal readonly string DataDirectory;
@@ -47,6 +47,7 @@ namespace Slate {
                 db.Execute("CREATE TABLE IF NOT EXISTS sections (id TEXT PRIMARY KEY, category_id TEXT NOT NULL REFERENCES categories(id), name TEXT NOT NULL, sort_key TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT)");
                 db.Execute("CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, category_id TEXT NOT NULL REFERENCES categories(id), section_id TEXT REFERENCES sections(id), title TEXT NOT NULL, notes TEXT NOT NULL, sort_key TEXT NOT NULL, scheduled_date TEXT, deadline_date TEXT, dday_enabled INTEGER NOT NULL DEFAULT 0 CHECK(dday_enabled IN (0,1) AND (dday_enabled=0 OR deadline_date IS NOT NULL)), completed_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT, scheduled_start_minute INTEGER, scheduled_end_minute INTEGER, "+TimeRangeCheck+")");
                 db.Execute("CREATE TABLE IF NOT EXISTS sync_outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, entity_id TEXT NOT NULL, payload TEXT NOT NULL, created_at TEXT NOT NULL, acknowledged_at TEXT)");
+                InitializeKeepBothStore();
                 db.Execute("CREATE TABLE IF NOT EXISTS sync_state (key TEXT PRIMARY KEY, protected_value TEXT)");
                 InitializeSyncStore();InitializeKeepBothStore();
                 db.Execute("CREATE INDEX IF NOT EXISTS ix_outbox_pending ON sync_outbox(acknowledged_at,entity,entity_id)");
@@ -197,6 +198,15 @@ namespace Slate {
             try { return Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String((string)rows[0]["protected_value"]),Entropy,DataProtectionScope.CurrentUser)); }
             catch(CryptographicException) { throw new IOException("이 설정은 저장한 Windows 사용자 계정에서만 복호화할 수 있습니다."); }
         }
+        internal void StoreCalendarSettings(Dictionary<string,string> values) {
+            if(values.Keys.Any(key=>key!="google.ical"&&!key.StartsWith("google.ical.",StringComparison.Ordinal)))throw new ArgumentException("Invalid calendar setting.");
+            db.Transaction(delegate{foreach(var pair in values)Call("settings.set",new Dictionary<string,object>{{"key",pair.Key},{"value",pair.Value}});});
+        }
+        internal void StoreSharedCalendarSettings(Dictionary<string,string> values) {
+            var allowed=new[]{"google.sharing.private","google.calendarIds","google.calendarId","google.calendarColors","google.multiCalendar"};
+            if(values.Keys.Any(key=>!allowed.Contains(key)&&key!="google.ical"&&!key.StartsWith("google.ical.",StringComparison.Ordinal)))throw new ArgumentException("Invalid shared calendar setting.");
+            db.Transaction(delegate{foreach(var pair in values)Call("settings.set",new Dictionary<string,object>{{"key",pair.Key},{"value",pair.Value}});});
+        }
         internal object Call(string method,Dictionary<string,object> args) {
             switch(method) {
                 case "sync.cache.get": return SyncCache(args,false);
@@ -224,7 +234,7 @@ namespace Slate {
                     string encrypted=value==null?null:Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(value),Entropy,DataProtectionScope.CurrentUser));
                     db.Execute("INSERT INTO sync_state(key,protected_value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET protected_value=excluded.protected_value",key,encrypted); return true;
                 }
-                case "metadata": return new {dataDirectory=DataDirectory,databasePath=DatabasePath,version=Version,syncProtocol=4,keepBoth=1,conflictPolicy="keep-both",preservedConflictCount=db.Query("SELECT count(*) AS n FROM sync_preserved_conflicts")[0]["n"],pendingCount=db.Query("SELECT count(*) AS n FROM sync_outbox WHERE acknowledged_at IS NULL")[0]["n"],capabilities=new {commands=1,fieldBaselines=1,operationHistory=1}};
+                case "metadata": return new {dataDirectory=DataDirectory,databasePath=DatabasePath,version=Version,syncProtocol=4,keepBoth=1,calendarSharing=1,conflictPolicy="keep-both",preservedConflictCount=db.Query("SELECT count(*) AS n FROM sync_preserved_conflicts")[0]["n"],pendingCount=db.Query("SELECT count(*) AS n FROM sync_outbox WHERE acknowledged_at IS NULL")[0]["n"],capabilities=new {commands=1,fieldBaselines=1,operationHistory=1}};
                 case "backup": {
                     return new {path=CreateBackup("")};
                 }

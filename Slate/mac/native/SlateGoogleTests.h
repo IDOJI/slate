@@ -21,7 +21,6 @@ static void GoogleSelfTest(void){
     __block NSUInteger checks=0;if([[SlateKeychain new]disableInteraction]!=errSecSuccess)@throw SlateFailure(@"Offline Keychain prompt policy could not be established");
     GoogleCheck([GoogleChallenge(@"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")isEqual:@"E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"],@"RFC7636 PKCE S256",&checks);
     NSString *random=GoogleRandom();GoogleCheck(random.length==43&&![random isEqual:GoogleRandom()],@"Cryptographic state/verifier",&checks);
-    GoogleCheck([GoogleEventIdentity(@"fixture-task")isEqual:GoogleEventIdentity(@"fixture-task")]&&![GoogleEventIdentity(@"fixture-task")isEqual:GoogleEventIdentity(@"other")]&&[GoogleEventIdentity(@"fixture-task")rangeOfString:@"^[0-9a-v]{5,1024}$" options:NSRegularExpressionSearch].location==0,@"Stable Google-compatible creation ID",&checks);
     GoogleCheck([GoogleCallbackCode(@"GET /?state=expected&code=fixture-code HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n",@"expected")isEqual:@"fixture-code"],@"Loopback callback state and code",&checks);
     for(NSString *bad in @[@"GET /?state=wrong&code=fixture HTTP/1.1\r\n\r\n",@"GET /?state=expected&state=expected&code=fixture HTTP/1.1\r\n\r\n",@"POST /?state=expected&code=fixture HTTP/1.1\r\n\r\n",@"GET /other?state=expected&code=fixture HTTP/1.1\r\n\r\n",@"GET /?state=expected&error=access_denied HTTP/1.1\r\n\r\n"])
         GoogleCheck(GoogleFails(^{GoogleCallbackCode(bad,@"expected");},@""),@"Reject unsafe/denied callback",&checks);
@@ -30,19 +29,33 @@ static void GoogleSelfTest(void){
     GoogleCheck(GoogleFails(^{GoogleRange(@"2026-10-08",@"2026-10-09");},@"시간"),@"Require time-zone-qualified dates",&checks);
     GoogleCheck(GoogleFails(^{GoogleRange(@"2026-10-08T00:00:00Z",@"2026-10-11T00:00:00Z");},@"시간"),@"Bound query/write window",&checks);
     SlateGoogleTestRepository *repo=[SlateGoogleTestRepository new];SlateGoogleOAuth *service=[[SlateGoogleTestOAuth alloc]initWithRepository:repo];
-    __block NSString *role=@"owner",*mode=@"normal",*matched=nil;__block NSDictionary *written=nil;__block int requests=0,posts=0,patches=0,deletes=0;
-    service.transport=^NSDictionary *(NSURLRequest *request){requests++;NSString *url=request.URL.absoluteString,*method=request.HTTPMethod;
+    __block NSString *mode=@"normal";
+    __block int requests=0;
+    service.transport=^NSDictionary *(NSURLRequest *request){
+        requests++;
+        NSString *url=request.URL.absoluteString;
         if([mode isEqual:@"forbidden"])return GoogleTestReply(403,@{@"error":@"SYNTHETIC_ACCESS SYNTHETIC_CLIENT_SECRET"});
-        if([url isEqual:@"https://oauth2.googleapis.com/token"]){if([mode isEqual:@"invalid-grant"])return GoogleTestReply(400,@{@"error":@"invalid_grant"});return GoogleTestReply(200,@{@"access_token":@"SYNTHETIC_NEW_ACCESS",@"refresh_token":@"SYNTHETIC_NEW_REFRESH",@"expires_in":@3600,@"scope":SlateGoogleScopes});}
+        if([url isEqual:@"https://oauth2.googleapis.com/token"]){
+            if([mode isEqual:@"invalid-grant"])return GoogleTestReply(400,@{@"error":@"invalid_grant"});
+            return GoogleTestReply(200,@{@"access_token":@"SYNTHETIC_NEW_ACCESS",@"refresh_token":@"SYNTHETIC_NEW_REFRESH",@"expires_in":@3600,@"scope":SlateGoogleScopes});
+        }
+        GoogleCheck([request.HTTPMethod isEqual:@"GET"],@"Google transport reads only",&checks);
         if([url isEqual:@"https://openidconnect.googleapis.com/v1/userinfo"])return GoogleTestReply(200,@{@"email":@"fixture@example.test"});
-        if([url containsString:@"users/me/calendarList/"])return GoogleTestReply(200,@{@"accessRole":role});
-        if([url containsString:@"users/me/calendarList?"]){NSMutableDictionary *body=[@{@"items":@[@{@"id":@"fixture-calendar",@"accessRole":role}]}mutableCopy];if([mode isEqual:@"pages"]&&![url containsString:@"pageToken="])body[@"nextPageToken"]=@"next";if([mode isEqual:@"page-loop"])body[@"nextPageToken"]=@"same";return GoogleTestReply(200,body);}
-        if([url containsString:@"singleEvents=false"]){GoogleCheck(![url containsString:@"timeMin"]&&![url containsString:@"orderBy"],@"Delta query has no forbidden window",&checks);if([mode isEqual:@"sync-expired"])return GoogleTestReply(410,@{});return GoogleTestReply(200,@{@"items":@[@{@"id":@"deleted",@"status":@"cancelled"}],@"nextSyncToken":@"checkpoint"});}
-        if([method isEqual:@"DELETE"]){deletes++;matched=[request valueForHTTPHeaderField:@"If-Match"];return GoogleTestReply([mode isEqual:@"race"]?412:204,@{});}
-        if([mode isEqual:@"recurring"]&&[url containsString:@"/events/"])return GoogleTestReply(200,@{@"etag":@"v1",@"recurringEventId":@"series"});
-        if([method isEqual:@"POST"]||[method isEqual:@"PATCH"]){written=[NSJSONSerialization JSONObjectWithData:request.HTTPBody options:0 error:nil];matched=[request valueForHTTPHeaderField:@"If-Match"];if([method isEqual:@"POST"]){posts++;return GoogleTestReply([mode isEqual:@"duplicate"]?409:200,@{@"id":GoogleEventIdentity(@"fixture-task")});}patches++;return GoogleTestReply([mode isEqual:@"race"]?412:200,@{@"id":@"fixture-event",@"etag":@"v2"});}
-        if([url containsString:@"/events/"])return GoogleTestReply(200,@{@"id":GoogleEventIdentity(@"fixture-task"),@"etag":[mode isEqual:@"conflict"]?@"v2":@"v1",@"start":[mode isEqual:@"all-day"]?@{@"date":@"2026-10-08"}:@{@"dateTime":@"2026-10-08T09:00:00+09:00",@"timeZone":@"Asia/Seoul"},@"end":@{@"dateTime":@"2026-10-08T10:00:00+09:00"},@"attendees":@[@{@"email":@"fixture@example.test"}],@"extendedProperties":@{@"private":@{@"slateTaskId":[mode isEqual:@"wrong-task"]?@"other":@"fixture-task"}}});
-        return GoogleTestReply(200,@{@"items":@[]});
+        if([url hasSuffix:@"/colors"])return GoogleTestReply(200,@{@"event":@{@"1":@{@"background":@"#123456"}}});
+        if([url containsString:@"users/me/calendarList?"]){
+            GoogleCheck([url containsString:@"summaryOverride"] && [url containsString:@"backgroundColor"],@"Calendar name and color fields",&checks);
+            NSMutableDictionary *body=[@{@"items":@[@{@"id":@"fixture-calendar",@"accessRole":@"owner",@"summaryOverride":@"Fixture name",@"backgroundColor":@"#123456"}]}mutableCopy];
+            if([mode isEqual:@"pages"]&&![url containsString:@"pageToken="])body[@"nextPageToken"]=@"next";
+            if([mode isEqual:@"page-loop"])body[@"nextPageToken"]=@"same";
+            return GoogleTestReply(200,body);
+        }
+        if([url containsString:@"singleEvents=false"]){
+            GoogleCheck(![url containsString:@"timeMin"]&&![url containsString:@"orderBy"],@"Delta query has no forbidden window",&checks);
+            if([mode isEqual:@"sync-expired"])return GoogleTestReply(410,@{});
+            return GoogleTestReply(200,@{@"items":@[@{@"id":@"deleted",@"status":@"cancelled"}],@"nextSyncToken":@"checkpoint"});
+        }
+        GoogleCheck([url containsString:@"colorId"],@"Event color field",&checks);
+        return GoogleTestReply(200,@{@"items":@[@{@"id":@"fixture-event",@"colorId":@"1"}]});
     };
     GoogleCheck(![service.status[@"configured"]boolValue]&&![service.status[@"connected"]boolValue],@"Initial status",&checks);
     GoogleCheck(GoogleFails(^{[service handle:@"google.configure" arguments:@{@"json":@{@"installed":@{@"client_id":@"evil.example",@"client_secret":@"fixture"}}}];},@"JSON"),@"Reject invalid client before storage",&checks);
@@ -50,23 +63,17 @@ static void GoogleSelfTest(void){
     GoogleSeed(service,@"2099-01-01T00:00:00Z");NSString *publicStatus=GoogleJSON(service.status);GoogleCheck([service.status[@"connected"]boolValue]&&![publicStatus containsString:@"SYNTHETIC"]&&![publicStatus containsString:@"clientId"],@"No credential leakage through status",&checks);
     int before=requests;GoogleCheck(GoogleFails(^{[service request:@"https://evil.example/calendar/v3/test" method:@"GET" fields:nil bearer:nil etag:nil];},@"차단")&&requests==before,@"Restrict transport host",&checks);
     GoogleCheck(GoogleFails(^{[service handle:@"google.events" arguments:@{@"calendarId":@"fixture-calendar",@"timeMin":@"bad",@"timeMax":@"bad"}];},@"시간")&&requests==before,@"Invalid day cannot contact provider",&checks);
-    NSDictionary *update=@{@"calendarId":@"fixture-calendar",@"eventId":@"series_20261008T000000Z",@"etag":@"v1",@"changes":@{@"title":@"Edited",@"notes":@"Memo",@"start":@"2026-10-08T10:00:00+09:00",@"end":@"2026-10-08T10:30:00+09:00"}};
-    [service handle:@"google.update" arguments:update];GoogleCheck(patches==1&&[matched isEqual:@"v1"]&&[written[@"summary"]isEqual:@"Edited"]&&!written[@"attendees"]&&!written[@"recurrence"]&&[written[@"start"][@"timeZone"]isEqual:@"Asia/Seoul"],@"PATCH+If-Match preserves guests, recurrence, zone",&checks);
-    role=@"reader";GoogleCheck(GoogleFails(^{[service handle:@"google.update" arguments:update];},@"읽기 전용")&&patches==1,@"Native writer permission guard",&checks);role=@"owner";
-    mode=@"conflict";GoogleCheck(GoogleFails(^{[service handle:@"google.update" arguments:update];},@"다른 곳")&&patches==1,@"Stale ETag blocks remote write",&checks);
-    mode=@"race";GoogleCheck(GoogleFails(^{[service handle:@"google.update" arguments:update];},@"다른 곳")&&patches==2,@"HTTP 412 reports racing edit",&checks);
-    mode=@"all-day";GoogleCheck(GoogleFails(^{[service handle:@"google.update" arguments:update];},@"종일")&&patches==2,@"Do not turn all-day event into timed event",&checks);
-    mode=@"normal";NSMutableDictionary *invalid=[update mutableCopy];invalid[@"changes"]=@{@"attendees":@[]};before=requests;GoogleCheck(GoogleFails(^{[service handle:@"google.update" arguments:invalid];},@"허용")&&requests==before,@"No arbitrary field updates",&checks);
-    NSDictionary *push=@{@"calendarId":@"fixture-calendar",@"taskId":@"fixture-task",@"title":@"Create",@"notes":@"Memo",@"start":@"2026-10-08T23:45:00+09:00",@"end":@"2026-10-09T00:00:00+09:00"};[service handle:@"google.push" arguments:push];GoogleCheck(posts==1&&[written[@"id"]isEqual:GoogleEventIdentity(@"fixture-task")]&&!written[@"attendees"]&&[written[@"extendedProperties"][@"private"][@"slateTaskId"]isEqual:@"fixture-task"],@"Idempotent creation from timed task",&checks);
-    mode=@"duplicate";[service handle:@"google.push" arguments:push];GoogleCheck(posts==2&&patches==2,@"Duplicate creation reads existing, never overwrites",&checks);
-    role=@"reader";GoogleCheck(GoogleFails(^{[service handle:@"google.push" arguments:push];},@"읽기 전용")&&posts==2,@"Read-only creation rejected",&checks);role=@"owner";
-    mode=@"normal";NSDictionary *created=@{@"calendarId":@"fixture-calendar",@"requestId":@"fixture-request",@"title":@"All day",@"notes":@"memo",@"startDate":@"2026-12-31",@"endDate":@"2027-01-01"};[service handle:@"google.create" arguments:created];GoogleCheck([written[@"start"][@"date"]isEqual:@"2026-12-31"]&&[written[@"end"][@"date"]isEqual:@"2027-01-01"]&&!written[@"attendees"],@"All-day create uses exclusive date end without invitations",&checks);
-    NSMutableDictionary *badCreate=[created mutableCopy];badCreate[@"endDate"]=@"2026-12-31";before=requests;GoogleCheck(GoogleFails(^{[service handle:@"google.create" arguments:badCreate];},@"날짜")&&requests==before,@"Invalid all-day create is rejected",&checks);
-    NSDictionary *deletion=@{@"calendarId":@"fixture-calendar",@"eventId":@"fixture-event",@"etag":@"v1"};[service handle:@"google.delete" arguments:deletion];GoogleCheck(deletes==1&&[matched isEqual:@"v1"],@"Delete is conditional on ETag",&checks);
-    mode=@"race";GoogleCheck(GoogleFails(^{[service handle:@"google.delete" arguments:deletion];},@"다른 곳")&&deletes==2,@"Delete conflict reports HTTP412",&checks);
-    mode=@"conflict";GoogleCheck(GoogleFails(^{[service handle:@"google.delete" arguments:deletion];},@"다른 곳")&&deletes==2,@"Stale delete never writes",&checks);
-    mode=@"recurring";GoogleCheck(GoogleFails(^{[service handle:@"google.update" arguments:update];},@"반복")&&GoogleFails(^{[service handle:@"google.delete" arguments:deletion];},@"반복"),@"Native layer rejects recurring writes",&checks);
-    mode=@"normal";role=@"reader";GoogleCheck(GoogleFails(^{[service handle:@"google.create" arguments:created];},@"읽기 전용")&&GoogleFails(^{[service handle:@"google.delete" arguments:deletion];},@"읽기 전용"),@"Readonly guards create and delete",&checks);role=@"owner";
+    SlateGoogleConnection *connection=[[SlateGoogleConnection alloc] initWithRepository:repo];
+    connection.oauth=service;
+    for(NSString *method in @[@"google.update",@"google.push",@"google.create",@"google.delete"]){
+        GoogleCheck(GoogleFails(^{[service handle:method arguments:@{}];},@"읽기 전용")&&requests==before,@"Legacy owner grant cannot write",&checks);
+        GoogleCheck(GoogleFails(^{[connection handle:method arguments:@{}];},@"읽기 전용")&&requests==before,@"Connection bridge rejects writes",&checks);
+    }
+    for(NSString *verb in @[@"PATCH",@"POST",@"DELETE"])
+        GoogleCheck(GoogleFails(^{[service request:@"https://www.googleapis.com/calendar/v3/calendars/fixture/events" method:verb fields:nil bearer:nil etag:nil];},@"차단")&&requests==before,@"Transport blocks calendar writes",&checks);
+    NSDictionary *events=[service handle:@"google.events" arguments:@{@"calendarId":@"fixture-calendar",@"timeMin":@"2026-11-19T00:00:00Z",@"timeMax":@"2026-11-20T00:00:00Z"}];
+    GoogleCheck([events[@"items"][0][@"colorId"] isEqual:@"1"],@"Provider event color survives projection",&checks);
+    GoogleCheck([[service handle:@"google.colors" arguments:@{}][@"event"][@"1"][@"background"] isEqual:@"#123456"],@"Official palette read",&checks);
     NSDictionary *delta=[service handle:@"google.changes" arguments:@{@"calendarId":@"fixture-calendar",@"syncToken":@"old",@"pageToken":@"next"}];GoogleCheck([delta[@"nextSyncToken"]isEqual:@"checkpoint"],@"Delta returns final checkpoint and deleted records",&checks);
     mode=@"sync-expired";GoogleCheck([[service handle:@"google.changes" arguments:@{@"calendarId":@"fixture-calendar",@"syncToken":@"old"}][@"reset"]boolValue],@"HTTP410 requests full resync",&checks);
     mode=@"pages";GoogleCheck([[service handle:@"google.calendars" arguments:@{}][@"items"]count]==2,@"Pagination",&checks);mode=@"page-loop";GoogleCheck(GoogleFails(^{[service handle:@"google.calendars" arguments:@{}];},@"페이지"),@"Repeated pages bounded",&checks);
@@ -76,7 +83,7 @@ static void GoogleSelfTest(void){
     mode=@"normal";GoogleSeed(service,@"2099-01-01T00:00:00Z");NSString *saved=repo.values[SlateGoogleVaultKey];repo.failSave=YES;GoogleCheck(GoogleFails(^{[service handle:@"google.configure" arguments:@{@"json":@{@"installed":@{@"client_id":@"other.apps.googleusercontent.com",@"client_secret":@"fixture"}}}];},@"persistence")&&[repo.values[SlateGoogleVaultKey]isEqual:saved]&&[service.status[@"connected"]boolValue],@"Failed credential persistence preserves connection",&checks);repo.failSave=NO;
     // Exercise the full OAuth callback/exchange/persistence path with loopback only.
     repo.granted=dispatch_semaphore_create(0);__block NSURL *authorization=nil;service.openBrowser=^BOOL(NSURL *url){authorization=url;return YES;};[service handle:@"google.connect" arguments:@{}];GoogleCheck(service.connecting&&[authorization.host isEqual:@"accounts.google.com"],@"Consent starts only on explicit connect",&checks);
-    NSDictionary *query=nil;NSMutableDictionary *params=[NSMutableDictionary dictionary];for(NSURLQueryItem *item in [NSURLComponents componentsWithURL:authorization resolvingAgainstBaseURL:NO].queryItems)params[item.name]=item.value;query=params;GoogleCheck([query[@"code_challenge_method"]isEqual:@"S256"]&&[query[@"scope"]containsString:@"calendar.events"]&&[query[@"redirect_uri"]hasPrefix:@"http://127.0.0.1:"],@"Desktop OAuth uses loopback+PKCE+write scope",&checks);
+    NSDictionary *query=nil;NSMutableDictionary *params=[NSMutableDictionary dictionary];for(NSURLQueryItem *item in [NSURLComponents componentsWithURL:authorization resolvingAgainstBaseURL:NO].queryItems)params[item.name]=item.value;query=params;GoogleCheck([query[@"code_challenge_method"]isEqual:@"S256"]&&[[query[@"scope"] componentsSeparatedByString:@" "] containsObject:@"https://www.googleapis.com/auth/calendar.events.readonly"]&&![[query[@"scope"] componentsSeparatedByString:@" "] containsObject:@"https://www.googleapis.com/auth/calendar.events"]&&[query[@"redirect_uri"]hasPrefix:@"http://127.0.0.1:"],@"Desktop OAuth uses loopback+PKCE+read-only scope",&checks);
     int peer=socket(AF_INET,SOCK_STREAM,0);struct sockaddr_in local={0};local.sin_len=sizeof(local);local.sin_family=AF_INET;local.sin_addr.s_addr=htonl(INADDR_LOOPBACK);local.sin_port=htons(service.auth.port);if(connect(peer,(struct sockaddr *)&local,sizeof(local)))@throw SlateFailure(@"Offline loopback client failed");NSString *request=[NSString stringWithFormat:@"GET /?state=%@&code=fixture-code HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n",query[@"state"]];send(peer,request.UTF8String,strlen(request.UTF8String),0);close(peer);
     GoogleCheck(dispatch_semaphore_wait(repo.granted,dispatch_time(DISPATCH_TIME_NOW,5*NSEC_PER_SEC))==0,@"OAuth callback saves one encrypted-vault payload",&checks);dispatch_sync(service.queue,^{});GoogleCheck(!service.connecting&&[service.status[@"accountEmail"]isEqual:@"fixture@example.test"],@"Account approval completion state",&checks);
     [service handle:@"google.connect" arguments:@{}];[service handle:@"google.cancel" arguments:@{}];GoogleCheck(!service.connecting&&!service.auth&&[service.status[@"connected"]boolValue],@"Cancel preserves existing connection",&checks);
@@ -87,3 +94,5 @@ static void GoogleSelfTest(void){
     SlateGoogleHTTP *download=[SlateGoogleHTTP new];download.data=[NSMutableData dataWithLength:8*1024*1024];download.finished=dispatch_semaphore_create(0);NSURLSession *session=[NSURLSession sessionWithConfiguration:NSURLSessionConfiguration.ephemeralSessionConfiguration];NSURLSessionDataTask *task=[session dataTaskWithURL:[NSURL URLWithString:@"https://www.googleapis.com/calendar/v3/fixture"]];[download URLSession:session dataTask:task didReceiveData:[@"x" dataUsingEncoding:NSUTF8StringEncoding]];GoogleCheck(download.data.length==8*1024*1024&&download.issue.length,@"Bound streaming response size",&checks);__block NSURLRequest *redirect=[NSURLRequest requestWithURL:[NSURL URLWithString:@"https://evil.example"]];[download URLSession:session task:task willPerformHTTPRedirection:nil newRequest:redirect completionHandler:^(NSURLRequest *value){redirect=value;}];GoogleCheck(!redirect,@"Do not follow token-bearing redirects",&checks);[session invalidateAndCancel];
     printf("Slate Mac Google OAuth/API offline checks passed: %lu (no live Google account tested)\n",(unsigned long)checks);
 }
+
+#import "SlateCalendarSharingTests.h"

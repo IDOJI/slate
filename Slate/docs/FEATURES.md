@@ -1,4 +1,16 @@
-# Shared UI 0.7.30 feature baseline
+# Shared UI 0.7.31 feature baseline
+
+2026-11-19: Windows **0.6.162–0.6.166**의 Google 캘린더 변경을 Mac **0.9.42**와 통합 소스 **Mac 0.10.33 / 공유 UI 0.7.31**에 반영했습니다. Mac 배포용 빌드는 기존 할 일 동기화 v3를 사용합니다. 캘린더 설정 공유는 기본값이 꺼짐이며 선택형 서버 SQL이 필요합니다. [이식 검증과 플랫폼 차이](MAC_UPDATE_20261119.md).
+
+- Calendar configuration sharing (Windows 0.6.166): an opt-in Calendar settings card pairs devices once using a random connection code. Private iCal registrations/names, visibility and iCal color overrides use authenticated AES-GCM encryption and per-field deterministic merging. Shared disconnects retain local cache archives; task sync errors remain separate. Requires the additive server SQL. Mac 0.9.42 uses the same sharing protocol and retains the deployed task-sync v3 host. [Setup, wire contract and handoff](CALENDAR_SHARING.md).
+
+- Google event identity and colors (Windows 0.6.165): timed/all-day context menus show the calendar display name and open Google Calendar; blocks omit repeated Google labels. OAuth event colors override calendar colors. iCal uses supported color metadata or stable per-feed defaults, with local color selection/reset in Settings. Menus support keyboard access and viewport bounds. Read-only, scope and task/sync behavior remain intact.
+
+- Multiple Google calendars (Windows 0.6.164): add private iCal addresses with optional names, show/hide each and disconnect one without affecting others. Existing legacy feeds and OAuth calendars remain available together. New feeds are shown automatically; duplicates reuse their saved connection. Credentials/caches remain encrypted and source updates are transactional. Global sync and read-only task/sync boundaries are preserved.
+
+- Global Google refresh (Windows 0.6.163): a lower-left calendar sync icon reloads all readable connected calendars, including hidden ones, from any screen or compact sidebar. It preserves display/automatic-sync settings, reports progress and completion/failure, blocks duplicate clicks and continues remaining reads after a failure. The read-only boundary and task data are unchanged.
+
+- Google Calendar read-only display (Windows 0.6.162): selected timed, repeating and all-day events remain visible in All, Work and Non-work. Open in Google Calendar replaces editing, creating, deleting, sending and task imports. Native write requests are rejected before network access, while existing read connections and prior copies remain. [Behavior and porting contract](GOOGLE_CALENDAR_READONLY.md).
 
 2026-11-12: Mac **0.9.41 is installed and restarted** with the task-date calendar’s keyboard explanation removed and a shorter popup. Settings verifies 0.9.41; task content and schedules are preserved, with zero pending sync changes. Integrated source is **shared UI 0.7.30 / Mac 0.10.32**. [Details](TASK_DATE_SHORTCUT.md).
 

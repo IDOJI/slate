@@ -179,7 +179,7 @@ mkdir -p "$staged_app/Contents/MacOS" "$staged_app/Contents/Resources/web" "$sta
 cp ".build/Slate" "$staged_app/Contents/MacOS/Slate"
 cp "Resources/Info.plist" "$staged_app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Add :SlateLocalOnly bool $([[ "$local_only" == 1 ]] && print true || print false)" "$staged_app/Contents/Info.plist"
-/usr/libexec/PlistBuddy -c 'Add :SlateWindowsBaseline string 0.6.161' "$staged_app/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c 'Add :SlateWindowsBaseline string 0.6.166' "$staged_app/Contents/Info.plist"
 zsh "$script_dir/build-icon.sh" "$staged_app/Contents/Resources/Slate.icns"
 zsh "$script_dir/tests/icon-bundle.sh" "$staged_app"
 cp -R "$windows_dir/dist/." "$staged_app/Contents/Resources/web/"

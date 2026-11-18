@@ -1,5 +1,6 @@
 import ICAL from 'ical.js';
 import type {GoogleEvent} from './googleCalendar';
+import {googleHex} from './googleColors';
 
 /** UI validation mirrors the native host; the host remains the authority. */
 export function isPrivateGoogleIcalUrl(value:string):boolean {
@@ -8,7 +9,8 @@ export function isPrivateGoogleIcalUrl(value:string):boolean {
 }
 
 // Keep recurrence IDs stable when an individual occurrence moves to another date.
-export function icalEventsForDay(text:string,day:string):GoogleEvent[]{
+export function icalEventsForDay(text:string,day:string):GoogleEvent[]{return icalFeedForDay(text,day).items;}
+export function icalFeedForDay(text:string,day:string):{items:GoogleEvent[];color?:string}{
  const from=new Date(`${day}T00:00:00`),to=new Date(from);to.setDate(to.getDate()+1);
  if(!Number.isFinite(from.getTime())||text.length>8*1024*1024)throw new Error('캘린더 데이터 또는 날짜가 올바르지 않습니다.');
  try{
@@ -23,7 +25,7 @@ export function icalEventsForDay(text:string,day:string):GoogleEvent[]{
    if(cancelled(event)||cancelledSeries.has(event.uid))return;
    for(const name of ['dtstart','dtend']){const property=event.component.getFirstProperty(name),tzid=property?.getParameter('tzid');if(tzid&&!ICAL.TimezoneService.has(String(tzid)))throw new Error('일정의 시간대 정보를 읽을 수 없습니다. Google 비공개 iCal 주소를 확인해 주세요.');}
    const a=start.toJSDate(),b=end.toJSDate();if(b<=a||b<=from||a>=to)return;
-   result.set(id,{id,summary:event.summary||'제목 없는 Google 일정',description:event.description||'',start:start.isDate?{date:start.toString()}:{dateTime:a.toISOString()},end:end.isDate?{date:end.toString()}:{dateTime:b.toISOString()}});
+   result.set(id,{id,summary:event.summary||'제목 없는 Google 일정',description:event.description||'',htmlLink:String(event.component.getFirstPropertyValue('url')??''),backgroundColor:googleHex(event.component.getFirstPropertyValue('color')),start:start.isDate?{date:start.toString()}:{dateTime:a.toISOString()},end:end.isDate?{date:end.toString()}:{dateTime:b.toISOString()}});
    if(result.size>5000)throw new Error('이 날짜의 일정이 너무 많습니다.');
   };
   for(const event of events){
@@ -38,6 +40,6 @@ export function icalEventsForDay(text:string,day:string):GoogleEvent[]{
     if(occurrence.toJSDate()>=to)break;
    }
   }
-  return [...result.values()];
+  return {items:[...result.values()],color:googleHex(root.getFirstPropertyValue('color'))??googleHex(root.getFirstPropertyValue('x-apple-calendar-color'))};
  }catch(cause){if(cause instanceof Error&&cause.message.includes('일정'))throw cause;throw new Error('iCal 일정을 해석하지 못했습니다. Google Calendar의 비공개 iCal 주소를 확인해 주세요.');}
 }

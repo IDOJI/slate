@@ -8,6 +8,13 @@
 [data-theme] .app-shell .sidebar .sidebar-bottom .sidebar-settings{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;min-height:30px;margin:0;padding:0;border-radius:7px;color:var(--muted)}
 .sidebar-bottom .sidebar-settings:hover{background:var(--accent-soft);color:var(--accent)}
 .sidebar-bottom .sidebar-settings:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+[data-theme] .app-shell .sidebar-bottom .sidebar-google-sync{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;min-height:30px;margin:0;padding:0;border-radius:7px;color:var(--muted)}
+.sidebar-bottom .sidebar-google-sync:hover:not(:disabled){background:var(--accent-soft);color:var(--accent)}
+.sidebar-bottom .sidebar-google-sync:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.sidebar-bottom .sidebar-google-sync[data-sync-state=failed]{color:var(--danger)}
+.sidebar-google-sync[aria-busy=true] .google-sync-arrows{transform-box:fill-box;transform-origin:center;animation:google-calendar-sync-spin 1.2s linear infinite}
+@keyframes google-calendar-sync-spin{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){.sidebar-google-sync[aria-busy=true] .google-sync-arrows{animation:none}}
 .settings-history>p{font-size:12px;color:var(--muted);line-height:1.6;margin:7px 0 18px}
 .settings-history>div{display:grid;gap:10px}
 .settings-history button{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:16px 14px;background:var(--field);border:1px solid var(--line);border-radius:9px;color:var(--text)}

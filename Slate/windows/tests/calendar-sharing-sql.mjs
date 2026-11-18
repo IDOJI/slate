@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+import path from 'node:path';
+if(!process.env.SLATE_PGLITE_MODULE)throw Error('Set SLATE_PGLITE_MODULE to a locally installed PGlite module; no live database is used.');
+const {PGlite}=await import(pathToFileURL(process.env.SLATE_PGLITE_MODULE).href),db=new PGlite(),checks=[];
+const check=name=>{checks.push(name);process.stdout.write('PASS '+name+'\n');};
+const root=path.resolve(import.meta.dirname,'..'),owner='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',share='a'.repeat(32),device='b'.repeat(32),encrypted={version:1,iv:'A'.repeat(16),data:'A'.repeat(22)};
+const role=async(name,user='')=>{await db.exec('RESET ROLE; SET ROLE '+name);await db.query("select set_config('request.jwt.claim.sub',$1,false)",[user]);};
+try{
+ await db.exec(`create schema auth;create role anon nologin;create role authenticated nologin;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`);
+ await db.query('insert into auth.users(id) values($1),($2)',[owner,other]);
+ const sql=await readFile(path.join(root,'supabase/calendar-sharing.sql'),'utf8');await db.exec(sql);await db.exec(sql);check('The migration applies twice on real PostgreSQL without removing existing tables, policies or rows');
+ await role('authenticated',owner);await db.query('insert into public.slate_calendar_devices values($1,$2,$3,$4)',[owner,share,device,encrypted]);assert.equal((await db.query('select * from public.slate_calendar_devices')).rows.length,1);check('An authenticated account can read and insert only its encrypted calendar-device records');
+ await assert.rejects(db.query('insert into public.slate_calendar_devices values($1,$2,$3,$4)',[other,share,device,encrypted]));await assert.rejects(db.query('update public.slate_calendar_devices set owner_id=$1 where owner_id=$2',[other,owner]));check('RLS rejects foreign-owner inserts and ownership-changing updates');
+ const updated={...encrypted,data:'B'.repeat(22)};await db.query('insert into public.slate_calendar_devices values($1,$2,$3,$4) on conflict(owner_id,share_id,device_id) do update set encrypted=excluded.encrypted returning *',[owner,share,device,updated]);assert.deepEqual((await db.query('select encrypted from public.slate_calendar_devices')).rows[0].encrypted,updated);check('The application upsert returns the stored JSONB ciphertext independently of property ordering');
+ for(const bad of [{},null,{...encrypted,version:null},{...encrypted,version:'1'},{...encrypted,iv:'short'},{...encrypted,data:'short'},{...encrypted,data:'A'.repeat(700001)},{...encrypted,url:'private address should never be a column'}])await assert.rejects(db.query('update public.slate_calendar_devices set encrypted=$1',[bad]));check('Missing/null/wrong-version/oversized plaintext-like envelope shapes are rejected by server checks');
+ await assert.rejects(db.query('delete from public.slate_calendar_devices'));check('The authenticated app role cannot delete calendar-device history');
+ await role('authenticated',other);assert.equal((await db.query('select * from public.slate_calendar_devices')).rows.length,0);assert.equal((await db.query('update public.slate_calendar_devices set encrypted=$1 returning *',[encrypted])).rows.length,0);await db.query('insert into public.slate_calendar_devices values($1,$2,$3,$4)',[other,share,device,encrypted]);check('A second account sees only its own rows even when share/device identifiers match');
+ await role('anon');await assert.rejects(db.query('select * from public.slate_calendar_devices'));await assert.rejects(db.query('insert into public.slate_calendar_devices values($1,$2,$3,$4)',[owner,share,'c'.repeat(32),encrypted]));check('Anonymous clients cannot read or write any calendar sharing data');
+ await db.exec('RESET ROLE');assert.equal((await db.query('select * from public.slate_calendar_devices')).rows.length,2);assert.equal((await db.query('select * from auth.users')).rows.length,2);check('Denied operations preserve both accounts and all previously stored rows');
+ const output=path.join(root,'tests','native','calendar-sharing-sql-'+new Date().toISOString().replaceAll(':','-'));await mkdir(output,{recursive:true});await writeFile(path.join(output,'report.json'),JSON.stringify({passed:true,count:checks.length,checks,liveServerUsed:false},null,2));process.stdout.write('REPORT '+output+'\n');
+}finally{await db.close();}

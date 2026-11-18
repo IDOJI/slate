@@ -1,5 +1,7 @@
 # Google Calendar — Windows / Mac implementation notes
 
+현재 Windows 0.6.166과 Mac 0.9.42에서는 각 캘린더의 일정이 조회 전용입니다. Google 일정 관리는 원본 캘린더에서 합니다. 아래의 양방향 편집 설명은 이전 버전 이력입니다. [현재 사용 방법](GOOGLE_CALENDAR_READONLY.md).
+
 Windows upstream notes and Mac implementation notes are both retained below. Historical installation statements apply to the date/version stated. Current source/deployment status is in [MAC_WINDOWS_MERGE_20261031.md](MAC_WINDOWS_MERGE_20261031.md).
 
 # Google Calendar 연결 · 읽기 전용 / 양방향

@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {icalEventsForDay,isPrivateGoogleIcalUrl} from '../src/icalCalendar';
+import {icalEventsForDay,icalFeedForDay,isPrivateGoogleIcalUrl} from '../src/icalCalendar';
 const calendar=(...events:string[])=>`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Slate test//EN\r\n${events.join('\r\n')}\r\nEND:VCALENDAR\r\n`;
 const event=(body:string)=>`BEGIN:VEVENT\r\n${body}\r\nEND:VEVENT`;
 const daily=event('UID:daily\r\nDTSTART:20261001T070000\r\nDTEND:20261001T073000\r\nRRULE:FREQ=DAILY\r\nEXDATE:20261008T070000\r\nSUMMARY:기상');
+
+test('iCal retains calendar and event colors plus original URLs when provided',()=>{
+ const feed=icalFeedForDay(calendar('X-APPLE-CALENDAR-COLOR:#16a765',event('UID:color\r\nDTSTART:20261007T090000\r\nDTEND:20261007T100000\r\nCOLOR:#DC2127\r\nURL:https://calendar.google.com/calendar/event?eid=synthetic\r\nSUMMARY:Color')),'2026-10-07');
+ assert.equal(feed.color,'#16a765');assert.equal(feed.items[0].backgroundColor,'#dc2127');assert.equal(feed.items[0].htmlLink,'https://calendar.google.com/calendar/event?eid=synthetic');
+ const absent=icalFeedForDay(calendar(daily),'2026-10-07');assert.equal(absent.color,undefined);assert.equal(absent.items[0].backgroundColor,undefined);
+});
 
 test('connection is enabled only for private Google HTTPS iCal addresses',()=>{
  const url='https://calendar.google.com/calendar/ical/test%40example.test/private-testsecret/basic.ics';

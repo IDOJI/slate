@@ -1,5 +1,7 @@
 # Windows ↔ Mac 온라인 동기화
 
+2026-11-18: Windows **0.6.166**에는 선택형 캘린더 설정 공유를 준비했다. 같은 Slate 계정과 기기별 1회 연결코드를 사용하며, 비공개 iCal 주소·이름·표시 여부·색상을 암호화해서 교환한다. 기존 할일 스키마 v3와 분리된 [추가 SQL](../windows/supabase/calendar-sharing.sql)이 필요하다. Mac 0.9.42도 같은 공유 계약을 지원한다. 실제 서버에 이 추가 SQL을 적용하는 작업은 별도다. [설정·호환성·검증 범위](CALENDAR_SHARING.md).
+
 2026-11-08: the deployed Windows branch now has **0.6.161** with the same default **keep-both** Sync v3 policy as installed Mac 0.9.37. The Windows release source is `fec0986` on `codex/windows-0.6.95`; it must be rebuilt/replaced on Windows to change an existing 0.6.160 executable. Shared source is **0.7.26 / Mac 0.10.28**, with v4 still staged. [Windows policy and checks](WINDOWS_SYNC_KEEP_BOTH.md).
 
 

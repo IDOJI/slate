@@ -1,4 +1,4 @@
-// Private Google iCal transport for the shared Windows 0.6.59 UI.
+// Private Google iCal transport and Keychain-backed calendar settings.
 // This file is included after SlateRepository, and does not expose feed URLs.
 #import <CommonCrypto/CommonDigest.h>
 
@@ -53,44 +53,196 @@ static NSString *SlateValidateIcal(NSString *ics) {
 }
 @end
 
+static NSString * const SlateIcalKey = @"google.ical";
+static NSString * const SlateCalendarChoice = @"google.calendarId";
+static NSString * const SlateCalendarVisibility = @"google.calendarIds";
+static NSString * const SlateCalendarColors = @"google.calendarColors";
+
+static BOOL SlateCalendarPreference(id key) {
+ return [@[SlateCalendarChoice, SlateCalendarVisibility, SlateCalendarColors] containsObject:key ?: NSNull.null];
+}
+
+static BOOL SlateCalendarPrivateSetting(id key) {
+ if (![key isKindOfClass:NSString.class]) return NO;
+ return [key hasPrefix:SlateIcalKey] || [key hasPrefix:@"google.sharing"] ||
+        [@[@"google.oauth.v1", @"google.config", @"google.tokens", @"google.account"] containsObject:key];
+}
+
+static id SlateCalendarJSON(id text) {
+ if (![text isKindOfClass:NSString.class]) return nil;
+ return [NSJSONSerialization JSONObjectWithData:[text dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil];
+}
+
+static NSData *SlateCalendarJSONData(id value) {
+ if (![NSJSONSerialization isValidJSONObject:value]) @throw SlateFailure(@"캘린더 설정 형식이 올바르지 않습니다.");
+ NSData *data = [NSJSONSerialization dataWithJSONObject:value options:NSJSONWritingSortedKeys | NSJSONWritingWithoutEscapingSlashes error:nil];
+ if (!data) @throw SlateFailure(@"캘린더 설정을 저장하지 못했습니다.");
+ return data;
+}
+
+static NSString *SlateCalendarJSONText(id value) {
+ return [[NSString alloc] initWithData:SlateCalendarJSONData(value) encoding:NSUTF8StringEncoding];
+}
+
+static BOOL SlateCalendarMatches(id text, NSString *pattern) {
+ return [text isKindOfClass:NSString.class] &&
+        [text rangeOfString:pattern options:NSRegularExpressionSearch].location != NSNotFound;
+}
+
+static BOOL SlateCalendarIDValid(id value) {
+ if (![value isKindOfClass:NSString.class]) return NO;
+ return [value length] > 0 && [value length] <= 1024 &&
+        [value rangeOfCharacterFromSet:NSCharacterSet.controlCharacterSet].location == NSNotFound &&
+        ![@[@"__proto__", @"constructor", @"prototype"] containsObject:value];
+}
+
+static BOOL SlateCalendarBool(id value) {
+ return [value isKindOfClass:NSNumber.class] && CFGetTypeID((__bridge CFTypeRef)value) == CFBooleanGetTypeID();
+}
+
 @interface SlateIcalService : NSObject
 @property(nonatomic,strong) SlateRepository *repository;
-@property(nonatomic,strong) dispatch_queue_t queue;
-@property(nonatomic,copy) NSString *lastError;
+@property(nonatomic,copy) NSString *(^fetchFeed)(NSString *);
 - (instancetype)initWithRepository:(SlateRepository *)repository;
-- (void)call:(NSString *)method arguments:(NSDictionary *)args completion:(void (^)(id,NSString *))completion;
+- (NSMutableDictionary *)load;
+- (void)save:(NSDictionary *)state;
+- (id)preference:(NSString *)key from:(NSDictionary *)state;
+- (id)handle:(NSString *)method arguments:(NSDictionary *)args;
 @end
+
 @implementation SlateIcalService
-- (instancetype)initWithRepository:(SlateRepository *)repository {if((self=[super init])){_repository=repository;_queue=dispatch_queue_create("com.idoji.slate.ical",DISPATCH_QUEUE_SERIAL);_lastError=@"";}return self;}
-- (NSDictionary *)cache {
- id raw=[self.repository call:@"settings.get" arguments:@{@"key":@"google.ical"}];if(![raw isKindOfClass:NSString.class])return @{};
- id value=[NSJSONSerialization JSONObjectWithData:[raw dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil];
- if(![value isKindOfClass:NSDictionary.class]||!SlateValidIcalURL(value[@"url"])||![value[@"ics"]isKindOfClass:NSString.class])return @{};return value;
-}
-- (NSDictionary *)status:(NSDictionary *)cache {
- return @{@"configured":@(cache.count>0),@"connected":@(cache.count>0),@"connecting":@NO,@"mode":@"ical",@"calendarName":cache[@"name"]?:@"Google Calendar",@"lastSyncedAt":cache[@"fetchedAt"]?:NSNull.null,@"lastError":self.lastError?:@""};
-}
-- (NSDictionary *)download:(NSString *)url {
- NSString *ics=[[SlateIcalDownload new]fetch:url];NSDictionary *cache=@{@"url":url,@"ics":ics,@"name":@"Google Calendar",@"fetchedAt":Now()};
- NSData *json=[NSJSONSerialization dataWithJSONObject:cache options:0 error:nil];if(!json)@throw SlateFailure(@"캘린더 설정을 저장하지 못했습니다.");
- [self.repository call:@"settings.set" arguments:@{@"key":@"google.ical",@"value":[[NSString alloc]initWithData:json encoding:NSUTF8StringEncoding]}];self.lastError=@"";return cache;
-}
-- (id)handle:(NSString *)method arguments:(NSDictionary *)args {
- if([method isEqual:@"google.disconnect"]){[self.repository call:@"settings.set" arguments:@{@"key":@"google.ical",@"value":NSNull.null}];self.lastError=@"";return @YES;}
- if([method isEqual:@"google.connect"]){id raw=args[@"url"];if(![raw isKindOfClass:NSString.class])@throw SlateFailure(@"비공개 iCal 주소가 필요합니다.");return [self status:[self download:[raw stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet]]];}
- NSDictionary *cache=[self cache];
- if([method isEqual:@"google.status"]||[method isEqual:@"google.useIcal"])return [self status:cache];
- if([method isEqual:@"google.calendars"])return @{@"items":cache.count?@[@{@"id":SlateIcalIdentity(cache[@"url"]),@"summary":cache[@"name"],@"primary":@YES,@"accessRole":@"reader"}]:@[]};
- if([method isEqual:@"google.events"]){
-  if(!cache.count)@throw SlateFailure(@"설정에서 비공개 iCal 주소를 먼저 연결하세요.");
-  NSDate *fetched=[[NSISO8601DateFormatter new]dateFromString:cache[@"fetchedAt"]];NSISO8601DateFormatter *f=[NSISO8601DateFormatter new];f.formatOptions=NSISO8601DateFormatWithInternetDateTime|NSISO8601DateFormatWithFractionalSeconds;fetched=[f dateFromString:cache[@"fetchedAt"]]?:fetched;
-  if([args[@"force"]boolValue]||!fetched||-[fetched timeIntervalSinceNow]>=300)cache=[self download:cache[@"url"]];
-  return @{@"ics":cache[@"ics"],@"calendarId":SlateIcalIdentity(cache[@"url"]),@"lastSyncedAt":cache[@"fetchedAt"]};
+
+- (instancetype)initWithRepository:(SlateRepository *)repository {
+ if ((self = [super init])) {
+  _repository = repository;
+  _fetchFeed = ^NSString *(NSString *url) { return [[SlateIcalDownload new] fetch:url]; };
  }
- if([method hasPrefix:@"google.oauth."]||[method isEqual:@"google.push"]||[method isEqual:@"google.update"])@throw SlateFailure(@"Mac판은 비공개 iCal 읽기 전용 연결을 지원합니다. Google 계정 양방향 수정은 Windows 전용입니다.");
- @throw SlateFailure(@"지원하지 않는 Google Calendar 요청입니다.");
+ return self;
 }
-- (void)call:(NSString *)method arguments:(NSDictionary *)args completion:(void (^)(id,NSString *))completion {
- dispatch_async(self.queue,^{@try{id value=[self handle:method arguments:args];dispatch_async(dispatch_get_main_queue(),^{completion(value,nil);});}@catch(NSException *error){self.lastError=error.reason?:@"캘린더 요청에 실패했습니다.";NSString *issue=self.lastError;dispatch_async(dispatch_get_main_queue(),^{completion(nil,issue);});}});
+
+- (NSMutableDictionary *)load {
+ id raw = [self.repository call:@"settings.get" arguments:@{@"key":SlateIcalKey}];
+ if (raw == NSNull.null || !raw) return [@{@"version":@2, @"feeds":@{}, @"archived":@{}, @"preferences":@{}} mutableCopy];
+ id value = SlateCalendarJSON(raw);
+ if ([value isKindOfClass:NSDictionary.class]) {
+  if ([value[@"version"] isEqual:@2] && [value[@"feeds"] isKindOfClass:NSDictionary.class] &&
+      [value[@"archived"] isKindOfClass:NSDictionary.class] && [value[@"preferences"] isKindOfClass:NSDictionary.class]) {
+   return [value mutableCopy];
+  }
+  if (!value[@"version"] && SlateValidIcalURL(value[@"url"]) && [value[@"ics"] isKindOfClass:NSString.class]) {
+   return [@{@"version":@2, @"feeds":@{SlateIcalIdentity(value[@"url"]):value}, @"archived":@{}, @"preferences":@{}} mutableCopy];
+  }
+ }
+ @throw SlateFailure(@"저장된 캘린더 연결 형식을 읽지 못했습니다. 기존 연결은 보관됩니다.");
+}
+
+- (void)save:(NSDictionary *)state {
+ NSString *value = SlateCalendarJSONText(state);
+ [self.repository call:@"settings.set" arguments:@{@"key":SlateIcalKey, @"value":value}];
+}
+
+- (id)preference:(NSString *)key from:(NSDictionary *)state {
+ id value = state[@"preferences"][key];
+ if (value) return value;
+ if ([key isEqual:SlateCalendarColors]) return NSNull.null;
+ return [self.repository call:@"settings.get" arguments:@{@"key":key}] ?: NSNull.null;
+}
+
+- (id)updatePreference:(NSString *)key value:(id)value inState:(NSMutableDictionary *)state {
+ if (value != NSNull.null && ![value isKindOfClass:NSString.class]) @throw SlateFailure(@"잘못된 캘린더 설정입니다.");
+ if (value != NSNull.null) {
+  if ([key isEqual:SlateCalendarChoice] && [value length] && !SlateCalendarIDValid(value))
+   @throw SlateFailure(@"캘린더 식별자가 올바르지 않습니다.");
+  if ([key isEqual:SlateCalendarVisibility]) {
+   id ids = SlateCalendarJSON(value);
+   if (![ids isKindOfClass:NSArray.class] || [ids count] > 300) @throw SlateFailure(@"캘린더 표시 설정이 올바르지 않습니다.");
+   for (id identity in ids) if (!SlateCalendarIDValid(identity)) @throw SlateFailure(@"캘린더 식별자가 올바르지 않습니다.");
+  }
+  if ([key isEqual:SlateCalendarColors]) {
+   id colors = SlateCalendarJSON(value);
+   if (![colors isKindOfClass:NSDictionary.class] || [colors count] > 300) @throw SlateFailure(@"캘린더 표시 색상이 올바르지 않습니다.");
+   for (id identity in colors) {
+    if (!SlateCalendarIDValid(identity) || !SlateCalendarMatches(colors[identity], @"\\A#[a-f0-9]{6}\\z"))
+     @throw SlateFailure(@"캘린더 표시 색상이 올바르지 않습니다.");
+   }
+  }
+ }
+ NSMutableDictionary *preferences = [state[@"preferences"] mutableCopy];
+ preferences[key] = value;
+ state[@"preferences"] = preferences;
+ [self save:state];
+ return @YES;
+}
+
+- (NSDictionary *)download:(NSDictionary *)feed {
+ NSString *ics = SlateValidateIcal(self.fetchFeed(feed[@"url"]));
+ NSMutableDictionary *refreshed = [feed mutableCopy];
+ refreshed[@"ics"] = ics;
+ refreshed[@"fetchedAt"] = Now();
+ return refreshed;
+}
+
+- (id)connect:(NSDictionary *)args state:(NSMutableDictionary *)state feeds:(NSMutableDictionary *)feeds {
+ NSString *url = [args[@"url"] isKindOfClass:NSString.class] ? [args[@"url"] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] : @"";
+ if (!SlateValidIcalURL(url)) @throw SlateFailure(@"Google Calendar의 iCal 형식 비공개 주소를 입력하세요.");
+ NSString *identity = SlateIcalIdentity(url);
+ if (feeds[identity]) return @{@"calendarId":identity, @"added":@NO};
+ if (feeds.count >= 100) @throw SlateFailure(@"비공개 iCal 연결은 최대 100개까지 지원합니다.");
+ NSString *name = [args[@"name"] isKindOfClass:NSString.class] ? [args[@"name"] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] : @"";
+ if (name.length > 120 || [name rangeOfString:@"\\x{0000}" options:NSRegularExpressionSearch].location != NSNotFound)
+  @throw SlateFailure(@"캘린더 이름을 확인해 주세요.");
+ feeds[identity] = [self download:@{@"url":url, @"name":name.length ? name : @"Google Calendar"}];
+ NSMutableDictionary *archived = [state[@"archived"] mutableCopy];
+ [archived removeObjectForKey:identity];
+ state[@"archived"] = archived;
+ [self save:state];
+ return @{@"calendarId":identity, @"added":@YES};
+}
+
+- (id)handle:(NSString *)method arguments:(NSDictionary *)args {
+ NSMutableDictionary *state = [self load];
+ NSMutableDictionary *feeds = [state[@"feeds"] mutableCopy];
+ state[@"feeds"] = feeds;
+ if ([method isEqual:@"settings.get"]) return [self preference:args[@"key"] from:state];
+ if ([method isEqual:@"settings.set"]) return [self updatePreference:args[@"key"] value:args[@"value"] ?: NSNull.null inState:state];
+ if ([method isEqual:@"google.status"]) return @{@"connected":@(feeds.count > 0)};
+ if ([method isEqual:@"google.connect"]) return [self connect:args state:state feeds:feeds];
+
+ NSArray *identities = [feeds.allKeys sortedArrayUsingSelector:@selector(compare:)];
+ if ([method isEqual:@"google.calendars"]) {
+  NSMutableArray *items = [NSMutableArray arrayWithCapacity:identities.count];
+  for (NSString *identity in identities) {
+   [items addObject:@{@"id":identity, @"summary":feeds[identity][@"name"] ?: @"Google Calendar",
+     @"primary":@([identity isEqual:identities.firstObject]), @"accessRole":@"reader", @"source":@"ical"}];
+  }
+  return @{@"items":items};
+ }
+ NSString *identity = [args[@"calendarId"] isKindOfClass:NSString.class] ? args[@"calendarId"] : identities.firstObject;
+ NSDictionary *feed = identity ? feeds[identity] : nil;
+ if ([method isEqual:@"google.disconnect"]) {
+  if (feed) {
+   NSMutableDictionary *archived = [state[@"archived"] mutableCopy];
+   archived[identity] = feed;
+   state[@"archived"] = archived;
+   [feeds removeObjectForKey:identity];
+   [self save:state];
+  }
+  return @YES;
+ }
+ if ([method isEqual:@"google.events"]) {
+  if (!feed) @throw SlateFailure(@"설정에서 비공개 iCal 주소를 먼저 연결하세요.");
+  NSISO8601DateFormatter *formatter = [NSISO8601DateFormatter new];
+  NSString *date = [feed[@"fetchedAt"] isKindOfClass:NSString.class] ? feed[@"fetchedAt"] : @"";
+  NSDate *fetched = [formatter dateFromString:date];
+  formatter.formatOptions = NSISO8601DateFormatWithInternetDateTime | NSISO8601DateFormatWithFractionalSeconds;
+  fetched = fetched ?: [formatter dateFromString:date];
+  if ([args[@"force"] boolValue] || !fetched || -fetched.timeIntervalSinceNow >= 300) {
+   feed = [self download:feed];
+   feeds[identity] = feed;
+   [self save:state];
+  }
+  return @{@"ics":feed[@"ics"], @"calendarId":identity, @"lastSyncedAt":feed[@"fetchedAt"]};
+ }
+ @throw SlateFailure(@"지원하지 않는 Google Calendar 요청입니다.");
 }
 @end

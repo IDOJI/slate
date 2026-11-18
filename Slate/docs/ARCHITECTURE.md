@@ -1,5 +1,31 @@
 # Architecture and data compatibility
 
+## Optional calendar configuration sharing (Windows 0.6.166)
+
+`calendarSharingModel.ts` and `calendarSharingCrypto.ts` define the portable document/merge and AES-GCM contract; `calendarSharing.ts` handles a separate, optional `slate_calendar_devices` table. Task schema v3, outbox and conflict handling are preserved. `GoogleCalendarSharing.cs` validates the authenticated project/user binding and native source identities, then applies settings and the merge baseline in one encrypted transaction with a fingerprint compare-and-swap. No OAuth grants or downloaded calendar contents enter the network document. Automatic sharing failures are recorded separately and cannot turn a successful task sync into a task-sync failure. The feature starts disabled. Mac 0.9.42 validates the same document and account binding in its native bridge. The existing frozen helper atomically writes sources, caches, visibility, colors and the merge baseline to its allowed `google.ical` Keychain item. Original single-feed records retain their URL-derived IDs. [Protocol and optional SQL](CALENDAR_SHARING.md).
+
+## Google event presentation (Windows 0.6.165)
+
+The native read-only API requests calendar `summaryOverride`, RGB/palette fields and event `colorId`, and exposes GET `google.colors`. The hook caches the provider palette by connection identity, reloading it on forced sync. Calendar RGB supersedes its palette index; event color supersedes calendar color. Missing/invalid colors use a stable ID-derived fallback. Only validated hex values enter CSS; block text chooses a foreground with WCAG 4.5 contrast in either theme. Optional palette read failure leaves calendar colors usable.
+
+iCal projection returns root `COLOR`/`X-APPLE-CALENDAR-COLOR` and event `COLOR`/`URL` when supplied. No absent Google color is inferred as an exact match. Per-feed display overrides use `google.calendarColors`, serialized on the existing settings queue and committed to React only after persistence succeeds. Reset removes only the override entry. Colors change only Slate's display; source feeds and Google events are unaffected. Starting with 0.6.166, opted-in calendar sharing also exchanges these overrides. Task data, outbox and Supabase v3 are unaffected.
+
+Timed and all-day blocks share the read-only portal context menu. Calendar names are rendered as text, with `summaryOverride` honored. Original links still pass the existing Google HTTPS allowlist; absent/unsafe links open the selected day. Right-click/ContextMenu/Shift+F10 open the menu, Escape restores the anchor, and outside pointer, scroll, resize, date/scope or event replacement dismisses it. Mac ports must preserve these color priorities, source limitations and keyboard/read-only contracts.
+
+## Multiple Google calendar sources (Windows 0.6.164)
+
+The legacy `google.ical` record is read in place, retaining its URL-derived identity. Additional feeds use the encrypted `google.ical.sources` index and individual `google.ical.source.<id>` settings; source cache/index updates share a native transaction. Failed downloads or saves do not replace existing registrations. Generic WebView settings reads/writes block this entire private namespace. The additive connection command accepts an optional display name, deduplicates stable URL identities, and individual disconnects affect only the requested feed.
+
+Explicit additions enable mixed source routing while preserving the current OAuth mode/configuration. Calendar metadata identifies `ical` versus `oauth`; each request uses its own transport/cache, and incremental OAuth requests are never sent for an iCal source. Visibility preferences apply to both sources; newly added feeds are included without changing earlier selections. One OAuth account plus multiple private feeds (including addresses from other accounts) is supported; multiple concurrent OAuth account sessions are not introduced. Mac ports must preserve these identities, privacy and additive semantics. Task data, Supabase schema v3 and keep-both policy are unchanged.
+
+## Sidebar Google Calendar refresh (Windows 0.6.163)
+
+The global sidebar calls the Google hook's guarded `refreshAll`, which shares one in-flight request and forces every readable connected calendar's change feed/date projection to reload. Availability-only calendars are excluded; only selected calendars enter the visible projection. Per-calendar failures do not prevent later reads, and failed batches retain the previous display. Automatic polling/focus refresh yields to a manual batch. Feedback is separate from Supabase/local-save indicators. The existing OAuth/iCal read-only boundary and task/outbox schemas are unchanged. Mac ports must retain these scope, selection and feedback rules.
+
+## Google Calendar read-only boundary (Windows 0.6.162)
+
+Google event projection is independent of the timetable's task project scope. The hook normalizes even older host capabilities to read-only; the timetable exposes source-opening actions instead of mutation gestures. The native Google dispatcher rejects all four event write methods before any API/token refresh request. New OAuth grants use event read-only scopes; versioned previous write grants remain usable for reads without forced reconnection. The existing v3 task schema and sync/keep-both policy are unchanged. [Full contract and Mac porting requirements](GOOGLE_CALENDAR_READONLY.md).
+
 ## Section-versus-task selection contrast (Mac 0.9.28 / shared 0.6.113)
 
 sectionHeadingPalette in themeCatalog.ts generates --section-band-bg/text/edge from a secondary theme tone, excluding primary-like hues and increasing fill strength until it separates from surface, task selection (11% primary tint) and hover backgrounds. Classic appearance applies its own fixed input palette through custom properties on the app shell; theme mode inherits generated root roles. Base theme IDs and primary/task colors do not change. The 1.6 background luminance ratio is an internal design constraint, not a WCAG conformance claim; independent text/control and edge checks remain >=4.5:1 and >=3:1. Section selection keeps the same fill and adds inset/outer outlines, without geometry changes. No new preferences, database fields, account operations or migration are introduced.

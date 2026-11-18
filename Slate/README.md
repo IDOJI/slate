@@ -1,5 +1,17 @@
 # Slate — Windows and Mac
 
+2026-11-19: Windows **0.6.162–0.6.166**의 Google 캘린더 변경을 Mac **0.9.42**와 통합 소스 **Mac 0.10.33 / 공유 UI 0.7.31**에 반영했습니다. Mac 배포용 빌드는 기존 할 일 동기화 v3를 사용합니다. 캘린더 설정 공유는 기본값이 꺼짐이며 선택형 서버 SQL이 필요합니다. [이식 검증과 플랫폼 차이](docs/MAC_UPDATE_20261119.md).
+
+Windows **0.6.166** prepares opt-in encrypted sharing of calendar connections, names, visibility and iCal display colors using the existing Slate account. Pair each device once with a connection code. The optional server SQL must be applied before enabling it; Mac 0.9.42 implements the same sharing protocol. Existing Google credentials and event contents stay on each device. [Setup, common protocol and Mac handoff](docs/CALENDAR_SHARING.md).
+
+Windows **0.6.165** adds a read-only context menu to timed and all-day Google events with the calendar name and an action to open Google Calendar. Blocks show only title/time. OAuth event colors override calendar colors; iCal uses supplied colors or stable calendar defaults, with local display-color controls in Settings. [Display contract and limitations](docs/GOOGLE_CALENDAR_READONLY.md).
+
+Windows **0.6.164** lets you add multiple private Google iCal calendars, name them and show/hide or disconnect each independently. Existing feeds and Google account connections remain available together; the lower-left sync button reloads all readable calendars. [Connection contract](docs/GOOGLE_CALENDAR_READONLY.md).
+
+Windows **0.6.163** adds a Google Calendar sync button beside theme/settings in the lower-left sidebar. It reloads every connected readable calendar, including hidden calendars, without changing display selections or enabling Google edits.
+
+Windows **0.6.162** makes Google Calendar read-only and displays its timed, repeating and all-day events in All, Work and Non-work timetable views. Open events in Google Calendar to edit them; existing connections, copied tasks and v3 sync are preserved. [Behavior and porting contract](docs/GOOGLE_CALENDAR_READONLY.md).
+
 2026-11-12: Mac **0.9.41 is installed and restarted** with the task-date calendar’s keyboard explanation removed and a shorter popup. Settings verifies 0.9.41; task content and schedules are preserved, with zero pending sync changes. Integrated source is **shared UI 0.7.30 / Mac 0.10.32**. [Details](docs/TASK_DATE_SHORTCUT.md).
 
 2026-11-12: Mac **0.9.40 is installed and restarted** with **Command-Shift-C** to choose the selected task’s scheduled date. Settings verifies the version and shortcut; existing data, preferences and frozen credential helper are preserved, with zero pending sync changes. Integrated source remains **shared UI 0.7.29 / Mac 0.10.31**; the installed app retains Sync v3. [Behavior and verification](docs/TASK_DATE_SHORTCUT.md).

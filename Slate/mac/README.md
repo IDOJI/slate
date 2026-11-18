@@ -1,5 +1,7 @@
 # Slate for macOS
 
+2026-11-19: Windows **0.6.162–0.6.166**의 Google 캘린더 변경을 Mac **0.9.42**와 통합 소스 **Mac 0.10.33 / 공유 UI 0.7.31**에 반영했습니다. Mac 0.9.42를 설치하고 재시작했으며 기존 할 일 동기화 v3와 대기 변경 0건을 확인했습니다. 캘린더 설정 공유는 기본값이 꺼짐이며 선택형 서버 SQL이 필요합니다. [이식 검증과 플랫폼 차이](../docs/MAC_UPDATE_20261119.md).
+
 2026-11-12: Mac **0.9.41 is installed and restarted** with the task-date calendar’s keyboard explanation removed and a shorter popup. Settings verifies 0.9.41; task content and schedules are preserved, with zero pending sync changes. Integrated source is **shared UI 0.7.30 / Mac 0.10.32**. [Details](../docs/TASK_DATE_SHORTCUT.md).
 
 2026-11-12: Mac **0.9.40 is installed and restarted** with **Command-Shift-C** to choose the selected task’s scheduled date. Settings verifies the version and shortcut; existing data, preferences and frozen credential helper are preserved, with zero pending sync changes. Integrated source remains **shared UI 0.7.29 / Mac 0.10.31**; the installed app retains Sync v3. [Behavior and verification](../docs/TASK_DATE_SHORTCUT.md).
@@ -17,9 +19,9 @@ Windows 0.6.161 now matches the installed Mac 0.9.37 keep-both policy on v3. No 
 
 ## Source and release branches
 
-- `main`: integrated Mac 0.10.32 / shared UI 0.7.30. Sync v4 is staged and requires a separate server migration before deployment.
+- `main`: integrated Mac 0.10.33 / shared UI 0.7.31. Sync v4 is staged and requires a separate server migration before deployment.
 - `mac/installed-0.9.34`: Mac 0.9.34 / shared Windows UI 0.6.155, using Sync v3.
-- `codex/windows-0.6.95`: original Windows 0.6.155 source, preserved unchanged.
+- `codex/windows-0.6.95`: Windows 0.6.166 source for the deployed Sync v3 service.
 
 ## Mac features
 
