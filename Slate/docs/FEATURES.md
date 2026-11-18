@@ -1,4 +1,6 @@
-# Windows 0.6.162 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.163 / Mac 0.9.21 installed-baseline features
+
+- Global Google refresh (Windows 0.6.163): a lower-left calendar sync icon reloads all readable connected calendars, including hidden ones, from any screen or compact sidebar. It preserves display/automatic-sync settings, reports progress and completion/failure, blocks duplicate clicks and continues remaining reads after a failure. The read-only boundary and task data are unchanged.
 
 - Google Calendar read-only display (Windows 0.6.162): selected timed, repeating and all-day events remain visible in All, Work and Non-work. Open in Google Calendar replaces editing, creating, deleting, sending and task imports. Native write requests are rejected before network access, while existing read connections and prior copies remain. [Behavior and porting contract](GOOGLE_CALENDAR_READONLY.md).
 

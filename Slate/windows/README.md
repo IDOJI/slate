@@ -1,4 +1,6 @@
-# Slate Windows 0.6.162
+# Slate Windows 0.6.163
+
+The lower-left sidebar now includes **Sync all Google calendars**, available in every screen and in the compact sidebar. It reloads every readable connected calendar, including those unchecked for display, while retaining calendar choices and automatic-sync preferences. Progress blocks duplicate clicks; completion/failure feedback and retry are available. A failure in one calendar still allows remaining calendars to be read. Google remains read-only. [Contract](../docs/GOOGLE_CALENDAR_READONLY.md).
 
 Google Calendar is now read-only. Timed, repeating and all-day events and calendar controls remain visible in All, Work and Non-work. Event buttons, double-click and Enter open Google Calendar; in-app Google edits, creation, deletion, sending and task imports are unavailable. Existing connections and copied tasks remain. New OAuth grants request read-only event access; native writes are blocked even for previous owner grants. [Details and Mac porting contract](../docs/GOOGLE_CALENDAR_READONLY.md).
 

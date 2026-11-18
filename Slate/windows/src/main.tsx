@@ -1,6 +1,7 @@
 import {GlobalNavigation} from './GlobalNavigation';
 import {isProjectSidebarShortcut} from './sidebarShortcut';
 import {SidebarStatus} from './SidebarStatus';
+import {GoogleCalendarSyncButton} from './GoogleCalendarSyncButton';
 import {ProjectColorPicker} from './ProjectColorPicker';
 import {themeById} from './themeCatalog';
 import {workspaceData,setProjectLegacy,setProjectColor,autoColorProject,planProjectFamilyColors} from './projectLifecycle';
@@ -634,7 +635,7 @@ function App(){
       {importantDdays.length>0&&<section className="important-ddays" aria-label={tr('중요 D-Day')}><div className="important-ddays-list">{importantDdays.map(item=><button type="button" key={item.id} title={item.title} onClick={()=>openImportantDday(item)}><strong>{ddayCalendarLabel(item.deadlineDate!,today)}</strong><span>{item.title}</span></button>)}</div></section>}
       <div className="sidebar-bottom">
         <SidebarStatus remote={syncStatus} pending={saving} error={fatal||(writeError.current&&!uncertainCommand?tr('저장 실패'):'')} loading={loading} uncertain={uncertainCommand}/>
-        <div className="sidebar-preferences"><MythThemeIdentity id={themeId} onOpen={()=>{setHistoryProjectId(null);setSettingsSurface('theme');setSettings(true);}}/><button className="icon-button sidebar-settings" aria-label={tr("설정")} title={tr("설정")+" · "+(isMacHost?"⌘ ,":"Ctrl ,")} onClick={()=>openSettings()}><Icon name="settings" size={18}/></button></div>
+        <div className="sidebar-preferences"><GoogleCalendarSyncButton calendar={googleCalendar} inform={inform}/><MythThemeIdentity id={themeId} onOpen={()=>{setHistoryProjectId(null);setSettingsSurface('theme');setSettings(true);}}/><button className="icon-button sidebar-settings" aria-label={tr("설정")} title={tr("설정")+" · "+(isMacHost?"⌘ ,":"Ctrl ,")} onClick={()=>openSettings()}><Icon name="settings" size={18}/></button></div>
       </div>
     </aside>
     <main className={`workspace ${(!['timetable','calendar','dday','routines','matrix','attachments','recovery'].includes(view)||query)?'list-workspace':''} ${view==='timetable'?'timetable-workspace':''} ${view==='dday'?'dday-timeline-workspace':''}`}>

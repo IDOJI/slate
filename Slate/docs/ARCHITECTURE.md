@@ -1,5 +1,9 @@
 # Architecture and data compatibility
 
+## Sidebar Google Calendar refresh (Windows 0.6.163)
+
+The global sidebar calls the Google hook's guarded `refreshAll`, which shares one in-flight request and forces every readable connected calendar's change feed/date projection to reload. Availability-only calendars are excluded; only selected calendars enter the visible projection. Per-calendar failures do not prevent later reads, and failed batches retain the previous display. Automatic polling/focus refresh yields to a manual batch. Feedback is separate from Supabase/local-save indicators. The existing OAuth/iCal read-only boundary and task/outbox schemas are unchanged. Mac ports must retain these scope, selection and feedback rules.
+
 ## Google Calendar read-only boundary (Windows 0.6.162)
 
 Google event projection is independent of the timetable's task project scope. The hook normalizes even older host capabilities to read-only; the timetable exposes source-opening actions instead of mutation gestures. The native Google dispatcher rejects all four event write methods before any API/token refresh request. New OAuth grants use event read-only scopes; versioned previous write grants remain usable for reads without forced reconnection. The existing v3 task schema and sync/keep-both policy are unchanged. [Full contract and Mac porting requirements](GOOGLE_CALENDAR_READONLY.md).

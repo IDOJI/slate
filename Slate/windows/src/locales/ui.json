@@ -1,4 +1,10 @@
 {
+  "Google 캘린더 전체 동기화": ["Sync all Google calendars", "Googleカレンダーをすべて同期", "同步所有Google日历"],
+  "Google 캘린더 전체 동기화 중…": ["Syncing all Google calendars…", "Googleカレンダーをすべて同期中…", "正在同步所有Google日历…"],
+  "Google 캘린더 전체 동기화를 완료했습니다.": ["All Google calendars have been synced.", "Googleカレンダーをすべて同期しました。", "已同步所有Google日历。"],
+  "Google 캘린더 동기화에 실패했습니다. 다시 시도해 주세요.": ["Google calendar sync failed. Please try again.", "Googleカレンダーの同期に失敗しました。もう一度お試しください。", "Google日历同步失败。请重试。"],
+  "Google Calendar를 연결하면 전체 동기화를 사용할 수 있습니다.": ["Connect Google Calendar to sync all calendars.", "Google Calendarに接続すると、すべてのカレンダーを同期できます。", "连接Google Calendar后即可同步所有日历。"],
+  "연결된 모든 Google 캘린더의 변경사항을 다시 불러옵니다. 표시 선택은 유지됩니다.": ["Reload changes from all connected Google calendars. Your display selections are preserved.", "接続したすべてのGoogleカレンダーの変更を再読み込みします。表示の選択は保持されます。", "重新加载所有已连接Google日历的更改。显示选择保持不变。"],
   "Google 일정은 조회만 합니다. 수정은 Google Calendar에서 진행해 주세요.": ["View Google events here. Edit them in Google Calendar.", "Googleの予定は表示のみです。編集はGoogle Calendarで行ってください。", "此处仅查看Google日程。请在Google Calendar中修改。"],
   "Google 계정 · 읽기 전용": ["Google account · Read only", "Googleアカウント · 読み取り専用", "Google账号 · 只读"],
   "읽기 전용 · Google 계정": ["Read only · Google account", "読み取り専用 · Googleアカウント", "只读 · Google账号"],
