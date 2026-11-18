@@ -16,6 +16,17 @@
 .google-connection-badge.connected{color:var(--success);background:var(--success-bg);border-color:var(--success)}
 .google-connection-badge.needs-attention{color:var(--warning);background:var(--warning-bg);border-color:var(--warning)}
 .google-connect-form{margin-top:22px}
+.google-connect-form h4{margin:0 0 14px;color:var(--text);font-size:13px}
+.google-connect-form>input{display:block;width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:7px;background:var(--field);color:var(--text)}
+.google-connected-calendars{max-height:320px;overflow-y:auto}
+.google-calendar-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.google-calendar-row:last-child{border-bottom:0}
+.google-calendar-settings .google-calendar-row>label{display:flex;align-items:center;flex:1;min-width:0;gap:10px;margin:0}
+.google-calendar-row label>span{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.google-calendar-row strong{font-size:12px;font-weight:600}.google-calendar-row small{font-size:10px;color:var(--muted)}
+.google-calendar-row>button{flex-shrink:0;font-size:11px;padding:6px 9px}
+.google-connect-result{font-size:12px;color:var(--success);margin:12px 0}
+.google-account-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;margin-top:12px}.google-account-card small{color:var(--muted)}
 .google-connect-form>label{display:block;font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px}
 .google-connect-row{display:flex;align-items:stretch;gap:9px}
 .google-calendar-settings .google-connect-row input{flex:1;min-width:0;width:100%;border:1px solid var(--line);border-radius:7px;background:var(--field);color:var(--text);padding:11px 12px;font-size:12px}

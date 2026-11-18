@@ -1,5 +1,7 @@
 # Slate
 
+Windows **0.6.164** lets you add multiple private Google iCal calendars, name them and show/hide or disconnect each independently. Existing feeds and Google account connections remain available together; the lower-left sync button reloads all readable calendars. [Connection contract](docs/GOOGLE_CALENDAR_READONLY.md).
+
 Windows **0.6.163** adds a Google Calendar sync button beside theme/settings in the lower-left sidebar. It reloads every connected readable calendar, including hidden calendars, without changing display selections or enabling Google edits.
 
 Windows **0.6.162** makes Google Calendar read-only and displays its timed, repeating and all-day events in All, Work and Non-work timetable views. Open events in Google Calendar to edit them; existing connections, copied tasks and v3 sync are preserved. [Behavior and porting contract](docs/GOOGLE_CALENDAR_READONLY.md).

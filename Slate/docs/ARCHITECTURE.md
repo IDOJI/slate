@@ -1,5 +1,11 @@
 # Architecture and data compatibility
 
+## Multiple Google calendar sources (Windows 0.6.164)
+
+The legacy `google.ical` record is read in place, retaining its URL-derived identity. Additional feeds use the encrypted `google.ical.sources` index and individual `google.ical.source.<id>` settings; source cache/index updates share a native transaction. Failed downloads or saves do not replace existing registrations. Generic WebView settings reads/writes block this entire private namespace. The additive connection command accepts an optional display name, deduplicates stable URL identities, and individual disconnects affect only the requested feed.
+
+Explicit additions enable mixed source routing while preserving the current OAuth mode/configuration. Calendar metadata identifies `ical` versus `oauth`; each request uses its own transport/cache, and incremental OAuth requests are never sent for an iCal source. Visibility preferences apply to both sources; newly added feeds are included without changing earlier selections. One OAuth account plus multiple private feeds (including addresses from other accounts) is supported; multiple concurrent OAuth account sessions are not introduced. Mac ports must preserve these identities, privacy and additive semantics. Task data, Supabase schema v3 and keep-both policy are unchanged.
+
 ## Sidebar Google Calendar refresh (Windows 0.6.163)
 
 The global sidebar calls the Google hook's guarded `refreshAll`, which shares one in-flight request and forces every readable connected calendar's change feed/date projection to reload. Availability-only calendars are excluded; only selected calendars enter the visible projection. Per-calendar failures do not prevent later reads, and failed batches retain the previous display. Automatic polling/focus refresh yields to a manual batch. Feedback is separate from Supabase/local-save indicators. The existing OAuth/iCal read-only boundary and task/outbox schemas are unchanged. Mac ports must retain these scope, selection and feedback rules.

@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 
 namespace Slate {
     internal sealed partial class Repository : IDisposable {
-        internal const string Version="0.6.163";
+        internal const string Version="0.6.164";
         private const int SchemaVersion=3;
         private const string TimeRangeCheck="CHECK((scheduled_start_minute IS NULL AND scheduled_end_minute IS NULL) OR (scheduled_start_minute IS NOT NULL AND scheduled_end_minute IS NOT NULL AND typeof(scheduled_start_minute)='integer' AND typeof(scheduled_end_minute)='integer' AND scheduled_start_minute>=0 AND scheduled_start_minute<scheduled_end_minute AND scheduled_end_minute<=1440 AND scheduled_date IS NOT NULL))";
         internal readonly string DataDirectory;
@@ -192,6 +192,10 @@ namespace Slate {
             if(rows.Count==0 || rows[0]["protected_value"]==null) return null;
             try { return Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String((string)rows[0]["protected_value"]),Entropy,DataProtectionScope.CurrentUser)); }
             catch(CryptographicException) { throw new IOException("이 설정은 저장한 Windows 사용자 계정에서만 복호화할 수 있습니다."); }
+        }
+        internal void StoreCalendarSettings(Dictionary<string,string> values) {
+            if(values.Keys.Any(key=>key!="google.ical"&&!key.StartsWith("google.ical.",StringComparison.Ordinal)))throw new ArgumentException("Invalid calendar setting.");
+            db.Transaction(delegate{foreach(var pair in values)Call("settings.set",new Dictionary<string,object>{{"key",pair.Key},{"value",pair.Value}});});
         }
         internal object Call(string method,Dictionary<string,object> args) {
             switch(method) {

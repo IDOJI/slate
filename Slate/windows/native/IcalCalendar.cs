@@ -1,7 +1,9 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -22,14 +24,21 @@ namespace Slate {
         private static Dictionary<string,object> Map(params object[] pairs){var d=new Dictionary<string,object>();for(int i=0;i<pairs.Length;i+=2)d[(string)pairs[i]]=pairs[i+1];return d;}
         private static string Str(Dictionary<string,object> d,string key){object v;return d.TryGetValue(key,out v)?v as string??"":"";}
         private void Check(int generation){if(disposed||generation!=epoch)throw new OperationCanceledException();}
-        private Dictionary<string,object> Read(){Check(epoch);var value=repo.Call("settings.get",Map("key","google.ical")) as string;return String.IsNullOrEmpty(value)?Map():Repository.Obj(repo.Json.DeserializeObject(value));}
+        private const string SourceIndex="google.ical.sources";
+        private sealed class Feed {internal string Key,Id;internal Dictionary<string,object> Data;}
+        private Dictionary<string,object> Read(string key="google.ical"){Check(epoch);var value=repo.Call("settings.get",Map("key",key)) as string;return String.IsNullOrEmpty(value)?Map():Repository.Obj(repo.Json.DeserializeObject(value));}
         private void Save(Dictionary<string,object> value,int generation){Check(generation);repo.Call("settings.set",Map("key","google.ical","value",value==null?null:repo.Json.Serialize(value)));}
+        private List<string> SourceIds(){var state=Read(SourceIndex);object raw;if(!state.TryGetValue("ids",out raw))return new List<string>();var ids=raw as IList;if(ids==null||ids.Count>100)throw new InvalidOperationException("캘린더 연결 목록을 확인해 주세요.");var result=new List<string>();foreach(object value in ids){string id=value as string;if(id==null||!System.Text.RegularExpressions.Regex.IsMatch(id,"^ical-[a-f0-9]{24}$")||result.Contains(id))throw new InvalidOperationException("캘린더 연결 목록을 확인해 주세요.");result.Add(id);}return result;}
+        private List<Feed> Feeds(){var result=new List<Feed>();var legacy=Read();if(Str(legacy,"url")!="")result.Add(new Feed{Key="google.ical",Id=Identity(Str(legacy,"url")),Data=legacy});foreach(string id in SourceIds()){string key="google.ical.source."+id;var data=Read(key);if(Str(data,"url")==""||Identity(Str(data,"url"))!=id)throw new InvalidOperationException("캘린더 연결 정보를 확인해 주세요.");if(!result.Any(feed=>feed.Id==id))result.Add(new Feed{Key=key,Id=id,Data=data});}return result;}
+        private Feed SelectFeed(Dictionary<string,object> args){var feeds=Feeds();string id=Str(args,"calendarId");var feed=id==""?feeds.FirstOrDefault():feeds.FirstOrDefault(item=>item.Id==id);if(feed==null)throw new InvalidOperationException("연결된 캘린더를 다시 선택해 주세요.");return feed;}
         internal static bool ValidUrl(string value){Uri uri;return value.Length<4096&&Uri.TryCreate(value,UriKind.Absolute,out uri)&&uri.Scheme=="https"&&uri.Host=="calendar.google.com"&&uri.IsDefaultPort&&uri.UserInfo==""&&uri.Query==""&&uri.Fragment==""&&System.Text.RegularExpressions.Regex.IsMatch(uri.AbsolutePath,@"^/calendar/ical/[^/]+/private-[A-Za-z0-9]+/basic\.ics$");}
         private static string Identity(string url){using(var sha=SHA256.Create())return "ical-"+BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(url))).Replace("-","").ToLowerInvariant().Substring(0,24);}
-        private object Status(){var c=Read();bool connected=Str(c,"url")!="";return new {configured=connected,connected=connected,connecting=false,mode="ical",calendarName=Str(c,"name"),lastSyncedAt=Str(c,"fetchedAt"),lastError=lastError};}
+        private object Status(){var feeds=Feeds();bool connected=feeds.Count>0;return new {configured=connected,connected=connected,connecting=false,mode="ical",readOnly=true,canCreate=false,canDelete=false,multiCalendar=true,calendarCount=feeds.Count,calendarName=connected?Str(feeds[0].Data,"name"):"",lastSyncedAt=connected?feeds.Select(feed=>Str(feed.Data,"fetchedAt")).OrderBy(value=>value,StringComparer.Ordinal).First():"",lastError=lastError};}
+        private object ConnectionResult(string id,bool added){var result=Repository.Obj(repo.Json.DeserializeObject(repo.Json.Serialize(Status())));result["calendarId"]=id;result["added"]=added;return result;}
         private static string CalendarName(string text){text=text.Replace("\r\n ","").Replace("\r\n\t","");foreach(string line in text.Replace("\r\n","\n").Split('\n'))if(line.StartsWith("X-WR-CALNAME:",StringComparison.OrdinalIgnoreCase))return line.Substring(13).Replace(@"\n"," ").Replace(@"\,",",").Replace(@"\;",";").Replace(@"\\",@"\");return "Google Calendar";}
         private async Task<string> Download(string url,int generation){
             Check(generation);
+            if(!ValidUrl(url))throw new InvalidOperationException("비공개 iCal 주소를 확인해 주세요.");
             if(transport!=null){string fixture=await transport(url);Check(generation);return Validate(fixture);}
             ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
             var request=(HttpWebRequest)WebRequest.Create(url);request.Method="GET";request.AllowAutoRedirect=false;request.Timeout=20000;request.ReadWriteTimeout=20000;request.UserAgent="Slate/0.6.33";
@@ -49,21 +58,25 @@ namespace Slate {
             Check(epoch);int generation=epoch;
             try{
                 if(method=="google.status")return Status();
-                if(method=="google.disconnect"){Cancel();generation=epoch;Save(null,generation);lastError="";return Status();}
+                if(method=="google.disconnect"){
+                    Cancel();generation=epoch;await gate.WaitAsync();try{Check(generation);string id=Str(args,"calendarId");var feeds=Feeds();if(id!=""&&!feeds.Any(feed=>feed.Id==id))throw new InvalidOperationException("연결된 캘린더를 다시 선택해 주세요.");var ids=SourceIds();var updates=new Dictionary<string,string>();foreach(var feed in feeds.Where(feed=>id==""||feed.Id==id)){updates[feed.Key]=null;ids.Remove(feed.Id);}updates[SourceIndex]=repo.Json.Serialize(Map("ids",ids));repo.StoreCalendarSettings(updates);lastError="";return Status();}finally{gate.Release();}
+                }
                 if(method=="google.cancel"){Cancel();return Status();}
                 if(method=="google.push"||method=="google.update"||method=="google.create"||method=="google.delete")throw new InvalidOperationException("Google 일정은 읽기 전용입니다. Google Calendar에서 수정해 주세요.");
                 if(method=="google.configure")throw new InvalidOperationException("Google Calendar는 비공개 iCal 주소로 연결하는 읽기 전용 기능입니다.");
                 if(method=="google.connect"){
                     string url=Str(args,"url").Trim();if(!ValidUrl(url))throw new InvalidOperationException("Google Calendar의 ‘iCal 형식의 비공개 주소’를 붙여 넣어 주세요.");
+                    object raw;bool add=args.TryGetValue("add",out raw)&&raw is bool&&(bool)raw;
+                    if(add){await gate.WaitAsync();try{Check(generation);string id=Identity(url);if(Feeds().Any(feed=>feed.Id==id)){lastError="";return ConnectionResult(id,false);}var ids=SourceIds();if(ids.Count>=100)throw new InvalidOperationException("연결 가능한 캘린더 수를 초과했습니다.");string name=Str(args,"name").Trim();if(name.Length>120)throw new InvalidOperationException("캘린더 이름은 120자 이내로 입력해 주세요.");var text=await Download(url,generation);ids.Add(id);repo.StoreCalendarSettings(new Dictionary<string,string>{{"google.ical.source."+id,repo.Json.Serialize(Map("url",url,"ics",text,"name",name!=""?name:CalendarName(text),"fetchedAt",DateTimeOffset.UtcNow.ToString("o")))},{SourceIndex,repo.Json.Serialize(Map("ids",ids))}});lastError="";return ConnectionResult(id,true);}finally{gate.Release();}}
                     Cancel();generation=epoch;await gate.WaitAsync();try{var text=await Download(url,generation);Save(Map("url",url,"ics",text,"name",CalendarName(text),"fetchedAt",DateTimeOffset.UtcNow.ToString("o")),generation);lastError="";return Status();}finally{gate.Release();}
                 }
-                if(method=="google.calendars"){var c=Read();return new {items=Str(c,"url")==""?new object[0]:new object[]{new {id=Identity(Str(c,"url")),summary=Str(c,"name"),primary=true,accessRole="reader"}}};}
+                if(method=="google.calendars"){var feeds=Feeds();return new {items=feeds.Select((feed,index)=>new {id=feed.Id,summary=Str(feed.Data,"name"),primary=index==0,accessRole="reader",source="ical"}).ToArray()};}
                 if(method=="google.events"){
                     await gate.WaitAsync();try{
-                        Check(generation);var c=Read();string url=Str(c,"url");if(url=="")throw new InvalidOperationException("설정에서 비공개 iCal 주소를 연결해 주세요.");
+                        Check(generation);var feed=SelectFeed(args);var c=feed.Data;string url=Str(c,"url");
                         DateTimeOffset fetched;object force;bool refresh=args.TryGetValue("force",out force)&&force is bool&&(bool)force;
                         if(refresh||!DateTimeOffset.TryParse(Str(c,"fetchedAt"),out fetched)||DateTimeOffset.UtcNow-fetched>TimeSpan.FromMinutes(5)){
-                            c["ics"]=await Download(url,generation);c["name"]=CalendarName(Str(c,"ics"));c["fetchedAt"]=DateTimeOffset.UtcNow.ToString("o");Save(c,generation);
+                            c["ics"]=await Download(url,generation);c["fetchedAt"]=DateTimeOffset.UtcNow.ToString("o");Check(generation);repo.StoreCalendarSettings(new Dictionary<string,string>{{feed.Key,repo.Json.Serialize(c)}});
                         }
                         lastError="";return new {ics=Str(c,"ics"),calendarId=Identity(url),lastSyncedAt=Str(c,"fetchedAt")};
                     }finally{gate.Release();}

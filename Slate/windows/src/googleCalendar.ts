@@ -8,8 +8,8 @@ import type {TimeTableExternalEvent} from './TimeTable.tsx';
 import {icalEventsForDay} from './icalCalendar';
 import {GoogleSync} from './googleSync';
 
-export interface GoogleStatus {configured:boolean;connected:boolean;connecting:boolean;lastError:string;calendarName?:string;lastSyncedAt?:string;mode?:string;accountEmail?:string;needsReconnect?:boolean;readOnly?:boolean;canCreate?:boolean;canDelete?:boolean;developerSettings?:boolean;incrementalSync?:boolean;oauth?:GoogleStatus}
-export interface GoogleCalendar {id:string;summary:string;primary?:boolean;accessRole:string;timeZone?:string}
+export interface GoogleStatus {configured:boolean;connected:boolean;connecting:boolean;lastError:string;calendarName?:string;lastSyncedAt?:string;mode?:string;accountEmail?:string;needsReconnect?:boolean;readOnly?:boolean;canCreate?:boolean;canDelete?:boolean;developerSettings?:boolean;incrementalSync?:boolean;multiCalendar?:boolean;icalConnected?:boolean;oauth?:GoogleStatus}
+export interface GoogleCalendar {id:string;summary:string;primary?:boolean;accessRole:string;timeZone?:string;source?:'ical'|'oauth'}
 export interface GoogleEvent {id:string;etag?:string;recurringEventId?:string;summary?:string;description?:string;htmlLink?:string;status?:string;start:{date?:string;dateTime?:string};end:{date?:string;dateTime?:string};extendedProperties?:{private?:Record<string,string>}}
 export interface GoogleDayEvent extends TimeTableExternalEvent {calendarId:string;googleId:string;etag?:string;notes:string;htmlLink:string;scheduledDate:string}
 export type GoogleEdit={title?:string;notes?:string;startMinute?:number;endMinute?:number};
@@ -111,13 +111,13 @@ export function useGoogleCalendar(date:string,call:GoogleBridge=bridge) {
       const list=result.items.filter(item=>item.id&&item.accessRole!=='freeBusyReader');setCalendars(list);
       const chosen=list.find(item=>item.id===calendarId)??list.find(item=>item.primary)??list[0];
       if(!chosen){setEvents([]);return true;}setCalendarIdState(chosen.id);
-      const visible=state.mode==='oauth'&&selectedIds!==null?list.filter(item=>selectedIds.includes(item.id)):[chosen];
+      const visible=selectedIds!==null?list.filter(item=>selectedIds.includes(item.id)):[chosen];
       const combined:GoogleDayEvent[]=[],failures:unknown[]=[];
       const visibleIds=new Set(visible.map(calendar=>calendar.id));
       for(const calendar of allCalendars?list:visible){
         if(version!==revision.current||!mounted.current)return false;
         try{
-          const resultEvents=state.incrementalSync?await sync.current.read<GoogleEvent>(call,identity,calendar.id,date,googleDayBounds(date),force):await call<{items?:GoogleEvent[];ics?:string;lastSyncedAt?:string}>('google.events',{calendarId:calendar.id,...googleDayBounds(date),force});
+          const resultEvents=state.incrementalSync&&calendar.source!=='ical'?await sync.current.read<GoogleEvent>(call,identity,calendar.id,date,googleDayBounds(date),force):await call<{items?:GoogleEvent[];ics?:string;lastSyncedAt?:string}>('google.events',{calendarId:calendar.id,...googleDayBounds(date),force});
           if(version!==revision.current||!mounted.current)return false;
           if(!visibleIds.has(calendar.id))continue;
           const dayEvents='ics' in resultEvents&&typeof resultEvents.ics==='string'?icalEventsForDay(resultEvents.ics,date):resultEvents.items??[];
@@ -147,8 +147,8 @@ export function useGoogleCalendar(date:string,call:GoogleBridge=bridge) {
   const update=(_event:GoogleDayEvent,_changes:GoogleEdit)=>readOnly();
   const push=(_task:Task)=>readOnly(),create=(_draft:GoogleCreate)=>readOnly(),remove=(_event:GoogleDayEvent)=>readOnly();
   const canPush=false;
-  const persist=(key:string,value:string,success:()=>void)=>{selectionQueue=selectionQueue.then(async()=>{try{await call('settings.set',{key,value});if(mounted.current){success();setSelectionError('');}}catch{if(mounted.current)setSelectionError('캘린더 설정을 저장하지 못했습니다. 다시 시도해 주세요.');}});};
-  const toggleCalendar=(id:string,enabled:boolean)=>{const current=selectedIds??[calendarId];const next=enabled?[...new Set([...current,id])]:current.filter(value=>value!==id);persist('google.calendarIds',JSON.stringify(next),()=>{setSelectedIds(next);setEvents([]);});};
+  const persist=(key:string,value:string,success:()=>void)=>{selectionQueue=selectionQueue.then(async()=>{try{await call('settings.set',{key,value});if(mounted.current){success();setSelectionError('');}}catch{if(mounted.current)setSelectionError('캘린더 설정을 저장하지 못했습니다. 다시 시도해 주세요.');}});return selectionQueue;};
+  const toggleCalendar=(id:string,enabled:boolean)=>{const current=selectedIds??[calendarId];const next=enabled?[...new Set([...current,id].filter(Boolean))]:current.filter(value=>value!==id);return persist('google.calendarIds',JSON.stringify(next),()=>{setSelectedIds(next);setEvents([]);});};
   const setAutoSync=(enabled:boolean)=>persist('google.autoSync',String(enabled),()=>setAutoSyncState(enabled));
   return {date,status,calendars,calendarId,setCalendarId,selectedIds:selectedIds??[calendarId],toggleCalendar,autoSync,setAutoSync,events,busy:busy||saving,saving,error:error||selectionError,refresh,refreshAll,update,push,create,remove,canPush};
 }

@@ -1,4 +1,6 @@
-# Slate Windows 0.6.163
+# Slate Windows 0.6.164
+
+Settings → Calendar now supports multiple private iCal addresses with optional names, per-calendar display checkboxes and individual disconnect controls. Additions preserve existing feeds and are checked by default; duplicate addresses reuse the saved connection. Existing Google account calendars can appear alongside private feeds. Addresses/caches remain device-encrypted and are excluded from generic bridge settings access. The global sync button includes hidden feeds, and all Google editing remains disabled. [Behavior and porting details](../docs/GOOGLE_CALENDAR_READONLY.md).
 
 The lower-left sidebar now includes **Sync all Google calendars**, available in every screen and in the compact sidebar. It reloads every readable connected calendar, including those unchecked for display, while retaining calendar choices and automatic-sync preferences. Progress blocks duplicate clicks; completion/failure feedback and retry are available. A failure in one calendar still allows remaining calendars to be read. Google remains read-only. [Contract](../docs/GOOGLE_CALENDAR_READONLY.md).
 

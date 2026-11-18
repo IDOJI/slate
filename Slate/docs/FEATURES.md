@@ -1,4 +1,6 @@
-# Windows 0.6.163 / Mac 0.9.21 installed-baseline features
+# Windows 0.6.164 / Mac 0.9.21 installed-baseline features
+
+- Multiple Google calendars (Windows 0.6.164): add private iCal addresses with optional names, show/hide each and disconnect one without affecting others. Existing legacy feeds and OAuth calendars remain available together. New feeds are shown automatically; duplicates reuse their saved connection. Credentials/caches remain encrypted and source updates are transactional. Global sync and read-only task/sync boundaries are preserved.
 
 - Global Google refresh (Windows 0.6.163): a lower-left calendar sync icon reloads all readable connected calendars, including hidden ones, from any screen or compact sidebar. It preserves display/automatic-sync settings, reports progress and completion/failure, blocks duplicate clicks and continues remaining reads after a failure. The read-only boundary and task data are unchanged.
 
