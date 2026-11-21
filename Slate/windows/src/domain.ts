@@ -86,13 +86,41 @@ function allocate(rows:Task[],index:number,now:string):{key:string;changes:Chang
   rows.forEach((row,i)=>changes.push({entity:'tasks',value:{...row,sortKey:(gap*BigInt(i+(i>=index?2:1))).toString().padStart(30,'0'),updatedAt:now}}));
   return {key:(gap*BigInt(index+1)).toString().padStart(30,'0'),changes};
 }
-export function newTask(data:Snapshot,context:{categoryId:string;sectionId:string|null;afterId?:string|null;scheduledDate?:string|null;scheduledStartMinute?:number|null;scheduledEndMinute?:number|null;deadlineDate?:string|null;ddayEnabled?:boolean},title:string):{task:Task;changes:Change[]}{
+type NewTaskContext = {categoryId:string;sectionId:string|null;afterId?:string|null;scheduledDate?:string|null;scheduledStartMinute?:number|null;scheduledEndMinute?:number|null;deadlineDate?:string|null;ddayEnabled?:boolean};
+function taskValue(context:NewTaskContext,title:string,sortKey:string,now:string,id:string=crypto.randomUUID()):Task{
+  return {id,categoryId:context.categoryId,sectionId:context.sectionId,title:title.trim(),notes:'',sortKey,scheduledDate:context.scheduledDate??null,scheduledStartMinute:context.scheduledStartMinute??null,scheduledEndMinute:context.scheduledEndMinute??null,deadlineDate:context.deadlineDate??null,ddayEnabled:context.ddayEnabled??false,completedAt:null,createdAt:now,updatedAt:now,deletedAt:null};
+}
+export function newTask(data:Snapshot,context:NewTaskContext,title:string):{task:Task;changes:Change[]}{
   if(data.categories.some(row=>row.id===context.categoryId&&isLegacyProject(row)))throw Error('레거시 프로젝트는 복원한 뒤 수정할 수 있습니다.');
   const now=new Date().toISOString(),rows=groupTasks(data,context.categoryId,context.sectionId);
   const after=rows.findIndex(t=>t.id===context.afterId),index=after<0?0:after+1;
   const order=allocate(rows,index,now);
-  const task:Task={id:crypto.randomUUID(),categoryId:context.categoryId,sectionId:context.sectionId,title:title.trim(),notes:'',sortKey:order.key,scheduledDate:context.scheduledDate??null,scheduledStartMinute:context.scheduledStartMinute??null,scheduledEndMinute:context.scheduledEndMinute??null,deadlineDate:context.deadlineDate??null,ddayEnabled:context.ddayEnabled??false,completedAt:null,createdAt:now,updatedAt:now,deletedAt:null};
+  const task=taskValue(context,title,order.key,now);
   return {task,changes:[...order.changes,{entity:'tasks',value:task}]};
+}
+
+/** Prepend an ordered batch, redistributing existing keys only if the gap is exhausted. */
+export function prependTasks(data: Snapshot, categoryId: string, drafts: Pick<Task, 'id' | 'title' | 'scheduledDate' | 'scheduledStartMinute' | 'scheduledEndMinute'>[]): Change[] {
+  const rows = groupTasks(data, categoryId, null, true);
+  const firstKey = rows[0]?.sortKey;
+  const upper = firstKey && /^\d{1,30}$/.test(firstKey) ? BigInt(firstKey) : LIMIT;
+  const initialGap = upper / BigInt(drafts.length + 1);
+  const sortKey = (value: bigint) => value.toString().padStart(30, '0');
+  const rebalance = initialGap === 0n || !!firstKey && sortKey(initialGap * BigInt(drafts.length)) >= firstKey;
+  const gap = rebalance ? LIMIT / BigInt(drafts.length + rows.length + 1) : initialGap;
+  const keyAt = (position: number) => sortKey(gap * BigInt(position + 1));
+  const now = new Date().toISOString();
+  const changes: Change[] = drafts.map((draft, index) => ({
+    entity: 'tasks',
+    value: taskValue({...draft, categoryId, sectionId: null}, draft.title, keyAt(index), now, draft.id),
+  }));
+  if (rebalance) {
+    rows.forEach((row, index) => changes.push({
+      entity: 'tasks',
+      value: {...row, updatedAt: now, sortKey: keyAt(drafts.length + index)},
+    }));
+  }
+  return changes;
 }
 export function moveTask(data:Snapshot,id:string,direction:-1|1,includeCompleted=false):Change[]{
   const task=data.tasks.find(t=>t.id===id);if(!task||task.deletedAt||task.completedAt)return [];

@@ -28,6 +28,7 @@ export interface TimeTableProps {
   nowRequest?:boolean; onNowRequestHandled?:()=>void;
   onDateChange: (date: string) => void;
   onCreate: (start: number, end: number) => void;
+  onStudyPlan: () => void;
   onReschedule: (id: string, start: number, end: number) => void | Promise<void>;
   onUnplace: (id: string) => void | Promise<void>;
   onCarryOver: (ids:string[],scope:TimetableScope) => Promise<{date:string;count:number}>;
@@ -40,7 +41,7 @@ export interface TimeTableProps {
 type GesturePointer=Pick<globalThis.PointerEvent,'pointerId'|'clientX'|'clientY'|'preventDefault'|'stopPropagation'>;
 type TaskDrag={id:string;external?:TimeTableExternalEvent;pointerId:number;element:HTMLElement;originX:number;originY:number;x:number;y:number;offset:number;duration:number;active:boolean;canUnplace:boolean};
 
-export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,revealTask,onRevealHandled,nowRequest=false,onNowRequestHandled,completionDisplay='hide',selectedId,onDateChange,onCreate,onReschedule,onUnplace,onCarryOver,onSelect,onOpenTask,externalEvents=[],onOpenExternal,externalBusy=false,googleToolbar}: TimeTableProps) {
+export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,revealTask,onRevealHandled,nowRequest=false,onNowRequestHandled,completionDisplay='hide',selectedId,onDateChange,onCreate,onStudyPlan,onReschedule,onUnplace,onCarryOver,onSelect,onOpenTask,externalEvents=[],onOpenExternal,externalBusy=false,googleToolbar}: TimeTableProps) {
   const dateDisplay=useCalendarDateDisplay();
   const macHost=!!window.webkit?.messageHandlers?.slate;
   const tableRef=useRef<HTMLElement>(null);
@@ -307,7 +308,7 @@ export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,re
       <div className="timetable-date-and-weekday" role="group" aria-label={tr('시간표 날짜와 요일')}><label className="timetable-date-control" title={tr('날짜 선택')}><span className="timetable-date-text" aria-hidden="true">{formatCalendarDate(date,dateDisplay.format,localeTag())}</span><input className="timetable-date-input" type="date" aria-label={tr("시간표 날짜")} aria-describedby="timetable-weekday" value={date} onClick={event=>{try{event.currentTarget.showPicker?.();}catch{}}} onChange={event=>{if(event.target.value)onDateChange(event.target.value);}}/></label><span id="timetable-weekday" className="timetable-weekday">{formatCalendarWeekday(date,dateDisplay.weekday,localeTag())}</span></div>
       <button type="button" className="secondary" aria-label={tr("시간표 다음 날짜")} onClick={()=>onDateChange(addDays(date,1))}>›</button>
       <button type="button" className="secondary" onClick={jumpToToday} title={tr("오늘 날짜와 현재 시간으로 이동")}>{tr("오늘")}</button>
-    </div><div className="timetable-toolbar-actions"><button type="button" className="timetable-carry-now" disabled={carryBusy||!carryPlacements.length} aria-busy={carryBusy} aria-keyshortcuts="Control+Shift+B Meta+Shift+B" title={tr('시간이 지정된 이전 할 일만 옮깁니다. 겹치는 시간은 나란히 표시됩니다.')+' · '+(window.webkit?.messageHandlers?.slate?'⌘ ⇧ B':'Ctrl + Shift + B')} onClick={()=>void placeCarryOver()}>{carryBusy?tr('배치 중…'):tr('이전 시간대로 오늘 배치')}<span>{carryPlacements.length}</span></button><button type="button" className="timetable-jump-now" onClick={scrollToNow} style={{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}} title={tr("보고 있는 날짜의 현재 시각 위치로 이동")}>{tr("◷ 현재 시간")}</button></div></div>
+    </div><div className="timetable-toolbar-actions"><button type="button" className="secondary" onClick={onStudyPlan}>{tr('공부 계획')}</button><button type="button" className="timetable-carry-now" disabled={carryBusy||!carryPlacements.length} aria-busy={carryBusy} aria-keyshortcuts="Control+Shift+B Meta+Shift+B" title={tr('시간이 지정된 이전 할 일만 옮깁니다. 겹치는 시간은 나란히 표시됩니다.')+' · '+(window.webkit?.messageHandlers?.slate?'⌘ ⇧ B':'Ctrl + Shift + B')} onClick={()=>void placeCarryOver()}>{carryBusy?tr('배치 중…'):tr('이전 시간대로 오늘 배치')}<span>{carryPlacements.length}</span></button><button type="button" className="timetable-jump-now" onClick={scrollToNow} style={{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}} title={tr("보고 있는 날짜의 현재 시각 위치로 이동")}>{tr("◷ 현재 시간")}</button></div></div>
     {carryMessage&&<p className="timetable-carry-status" role="status">{carryMessage}</p>}
     <div className="timetable-connections">{googleToolbar}</div>
     {error&&<p className="inline-error" role="alert">{tr(error)}</p>}

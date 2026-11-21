@@ -1,5 +1,7 @@
 # Slate for macOS
 
+공용 소스 **Mac 0.10.34 / Windows UI 0.7.32**에서 과목별 공부 범위를 미리 보고 시간표에 한 번에 추가할 수 있습니다. [공부 계획](../docs/FEATURES.md#공부-계획).
+
 2026-11-19: Windows **0.6.162–0.6.166**의 Google 캘린더 변경을 Mac **0.9.42**와 통합 소스 **Mac 0.10.33 / 공유 UI 0.7.31**에 반영했습니다. Mac 0.9.42를 설치하고 재시작했으며 기존 할 일 동기화 v3와 대기 변경 0건을 확인했습니다. 캘린더 설정 공유는 기본값이 꺼짐이며 선택형 서버 SQL이 필요합니다. [이식 검증과 플랫폼 차이](../docs/MAC_UPDATE_20261119.md).
 
 2026-11-12: Mac **0.9.41 is installed and restarted** with the task-date calendar’s keyboard explanation removed and a shorter popup. Settings verifies 0.9.41; task content and schedules are preserved, with zero pending sync changes. Integrated source is **shared UI 0.7.30 / Mac 0.10.32**. [Details](../docs/TASK_DATE_SHORTCUT.md).
@@ -19,7 +21,7 @@ Windows 0.6.161 now matches the installed Mac 0.9.37 keep-both policy on v3. No 
 
 ## Source and release branches
 
-- `main`: integrated Mac 0.10.33 / shared UI 0.7.31. Sync v4 is staged and requires a separate server migration before deployment.
+- `main`-based integrated sources: Mac 0.10.34 / shared UI 0.7.32. Sync v4 is staged and requires a separate server migration before deployment.
 - `mac/installed-0.9.34`: Mac 0.9.34 / shared Windows UI 0.6.155, using Sync v3.
 - `codex/windows-0.6.95`: Windows 0.6.166 source for the deployed Sync v3 service.
 
