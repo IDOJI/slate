@@ -1,7 +1,9 @@
 import {prependTasks} from './domain';
-import {isLegacyProject} from './projectLifecycle';
-import {validTimeRange} from './timetable';
-import type {Category, Change, Snapshot} from './types';
+import {isLegacyProject,workspaceData} from './projectLifecycle';
+import {HISTORY_CATEGORY,historyStoreChange} from './projectHistory';
+import {regularData} from './routines';
+import {timetableCandidates,validTimeRange} from './timetable';
+import type {Category, Change, Section, Snapshot, Task} from './types';
 
 const DAY_MS = 86_400_000;
 // The native transaction accepts at most this many changes.
@@ -12,6 +14,7 @@ export type StudyUnit = typeof STUDY_UNITS[number];
 export interface StudySubject {
   name: string;
   categoryId: string;
+  sectionId: string | null;
   unit: StudyUnit;
   first: string;
   last: string;
@@ -24,7 +27,10 @@ export interface StudySubject {
 
 export interface StudySession {
   id: string;
+  planId: string;
+  examDate: string;
   categoryId: string;
+  sectionId: string | null;
   name: string;
   unit: StudyUnit;
   first: number;
@@ -34,7 +40,8 @@ export interface StudySession {
   end: number;
 }
 
-type StudyPreview = {sessions: StudySession[]} | {error: string; subject?: number};
+type StudyPreview = {sessions: StudySession[]} | {error: string; subject: number};
+const batchLimitMessage = '한 번에 저장할 수 있는 항목 수를 초과했습니다. 과목을 나눠 저장해 주세요.';
 
 function dayNumber(value: string): number {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < '1000-01-01') return NaN;
@@ -46,8 +53,13 @@ export function studyProjects(categories: Category[]): Category[] {
   return categories.filter(category => !category.deletedAt && !isLegacyProject(category));
 }
 
-export function previewStudyPlan(subjects: StudySubject[], today: string, categories: Category[]): StudyPreview {
+export function studyGroups(sections: Section[], categoryId: string): Section[] {
+  return sections.filter(section => !section.deletedAt && section.categoryId === categoryId);
+}
+
+export function previewStudyPlan(subjects: StudySubject[], today: string, categories: Category[], sections: Section[]): StudyPreview {
   const projects = new Set(studyProjects(categories).map(category => category.id));
+  const groups = new Map(sections.filter(section => !section.deletedAt).map(section => [section.id, section.categoryId]));
   const sessions: StudySession[] = [];
   for (const [subject, draft] of subjects.entries()) {
     const name = draft.name.trim();
@@ -63,6 +75,7 @@ export function previewStudyPlan(subjects: StudySubject[], today: string, catego
 
     if (!name) return {error: '과목 이름을 입력하세요.', subject};
     if (!projects.has(draft.categoryId)) return {error: '프로젝트를 찾을 수 없습니다.', subject};
+    if (draft.sectionId && groups.get(draft.sectionId) !== draft.categoryId) return {error: '선택한 프로젝트에서 그룹을 찾을 수 없습니다.', subject};
     if (!Number.isSafeInteger(first) || !Number.isSafeInteger(last) || first < 1 || last < first) {
       return {error: '공부 범위는 시작 번호부터 끝 번호까지 양의 정수로 입력하세요.', subject};
     }
@@ -83,7 +96,9 @@ export function previewStudyPlan(subjects: StudySubject[], today: string, catego
 
     const units = last - first + 1;
     const count = Math.min(days, units);
-    if (sessions.length + count > MAX_CHANGES) return {error: '한 번에 추가할 수 있는 시간 블록은 최대 5,000개입니다.', subject};
+    // Each subject adds an exam and a record linking its actual task IDs.
+    if (sessions.length + count + (subject + 1) * 2 > MAX_CHANGES) return {error: batchLimitMessage, subject};
+    const planId = crypto.randomUUID();
     const perDay = Math.floor(units / count);
     const extra = units % count;
     let next = first;
@@ -92,7 +107,7 @@ export function previewStudyPlan(subjects: StudySubject[], today: string, catego
       const length = perDay + Number(added < extra);
       const date = new Date((startDay + offset) * DAY_MS).toISOString().slice(0, 10);
       const finalUnit = next + (length - 1);
-      sessions.push({id: crypto.randomUUID(), categoryId: draft.categoryId, name, unit: draft.unit, first: next, last: finalUnit, date, start, end});
+      sessions.push({id: crypto.randomUUID(), planId, examDate: draft.examDate, categoryId: draft.categoryId, sectionId: draft.sectionId, name, unit: draft.unit, first: next, last: finalUnit, date, start, end});
       next = finalUnit + 1;
       added++;
     }
@@ -108,25 +123,100 @@ export function studyPlanOverlaps(sessions: StudySession[]): boolean {
   });
 }
 
-export function studyPlanChanges(data: Snapshot, sessions: StudySession[], title: (session: StudySession) => string): Change[] {
-  const projects = new Set(studyProjects(data.categories).map(category => category.id));
-  const existing = new Set(data.tasks.map(task => task.id));
-  const groups = new Map<string, StudySession[]>();
-  // A retry of the same preview reuses its IDs, including after a lost response.
-  for (const session of sessions) {
-    if (existing.has(session.id)) continue;
-    if (!projects.has(session.categoryId)) throw Error('프로젝트를 찾을 수 없습니다.');
-    const group = groups.get(session.categoryId) ?? [];
-    group.push(session);
-    groups.set(session.categoryId, group);
+type StudyPlanLink = {kind: 'slate-study-plan'; version: 1; examId: string; sessionIds: string[]};
+const studyRecordPrefix = 'slate_study_plan_';
+
+export interface SavedStudyPlan {
+  id: string;
+  name: string;
+  exam: Task | null;
+  sessions: Task[];
+}
+
+export function sortStudyTasks(tasks: Task[]): Task[] {
+  return [...tasks].sort((a, b) => (a.scheduledDate ?? '9999-99-99').localeCompare(b.scheduledDate ?? '9999-99-99')
+    || (a.scheduledStartMinute ?? 1440) - (b.scheduledStartMinute ?? 1440) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
+}
+
+export function savedStudyPlans(stored: Snapshot, visible: Snapshot): SavedStudyPlan[] {
+  const tasks = new Map(timetableCandidates(visible).map(task => [task.id, task]));
+  const plans: SavedStudyPlan[] = [];
+  for (const row of stored.tasks) {
+    if (row.deletedAt || row.categoryId !== HISTORY_CATEGORY || !row.id.startsWith(studyRecordPrefix)) continue;
+    try {
+      const link: StudyPlanLink = JSON.parse(row.notes);
+      if (link.kind !== 'slate-study-plan' || link.version !== 1 || typeof link.examId !== 'string'
+        || row.id !== studyRecordPrefix + link.examId || !Array.isArray(link.sessionIds)) continue;
+      const exam = tasks.get(link.examId) ?? null;
+      const sessions = [...new Set(link.sessionIds)].flatMap(id => {
+        const task = tasks.get(id);
+        return task ? [task] : [];
+      });
+      if (exam || sessions.length) plans.push({id: row.id, name: row.title, exam, sessions: sortStudyTasks(sessions)});
+    } catch {
+      // Malformed legacy or synced records should never hide other plans.
+    }
   }
-  const changes = [...groups].flatMap(([categoryId, group]) => prependTasks(data, categoryId, group.map(session => ({
-    id: session.id,
-    title: title(session),
-    scheduledDate: session.date,
-    scheduledStartMinute: session.start,
-    scheduledEndMinute: session.end,
-  }))));
-  if (changes.length > MAX_CHANGES) throw Error('한 번에 추가할 수 있는 시간 블록은 최대 5,000개입니다.');
+  return plans.sort((a, b) => (a.exam?.deadlineDate ?? '9999-99-99').localeCompare(b.exam?.deadlineDate ?? '9999-99-99')
+    || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+}
+
+export function studyPlanChanges(stored: Snapshot, sessions: StudySession[], titles: {
+  session: (session: StudySession) => string;
+  exam: (name: string) => string;
+}): Change[] {
+  const data = workspaceData(regularData(stored));
+  const projects = new Set(studyProjects(data.categories).map(category => category.id));
+  const sections = new Map(data.sections.filter(section => !section.deletedAt).map(section => [section.id, section.categoryId]));
+  const existing = new Set(stored.tasks.map(task => task.id));
+  const plans = new Map<string, StudySession[]>();
+  for (const session of sessions) {
+    const plan = plans.get(session.planId) ?? [];
+    plan.push(session);
+    plans.set(session.planId, plan);
+  }
+
+  type Draft = Parameters<typeof prependTasks>[3][number];
+  const destinations = new Map<string, {categoryId: string; sectionId: string | null; drafts: Draft[]}>();
+  const records: Change[] = [];
+  const now = new Date().toISOString();
+  for (const [planId, plan] of plans) {
+    const first = plan[0];
+    const {categoryId, sectionId} = first;
+    const recordId = studyRecordPrefix + planId;
+    const pending = plan.filter(session => !existing.has(session.id));
+    if (!pending.length && existing.has(planId) && existing.has(recordId)) continue;
+    if (!projects.has(categoryId)) throw Error('프로젝트를 찾을 수 없습니다.');
+    if (sectionId && sections.get(sectionId) !== categoryId) throw Error('선택한 프로젝트에서 그룹을 찾을 수 없습니다.');
+
+    const key = categoryId + '/' + (sectionId ?? '');
+    const destination = destinations.get(key) ?? {categoryId, sectionId, drafts: []};
+    for (const session of pending) {
+      destination.drafts.push({
+        id: session.id, title: titles.session(session), scheduledDate: session.date,
+        scheduledStartMinute: session.start, scheduledEndMinute: session.end,
+      });
+    }
+    if (!existing.has(planId)) destination.drafts.push({
+      id: planId, title: titles.exam(first.name), deadlineDate: first.examDate, ddayEnabled: true,
+      scheduledDate: null, scheduledStartMinute: null, scheduledEndMinute: null,
+    });
+    destinations.set(key, destination);
+
+    // Keep links outside the tasks' editable memo, and in the existing synced, hidden records store.
+    if (!existing.has(recordId)) {
+      const notes: StudyPlanLink = {kind: 'slate-study-plan', version: 1, examId: planId, sessionIds: plan.map(session => session.id)};
+      records.push({entity: 'tasks', value: {
+        id: recordId, title: first.name, notes: JSON.stringify(notes), categoryId: HISTORY_CATEGORY, sectionId: null,
+        sortKey: String(Date.parse(now)).padStart(30, '0'), createdAt: now, updatedAt: now, deletedAt: null,
+        scheduledDate: null, scheduledStartMinute: null, scheduledEndMinute: null,
+        deadlineDate: null, ddayEnabled: false, completedAt: null,
+      }});
+    }
+  }
+  const changes = [...destinations.values()].flatMap(({categoryId, sectionId, drafts}) =>
+    drafts.length ? prependTasks(data, categoryId, sectionId, drafts) : []);
+  if (records.length) changes.push(...historyStoreChange(stored.categories.find(category => category.id === HISTORY_CATEGORY), now), ...records);
+  if (changes.length > MAX_CHANGES) throw Error(batchLimitMessage);
   return changes;
 }

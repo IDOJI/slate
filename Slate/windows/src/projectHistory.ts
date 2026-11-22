@@ -1,5 +1,8 @@
 import type {Change,Snapshot,Task} from './types';
 export const HISTORY_CATEGORY='slate_history_v1';
+export function historyStoreChange(store:Snapshot['categories'][number]|undefined,at:string):Change[]{
+ return !store||store.deletedAt?[{entity:'categories',value:{id:HISTORY_CATEGORY,name:'Slate 프로젝트 기록 저장소',sortKey:'000000000000000000000000000002',createdAt:store?.createdAt??at,updatedAt:at,deletedAt:null}}]:[];
+}
 export interface ProjectEvent {kind:'slate-project-event';version:1;taskId:string;projectId:string;projectName:string;sectionName:string|null;title:string;action:'completed'|'reopened';occurredAt:string;completionAt:string|null}
 export function readProjectEvent(row:Task):ProjectEvent|null{
  if(row.categoryId!==HISTORY_CATEGORY||row.deletedAt)return null;
@@ -19,9 +22,7 @@ export function withProjectHistory(data:Snapshot,changes:Change[]):Change[]{
   records.push({entity:'tasks',value:{id:crypto.randomUUID(),categoryId:HISTORY_CATEGORY,sectionId:null,title:event.title,notes:JSON.stringify(event),sortKey:String(Date.parse(at)).padStart(30,'0'),createdAt:at,updatedAt:at,deletedAt:null,scheduledDate:null,scheduledStartMinute:null,scheduledEndMinute:null,deadlineDate:null,ddayEnabled:false,completedAt:null}});
  }
  if(!records.length)return changes;
- const store=categories.get(HISTORY_CATEGORY),at=(records[0].value as Task).createdAt;
- const category:Change[]=!store||store.deletedAt?[{entity:'categories',value:{id:HISTORY_CATEGORY,name:'Slate 프로젝트 기록 저장소',sortKey:'000000000000000000000000000002',createdAt:store?.createdAt??at,updatedAt:at,deletedAt:null}}]:[];
- return [...changes,...category,...records];
+ return [...changes,...historyStoreChange(categories.get(HISTORY_CATEGORY),records[0].value.createdAt),...records];
 }
 export function projectEvents(data:Snapshot,projectId:string){
  const events=data.tasks.flatMap(row=>{const event=readProjectEvent(row);return event&&event.projectId===projectId?[{id:row.id,event,legacy:false}]:[];});

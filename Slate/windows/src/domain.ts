@@ -31,7 +31,7 @@ export function dayDifference(day:string,today=dateKey()){
 }
 export function dDay(task:Task,today=dateKey()){if(!task.ddayEnabled||!task.deadlineDate||task.completedAt)return '';const n=dayDifference(task.deadlineDate,today);return n===0?'D-Day':n>0?`D-${n}`:`D+${-n}`;}
 export function visibleTasks(data:Snapshot,view:View,today=dateKey(),calendarDay=today,query='',completionDisplay:CompletionDisplay='hide'):Task[]{
-  if(view==='recovery'||(view==='matrix'&&!query))return [];
+  if(view==='recovery'||(!query&&(view==='matrix'||view==='study')))return [];
   const liveCategories=new Set(active(data.categories).map(c=>c.id));
   const liveSections=new Map(active(data.sections).map(s=>[s.id,s.categoryId]));
   const matchesQuery=(task:Task)=>matchesTagQuery(task,query)??[task.title,task.notes,data.categories.find(c=>c.id===task.categoryId)?.name??'',data.sections.find(s=>s.id===task.sectionId)?.name??''].join('\n').toLocaleLowerCase().includes(query.toLocaleLowerCase());
@@ -100,8 +100,8 @@ export function newTask(data:Snapshot,context:NewTaskContext,title:string):{task
 }
 
 /** Prepend an ordered batch, redistributing existing keys only if the gap is exhausted. */
-export function prependTasks(data: Snapshot, categoryId: string, drafts: Pick<Task, 'id' | 'title' | 'scheduledDate' | 'scheduledStartMinute' | 'scheduledEndMinute'>[]): Change[] {
-  const rows = groupTasks(data, categoryId, null, true);
+export function prependTasks(data: Snapshot, categoryId: string, sectionId: string | null, drafts: (Pick<Task, 'id' | 'title' | 'scheduledDate' | 'scheduledStartMinute' | 'scheduledEndMinute'> & Partial<Pick<Task, 'deadlineDate' | 'ddayEnabled'>>)[]): Change[] {
+  const rows = groupTasks(data, categoryId, sectionId, true);
   const firstKey = rows[0]?.sortKey;
   const upper = firstKey && /^\d{1,30}$/.test(firstKey) ? BigInt(firstKey) : LIMIT;
   const initialGap = upper / BigInt(drafts.length + 1);
@@ -112,7 +112,7 @@ export function prependTasks(data: Snapshot, categoryId: string, drafts: Pick<Ta
   const now = new Date().toISOString();
   const changes: Change[] = drafts.map((draft, index) => ({
     entity: 'tasks',
-    value: taskValue({...draft, categoryId, sectionId: null}, draft.title, keyAt(index), now, draft.id),
+    value: taskValue({...draft, categoryId, sectionId}, draft.title, keyAt(index), now, draft.id),
   }));
   if (rebalance) {
     rows.forEach((row, index) => changes.push({
