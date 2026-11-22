@@ -5594,10 +5594,10 @@
     "現在の順序で上部タブ1〜9を開く",
     "按当前顺序打开顶部第1至9个标签页"
   ],
-  "현재 순서의 열 번째 / 열한 번째 상단 탭 열기": [
-    "Open top tabs 10 / 11 in their current order",
-    "現在の順序で上部タブ10 / 11を開く",
-    "按当前顺序打开顶部第10 / 11个标签页"
+  "현재 순서의 열 번째~열두 번째 상단 탭 열기": [
+    "Open the tenth through twelfth top tabs in the current order",
+    "現在の順序で上部タブの10〜12番目を開く",
+    "按当前顺序打开顶部第十至第十二个标签页"
   ],
   "상단 탭 순서 변경 · 숫자 단축키도 함께 변경": [
     "Reorder top tabs and their number shortcuts",

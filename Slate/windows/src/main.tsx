@@ -144,7 +144,7 @@ const SHORTCUTS:[string,string][]=[
   [isMacHost?'⌘ + Shift + B':'Ctrl + Shift + B',tr('이전 시간대로 오늘 배치')],
   [isMacHost?'⌘ + [':'Alt + [',tr('타임테이블의 왼쪽 할 일 패널 열기 / 닫기')],
   [isMacHost?'⌃ + Tab':'Ctrl + Tab',tr('열린 할 일 패널에서 미배치 / 이전 미완료 전환')],
-  ['Ctrl + 1…9','현재 순서의 첫 번째~아홉 번째 상단 탭 열기'],['Ctrl + 0 / Ctrl + Shift + 1','현재 순서의 열 번째 / 열한 번째 상단 탭 열기'],['Ctrl + 드래그','상단 탭 순서 변경 · 숫자 단축키도 함께 변경'],
+  ['Ctrl + 1…9','현재 순서의 첫 번째~아홉 번째 상단 탭 열기'],['Ctrl + 0 / Ctrl + Shift + 1…2','현재 순서의 열 번째~열두 번째 상단 탭 열기'],['Ctrl + 드래그','상단 탭 순서 변경 · 숫자 단축키도 함께 변경'],
   ['↑ / ↓',tr("목록에서 할 일 선택")],['Shift + ↑ / ↓',tr("할 일 여러 개 범위 선택")],
   [isMacHost?'⌘ ↑ / ↓':'Ctrl + ↑ / ↓',tr('선택한 할 일 이동 · 섹션 경계 넘기기')],[isMacHost?'⌘ 클릭':'Ctrl + 클릭',tr('할 일 선택 추가 / 해제')],['Ctrl + Shift + ↑ / ↓',tr("선택한 섹션 이동")],['← / →',tr("선택한 섹션 접기 / 펼치기")],
   ['Ctrl + ↑ / ↓',tr('하위 할 일 편집 중 항목 순서 변경')],
@@ -154,7 +154,7 @@ const SHORTCUTS:[string,string][]=[
   ['Ctrl + Backspace',tr("선택한 할 일 휴지통으로 이동")],[tr("Delete"),tr("선택한 할 일 휴지통으로 이동")],
   ['Ctrl + F',tr("카테고리·할 일 검색")],[tr("Alt + ← / 마우스 뒤로"),tr("타임테이블에서 이전 캘린더로 돌아가기")],[tr("Alt + → / 마우스 앞으로"),tr("캘린더에서 이전 타임테이블로 다시 이동")],['Ctrl + − / +',tr("화면 축소 / 확대")],['Ctrl + Shift + 0',tr("화면 배율 100%")],['Esc',tr("입력 취소 또는 창 닫기")]
 ];
-const NAV:{id:View;label:string;icon:string}[]=[{id:'timetable',label:'Time Table',icon:'timetable'},{id:'inbox',label:tr("수집함"),icon:'inbox'},{id:'today',label:tr("오늘"),icon:'today'},{id:'upcoming',label:tr("예정"),icon:'upcoming'},{id:'dday',label:'D-Day',icon:'flag'},{id:'calendar',label:tr("캘린더"),icon:'calendar'},{id:'matrix',label:'매트릭스',icon:'matrix'},{id:'routines',label:tr("루틴"),icon:'completed'},{id:'attachments',label:tr("첨부파일"),icon:'notes'}];
+const NAV:{id:View;label:string;icon:string}[]=[{id:'timetable',label:'Time Table',icon:'timetable'},{id:'study',label:'공부 계획',icon:'study'},{id:'inbox',label:tr("수집함"),icon:'inbox'},{id:'today',label:tr("오늘"),icon:'today'},{id:'upcoming',label:tr("예정"),icon:'upcoming'},{id:'dday',label:'D-Day',icon:'flag'},{id:'calendar',label:tr("캘린더"),icon:'calendar'},{id:'matrix',label:'매트릭스',icon:'matrix'},{id:'routines',label:tr("루틴"),icon:'completed'},{id:'attachments',label:tr("첨부파일"),icon:'notes'}];
 type Draft={categoryId:string;sectionId:string|null;newSectionName?:string|null;newSectionProject?:string|null;afterId?:string|null;scheduledDate?:string|null;deadlineDate?:string|null;ddayEnabled?:boolean;scheduledStartMinute?:number|null;scheduledEndMinute?:number|null;title:string};
 type NamedEditor={kind:'category'|'section';id?:string;categoryId?:string;name:string};
 
@@ -616,7 +616,7 @@ function App(){
   useEffect(()=>{if(selectedSection&&!data.sections.some(s=>s.id===selectedSection&&!s.deletedAt))setSelectedSection(null);},[selectedSection,data.sections]);
   useEffect(()=>{if(sectionJump){const heading=document.querySelector<HTMLElement>(`[data-section-id="${sectionJump.id}"]`);heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'start'});}},[sectionJump]);
   const navCount=(id:View)=>id==='calendar'||id==='timetable'||id==='routines'||id==='matrix'||id==='attachments'?0:visibleTasks(data,id,today).filter(t=>id==='completed'||id==='trash'||!t.completedAt).length;
-  const title=query?tr("검색 결과"):view==='matrix'?tr('우선순위'):view==='study'?tr('공부 계획'):view.startsWith('category:')?(listFilter?data.sections.find(s=>s.id===listFilter)?.name:category?.name)??tr("카테고리"):view==='completed'?tr("완료한 일"):view==='trash'?tr("휴지통"):view==='recovery'?tr('복구함'):tr(NAV.find(n=>n.id===view)?.label??'');
+  const title=query?tr("검색 결과"):view==='matrix'?tr('우선순위'):view.startsWith('category:')?(listFilter?data.sections.find(s=>s.id===listFilter)?.name:category?.name)??tr("카테고리"):view==='completed'?tr("완료한 일"):view==='trash'?tr("휴지통"):view==='recovery'?tr('복구함'):tr(NAV.find(n=>n.id===view)?.label??'');
 
   const openImportantDday=(item:Task)=>{void closeInline.current().then(saved=>{if(!saved)return;navigate('dday');setDdayGroup('all');setDdayRange(current=>({...current,mode:'all'}));if(item.deadlineDate)setDdayCalendarMonth(item.deadlineDate.slice(0,7));setSelected(item.id);setDetailId(item.id);});};
   const toggleImportant=(id:string)=>{void mutate(current=>{const item=current.tasks.find(task=>task.id===id&&!task.deletedAt&&!task.completedAt);if(!item)return [];const previous=taskPriorityValue(item);return setTaskPriority(current,id,{...previous,important:previous.important===true?null:true},{expected:previous,strict:true});}).catch(()=>{});};
@@ -690,9 +690,12 @@ function App(){
     </aside>
     <main className={`workspace ${(!['timetable','calendar','dday','routines','matrix','attachments','recovery','study'].includes(view)||query)?'list-workspace':''} ${view==='timetable'?'timetable-workspace':''} ${view==='dday'?'dday-timeline-workspace':''}`}>
       <GlobalNavigation blocked={historyBlocked||!!inlineEdit} onError={inform} items={[
-       NAV.map(item=>({id:item.id,label:tr(item.label),icon:<Icon name={item.icon} size={20}/>,selected:view===item.id&&!query,action:()=>{if(item.id==='timetable'){setTimeTableDay(dateKey());setTimeTableNowRequest(true);}navigate(item.id);}})),
-       [{id:'tags',label:tr('태그'),icon:<Icon name="tag" size={20}/>,action:()=>setTagLibrary(true)},{id:'search',label:tr('빠르게 찾기'),icon:<Icon name="search" size={20}/>,action:()=>setSearchOpen(true)}],
-       [{id:'study',label:tr('공부 계획'),icon:<Icon name="study"/>,selected:view==='study'&&!query,action:()=>showStudyPlans()}]
+       NAV.map(item=>({id:item.id,label:tr(item.label),icon:<Icon name={item.icon} size={20}/>,selected:view===item.id&&!query,action:()=>{
+         if(item.id==='study'){showStudyPlans();return;}
+         if(item.id==='timetable'){setTimeTableDay(dateKey());setTimeTableNowRequest(true);}
+         navigate(item.id);
+       }})),
+       [{id:'tags',label:tr('태그'),icon:<Icon name="tag" size={20}/>,action:()=>setTagLibrary(true)},{id:'search',label:tr('빠르게 찾기'),icon:<Icon name="search" size={20}/>,action:()=>setSearchOpen(true)}]
       ]}/>
       <div className="content-scroll">
         {listFilter&&view.startsWith('category:')&&<button className="v2-list-back" onClick={()=>setListFilter(null)}>‹ {category?.name} · {tr('영역 전체')}</button>}
@@ -776,7 +779,7 @@ function Settings({historyCounts,historyDisabled,onOpenHistory,onOpenOperations,
         <section className="settings-section language-settings"><label htmlFor="ui-language">{tr("언어")}</label><select id="ui-language" aria-label={tr("언어 선택")} value={language} onChange={e=>void setLanguage(e.target.value as typeof language)}>{LANGUAGES.map(item=><option key={item.id} value={item.id} lang={item.id}>{item.name}</option>)}</select><p className="hint">{tr("메뉴 언어만 바뀝니다. 작성한 내용은 그대로 유지됩니다.")}</p>{languageError&&<p className="inline-error" role="alert">{tr(languageError)}</p>}</section>
         <div className="local-card"><Icon name="completed" size={23}/><div><strong>{tr("인터넷 없이도 언제든")}</strong><p>{tr("모든 할 일은 이 기기의 SQLite에 먼저 저장됩니다.")}</p></div><span>LOCAL</span></div>
         <section className="settings-section"><h3>{tr("완료한 할 일 표시")}</h3><CompletionDisplayPicker value={completionDisplay} onChange={onCompletionDisplay}/>{completionDisplayError&&<p className="inline-error" role="alert">{tr(completionDisplayError)}</p>}<p className="hint">{tr("{0}로 이번 실행의 완료·삭제·D-Day 변경을 최근 순서대로 되돌립니다.",isMacHost?'⌘Z':'Ctrl+Z')}<br/>{tr("글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.")}</p></section>
-        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.10.35':'0.7.33')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
+        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.10.36':'0.7.34')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
       </>}
       {tab==='history'&&<><SettingsHistory counts={historyCounts} disabled={historyDisabled} onOpen={onOpenHistory} onActivity={onOpenActivity} Icon={Icon}/>{!isMacHost&&<button className="secondary settings-operations" disabled={historyDisabled} onClick={onOpenOperations}>{tr('변경 기록')} · {tr('실행 취소 / 재실행')}</button>}</>}
       {tab==='calendar'&&<><GoogleCalendarSettings calendar={googleCalendar}/><CalendarDateSettings/></>}
