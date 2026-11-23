@@ -12,8 +12,8 @@ from pypdf.generic import DictionaryObject, NameObject, NumberObject, DecodedStr
 from PIL import Image
 
 root = Path(sys.argv[1]).resolve()
-if root.drive.lower() != 'c:':
-    raise ValueError('Synthetic fixtures must remain on C:')
+if root.drive.lower() not in ('c:', 'd:'):
+    raise ValueError('Synthetic fixtures must remain in a normal C: or D: folder')
 root.mkdir(parents=True, exist_ok=True)
 font = Path('C:/Windows/Fonts/malgun.ttf')
 pdfmetrics.registerFont(TTFont('FixtureKorean', str(font)))

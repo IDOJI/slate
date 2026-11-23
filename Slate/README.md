@@ -1,5 +1,7 @@
 # Slate
 
+Windows **0.6.167** ports the missing Mac workspace features: Ctrl+Shift+C scheduled-date calendar, automatic day/night themes, multi-task keyboard moves across sections, secondary-color section headings and clearer text selection. Existing read-only Google calendars, encrypted calendar settings sharing and Sync v3 keep-both remain available. [Port scope and Windows verification](docs/WINDOWS_MAC_PORT_20261123.md).
+
 Windows **0.6.166** prepares opt-in encrypted sharing of calendar connections, names, visibility and iCal display colors using the existing Slate account. Pair each device once with a connection code. The optional server SQL must be applied before enabling it; Mac implementation/build/install is deferred at the owner's request. Existing Google credentials and event contents stay on each device. [Setup, common protocol and Mac handoff](docs/CALENDAR_SHARING.md).
 
 Windows **0.6.165** adds a read-only context menu to timed and all-day Google events with the calendar name and an action to open Google Calendar. Blocks show only title/time. OAuth event colors override calendar colors; iCal uses supplied colors or stable calendar defaults, with local display-color controls in Settings. [Display contract and limitations](docs/GOOGLE_CALENDAR_READONLY.md).

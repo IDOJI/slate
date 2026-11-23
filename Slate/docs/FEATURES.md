@@ -1,4 +1,6 @@
-# Windows 0.6.166 / Mac 0.9.21 repository-baseline features
+# Windows 0.6.167 / Mac porting features
+
+- Mac workspace parity (Windows 0.6.167): Ctrl+Shift+C scheduled-date calendar with keyboard navigation, native undo and failed-save retry; automatic device-local day/night themes; multi-task moves across adjacent/empty/collapsed sections; secondary-color section heading bands and solid contrasting text selection. Windows Ctrl-click remains multiple selection. Shared PDF preview also includes local codec fallbacks and streamed selectable text. Sync v3 keep-both, read-only Google calendars and optional encrypted calendar settings sharing retain their existing contracts. TypeScript/Vite, 484 unit checks, 182 native self-checks, 80 native calendar checks and 45 isolated Windows UI scenarios passed. [Port scope and verification](WINDOWS_MAC_PORT_20261123.md).
 
 - Calendar configuration sharing (Windows 0.6.166): an opt-in Calendar settings card pairs devices once using a random connection code. Private iCal registrations/names, visibility and iCal color overrides use authenticated AES-GCM encryption and per-field deterministic merging. Shared disconnects retain local cache archives; task sync errors remain separate. Requires the additive server SQL. Mac runtime integration is deferred; this repository snapshot must not replace the installed Mac 0.9.37 source. [Setup, wire contract and handoff](CALENDAR_SHARING.md).
 

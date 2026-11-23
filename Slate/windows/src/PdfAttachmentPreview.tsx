@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {getDocument,PDFWorker,TextLayer,type PDFDocumentProxy,type PDFDocumentLoadingTask,type RenderTask} from 'pdfjs-dist';
-import BundledPdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&inline';
+import BundledPdfWorker from 'pdfjs-dist/build/pdf.worker.mjs?worker&inline';
 import {t as tr} from './i18n';
 import type {Attachment} from './attachments';
 import {attachmentBytes,pdfPageGeometry} from './pdfAttachmentModel';
@@ -31,8 +31,8 @@ export function PdfAttachmentPreview({item}:{item:Attachment}){
    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.ceil(viewport.width*geometry.outputScale));canvas.height=Math.max(1,Math.ceil(viewport.height*geometry.outputScale));canvas.style.width=`${viewport.width}px`;canvas.style.height=`${viewport.height}px`;canvas.setAttribute('aria-hidden','true');
    const layer=document.createElement('div');layer.className='textLayer';layer.style.setProperty('--total-scale-factor',String(geometry.scale));
    render=documentPage.render({canvas,viewport,transform:[geometry.outputScale,0,0,geometry.outputScale,0,0]});await render.promise;if(!active)return;
-   const content=await documentPage.getTextContent();if(!active)return;
-   text=new TextLayer({textContentSource:content,container:layer,viewport});await text.render();if(!active)return;
+   // TextLayer consumes getReader() directly; WebKit lacks ReadableStream async iteration.
+   text=new TextLayer({textContentSource:documentPage.streamTextContent(),container:layer,viewport});await text.render();if(!active)return;
    const surface=paper.current!;surface.style.width=`${viewport.width}px`;surface.style.height=`${viewport.height}px`;surface.replaceChildren(canvas,layer);surface.dataset.page=String(page);setRendering(false);documentPage.cleanup();
   })().catch(error=>{if(active&&error?.name!=='RenderingCancelledException'){setFailed(true);setRendering(false);}});
   return()=>{active=false;render?.cancel();text?.cancel();};

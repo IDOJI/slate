@@ -46,4 +46,4 @@
 .pdf-preview-paper .textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0;user-select:text}
 .pdf-preview-paper .textLayer>:not(.markedContent),.pdf-preview-paper .textLayer .markedContent span:not(.markedContent){z-index:1;--font-height:0;font-size:calc(var(--text-scale-factor)*var(--font-height));--scale-x:1;--rotate:0deg;transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
 .pdf-preview-paper .textLayer .markedContent{display:contents}
-.pdf-preview-paper .textLayer ::selection{background:#72b0ff80}
+.pdf-preview-paper .textLayer ::selection{color:var(--text);background:#72b0ff80}

@@ -1,5 +1,11 @@
 # Architecture and data compatibility
 
+## Mac workspace parity on Windows (0.6.167)
+
+The Windows release imports reviewed shared UI changes from upstream `db0813e` while retaining the deployed native Sync v3 keep-both host. Staged Sync v4 host/server activation is not part of this port. `taskReorder.ts` plans atomic moves for selected runs across section boundaries; the UI evaluates the latest visible snapshot, records manual ordering after a successful mutation and expands destination sections. Existing operation history supplies undo/redo.
+
+`TaskDatePicker.tsx` and `taskDatePickerModel.ts` provide the scheduled-date dialog. Windows Ctrl+Shift+C and Mac Command+Shift+C are separate bindings. Saving checks the original scheduled date and spreads the latest task through the existing mutation/outbox path, preserving unrelated fields. `themeSchedule.ts` adds a validated, queued device-local preference at `ui.themeSchedule` without changing `ui.theme` or the task schema. Day/night boundaries use the local clock, refresh every 30 seconds and on focus/visibility/wake, and participate in the native save-and-quit flush. A downstream Mac host reusing the new schedule controller must allowlist this preference key. [Scope and Windows evidence](WINDOWS_MAC_PORT_20261123.md).
+
 ## Optional calendar configuration sharing (Windows 0.6.166)
 
 `calendarSharingModel.ts` and `calendarSharingCrypto.ts` define the portable document/merge and AES-GCM contract; `calendarSharing.ts` handles a separate, optional `slate_calendar_devices` table. Task schema v3, outbox and conflict handling are preserved. `GoogleCalendarSharing.cs` validates the authenticated project/user binding and native source identities, then applies settings and the merge baseline in one encrypted transaction with a fingerprint compare-and-swap. No OAuth grants or downloaded calendar contents enter the network document. Automatic sharing failures are recorded separately and cannot turn a successful task sync into a task-sync failure. The feature starts disabled. [Protocol, optional SQL and Mac implementation constraints](CALENDAR_SHARING.md).

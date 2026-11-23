@@ -10,6 +10,16 @@ test('Alt+[ follows the physical bracket key across keyboard layouts',()=>{
  assert.ok(isTimeTableTaskPanelShortcut({...chord,code:''}));
 });
 
+test('Mac Command+[ toggles the panel without claiming Windows Command or mixed modifiers',()=>{
+ const command={...chord,altKey:false,metaKey:true};
+ assert.ok(isTimeTableTaskPanelShortcut(command,true));
+ assert.ok(isTimeTableTaskPanelShortcut({...command,key:'「'},true));
+ assert.ok(isTimeTableTaskPanelShortcut(chord,true));
+ assert.equal(isTimeTableTaskPanelShortcut(command,false),false);
+ for(const patch of [{altKey:true},{ctrlKey:true},{shiftKey:true},{isComposing:true},{keyCode:229},{key:']',code:'BracketRight'}])
+  assert.equal(isTimeTableTaskPanelShortcut({...command,...patch},true),false,JSON.stringify(patch));
+});
+
 test('panel shortcut leaves IME, AltGr, shifted punctuation and other shortcuts alone',()=>{
  for(const patch of [{altKey:false},{ctrlKey:true},{metaKey:true},{shiftKey:true},{isComposing:true},{keyCode:229},{key:']',code:'BracketRight'},{key:'ArrowLeft',code:'ArrowLeft'}]){
   assert.equal(isTimeTableTaskPanelShortcut({...chord,...patch}),false,JSON.stringify(patch));

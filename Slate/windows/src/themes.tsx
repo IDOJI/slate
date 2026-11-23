@@ -2,6 +2,7 @@ import {t as tr,localeTag} from './i18n';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { bridge } from './bridge';
 import { DEFAULT_THEME, LEGACY_THEMES, THEMES, isThemeId, resolveThemeId, themeById, type ThemeId } from './themeCatalog';
+import {createThemeScheduleSettings,scheduledTheme,type ThemeSchedule} from './themeSchedule';
 export { THEMES, type ThemeId } from './themeCatalog';
 export const THEME_IDENTITY_CAPTIONS:Record<ThemeId,string>={
  achilles:'Shield & Spear',
@@ -70,26 +71,40 @@ export function createThemeSettings(storage: ThemeStorage) {
 const settings = createThemeSettings({
   read: () => bridge<unknown>('settings.get', {key: 'ui.theme'}),
   write: id => bridge<void>('settings.set', {key: 'ui.theme', value: id}),
-  apply: id => {
+  apply: () => {},
+});
+const scheduleSettings=createThemeScheduleSettings({
+  read:()=>bridge<unknown>('settings.get',{key:'ui.themeSchedule'}),
+  write:value=>bridge<void>('settings.set',{key:'ui.themeSchedule',value:JSON.stringify(value)}),
+});
+const applyTheme=(id:ThemeId)=>{
     if (typeof document === 'undefined') return;
     const theme = themeById(id), root = document.documentElement;
     root.dataset.theme = id;
     root.style.colorScheme = theme.scheme;
     for (const [role, color] of Object.entries(theme.palette)) root.style.setProperty(role, color);
-  },
-});
+};
 
 /** Resolves after pending writes succeed or are reported and rolled back. */
-export const flushThemeSettings = (): Promise<void> => settings.flush();
+export const flushThemeSettings = async (): Promise<void> => {await Promise.all([settings.flush(),scheduleSettings.flush()]);};
 
-export function useTheme(): {themeId: ThemeId; setTheme: (id: ThemeId) => Promise<void>; error: string} {
+export function useTheme(): {themeId: ThemeId; setTheme: (id: ThemeId) => Promise<void>; error: string;schedule:ThemeSchedule;setSchedule:(value:ThemeSchedule)=>Promise<void>;scheduleError:string} {
   const [state, setState] = useState(settings.getState);
+  const [scheduleState,setScheduleState]=useState(scheduleSettings.getState),[now,setNow]=useState(()=>new Date());
   useEffect(() => {
     const unsubscribe = settings.subscribe(setState);
     void settings.initialize();
     return unsubscribe;
   }, []);
-  return {...state, setTheme: settings.setTheme};
+  useEffect(()=>{
+    const unsubscribe=scheduleSettings.subscribe(setScheduleState);void scheduleSettings.initialize();
+    const refresh=()=>setNow(new Date()),timer=window.setInterval(refresh,30000);
+    window.addEventListener('focus',refresh);window.addEventListener('pageshow',refresh);document.addEventListener('visibilitychange',refresh);
+    return()=>{unsubscribe();clearInterval(timer);window.removeEventListener('focus',refresh);window.removeEventListener('pageshow',refresh);document.removeEventListener('visibilitychange',refresh);};
+  },[]);
+  const themeId=scheduledTheme(state.themeId,scheduleState.schedule,now);
+  useEffect(()=>applyTheme(themeId),[themeId]);
+  return {...state,themeId,setTheme:settings.setTheme,schedule:scheduleState.schedule,setSchedule:scheduleSettings.setSchedule,scheduleError:scheduleState.error};
 }
 
 export function MythEmblem({id}: {id: ThemeId}) {

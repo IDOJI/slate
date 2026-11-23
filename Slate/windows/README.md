@@ -1,4 +1,8 @@
-# Slate Windows 0.6.166
+# Slate Windows 0.6.167
+
+Mac workspace parity: **Ctrl+Shift+C** opens the selected task's scheduled-date calendar. Arrow keys move the date, Enter saves and Escape cancels. **Ctrl+Up/Down** moves selected task runs across adjacent sections, including empty sections; Windows **Ctrl-click** retains multiple selection. Section headings now use distinct secondary-color bands, and selected text uses a solid contrasting theme color.
+
+Theme settings adds optional **automatic day/night themes**, with separate start times and theme choices. Save the schedule explicitly; it uses this device's local clock and persists across restart. Disabling it restores the manual theme. Existing theme and appearance preferences are retained. [Implementation, compatibility and validation](../docs/WINDOWS_MAC_PORT_20261123.md).
 
 Settings → Calendar now includes opt-in **Calendar sharing across devices**. After the optional server migration, start sharing on one device and enter its connection code once on another compatible device signed into the same Slate account. Connections, names, visibility and iCal display colors are encrypted before upload. Google OAuth approval remains per device; event contents and credentials are excluded. Windows and the shared contract are prepared; Mac application is deferred. [Setup and compatibility](../docs/CALENDAR_SHARING.md).
 

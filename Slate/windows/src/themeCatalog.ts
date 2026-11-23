@@ -88,6 +88,25 @@ function readable(color: string, backgrounds: string[], dark: boolean, minimum =
   return dark ? '#ffffff' : '#000000';
 }
 
+/** Section bands are separate from primary task selection, not another primary tint.
+ * 1.6 is an internal background-separation target, not a WCAG text threshold.
+ */
+export function sectionHeadingPalette(surface:string,accent:string,ornament:string,secondary:string,dark:boolean){
+  const hue=(color:string)=>{const [r,g,b]=channels(color).map(v=>v/255),hi=Math.max(r,g,b),lo=Math.min(r,g,b),delta=hi-lo;if(!delta)return 0;const h=hi===r?(g-b)/delta:hi===g?(b-r)/delta+2:(r-g)/delta+4;return (h*60+360)%360;};
+  const gap=(a:string,b:string)=>{const angle=Math.abs(hue(a)-hue(b));return Math.min(angle,360-angle);};
+  const selectedTask=mix(surface,accent,.11),hover=mix(surface,dark?'#F0EDF3':'#292625',.06);
+  const candidates=[ornament,secondary,...(dark?['#e6b962','#aebef2','#8ed6ca']:['#96701f','#655198','#2b796e'])].filter(tone=>gap(tone,accent)>=45);
+  for(const tone of candidates)for(const amount of [.34,.42,.50,.58,.66,.74,.82]){
+    const background=mix(surface,tone,amount);
+    if(contrastRatio(background,selectedTask)<1.6||contrastRatio(background,surface)<1.6||contrastRatio(background,hover)<1.5)continue;
+    const foreground=readable(tone,[background,surface],dark,4.6),edge=readable(tone,[background,surface],dark,3.05);
+    if(contrastRatio(foreground,background)<4.6||contrastRatio(edge,background)<3.05)continue;
+    return {'--section-band-bg':background,'--section-band-text':foreground,'--section-band-edge':edge};
+  }
+  throw new Error('A distinct readable section palette could not be generated');
+}
+export const CLASSIC_SECTION_BAND=sectionHeadingPalette('#ffffff','#245fc4','#8b5aa9','#a57a1a',false);
+
 function palette(seed: string, ornament: string, secondaryColor:string, specifiedSoft:string, strong:string, dark: boolean, id:ThemeId) {
   const [canvas,surface,sidebar]=skins[id];
   const field=mix(surface,sidebar,.35);
@@ -116,6 +135,7 @@ function palette(seed: string, ornament: string, secondaryColor:string, specifie
     '--category-1': readable(ornament, backgrounds, dark, 3),
     '--category-2': readable(secondaryColor,backgrounds,dark,3), '--category-3': readable(seed,backgrounds,dark,3),
     '--myth-primary':seed, '--ornament':ornament, '--myth-secondary':secondaryColor, '--strong':strong,
+    ...sectionHeadingPalette(surface,accent,ornament,secondaryColor,dark),
   };
 }
 

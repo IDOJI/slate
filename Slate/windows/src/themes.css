@@ -9,10 +9,18 @@
   --warning:#79551d; --warning-bg:#f7eed8; --danger:#a53c36; --danger-bg:#fce9e5;
   --shadow:#243a581f; --overlay:#15243d60; --on-toast:#ffffff; --toast:#494235;
   --category-1:#9a721e; --category-2:#4e825c; --category-3:#8c62a3;
+  --section-band-bg:#d5b150; --section-band-text:#574208; --section-band-edge:#795c0b;
 }
+.theme-schedule>label{display:flex;align-items:center;gap:8px}
+.theme-schedule>label>input{width:auto}
+.theme-schedule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
+.theme-schedule-grid label{display:grid;gap:6px;margin-bottom:10px}
+.theme-schedule-grid :is(input,select){width:100%;min-width:0}
+@media(max-width:520px){.theme-schedule-grid{grid-template-columns:1fr}}
 html[data-theme] { --accent:var(--blue); --surface-raised:var(--surface); color:var(--text); background:var(--canvas); accent-color:var(--blue); }
 [data-theme] body,[data-theme] .workspace { color:var(--text); background:var(--canvas); }
-[data-theme] ::selection { color:var(--text); background:var(--accent-soft); }
+/* Text selection must remain distinct from pale row and focus backgrounds. */
+[data-theme] ::selection { color:var(--on-accent); background:var(--blue); text-shadow:none; }
 [data-theme] button:hover { background:var(--hover); }
 [data-theme] button:focus-visible,[data-theme] input:focus-visible,[data-theme] textarea:focus-visible,[data-theme] select:focus-visible { outline-color:var(--focus); }
 [data-theme] input,[data-theme] textarea,[data-theme] select { color:var(--text); }
