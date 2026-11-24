@@ -1,5 +1,7 @@
 # Slate shared Windows UI 0.7.35 — upstream 0.6.166
 
+Windows 0.7.36은 서버 변경분 동기화(Sync v4)를 사용한다. 기존 서버에 [추가 SQL](supabase/sync-v4.sql)을 먼저 적용한다. v3 기기의 편집은 변경분에 포함되며 새 클라이언트는 최초 수신 후 달라진 항목만 다운로드한다.
+
 Settings → Calendar now includes opt-in **Calendar sharing across devices**. After the optional server migration, start sharing on one device and enter its connection code once on another compatible device signed into the same Slate account. Connections, names, visibility and iCal display colors are encrypted before upload. Google OAuth approval remains per device; event contents and credentials are excluded. Mac 0.9.42 implements the same sharing protocol. [Setup and compatibility](../docs/CALENDAR_SHARING.md).
 
 Right-click a timed or all-day Google event to see its calendar name and open it in Google Calendar. Shift+F10 also opens the menu; Escape restores block focus. Repeated Google labels and inline open buttons have been removed from blocks. OAuth colors follow event overrides, then the calendar RGB/palette; iCal colors use supplied metadata or distinct stable defaults. Settings → Calendar includes a local display-color picker and reset for each iCal feed. Private feeds may omit Google's colors, so exact provider color matching requires Google-account access. [Display and porting contract](../docs/GOOGLE_CALENDAR_READONLY.md).

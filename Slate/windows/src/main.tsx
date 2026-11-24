@@ -321,7 +321,10 @@ function App(){
   },[mutate]);
   useEffect(()=>{
     (async()=>{if(commandClient.current?.pending){await commandClient.current.resume<Snapshot>();setUncertainCommand(false);}return bridge<Snapshot>('snapshot');})().then(next=>{updateData(next);setLoading(false);void refreshSync();void sync();}).catch(e=>{setFatal(e.message);setLoading(false);});
-    const timer=setInterval(()=>{setToday(dateKey());void sync();},30000);
+    const timer=setInterval(()=>{
+      setToday(dateKey());
+      if (!document.hidden && navigator.onLine) void sync();
+    },30000);
     const resumed=()=>{setToday(dateKey());void sync();};window.addEventListener('online',resumed);window.addEventListener('focus',resumed);
     return()=>{clearInterval(timer);window.removeEventListener('online',resumed);window.removeEventListener('focus',resumed);};
   },[refreshSync,sync]);

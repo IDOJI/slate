@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import test,{before,after} from 'node:test';
 import {PGlite} from '@electric-sql/pglite';
+import {toServerRow} from '../../src/sync.ts';
 import {SyncV4} from '../../src/syncV4.ts';
 const db=new PGlite(),owner='11111111-1111-4111-8111-111111111111';
 before(async()=>{await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth,public to anon,authenticated;insert into auth.users values('${owner}');`);for(const file of ['schema.sql','sync-v4.sql'])await db.exec(await readFile(new URL(`../../supabase/${file}`,import.meta.url),'utf8'));await db.query("select set_config('request.jwt.claim.sub',$1,false)",[owner]);await db.exec('set role authenticated');});
@@ -29,12 +30,13 @@ function device(name){
   const request=async(path,body)=>{
     if(!store.online)throw Error('offline');store.calls.push({path,body});
     let result;
-    if(path.endsWith('slate_apply_change_v4')){const b=body;result=(await db.query('select public.slate_apply_change_v4($1,$2,$3,$4,$5) as result',[b.p_entity,b.p_mutation_id,b.p_value,b.p_base,b.p_base_known])).rows[0].result;}
+    if(path.endsWith('slate_apply_change_keep_both')){const b=body;result=(await db.query('select public.slate_apply_change_keep_both($1,$2,$3,$4,$5) as result',[b.p_entity,b.p_mutation_id,b.p_value,b.p_base,b.p_base_known])).rows[0].result;}
+    else if(path.endsWith('slate_apply_change_v4')){const b=body;result=(await db.query('select public.slate_apply_change_v4($1,$2,$3,$4,$5) as result',[b.p_entity,b.p_mutation_id,b.p_value,b.p_base,b.p_base_known])).rows[0].result;}
     else result=(await db.query('select public.slate_pull_changes($1,$2) as result',[body.p_cursor,2])).rows[0].result;
     if(store.loseResponse){store.loseResponse=false;throw Error('lost response');}return result;
   };
   let engine=new SyncV4(bridge,request);
-  return {store,edit,get:id=>store.rows.get(idOf('tasks',id)),run:()=>engine.run(name,owner),conflicts:()=>engine.conflicts(),resolve:(item,choice)=>engine.resolve(item,choice),restart:()=>{engine=new SyncV4(bridge,request);}};
+  return {store,edit,get:id=>store.rows.get(idOf('tasks',id)),run:(preserveBoth=false)=>engine.run(name,owner,preserveBoth),conflicts:()=>engine.conflicts(),resolve:(item,choice)=>engine.resolve(item,choice),restart:()=>{engine=new SyncV4(bridge,request);}};
 }
 test('Mac and Windows merge offline edits, survive restart and exchange completion/deletion',async()=>{
   const mac=device('mac'),win=device('win');mac.edit('tasks',task('roundtrip'));await mac.run();await win.run();
@@ -66,4 +68,35 @@ test('remote choice replays server changes that arrived after the conflict previ
   // Simulate a pull that skipped this pending row after the preview was saved.
   b.store.cache.set('cursor',a.store.cache.get('cursor'));
   await b.resolve(conflict,'remote');await b.run();assert.equal(b.get('preview').title,'newer than preview');
+});
+
+test('a keep-both upgrade pulls only changes after bootstrap, including edits from a v3 device', async () => {
+  const mac = device('incremental-mac');
+  const win = device('incremental-windows');
+  const original = task('incremental-roundtrip');
+  mac.edit('tasks', original);
+  // The deployed v3 outbox has no stored baseline.
+  delete mac.store.pending[0].baseKnown;
+  await mac.run(true);
+  await win.run(true);
+  assert.equal(win.get(original.id).title, original.title);
+  const cursor = mac.store.cache.get('cursor');
+  const pull = async () => (await db.query(
+    'select public.slate_pull_changes($1,300) as result', [cursor]
+  )).rows[0].result;
+  assert.deepEqual((await pull()).changes, []);
+  const completed = {...win.get(original.id),completedAt:'2026-11-24T01:00:00.000Z'};
+  await db.query('select public.slate_apply_change($1,$2,$3)', [
+    'tasks','incremental-v3-complete',toServerRow('tasks',completed),
+  ]);
+  assert.deepEqual((await pull()).changes.filter(c=>c.entity==='tasks').map(c=>c.row.id), [original.id]);
+  mac.restart();
+  await mac.run(true);
+  assert.equal(Date.parse(mac.get(original.id).completedAt), Date.parse(completed.completedAt));
+  await win.run(true);
+  win.edit('tasks', {...win.get(original.id),notes:'Windows edit'});
+  await win.run(true);
+  await mac.run(true);
+  assert.equal(mac.get(original.id).notes, 'Windows edit');
+  assert.equal(mac.store.pending.length + win.store.pending.length, 0);
 });

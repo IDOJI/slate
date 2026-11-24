@@ -1,5 +1,13 @@
 # Windows ↔ Mac 온라인 동기화
 
+## 2026-11-24 변경분 동기화 배포
+
+Mac 0.9.45, Windows 0.6.168 및 통합 버전 Mac 0.10.38 / Windows 0.7.36은 Sync v4를 사용한다. 서버에는 설치 전 [추가 마이그레이션](../windows/supabase/sync-v4.sql)을 한 트랜잭션으로 적용한다. 기존 v3 기기도 계속 사용할 수 있다. 대기 중인 기기의 계정 연결과 전송 대기열을 유지한다.
+
+최초 수신 후에는 마지막으로 반영한 위치부터 변경을 받는다. 변경이 없는 주기의 응답에는 할 일이 0개다. 창이 숨겨졌거나 오프라인이면 30초마다 수행하던 정기 조회를 건너뛰며 창으로 돌아오거나 연결이 복구되면 다시 조회한다. 구버전이 수정한 항목도 변경분에 포함된다.
+
+기존 로컬 DB를 처음 여는 시점에 앱이 전환 전 백업을 만든다. v3에서 넘어온 변경 중 편집 전 값이 없고 서버 내용과 다르면, 기존 양쪽 보존 정책에 따라 두 내용을 보관한다. 서버 전환 확인은 `select public.slate_schema_version()`이 4를 반환하는지와, 각 기기의 대기열 소진 및 완료 상태 왕복으로 한다.
+
 2026-11-18: Windows **0.6.166**에는 선택형 캘린더 설정 공유를 준비했다. 같은 Slate 계정과 기기별 1회 연결코드를 사용하며, 비공개 iCal 주소·이름·표시 여부·색상을 암호화해서 교환한다. 기존 할일 스키마 v3와 분리된 [추가 SQL](../windows/supabase/calendar-sharing.sql)이 필요하다. Mac 0.9.42도 같은 공유 계약을 지원한다. 실제 서버에 이 추가 SQL을 적용하는 작업은 별도다. [설정·호환성·검증 범위](CALENDAR_SHARING.md).
 
 2026-11-08: the deployed Windows branch now has **0.6.161** with the same default **keep-both** Sync v3 policy as installed Mac 0.9.37. The Windows release source is `fec0986` on `codex/windows-0.6.95`; it must be rebuilt/replaced on Windows to change an existing 0.6.160 executable. Shared source is **0.7.26 / Mac 0.10.28**, with v4 still staged. [Windows policy and checks](WINDOWS_SYNC_KEEP_BOTH.md).

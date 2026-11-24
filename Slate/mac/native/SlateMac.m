@@ -3,7 +3,7 @@
 #import <Security/Security.h>
 #import <sqlite3.h>
 
-static NSString * const SlateVersion = @"0.10.37";
+static NSString * const SlateVersion = @"0.10.38";
 static NSString * const KeychainService = @"com.idoji.slate.settings";
 static NSException *SlateFailure(NSString *message) { return [NSException exceptionWithName:@"SlateError" reason:message userInfo:nil]; }
 #import "SlateSettings.h"
@@ -112,6 +112,8 @@ static NSString *Now(void) {
 - (void)initializeSchema {
     NSInteger version=[[_db query:@"PRAGMA user_version" values:@[]].firstObject[@"user_version"] integerValue];if(version>3)@throw SlateFailure(@"이 데이터베이스는 더 최신 Slate 버전에서 저장되었습니다. 최신 버전으로 실행하세요.");
     BOOL existing=[_db query:@"SELECT name FROM sqlite_master WHERE type='table' AND name IN ('categories','sections','tasks','sync_outbox','sync_state') LIMIT 1" values:@[]].count>0;if(version<3&&existing)[self createBackup:[NSString stringWithFormat:@"before-v%ld-to-v3-",(long)version]];
+    if (version == 3 && existing && ![_db query:@"SELECT name FROM sqlite_master WHERE type='table' AND name='sync_cache'" values:@[]].count)
+        [self createBackup:@"before-incremental-sync-"];
     [_db transaction:^{
         [self.db execute:@"CREATE TABLE IF NOT EXISTS categories (id TEXT PRIMARY KEY, name TEXT NOT NULL, sort_key TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT)" values:@[]];
         [self.db execute:@"CREATE TABLE IF NOT EXISTS sections (id TEXT PRIMARY KEY, category_id TEXT NOT NULL REFERENCES categories(id), name TEXT NOT NULL, sort_key TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT)" values:@[]];

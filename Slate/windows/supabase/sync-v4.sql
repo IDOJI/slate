@@ -2,6 +2,14 @@
 -- Apply the entire file as one transaction. No client secret is needed.
 begin;
 
+-- Refuse an unexpected deployment before installing the change feed.
+do $$
+begin
+  if public.slate_schema_version() is null or public.slate_schema_version() not in (3, 4) then
+    raise exception 'Expected Slate schema 3 or 4';
+  end if;
+end $$;
+
 create table if not exists public.slate_sync_heads (
   owner_id uuid primary key references auth.users(id), revision bigint not null default 0
 );

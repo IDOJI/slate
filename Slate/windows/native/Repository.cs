@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 
 namespace Slate {
     internal sealed partial class Repository : IDisposable {
-        internal const string Version="0.7.35";
+        internal const string Version="0.7.36";
         private const int SchemaVersion=3;
         private const string TimeRangeCheck="CHECK((scheduled_start_minute IS NULL AND scheduled_end_minute IS NULL) OR (scheduled_start_minute IS NOT NULL AND scheduled_end_minute IS NOT NULL AND typeof(scheduled_start_minute)='integer' AND typeof(scheduled_end_minute)='integer' AND scheduled_start_minute>=0 AND scheduled_start_minute<scheduled_end_minute AND scheduled_end_minute<=1440 AND scheduled_date IS NOT NULL))";
         internal readonly string DataDirectory;
@@ -42,6 +42,7 @@ namespace Slate {
             if(version<SchemaVersion && existing) CreateBackup("before-v"+version+"-to-v"+SchemaVersion+"-");
             if(version==SchemaVersion && existing && db.Query("SELECT name FROM sqlite_master WHERE type='table' AND name='local_operations'").Count==0) CreateBackup("before-local-commands-");
             else if(version==SchemaVersion && existing && db.Query("SELECT name FROM sqlite_master WHERE type='table' AND name='sync_preserved_conflicts'").Count==0) CreateBackup("before-keep-both-");
+            else if(version==SchemaVersion && existing && db.Query("SELECT name FROM sqlite_master WHERE type='table' AND name='sync_cache'").Count==0) CreateBackup("before-incremental-sync-");
             db.Transaction(delegate {
                 db.Execute("CREATE TABLE IF NOT EXISTS categories (id TEXT PRIMARY KEY, name TEXT NOT NULL, sort_key TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT)");
                 db.Execute("CREATE TABLE IF NOT EXISTS sections (id TEXT PRIMARY KEY, category_id TEXT NOT NULL REFERENCES categories(id), name TEXT NOT NULL, sort_key TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT)");
@@ -49,7 +50,7 @@ namespace Slate {
                 db.Execute("CREATE TABLE IF NOT EXISTS sync_outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, entity_id TEXT NOT NULL, payload TEXT NOT NULL, created_at TEXT NOT NULL, acknowledged_at TEXT)");
                 InitializeKeepBothStore();
                 db.Execute("CREATE TABLE IF NOT EXISTS sync_state (key TEXT PRIMARY KEY, protected_value TEXT)");
-                InitializeSyncStore();InitializeKeepBothStore();
+                InitializeSyncStore();
                 db.Execute("CREATE INDEX IF NOT EXISTS ix_outbox_pending ON sync_outbox(acknowledged_at,entity,entity_id)");
                 db.Execute("CREATE INDEX IF NOT EXISTS ix_tasks_category ON tasks(category_id,section_id,sort_key)");
                 db.Execute("CREATE INDEX IF NOT EXISTS ix_tasks_dates ON tasks(scheduled_date,deadline_date)");
