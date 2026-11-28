@@ -576,11 +576,6 @@
     "学習する曜日と時間",
     "学习日期和时间"
   ],
-  "입력으로 돌아가기": [
-    "Back to entry",
-    "入力に戻る",
-    "返回输入"
-  ],
   "시험 이름": [
     "Exam name",
     "試験名",
@@ -590,11 +585,6 @@
     "Split pages, questions, or units",
     "ページ・問題・単元を配分",
     "分配页数、题目或单元"
-  ],
-  "공부 항목 확인": [
-    "Review study items",
-    "学習項目を確認",
-    "确认学习内容"
   ],
   "챕터 분량 배정": [
     "Schedule chapters",
@@ -650,11 +640,6 @@
     "Enter a study item name.",
     "学習項目名を入力してください。",
     "请输入学习项目名称。"
-  ],
-  "괄호 안에 공부 단계를 입력해 주세요.": [
-    "Enter study steps inside the parentheses.",
-    "かっこの中に学習ステップを入力してください。",
-    "请在括号中输入学习步骤。"
   ],
   "시험일은 시작일보다 뒤로 정해 주세요.": [
     "Choose an exam date after the start date.",
@@ -781,14 +766,44 @@
     "Daily Studyとの接続を待っています。変更はSlateに保存されています。",
     "正在等待连接 Daily Study。更改已保存在 Slate 中。"
   ],
-  "A교재 완료(1회독 풀이, 영어 문장 낭독, 오답 문제 체크) B교재 완료(1회독 풀이, 영어 문장 낭독, 오답 문제 체크) GPT 영어 문장 매일 반복": [
-    "Textbook A (First pass, Read aloud, Review mistakes)\nTextbook B (First pass, Read aloud, Review mistakes)\nGPT sentences every day",
-    "教材A（1周目、音読、間違い直し）\n教材B（1周目、音読、間違い直し）\nGPTの英文を毎日繰り返す",
-    "教材 A（第一遍做题、朗读、复盘错题）\n教材 B（第一遍做题、朗读、复盘错题）\nGPT 英语句子每天重复"
-  ],
   "제거": [
     "Remove",
     "削除",
     "移除"
+  ],
+  "반복 공부 이름": [
+    "Practice name",
+    "繰り返し学習名",
+    "重复练习名称"
+  ],
+  "교재 이름": [
+    "Book name",
+    "教材名",
+    "教材名称"
+  ],
+  "공부 단계": [
+    "Study steps",
+    "学習ステップ",
+    "学习步骤"
+  ],
+  "새 공부 단계": [
+    "New study step",
+    "新しい学習ステップ",
+    "新学习步骤"
+  ],
+  "공부 단계 추가…": [
+    "Add a study step…",
+    "学習ステップを追加…",
+    "添加学习步骤…"
+  ],
+  "+ 교재 추가": [
+    "+ Add book",
+    "+ 教材を追加",
+    "+ 添加教材"
+  ],
+  "+ 반복 공부 추가": [
+    "+ Add daily practice",
+    "+ 毎日の練習を追加",
+    "+ 添加每日练习"
   ]
 }

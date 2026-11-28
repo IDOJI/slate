@@ -21,6 +21,13 @@ const h=await nativeHarness('exam-plan',{
 function day(add=0){
   return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()+add*86400000));
 }
+async function addStep(card,title,keyboard=true){
+  const composer=card.getByRole('textbox',{name:'새 공부 단계',exact:true});
+  await composer.fill(title);
+  if(keyboard)await composer.press('Enter');
+  else await card.getByRole('button',{name:'추가',exact:true}).click();
+  assert.equal(await composer.inputValue(),'');
+}
 const until=async predicate=>{
   for(let attempt=0;attempt<80;attempt++){
     if(predicate())return;
@@ -42,13 +49,29 @@ try{
   let modal=p.getByRole('dialog',{name:'시험 공부 계획'});
   await modal.getByLabel('시험 이름').fill('Synthetic TOEFL');
   await modal.getByLabel('시험일').fill(day(3));
-  await modal.getByLabel('프로젝트').selectOption('exam-project');
-  await modal.getByLabel('그룹').selectOption('exam-group');
-  await modal.getByLabel('공부할 내용').fill('1) A교재 완료(1회독 풀이, 영어 문장 낭독, 오답 문제 체크)\n2) B교재 완료(풀이, 낭독, 오답)\n3) GPT 문장 매일 반복');
-  await modal.getByRole('button',{name:'공부 항목 확인'}).click();
-  assert.equal(await modal.locator('fieldset').first().getByLabel('Daily Study 교재').inputValue(),book.id);
-  const manual=modal.locator('fieldset').nth(1);
+  assert.equal(await modal.locator('textarea').count(),0);
+  await modal.getByRole('button',{name:'+ 교재 추가',exact:true}).click();
+  const linked=modal.locator('.exam-entry').first();
+  assert.equal(await linked.getByLabel('교재 이름').evaluate(input=>input===document.activeElement),true);
+  await linked.getByLabel('교재 이름').fill('A교재');
+  await addStep(linked,'1회독 풀이');
+  await addStep(linked,'영어 문장 낭독',false);
+  await addStep(linked,'오답 문제 체크');
+  await linked.getByLabel('Daily Study 교재').selectOption(book.id);
+  assert.equal(await linked.getByLabel('Daily Study 단계 2').inputValue(),'read');
+  await modal.getByRole('button',{name:'+ 교재 추가',exact:true}).click();
+  const manual=modal.locator('.exam-entry').nth(1);
+  await manual.getByLabel('교재 이름').fill('B교재 (개정판)');
+  await addStep(manual,'풀이');
+  await addStep(manual,'낭독, 듣기');
+  await addStep(manual,'삭제할 단계');
+  await manual.getByRole('button',{name:'공부 단계 3 제거',exact:true}).click();
+  await manual.getByRole('textbox',{name:'새 공부 단계',exact:true}).fill('오답');
   await manual.getByLabel('마지막 챕터').fill('2');
+  await modal.getByRole('button',{name:'+ 반복 공부 추가',exact:true}).click();
+  await modal.getByLabel('반복 공부 이름').fill('GPT 문장');
+  await modal.getByLabel('프로젝트',{exact:true}).first().selectOption('exam-project');
+  await modal.getByLabel('그룹',{exact:true}).first().selectOption('exam-group');
   await modal.getByLabel('Daily Study 영어 자료').fill('synthetic');
   await modal.getByRole('button',{name:'Synthetic English material'}).click();
   await modal.getByText('공부 요일·시간').click();
@@ -56,6 +79,11 @@ try{
   for(const day of await week.getByRole('checkbox').all())if(!await day.isChecked())await day.check();
   await modal.getByRole('button',{name:'날짜별 미리보기'}).click();
   assert.equal(await modal.locator('tbody tr').count(),15);
+  assert.equal(await modal.getByRole('cell',{name:'B교재 (개정판) · 낭독, 듣기',exact:true}).count(),2);
+  await modal.getByRole('button',{name:'분량 수정'}).click();
+  assert.equal(await manual.getByRole('textbox',{name:'공부 단계 3',exact:true}).inputValue(),'오답');
+  assert.equal(await modal.getByText('Synthetic English material',{exact:true}).count(),1);
+  await modal.getByRole('button',{name:'날짜별 미리보기'}).click();
   await modal.getByRole('button',{name:'한 번에 저장'}).click();
   await modal.waitFor({state:'hidden'});
   const plan=p.locator('.study-plan-card').filter({hasText:'Synthetic TOEFL'});
@@ -102,13 +130,14 @@ try{
   await until(()=>remembered.get(id)==='done');
   await plan.getByRole('button',{name:'공부 추가'}).click();
   modal=p.getByRole('dialog',{name:'시험에 공부 추가'});
-  await modal.getByLabel('공부할 내용').fill('추가 교재(복습)');
-  await modal.getByRole('button',{name:'공부 항목 확인'}).click();
+  await modal.getByRole('button',{name:'+ 교재 추가',exact:true}).click();
+  await modal.getByLabel('교재 이름').fill('추가 교재');
+  await addStep(modal.locator('.exam-entry'),'복습');
   await modal.getByRole('button',{name:'날짜별 미리보기'}).click();
   await modal.getByRole('button',{name:'한 번에 저장'}).click();
   await modal.waitFor({state:'hidden'});
   assert.equal(await plan.locator('[data-study-task]').count(),10);
-  h.check('Exam preview, shared timetable checklist, Daily Study update, and append');
+  h.check('Separate rows, keyboard entry, preview return, shared timetable checklist, Daily Study update, and append');
   await h.report();
 } catch(error) {
   await h.screenshot('failure').catch(()=>{});

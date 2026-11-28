@@ -35,36 +35,28 @@ const examPrefix='slate_study_plan_';
 const slotPrefix='study_slot_';
 const stagePrefix='study_stage_';
 const repeatPrefix='study_repeat_';
-const dailyEnding=/(?:\s*매일(?:\s+반복)?|\s+every\s+day|\s+daily|\s*毎日(?:繰り返す)?|\s*每天(?:重复)?)$/iu;
+export function newExamEntry({categoryId,sectionId}:StudyDestination,repeat:boolean):ExamEntry {
+  return {categoryId,sectionId,repeat,id:crypto.randomUUID(),title:'',steps:[],book:'',material:'',first:'',last:''};
+}
 
-export function parseExamEntries(source:string,destination:StudyDestination):ExamEntry[] {
-  return source.split(/\r?\n/).flatMap(raw=>{
-    const line=raw.trim().replace(/^(?:\d+\s*[.)、]\s*|[-*•]\s+)/u,'');
-    if(!line)return [];
-    const match=/^(.*?)\s*[（(]([^（）()]*)[）)]$/u.exec(line);
-    const text=(match?.[1]??line).trim();
-    const repeat=!match&&dailyEnding.test(text);
-    const title=repeat?text.replace(dailyEnding,'').trim():text;
-    if(!title)throw Error('공부 항목 이름을 입력해 주세요.');
-    const labels=(match?.[2]??(!repeat?'공부':'' )).split(/[,，、]/u).map(value=>value.trim()).filter(Boolean);
-    if(!repeat&&!labels.length)throw Error('괄호 안에 공부 단계를 입력해 주세요.');
-    return [{...destination,id:crypto.randomUUID(),title,repeat,steps:labels.map(title=>({id:stagePrefix+crypto.randomUUID(),title,step:''})),book:'',material:'',first:'',last:''}];
-  });
+function matchingBookStep(book:DailyBook,title:string):string {
+  const key=(text:string)=>text.normalize('NFKC').toLocaleLowerCase().replace(/\s+/gu,'');
+  const exact=book.steps.find(row=>key(row.title)===key(title));
+  const pattern=[/오답/u,/낭독|스피킹/u,/풀이|풀기/u].find(value=>value.test(title));
+  const matches=pattern?book.steps.filter(row=>pattern.test(row.title)&&(!/유사/u.test(row.title)||/유사/u.test(title))):[];
+  return exact?.id??(matches.length===1?matches[0].id:'');
+}
+
+export function newExamStep(title:string,book?:DailyBook):ExamEntry['steps'][number] {
+  return {id:stagePrefix+crypto.randomUUID(),title:title.trim(),step:book?matchingBookStep(book,title):''};
 }
 
 export function chooseDailyBook(entry:ExamEntry,book?:DailyBook):ExamEntry {
   if(!book)return {...entry,book:'',steps:entry.steps.map(step=>({...step,step:''}))};
-  if(entry.steps.length===1&&entry.steps[0].title==='공부'){
-    return {...entry,book:book.id,steps:book.steps.map(step=>({id:stagePrefix+crypto.randomUUID(),title:step.title,step:step.id}))};
-  }
-  const key=(text:string)=>text.normalize('NFKC').toLocaleLowerCase().replace(/\s+/gu,'');
-  const aliases=[/오답/u,/낭독|스피킹/u,/풀이|풀기/u];
-  return {...entry,book:book.id,first:'',last:'',steps:entry.steps.map(step=>{
-    const exact=book.steps.find(row=>key(row.title)===key(step.title));
-    const pattern=aliases.find(value=>value.test(step.title));
-    const matches=pattern?book.steps.filter(row=>pattern.test(row.title)&&(!/유사/u.test(row.title)||/유사/u.test(step.title))):[];
-    return {...step,step:exact?.id??(matches.length===1?matches[0].id:'')};
-  })};
+  const steps=entry.steps.length
+    ?entry.steps.map(step=>({...step,step:matchingBookStep(book,step.title)}))
+    :book.steps.map(step=>({...newExamStep(step.title),step:step.id}));
+  return {...entry,book:book.id,first:'',last:'',steps};
 }
 
 function datesFor(exam:ExamDraft) {
@@ -128,11 +120,12 @@ export function previewExam(exam:ExamDraft,entries:ExamEntry[],books:DailyBook[]
   const linked=new Set<string>();
   for(const entry of entries){
     const destination={categoryId:entry.categoryId,sectionId:entry.sectionId};
-    if(!entry.title.trim()||entry.title.length>350)throw Error('공부 항목 이름을 확인해 주세요.');
+    const title=entry.title.trim();
+    if(!title||entry.title.length>350)throw Error('공부 항목 이름을 확인해 주세요.');
     if(entry.repeat){
       for(const day of days){
         const slot=schedule(day,[]);
-        const task={...destination,id:repeatPrefix+entry.id+'_'+day,title:entry.title,day,start:null,end:null,items:[],detail:{material:entry.material}};
+        const task={...destination,id:repeatPrefix+entry.id+'_'+day,title,day,start:null,end:null,items:[],detail:{material:entry.material}};
         repeats.push({task,slot});tasks.push(task);
       }
       continue;
@@ -141,7 +134,6 @@ export function previewExam(exam:ExamDraft,entries:ExamEntry[],books:DailyBook[]
     if(entry.book&&!book)throw Error('연결한 Daily Study 교재를 다시 선택해 주세요.');
     const chapters=book?.chapters??manualChapters(entry.first,entry.last);
     if(!entry.steps.length||entry.steps.some(step=>!step.title.trim()||step.title.length>140))throw Error('공부 단계의 이름을 확인해 주세요.');
-    const normalizedTitle=entry.title.trim().replace(/\s+완료$/u,'');
     const stages=entry.steps.map(step=>{
       if(book&&(!book.steps.some(row=>row.id===step.step)||linked.has(book.id+'/'+step.step)))throw Error('Daily Study의 공부 단계를 항목마다 하나씩 지정해 주세요.');
       if(book)linked.add(book.id+'/'+step.step);
@@ -149,7 +141,7 @@ export function previewExam(exam:ExamDraft,entries:ExamEntry[],books:DailyBook[]
         const studyCheck=book?(book.states[chapter.id+':'+step.step]??{status:'pending',at:epoch} as const):undefined;
         return {id:chapter.id,title:chapter.title,completed:!!studyCheck&&studyCheck.status!=='pending',...(studyCheck?{studyCheck}:{})};
       });
-      const task:ExamTaskDraft={...destination,id:step.id,title:normalizedTitle+' · '+step.title.trim(),day:null,start:null,end:null,items,
+      const task:ExamTaskDraft={...destination,id:step.id,title:title+' · '+step.title.trim(),day:null,start:null,end:null,items,
         detail:{...(book?{stage:{book:book.id,step:step.step}}:{}),slots:[]}};
       tasks.push(task);
       return task;

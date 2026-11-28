@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {applyStudyExchange,studyExchange} from '../src/studyExchange';
-import {chooseDailyBook,examChanges,examPreviewRows,normalizeStudyChanges,parseExamEntries,patchStudySlot,
+import {chooseDailyBook,examChanges,examPreviewRows,newExamEntry,newExamStep,normalizeStudyChanges,patchStudySlot,
   previewExam,previewStageAssignment,stageAssignmentChanges,studyDetails,studyProjections,type DailyBook,type ExamDraft} from '../src/examPlan';
 import {regularData} from '../src/routines';
 import {savedStudyPlans} from '../src/studyPlan';
@@ -16,6 +16,7 @@ const empty:Snapshot={
 };
 const exam:ExamDraft={id:'exam',name:'TOEFL',startDay:'2026-11-30',day:'2026-12-03',weekdays:[1,3],
   time:'19:00',minutes:'60',categoryId:'school',sectionId:'english'};
+const bookEntry=(title:string,labels:string[],last='')=>({...newExamEntry(exam,false),title,last,steps:labels.map(label=>newExamStep(label))});
 function apply(snapshot:Snapshot,changes:Change[]):Snapshot {
   const next=structuredClone(snapshot);
   for(const {entity,value} of changes){
@@ -26,14 +27,18 @@ function apply(snapshot:Snapshot,changes:Change[]):Snapshot {
   return next;
 }
 
-test('multiline plan saves six canonical stage tasks, three daily occurrences and one exam',()=>{
-  const entries=parseExamEntries('1)A교재 완료(1회독 풀이, 영어 문장 낭독, 오답 문제 체크)\n2. B교재 완료（풀이，낭독，오답）\n3) GPT 영어 문장 매일 반복',exam)
-    .map(entry=>entry.repeat?entry:{...entry,last:'2'});
+test('separate study fields save six canonical stage tasks, three daily occurrences and one exam',()=>{
+  const entries=[
+    bookEntry('A교재',['1회독 풀이','영어 문장 낭독','오답 문제 체크'],'2'),
+    bookEntry('B교재 (개정판)',['풀이','낭독, 듣기','오답'],'2'),
+    {...newExamEntry(exam,true),title:'GPT 영어 문장'},
+  ];
   const preview=previewExam(exam,entries,[]);
   const rows=examPreviewRows(preview);
   assert.deepEqual(rows.filter(row=>row.chapters==='CH 1').map(row=>row.day),Array(6).fill('2026-11-30'));
   assert.deepEqual(rows.filter(row=>row.chapters==='CH 2').map(row=>row.day),Array(6).fill('2026-12-02'));
   const repeat=rows.filter(row=>row.title==='GPT 영어 문장');
+  assert.equal(rows.filter(row=>row.title==='B교재 (개정판) · 낭독, 듣기').length,2);
   assert.deepEqual(repeat.map(row=>row.day),['2026-11-30','2026-12-01','2026-12-02']);
   for(const row of rows)assert(row.start!>=1140&&row.end!<=1200);
   const data=apply(empty,examChanges(empty,preview));
@@ -41,7 +46,7 @@ test('multiline plan saves six canonical stage tasks, three daily occurrences an
   assert.equal(data.tasks.filter(task=>task.ddayEnabled).length,1);
   assert.equal(savedStudyPlans(data,regularData(data))[0].sessions.length,9);
   assert.deepEqual(examChanges(data,preview),[]);
-  const more=previewExam(exam,parseExamEntries('추가 교재(복습)',exam),[]);
+  const more=previewExam(exam,[bookEntry('추가 교재',['복습'])],[]);
   const extended=apply(data,examChanges(data,more));
   assert.deepEqual(extended.tasks.find(row=>row.id===exam.id),data.tasks.find(row=>row.id===exam.id));
   assert.equal(savedStudyPlans(extended,regularData(extended))[0].sessions.length,10);
@@ -49,7 +54,7 @@ test('multiline plan saves six canonical stage tasks, three daily occurrences an
 });
 
 test('editing a timetable block writes the parent checklist or the date assignment',()=>{
-  const preview=previewExam(exam,parseExamEntries('A교재(풀이)',exam).map(entry=>({...entry,last:'2'})),[]);
+  const preview=previewExam(exam,[bookEntry('A교재',['풀이'],'2')],[]);
   const data=apply(empty,examChanges(empty,preview));
   const visible=regularData(data);
   const stage=visible.tasks.find(task=>task.id===preview.tasks[0].id)!;
@@ -72,7 +77,7 @@ test('linked chapters import progress and each app reconciles only the reference
     steps:[{id:'solve',title:'문제풀이'},{id:'speak',title:'문장 스피킹'},{id:'review',title:'오답 분석'}],
     chapters:[{id:'one',title:'CH 1'},{id:'two',title:'CH 2'}],
     states:{'one:solve':{status:'skipped',at:createdAt}}};
-  const entries=parseExamEntries('A교재 완료(1회독 풀이, 영어 문장 낭독, 오답 문제 체크)',exam).map(entry=>chooseDailyBook(entry,book));
+  const entries=[chooseDailyBook(bookEntry('A교재',['1회독 풀이','영어 문장 낭독','오답 문제 체크']),book)];
   const preview=previewExam(exam,entries,[book]);
   const data=apply(empty,examChanges(empty,preview));
   assert.equal(examPreviewRows(preview).filter(row=>row.chapters==='CH 1').length,2);
@@ -90,7 +95,7 @@ test('linked chapters import progress and each app reconciles only the reference
 });
 
 test('a stage can start without a range and acquire dates later without replacement',()=>{
-  const preview=previewExam(exam,parseExamEntries('A교재(풀이)',exam),[]);
+  const preview=previewExam(exam,[bookEntry('A교재',['풀이'])],[]);
   const data=apply(empty,examChanges(empty,preview));
   const stage=data.tasks.find(task=>task.id===preview.tasks[0].id) as Task;
   const assignment=previewStageAssignment(stage,studyDetails(data).get(stage.id)!,exam,'','2');
