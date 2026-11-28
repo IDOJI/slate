@@ -7,11 +7,12 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.SLATE_PLAYWRIGHT_MODULE||'/Users/mac/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const web=path.resolve(import.meta.dirname,'../../windows/dist');
-export async function nativeHarness(label){
+export async function nativeHarness(label,fixtureMethods={}){
  const run=path.resolve(import.meta.dirname,'../../windows/tests','browser-mac-port-'+label+'-'+Date.now());await mkdir(run,{recursive:true});
  const stamp=new Date().toISOString(),snapshot={categories:[{id:'inbox',name:'수집함',sortKey:'a',createdAt:stamp,updatedAt:stamp,deletedAt:null}],sections:[],tasks:[]},settings=new Map();
  const errors=[],checks=[],mutationLog=[];let browser,context,page,state,closeReady=false,mutationFailure=null,mutationDelay=0,zoom=1;
  async function rpc(method,args={}){
+  if(Object.hasOwn(fixtureMethods,method))return fixtureMethods[method](args);
   if(method==='snapshot')return structuredClone(snapshot);
   if(method==='sync.merge'){for(const change of args.changes??[]){const rows=snapshot[change.entity];assert(rows&&change.value?.id);const i=rows.findIndex(row=>row.id===change.value.id);if(i>=0)rows[i]=structuredClone(change.value);else rows.push(structuredClone(change.value));}return structuredClone(snapshot);}
   if(method==='mutation'){mutationLog.push(structuredClone(args.changes??[]));if(mutationDelay)await new Promise(resolve=>setTimeout(resolve,mutationDelay));if(mutationFailure){const message=mutationFailure;mutationFailure=null;throw Error(message);}for(const change of args.changes??[]){const rows=snapshot[change.entity];assert(rows&&change.value?.id);const i=rows.findIndex(row=>row.id===change.value.id);if(i>=0)rows[i]=structuredClone(change.value);else rows.push(structuredClone(change.value));}return structuredClone(snapshot);}

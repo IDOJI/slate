@@ -2,7 +2,7 @@ import {TaskTags} from './TaskTags';
 import {tagName,tagIdentity,uniqueTags} from './tagNames';
 import {t as tr} from './i18n';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {formatTaskNotes,parseTaskNotes,type TaskNotes} from './subtasks';
+import {formatTaskNotes,parseTaskNotes,setSubtaskCompleted,type TaskNotes} from './subtasks';
 import './subtasks.css';
 import {canPreviewAttachment,isPdfAttachment,type Attachment} from './attachments';
 import {AttachmentPreview} from './AttachmentPreview';
@@ -45,7 +45,7 @@ export function TaskNotesEditor({value,disabled,onChange,attachments=[],onAttach
     if(e.shiftKey)return;
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
       e.preventDefault();e.stopPropagation();
-      if(!e.repeat){const item=current.current.subtasks[index];if(item)save({...current.current,subtasks:current.current.subtasks.map(x=>x.id===item.id?{...x,completed:!x.completed}:x)});}
+      if(!e.repeat){const item=current.current.subtasks[index];if(item)save({...current.current,subtasks:current.current.subtasks.map(x=>x.id===item.id?setSubtaskCompleted(x,!x.completed):x)});}
     }else if(!e.ctrlKey&&!e.metaKey&&e.key==='Enter'){
       e.preventDefault();e.stopPropagation();if(!e.repeat)focusComposer();
     }else if(!e.ctrlKey&&!e.metaKey&&e.key==='Escape'){
@@ -60,7 +60,7 @@ export function TaskNotesEditor({value,disabled,onChange,attachments=[],onAttach
       const item=current.current.subtasks[next];if(item)rows.current.get(item.id)?.focus();
     }
   }
-  useEffect(()=>{if(value===formatTaskNotes(current.current)){committedNotes.current=value;dirty.current=false;setSaveError(false);}else if(!pending.current&&!dirty.current&&!panel.current?.contains(document.activeElement)){const next=parseTaskNotes(value);committedNotes.current=value;submittedNotes.current=value;current.current=next;setDraft(next);}},[value]);
+  useEffect(()=>{if(value===formatTaskNotes(current.current)){committedNotes.current=value;dirty.current=false;setSaveError(false);}else if(!pending.current&&!dirty.current&&(!panel.current?.contains(document.activeElement)||current.current.subtasks.some(item=>item.studyCheck))){const next=parseTaskNotes(value);committedNotes.current=value;submittedNotes.current=value;current.current=next;setDraft(next);}},[value]);
   function save(next:TaskNotes){const expected=pending.current?submittedNotes.current:committedNotes.current,serialized=formatTaskNotes(next);submittedNotes.current=serialized;current.current=next;setDraft(next);dirty.current=true;const id=++version.current;pending.current++;setSaveError(false);void Promise.resolve().then(()=>onChange(serialized,expected)).then(()=>{committedNotes.current=serialized;if(id===version.current){dirty.current=false;setSaveError(false);}}).catch(()=>{if(id===version.current)setSaveError(true);}).finally(()=>{pending.current--;});}
   function addTag(){const values=newTag.trim().split(/\s+/u),tags=values.map(tagName);if(!newTag.trim())return;if(tags.some(t=>!t)){setTagError(tr('태그는 공백 없이 글자·숫자·밑줄·하이픈으로 1~64자까지 입력해 주세요.'));return;}save({...current.current,tags:uniqueTags([...(current.current.tags??[]),...tags as string[]])});setNewTag('');setTagError('');}
   function add(continueEntry=true){
@@ -109,7 +109,8 @@ export function TaskNotesEditor({value,disabled,onChange,attachments=[],onAttach
       else focusComposer();
     }}>
       <ul>{draft.subtasks.map((item,index)=>{const parts=subtaskLinks(item.title),linked=parts.some(part=>part.href);return <React.Fragment key={item.id}><li className={item.completed?'subtask-completed':''} data-subtask-id={item.id} onKeyDown={e=>navigate(e,index)}>
-        <input type="checkbox" aria-label={tr("{0} 완료", item.title||tr("하위 할 일"))} checked={item.completed} disabled={disabled} onChange={e=>save({...current.current,subtasks:current.current.subtasks.map(x=>x.id===item.id?{...x,completed:e.target.checked}:x)})}/>
+        <input type="checkbox" aria-label={tr("{0} 완료", item.title||tr("하위 할 일"))} checked={item.completed} disabled={disabled} onChange={e=>save({...current.current,subtasks:current.current.subtasks.map(x=>x.id===item.id?setSubtaskCompleted(x,e.target.checked):x)})}/>
+        {item.studyCheck?.status==='skipped'&&item.completed&&<small className="study-skipped">{tr('해당 없음')}</small>}
         <div className={`subtask-title-field ${linked?'has-links':''}`}><ChecklistText inputRef={node=>{if(node)rows.current.set(item.id,node);else rows.current.delete(item.id);}} aria-label={tr("하위 할 일 {0} 제목", index+1)} value={item.title} maxLength={500} disabled={disabled} onPaste={event=>pasteChecklist(event,item.id)} onChange={e=>save({...current.current,subtasks:current.current.subtasks.map(x=>x.id===item.id?{...x,title:e.target.value}:x)})}/>{linked&&<div className="subtask-link-text" onClick={e=>{if(!(e.target as HTMLElement).closest('a'))rows.current.get(item.id)?.focus();}}>{parts.map((part,i)=>part.href?<a key={i} href={part.href} title={part.href} onKeyDown={e=>{if(e.key==='Enter')e.stopPropagation();}} onClick={e=>{e.preventDefault();e.stopPropagation();setLinkError('');void bridge('shell.openUrl',{url:part.href}).catch(()=>setLinkError(tr('링크를 열지 못했습니다. 다시 시도해 주세요.')));}}>{part.text}</a>:<React.Fragment key={i}>{part.text}</React.Fragment>)}</div>}</div>
         {linked&&!disabled&&<button type="button" className="subtask-edit" aria-label={tr('하위 할 일 {0} 수정',index+1)} title={tr('수정')} onClick={()=>rows.current.get(item.id)?.focus()}>✎</button>}
         {!disabled&&<span className="subtask-reorder" onKeyDown={e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation();}}>{([-1,1] as const).map(direction=><button type="button" key={direction} aria-label={tr(direction===-1?'하위 할 일 {0} 위로 이동':'하위 할 일 {0} 아래로 이동',index+1)} title={`${tr(direction===-1?'위로 이동':'아래로 이동')} · ${modifier} ${direction===-1?'↑':'↓'}`} disabled={direction===-1?index===0:index===draft.subtasks.length-1} onMouseDown={e=>e.preventDefault()} onClick={()=>move(item.id,direction)}>{direction===-1?'↑':'↓'}</button>)}</span>}

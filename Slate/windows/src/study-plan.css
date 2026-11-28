@@ -85,3 +85,74 @@
   .study-task-schedule { display: flex; flex-wrap: wrap; gap: 4px 8px; }
   .study-task-title, .study-task-destination { grid-column: 2; }
 }
+
+.exam-plan-dialog .study-inline {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.exam-plan-dialog form > .study-inline + .study-inline,
+.exam-plan-dialog .exam-input,
+.exam-plan-dialog .exam-options {
+  margin-top: 0.8rem;
+}
+.exam-plan-dialog .study-inline > label {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+.exam-plan-dialog .exam-input textarea {
+  width: 100%;
+  resize: vertical;
+}
+.exam-plan-dialog .exam-entry-list {
+  display: grid;
+  gap: 0.65rem;
+}
+.exam-plan-dialog .exam-entry-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.5rem;
+}
+.exam-step-list,
+.exam-material-picker ul,
+.study-chapters ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+}
+.exam-step-list li, .study-chapters li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.3rem 0;
+}
+.exam-step-list li > input {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.exam-entry-list details, .exam-options, .study-chapters {
+  margin-block: 0.45rem;
+}
+.exam-plan-dialog summary, .study-chapters summary {
+  cursor: pointer;
+}
+.study-task-content {
+  min-width: 0;
+}
+.study-material-open,
+.study-chapters,
+.study-sync-note,
+.study-skipped {
+  font-size: 0.85em;
+}
+.study-chapters input[type="checkbox"] {
+  margin: 0;
+}
+.study-chapters summary, .study-skipped, .study-sync-note {
+  color: var(--muted);
+}
+.study-sync-note {
+  padding-inline: 1.4rem;
+}

@@ -410,5 +410,385 @@
   "그룹 검색 또는 새 이름 입력…": ["Search groups or enter a new name…", "グループを検索、または新しい名前を入力…", "搜索分组或输入新名称…"],
   "{0} · 새 그룹": ["{0} · new group", "{0} · 新しいグループ", "{0} · 新分组"],
   "＋ “{0}” 그룹 만들기": ["＋ Create group “{0}”", "＋ グループ「{0}」を作成", "＋ 创建分组“{0}”"],
-  "시간 블록을 저장하면 새 그룹도 함께 만들어집니다.": ["The new group is created when you save the time block.", "時間ブロックを保存すると、新しいグループも作成されます。", "保存时间块时会一起创建新分组。"]
+  "시간 블록을 저장하면 새 그룹도 함께 만들어집니다.": ["The new group is created when you save the time block.", "時間ブロックを保存すると、新しいグループも作成されます。", "保存时间块时会一起创建新分组。"],
+  "날짜 배정 해제": [
+    "Remove date assignment",
+    "日付の割り当てを解除",
+    "取消日期安排"
+  ],
+  "공부 할 일을 저장했습니다.": [
+    "Study tasks saved.",
+    "学習タスクを保存しました。",
+    "已保存学习任务。"
+  ],
+  "그룹 없음": [
+    "No group",
+    "グループなし",
+    "无分组"
+  ],
+  "Daily Study 자료를 불러오지 못했습니다.": [
+    "Couldn't load Daily Study materials.",
+    "Daily Studyの教材を読み込めませんでした。",
+    "无法加载 Daily Study 资料。"
+  ],
+  "Daily Study 영어 자료": [
+    "Daily Study English material",
+    "Daily Studyの英語教材",
+    "Daily Study 英语资料"
+  ],
+  "기존 자료 제목으로 검색": [
+    "Search by material title",
+    "教材名で検索",
+    "按资料标题搜索"
+  ],
+  "Daily Study를 연결하려면 두 Mac 앱을 업데이트해 주세요.": [
+    "Update both Mac apps to connect to Daily Study.",
+    "Daily Studyと連携するには両方のMacアプリを更新してください。",
+    "请更新两个 Mac 应用以连接 Daily Study。"
+  ],
+  "시험 이름·시험일·프로젝트를 확인해 주세요.": [
+    "Check the exam name, date, and project.",
+    "試験名、試験日、プロジェクトを確認してください。",
+    "请检查考试名称、日期和项目。"
+  ],
+  "공부 항목을 하나 이상 입력해 주세요.": [
+    "Enter at least one study item.",
+    "学習項目を1つ以上入力してください。",
+    "请至少输入一项学习内容。"
+  ],
+  "시작일을 오늘 이후로 정해 주세요.": [
+    "Choose today or a later start date.",
+    "開始日を今日以降に設定してください。",
+    "请选择今天或之后的开始日期。"
+  ],
+  "선택한 프로젝트·그룹을 확인해 주세요.": [
+    "Check the selected project and group.",
+    "選択したプロジェクトとグループを確認してください。",
+    "请检查所选项目和分组。"
+  ],
+  "시험에 공부 추가": [
+    "Add study to exam",
+    "試験に学習項目を追加",
+    "为考试添加学习内容"
+  ],
+  "시험 공부 계획": [
+    "Exam study plan",
+    "試験の学習計画",
+    "考试学习计划"
+  ],
+  "날짜별 미리보기": [
+    "Preview by date",
+    "日付別プレビュー",
+    "按日期预览"
+  ],
+  "공부할 일": [
+    "Study task",
+    "学習タスク",
+    "学习任务"
+  ],
+  "챕터": [
+    "Chapter",
+    "チャプター",
+    "章节"
+  ],
+  "미배정": [
+    "Unscheduled",
+    "未割り当て",
+    "未安排"
+  ],
+  "분량 수정": [
+    "Edit portions",
+    "学習範囲を編集",
+    "编辑学习量"
+  ],
+  "한 번에 저장": [
+    "Save all",
+    "まとめて保存",
+    "全部保存"
+  ],
+  "공부할 내용": [
+    "Study items",
+    "学習する内容",
+    "学习内容"
+  ],
+  "매일 반복": [
+    "Daily practice",
+    "毎日繰り返す",
+    "每天重复"
+  ],
+  "교재": [
+    "Book",
+    "教材",
+    "教材"
+  ],
+  "Daily Study 교재": [
+    "Daily Study book",
+    "Daily Studyの教材",
+    "Daily Study 教材"
+  ],
+  "직접 입력": [
+    "Manual entry",
+    "手動入力",
+    "手动输入"
+  ],
+  "{0}개 챕터": [
+    "{0} chapters",
+    "{0}チャプター",
+    "{0} 个章节"
+  ],
+  "첫 챕터": [
+    "First chapter",
+    "最初のチャプター",
+    "起始章节"
+  ],
+  "마지막 챕터": [
+    "Last chapter",
+    "最後のチャプター",
+    "结束章节"
+  ],
+  "공부 단계 {0}": [
+    "Study step {0}",
+    "学習ステップ {0}",
+    "学习步骤 {0}"
+  ],
+  "Daily Study 단계 {0}": [
+    "Daily Study step {0}",
+    "Daily Studyのステップ {0}",
+    "Daily Study 步骤 {0}"
+  ],
+  "연결할 단계": [
+    "Select a step to link",
+    "連携するステップを選択",
+    "选择要关联的步骤"
+  ],
+  "공부 단계 {0} 제거": [
+    "Remove study step {0}",
+    "学習ステップ {0} を削除",
+    "移除学习步骤 {0}"
+  ],
+  "+ 공부 단계": [
+    "+ Study step",
+    "+ 学習ステップ",
+    "+ 学习步骤"
+  ],
+  "공부 요일·시간": [
+    "Study days and time",
+    "学習する曜日と時間",
+    "学习日期和时间"
+  ],
+  "입력으로 돌아가기": [
+    "Back to entry",
+    "入力に戻る",
+    "返回输入"
+  ],
+  "시험 이름": [
+    "Exam name",
+    "試験名",
+    "考试名称"
+  ],
+  "쪽·문제·단원 나누기": [
+    "Split pages, questions, or units",
+    "ページ・問題・単元を配分",
+    "分配页数、题目或单元"
+  ],
+  "공부 항목 확인": [
+    "Review study items",
+    "学習項目を確認",
+    "确认学习内容"
+  ],
+  "챕터 분량 배정": [
+    "Schedule chapters",
+    "チャプターを割り当てる",
+    "安排章节"
+  ],
+  "새 첫 챕터": [
+    "First new chapter",
+    "新しい最初のチャプター",
+    "新增起始章节"
+  ],
+  "새 마지막 챕터": [
+    "Last new chapter",
+    "新しい最後のチャプター",
+    "新增结束章节"
+  ],
+  "하루 공부 시간(분)": [
+    "Study minutes per day",
+    "1日の学習時間（分）",
+    "每日学习时间（分钟）"
+  ],
+  "교재 공부 요일": [
+    "Book study days",
+    "教材を学習する曜日",
+    "教材学习日"
+  ],
+  "해당 없음": [
+    "Not applicable",
+    "該当なし",
+    "不适用"
+  ],
+  "챕터 {0}/{1}": [
+    "Chapters {0}/{1}",
+    "チャプター {0}/{1}",
+    "章节 {0}/{1}"
+  ],
+  "Daily Study에서 자료 열기": [
+    "Open material in Daily Study",
+    "Daily Studyで教材を開く",
+    "在 Daily Study 中打开资料"
+  ],
+  "분량 배정": [
+    "Schedule chapters",
+    "範囲を割り当てる",
+    "安排学习量"
+  ],
+  "+ 공부 추가": [
+    "+ Add study",
+    "+ 学習項目を追加",
+    "+ 添加学习内容"
+  ],
+  "공부 항목 이름을 입력해 주세요.": [
+    "Enter a study item name.",
+    "学習項目名を入力してください。",
+    "请输入学习项目名称。"
+  ],
+  "괄호 안에 공부 단계를 입력해 주세요.": [
+    "Enter study steps inside the parentheses.",
+    "かっこの中に学習ステップを入力してください。",
+    "请在括号中输入学习步骤。"
+  ],
+  "시험일은 시작일보다 뒤로 정해 주세요.": [
+    "Choose an exam date after the start date.",
+    "試験日は開始日より後に設定してください。",
+    "请选择晚于开始日期的考试日期。"
+  ],
+  "시험일까지의 기간을 10년 이내로 정해 주세요.": [
+    "Choose an exam date within ten years.",
+    "試験日を10年以内に設定してください。",
+    "请将考试日期设在十年以内。"
+  ],
+  "챕터 범위를 확인해 주세요. 한 교재에 최대 300개를 배정할 수 있습니다.": [
+    "Check the chapter range. You can schedule up to 300 chapters per book.",
+    "チャプターの範囲を確認してください。教材ごとに最大300チャプターまで設定できます。",
+    "请检查章节范围。每本教材最多可安排 300 个章节。"
+  ],
+  "시작 시각과 하루 공부 시간을 확인해 주세요.": [
+    "Check the start time and study minutes per day.",
+    "開始時刻と1日の学習時間を確認してください。",
+    "请检查开始时间和每日学习时间。"
+  ],
+  "시험 이름을 입력해 주세요.": [
+    "Enter the exam name.",
+    "試験名を入力してください。",
+    "请输入考试名称。"
+  ],
+  "공부 항목 이름을 확인해 주세요.": [
+    "Check the study item name.",
+    "学習項目名を確認してください。",
+    "请检查学习项目名称。"
+  ],
+  "연결한 Daily Study 교재를 다시 선택해 주세요.": [
+    "Select the linked Daily Study book again.",
+    "連携するDaily Study教材を選び直してください。",
+    "请重新选择关联的 Daily Study 教材。"
+  ],
+  "공부 단계의 이름을 확인해 주세요.": [
+    "Check the study step names.",
+    "学習ステップ名を確認してください。",
+    "请检查学习步骤名称。"
+  ],
+  "Daily Study의 공부 단계를 항목마다 하나씩 지정해 주세요.": [
+    "Choose a distinct Daily Study step for each item.",
+    "項目ごとに異なるDaily Studyのステップを指定してください。",
+    "请为每项内容选择不同的 Daily Study 学习步骤。"
+  ],
+  "시험 전 공부할 요일을 하나 이상 선택해 주세요.": [
+    "Select at least one study day before the exam.",
+    "試験前に学習する曜日を1つ以上選んでください。",
+    "请至少选择一个考前学习日。"
+  ],
+  "한 번에 저장할 수 있는 항목 수를 초과했습니다. 공부 항목을 나눠 저장해 주세요.": [
+    "Too many items to save at once. Save them in smaller batches.",
+    "一度に保存できる件数を超えました。分けて保存してください。",
+    "超出一次保存的项目数量。请分批保存。"
+  ],
+  "하루 공부 시간을 늘리거나 시작 시각을 비워 주세요.": [
+    "Increase the daily study time or clear the start time.",
+    "1日の学習時間を増やすか、開始時刻を空欄にしてください。",
+    "请延长每日学习时间或留空开始时间。"
+  ],
+  "시험이 휴지통으로 이동했습니다.": [
+    "The exam was moved to Trash.",
+    "試験がゴミ箱に移動されました。",
+    "考试已移至废纸篓。"
+  ],
+  "시험일이 변경되었습니다. 날짜별 분량을 다시 확인해 주세요.": [
+    "The exam date changed. Review the daily portions again.",
+    "試験日が変わりました。日付別の学習範囲を確認し直してください。",
+    "考试日期已更改。请重新查看每日学习量。"
+  ],
+  "이 시험에 이미 연결된 교재 단계입니다.": [
+    "This book step is already linked to the exam.",
+    "この教材のステップはすでに試験と連携しています。",
+    "此教材步骤已关联到该考试。"
+  ],
+  "선택한 프로젝트·그룹을 다시 확인해 주세요.": [
+    "Check the selected project and group again.",
+    "選択したプロジェクトとグループを確認し直してください。",
+    "请重新检查所选项目和分组。"
+  ],
+  "한 번에 저장할 수 있는 항목 수를 초과했습니다.": [
+    "Too many items to save at once.",
+    "一度に保存できる件数を超えました。",
+    "超出一次保存的项目数量。"
+  ],
+  "새로 배정할 챕터를 입력해 주세요.": [
+    "Enter the chapters to schedule.",
+    "割り当てるチャプターを入力してください。",
+    "请输入要安排的章节。"
+  ],
+  "공부할 일을 찾지 못했습니다.": [
+    "Couldn't find the study task.",
+    "学習タスクが見つかりませんでした。",
+    "未找到学习任务。"
+  ],
+  "챕터가 변경되었습니다. 창을 다시 열어 분량을 확인해 주세요.": [
+    "The chapters changed. Reopen the dialog to review the portions.",
+    "チャプターが変更されました。画面を開き直して範囲を確認してください。",
+    "章节已更改。请重新打开窗口查看学习量。"
+  ],
+  "이미 배정된 챕터가 있습니다. 창을 다시 열어 확인해 주세요.": [
+    "Some chapters are already scheduled. Reopen the dialog to review them.",
+    "すでに割り当てられたチャプターがあります。画面を開き直して確認してください。",
+    "部分章节已安排。请重新打开窗口查看。"
+  ],
+  "하위 할 일이 변경되었습니다. 다시 확인해 주세요.": [
+    "The subtasks changed. Review them again.",
+    "サブタスクが変更されました。確認し直してください。",
+    "子任务已更改。请重新查看。"
+  ],
+  "할 일의 소속이 변경되었습니다.": [
+    "The task's project or group changed.",
+    "タスクの所属先が変更されました。",
+    "任务所属的项目或分组已更改。"
+  ],
+  "Daily Study에서 보관되거나 제거된 교재 단계가 있습니다.": [
+    "Some linked book steps were archived or removed in Daily Study.",
+    "連携した教材の一部のステップがDaily Studyでアーカイブまたは削除されました。",
+    "部分已关联的教材步骤在 Daily Study 中已归档或移除。"
+  ],
+  "Daily Study 연결을 기다리는 중입니다. 변경은 Slate에 저장되어 있습니다.": [
+    "Waiting for Daily Study. Your changes are saved in Slate.",
+    "Daily Studyとの接続を待っています。変更はSlateに保存されています。",
+    "正在等待连接 Daily Study。更改已保存在 Slate 中。"
+  ],
+  "A교재 완료(1회독 풀이, 영어 문장 낭독, 오답 문제 체크) B교재 완료(1회독 풀이, 영어 문장 낭독, 오답 문제 체크) GPT 영어 문장 매일 반복": [
+    "Textbook A (First pass, Read aloud, Review mistakes)\nTextbook B (First pass, Read aloud, Review mistakes)\nGPT sentences every day",
+    "教材A（1周目、音読、間違い直し）\n教材B（1周目、音読、間違い直し）\nGPTの英文を毎日繰り返す",
+    "教材 A（第一遍做题、朗读、复盘错题）\n教材 B（第一遍做题、朗读、复盘错题）\nGPT 英语句子每天重复"
+  ],
+  "제거": [
+    "Remove",
+    "削除",
+    "移除"
+  ]
 }
