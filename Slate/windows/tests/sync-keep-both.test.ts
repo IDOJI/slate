@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {SyncEngine, toServerRow, fromServerRow, type Bridge} from '../src/sync';
 import {SyncV4} from '../src/syncV4';
+import {hideSyncConflictCopies} from '../src/syncKeepBoth';
 import type {Task,Change} from '../src/types';
 const owner='11111111-1111-4111-8111-111111111111';
 const stamp='2026-11-01T00:00:00.000Z',newStamp='2026-11-03T00:00:00.000Z';
@@ -36,18 +37,50 @@ function fixture(fail=false,support=true,fault?:'owner'|'dday'|'time'){
   };
   return {engine:new SyncEngine(call,fetcher),call,fetcher,server,rows,archives,writes,pending:()=>pending};
 }
-test('v3 preserves full local branch, leaves server original, uploads copy and resumes after restart',async()=>{
-  const f=fixture();await f.engine.syncOnce();assert.equal(f.pending().length,0);assert.equal(f.archives.length,1);assert.deepEqual(f.archives[0].local,local);assert.deepEqual(f.archives[0].remote,remote);assert.deepEqual(f.server.get('source'),remote);assert.equal(f.writes.length,1);assert.notEqual(f.writes[0].p_value.id,'source');
-  const copy=f.server.get(f.archives[0].copyId)!;for(const field of Object.keys(local) as (keyof Task)[])if(!['id','title'].includes(field))assert.deepEqual(copy[field],local[field]);
-  await new SyncEngine(f.call,f.fetcher).syncOnce();assert.equal(f.archives.length,1);assert.equal(f.server.size,2);
+test('v3 fails closed even on a host capable of creating automatic copies',async()=>{
+  const f=fixture();
+  for(const engine of [f.engine,new SyncEngine(f.call,f.fetcher)])await assert.rejects(engine.syncOnce(),/충돌 해결/);
+  assert.deepEqual(f.pending().map(item=>item.payload),[local]);
+  assert.deepEqual(f.server.get('source'),remote);
+  assert.equal(f.server.size,1);
+  assert.equal(f.archives.length,0);
+  assert.equal(f.writes.length,0);
 });
-test('failed preservation never acknowledges local edits or writes the server',async()=>{const f=fixture(true);await assert.rejects(f.engine.syncOnce(),/disk unavailable/);assert.equal(f.pending().length,1);assert.equal(f.writes.length,0);assert.deepEqual(f.server.get('source'),remote);});
 test('older hosts retain their fail-closed guard',async()=>{const f=fixture(false,false);await assert.rejects(f.engine.syncOnce(),/충돌 해결/);assert.equal(f.pending().length,1);assert.equal(f.archives.length,0);assert.equal(f.writes.length,0);});
-test('v4 keep-both mode preserves the exact local row instead of a merged candidate',async()=>{
-  let preserved:any,cache=new Map<string,string>();const paths:string[]=[];
-  const call:Bridge=async<T>(method:string,args:any={})=>{if(method==='sync.pending')return [{id:1,entity:'tasks',entityId:'source',payload:local,baseKnown:true,base:null}] as T;if(method==='sync.cache.get')return (cache.get(args.key)??null) as T;if(method==='sync.cache.set'){cache.set(args.key,args.value);return undefined as T;}if(method==='sync.keepBoth'){preserved=args;return true as T;}throw Error(method);};
-  const engine=new SyncV4(call,async(path)=>{paths.push(path);if(path.endsWith('slate_pull_changes'))return {cursor:'0',has_more:false,changes:[]};return {conflict:true,row:{...toServerRow('tasks',remote),owner_id:owner},candidate:{...toServerRow('tasks',{...remote,title:local.title}),owner_id:owner},fields:['title']};});
-  await engine.run('installation',owner,true);assert.ok(paths[0].endsWith('slate_apply_change_keep_both'));assert.deepEqual(preserved.conflicts[0].local,local);assert.equal(preserved.deferRemote,true);assert.deepEqual(await engine.conflicts(),[]);
+test('v4 retries original and already copied tasks without creating another task or retiring their edits',async()=>{
+  const copyId='conflict_'+'a'.repeat(32);
+  const copy={...local,id:copyId,title:'Local (충돌 사본)'};
+  const cache=new Map<string,string>();
+  const calls:string[]=[];
+  const pending=[local,copy].map((payload,i)=>({id:i+1,entity:'tasks',entityId:payload.id,payload,baseKnown:true,base:null}));
+  const call:Bridge=async<T>(method:string,args:any={})=>{
+    calls.push(method);
+    if(method==='sync.pending')return structuredClone(pending) as T;
+    if(method==='sync.cache.get')return (cache.get(args.key)??null) as T;
+    if(method==='sync.cache.set'){cache.set(args.key,args.value);return undefined as T;}
+    throw Error(method);
+  };
+  const engine=()=>new SyncV4(call,async(path,body)=>{
+    if(path.endsWith('slate_pull_changes'))return {cursor:'0',has_more:false,changes:[]};
+    assert.ok(path.endsWith('/slate_apply_change_v4'));
+    const {id}= (body as {p_value:{id:string}}).p_value;
+    return {conflict:true,row:{...toServerRow('tasks',{...remote,id}),owner_id:owner},candidate:{...toServerRow('tasks',{...remote,id,title:local.title}),owner_id:owner},fields:['title']};
+  });
+  await engine().run('installation',owner);
+  const reopened=engine();
+  await reopened.run('installation',owner);
+  const conflicts=await reopened.conflicts();
+  assert.deepEqual(conflicts.map(item=>item.local),[local,copy]);
+  assert.deepEqual(conflicts.map(item=>(item.remote as Task).title),[remote.title,remote.title]);
+  assert.equal(calls.filter(method=>method==='sync.keepBoth'||method==='sync.ack').length,0);
+});
+
+test('legacy copy visibility uses generated IDs and never mutates the saved rows',()=>{
+  const copy={...local,id:'conflict_'+'b'.repeat(32),title:'Manually edited copy'};
+  const ordinary={...remote,title:'Ordinary task (충돌 사본)'};
+  const data={categories:[],sections:[],tasks:[ordinary,copy]};
+  assert.deepEqual(hideSyncConflictCopies(data).tasks,[ordinary]);
+  assert.deepEqual(data.tasks,[ordinary,copy]);
 });
 
 test('v3 settings never request unsupported v4 conflict-cache methods',async()=>{const f=fixture();assert.deepEqual(await f.engine.getConflicts(),[]);assert.equal(f.pending().length,1);});

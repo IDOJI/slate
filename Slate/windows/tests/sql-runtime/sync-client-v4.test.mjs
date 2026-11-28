@@ -30,13 +30,12 @@ function device(name){
   const request=async(path,body)=>{
     if(!store.online)throw Error('offline');store.calls.push({path,body});
     let result;
-    if(path.endsWith('slate_apply_change_keep_both')){const b=body;result=(await db.query('select public.slate_apply_change_keep_both($1,$2,$3,$4,$5) as result',[b.p_entity,b.p_mutation_id,b.p_value,b.p_base,b.p_base_known])).rows[0].result;}
-    else if(path.endsWith('slate_apply_change_v4')){const b=body;result=(await db.query('select public.slate_apply_change_v4($1,$2,$3,$4,$5) as result',[b.p_entity,b.p_mutation_id,b.p_value,b.p_base,b.p_base_known])).rows[0].result;}
+    if(path.endsWith('slate_apply_change_v4')){const b=body;result=(await db.query('select public.slate_apply_change_v4($1,$2,$3,$4,$5) as result',[b.p_entity,b.p_mutation_id,b.p_value,b.p_base,b.p_base_known])).rows[0].result;}
     else result=(await db.query('select public.slate_pull_changes($1,$2) as result',[body.p_cursor,2])).rows[0].result;
     if(store.loseResponse){store.loseResponse=false;throw Error('lost response');}return result;
   };
   let engine=new SyncV4(bridge,request);
-  return {store,edit,get:id=>store.rows.get(idOf('tasks',id)),run:(preserveBoth=false)=>engine.run(name,owner,preserveBoth),conflicts:()=>engine.conflicts(),resolve:(item,choice)=>engine.resolve(item,choice),restart:()=>{engine=new SyncV4(bridge,request);}};
+  return {store,edit,get:id=>store.rows.get(idOf('tasks',id)),run:()=>engine.run(name,owner),conflicts:()=>engine.conflicts(),resolve:(item,choice)=>engine.resolve(item,choice),restart:()=>{engine=new SyncV4(bridge,request);}};
 }
 test('Mac and Windows merge offline edits, survive restart and exchange completion/deletion',async()=>{
   const mac=device('mac'),win=device('win');mac.edit('tasks',task('roundtrip'));await mac.run();await win.run();
@@ -50,7 +49,8 @@ test('Mac and Windows merge offline edits, survive restart and exchange completi
 test('same-field conflict is durable, unrelated tasks sync, and choosing local keeps remote memo',async()=>{
   const a=device('conflictA'),b=device('conflictB');a.edit('tasks',task('client-conflict'));await a.run();await b.run();
   a.edit('tasks',{...a.get('client-conflict'),title:'A title',notes:'A memo'});b.edit('tasks',{...b.get('client-conflict'),title:'B title'});b.edit('tasks',task('unrelated'));await a.run();await b.run();
-  b.restart();const conflicts=await b.conflicts();assert.equal(conflicts.length,1);assert.equal(b.store.pending.length,1);assert.equal(conflicts[0].candidate.notes,'A memo');assert.equal(b.get('client-conflict').title,'B title');
+  b.restart();await b.run();const conflicts=await b.conflicts();assert.equal(conflicts.length,1);assert.equal(b.store.pending.length,1);assert.equal(conflicts[0].candidate.notes,'A memo');assert.equal(b.get('client-conflict').title,'B title');
+  assert.deepEqual((await db.query("select id from public.tasks where id like 'conflict_%'")).rows,[]);
   await b.resolve(conflicts[0],'local');await b.run();await a.run();assert.equal(a.get('client-conflict').title,'B title');assert.equal(a.get('client-conflict').notes,'A memo');assert.equal((await b.conflicts()).length,0);
 });
 test('lost response and failed local merge retain retry state and cursor',async()=>{
@@ -70,15 +70,15 @@ test('remote choice replays server changes that arrived after the conflict previ
   await b.resolve(conflict,'remote');await b.run();assert.equal(b.get('preview').title,'newer than preview');
 });
 
-test('a keep-both upgrade pulls only changes after bootstrap, including edits from a v3 device', async () => {
+test('an upgrade pulls only changes after bootstrap, including edits from a v3 device', async () => {
   const mac = device('incremental-mac');
   const win = device('incremental-windows');
   const original = task('incremental-roundtrip');
   mac.edit('tasks', original);
   // The deployed v3 outbox has no stored baseline.
   delete mac.store.pending[0].baseKnown;
-  await mac.run(true);
-  await win.run(true);
+  await mac.run();
+  await win.run();
   assert.equal(win.get(original.id).title, original.title);
   const cursor = mac.store.cache.get('cursor');
   const pull = async () => (await db.query(
@@ -91,12 +91,12 @@ test('a keep-both upgrade pulls only changes after bootstrap, including edits fr
   ]);
   assert.deepEqual((await pull()).changes.filter(c=>c.entity==='tasks').map(c=>c.row.id), [original.id]);
   mac.restart();
-  await mac.run(true);
+  await mac.run();
   assert.equal(Date.parse(mac.get(original.id).completedAt), Date.parse(completed.completedAt));
-  await win.run(true);
+  await win.run();
   win.edit('tasks', {...win.get(original.id),notes:'Windows edit'});
-  await win.run(true);
-  await mac.run(true);
+  await win.run();
+  await mac.run();
   assert.equal(mac.get(original.id).notes, 'Windows edit');
   assert.equal(mac.store.pending.length + win.store.pending.length, 0);
 });

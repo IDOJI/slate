@@ -16,3 +16,5 @@
 .sync-conflict-field > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .sync-conflict-field label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
 .sync-conflict-field textarea { width: 100%; resize: vertical; color: var(--text); background: var(--surface); }
+.settings-dialog .conflict-copies-option { display: flex; flex-direction: row; align-items: center; gap: 8px; margin: 0; }
+.settings-dialog .conflict-copies-option input { margin: 0; }

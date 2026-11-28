@@ -1,6 +1,5 @@
 import type {Category,Section,Task,EntityName,Change} from './types';
 import {fromServerRow,toServerRow,type Bridge} from './sync';
-import {keepBoth} from './syncKeepBoth';
 
 type Item=Category|Section|Task;
 type Row=Record<string,unknown>;
@@ -31,7 +30,7 @@ export class SyncV4 {
     await this.call('sync.resolve',{...conflict,choice});
     await this.save((await this.conflicts()).filter(item=>key(item)!==key(conflict)));
   }
-  async run(installation:string,owner:string,preserveBoth=false):Promise<void> {
+  async run(installation:string,owner:string):Promise<void> {
     const pending=await this.call<Pending[]>('sync.pending');
     const groups=new Map<string,{first:Pending;latest:Pending;ids:number[]}>();
     for(const item of [...pending].sort((a,b)=>a.id-b.id)){
@@ -44,7 +43,7 @@ export class SyncV4 {
       const {first,latest,ids}=group;if(latest.entity!==entity)continue;
       const value=latest.payload as Task;
       if((value.categoryId&&blocked.has(`categories:${value.categoryId}`))||(value.sectionId&&blocked.has(`sections:${value.sectionId}`))){blocked.add(key(latest));continue;}
-      const receipt=await this.request(preserveBoth?'/rest/v1/rpc/slate_apply_change_keep_both':'/rest/v1/rpc/slate_apply_change_v4',{
+      const receipt=await this.request('/rest/v1/rpc/slate_apply_change_v4',{
         p_entity:entity,p_mutation_id:`${installation}:${latest.id}`,
         p_value:toServerRow(entity,latest.payload,latest.legacyDdayMissing,latest.legacyScheduleTimeMissing),
         p_base_known:first.baseKnown===true,
@@ -53,10 +52,6 @@ export class SyncV4 {
       if(!receipt||(!receipt.applied&&!receipt.duplicate&&!receipt.conflict))throw Error('서버 저장 확인을 받지 못해 변경사항을 보관했습니다.');
       const remote=verifiedRow(entity,receipt.row,owner,latest.entityId).value;
       if(receipt.conflict){
-        if(preserveBoth){
-          await keepBoth(this.call,[{entity,ids,local:latest.payload,remote}],[],true);
-          conflicts.delete(key(latest));await this.save([...conflicts.values()]);continue;
-        }
         if(!receipt.candidate||receipt.candidate.owner_id!==owner||!Array.isArray(receipt.fields))throw Error('충돌 응답이 올바르지 않습니다.');
         conflicts.set(key(latest),{entity,entityId:latest.entityId,ids,local:latest.payload,remote,candidate:verifiedRow(entity,receipt.candidate,owner,latest.entityId).value,fields:receipt.fields});
         blocked.add(key(latest));

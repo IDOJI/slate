@@ -6533,5 +6533,15 @@
     "+ Add daily practice",
     "+ 毎日の練習を追加",
     "+ 添加每日练习"
+  ],
+  "기존 충돌 사본 표시": [
+    "Show existing conflict copies",
+    "既存の競合コピーを表示",
+    "显示现有冲突副本"
+  ],
+  "같은 항목의 수정이 겹치면 동기화 설정에서 두 버전을 비교할 수 있습니다.": [
+    "Review both versions in sync settings when edits to the same item overlap.",
+    "同じ項目の編集が重なった場合は、同期設定で両方の内容を比較できます。",
+    "同一项目的修改发生冲突时，可在同步设置中比较两个版本。"
   ]
 }

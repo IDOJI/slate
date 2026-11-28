@@ -1,11 +1,11 @@
-import type {Change, EntityName, Category, Section, Task} from './types';
-import type {Bridge} from './sync';
+import type {Snapshot} from './types';
 
-export type PreservedConflict = {entity:EntityName; ids:number[]; local:Category|Section|Task; remote:Category|Section|Task};
+// Older clients used this ID format when they promoted archived versions to
+// ordinary tasks. Titles are editable and cannot identify those rows.
+export function isSyncConflictCopy(id:string):boolean {
+  return /^conflict_[0-9a-f]{32}$/i.test(id);
+}
 
-/** The host archives both complete rows, creates local copies and retires only
- * the exact previewed outbox entries in one transaction. No field merge. */
-export async function keepBoth(call:Bridge, conflicts:PreservedConflict[], parents:Change[] = [], deferRemote = false) {
-  if (!conflicts.length) return;
-  await call('sync.keepBoth', {conflicts:conflicts.map(item=>({...item,copyId:`conflict_${crypto.randomUUID().replaceAll('-','')}`})), parents, deferRemote});
+export function hideSyncConflictCopies(snapshot:Snapshot):Snapshot {
+  return {...snapshot,tasks:snapshot.tasks.filter(task=>!isSyncConflictCopy(task.id))};
 }
