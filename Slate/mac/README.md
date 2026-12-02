@@ -48,6 +48,8 @@ Requires macOS 13 or later, Xcode Command Line Tools, Node.js and the pinned pnp
 
 Updates preserve the existing SQLite database, preferences, synchronization binding and frozen credential service. The build validates the existing signing environment and helper identity before producing a replacement. It does not automatically migrate the server or replace credential storage.
 
+To prepare the next launch on an installed Mac, run `/usr/bin/python3 mac/install-on-quit.py /path/to/signed/Slate.app` from the Slate directory. A user LaunchAgent waits for the current instance to exit, swaps the verified bundles on the same volume, and keeps the previous bundle under the Slate Updates directory. The pending receipt moves from `queue/pending.plist` to the build’s `installed.plist` after verification. A later staged build can supersede a pending one.
+
 ## Validation
 
 The current installed-source build passed 450 TypeScript tests, type checking, production bundling, native synthetic checks, and nonpersistent WKWebView shortcut/input/IME/modal protection tests. Integrated source passed 456 TypeScript tests, type checking, bundling and native synthetic checks. Windows native execution is verified separately on Windows.

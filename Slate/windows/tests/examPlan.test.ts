@@ -103,3 +103,30 @@ test('a stage can start without a range and acquire dates later without replacem
   assert.equal(studyProjections(changed,regularData(changed).tasks).size,2);
   assert.deepEqual(stageAssignmentChanges(changed,assignment),[]);
 });
+
+test('a manual book without study steps keeps one checklist and the same task when previewed again',()=>{
+  const entry={...bookEntry('독해',[],'7'),first:'5'};
+  const preview=previewExam(exam,[entry],[]);
+  const [task]=preview.tasks;
+  assert.equal(preview.tasks.length,1);
+  assert.equal(task.title,'독해');
+  assert.deepEqual(examPreviewRows(preview).map(row=>row.chapters),['CH 5, CH 6','CH 7']);
+  const saved=apply(empty,examChanges(empty,preview));
+  assert.deepEqual(parseTaskNotes(saved.tasks.find(row=>row.id===task.id)!.notes).subtasks.map(row=>row.id),['chapter_5','chapter_6','chapter_7']);
+  assert.deepEqual(examChanges(saved,previewExam(exam,[entry],[])),[]);
+});
+
+test('daily-only plans create independent tasks over weekends regardless of book weekdays',()=>{
+  const dates=['2026-12-04','2026-12-05','2026-12-06'];
+  const dailyExam={...exam,startDay:dates[0],day:'2026-12-07',weekdays:[]};
+  const entries=['낭독','복습'].map(title=>({...newExamEntry(dailyExam,true),title}));
+  const preview=previewExam(dailyExam,entries,[]);
+  for(const entry of entries){
+    assert.deepEqual(preview.tasks.filter(task=>task.title===entry.title).map(task=>task.day),dates);
+  }
+  const saved=apply(empty,examChanges(empty,preview));
+  const tasks=savedStudyPlans(saved,regularData(saved))[0].sessions;
+  assert.equal(new Set(tasks.map(task=>task.id)).size,6);
+  const checked=apply(saved,normalizeStudyChanges(saved,[{entity:'tasks',value:{...tasks[0],completedAt:createdAt}}]));
+  assert.deepEqual(savedStudyPlans(checked,regularData(checked))[0].sessions.filter(task=>task.completedAt).map(task=>task.id),[tasks[0].id]);
+});

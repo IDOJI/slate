@@ -6543,5 +6543,70 @@
     "Review both versions in sync settings when edits to the same item overlap.",
     "同じ項目の編集が重なった場合は、同期設定で両方の内容を比較できます。",
     "同一项目的修改发生冲突时，可在同步设置中比较两个版本。"
+  ],
+  "매일 할 공부": [
+    "Daily activity",
+    "毎日すること",
+    "每日学习内容"
+  ],
+  "매일 공부": [
+    "Daily study",
+    "毎日の学習",
+    "每日学习"
+  ],
+  "교재 공부": [
+    "Book study",
+    "教材の学習",
+    "教材学习"
+  ],
+  "예: 영어 문장 낭독": [
+    "e.g. Read English sentences aloud",
+    "例：英文を音読する",
+    "例如：朗读英语句子"
+  ],
+  "끝": [
+    "End",
+    "終了",
+    "结束"
+  ],
+  "총 {0}챕터": [
+    "{0} chapters in total",
+    "全{0}章",
+    "共 {0} 章"
+  ],
+  "나중에 배정 가능": [
+    "Can be scheduled later",
+    "あとで割り当て可能",
+    "可稍后安排"
+  ],
+  "{0} 제거": [
+    "Remove {0}",
+    "{0}を削除",
+    "移除{0}"
+  ],
+  "항목 설정": [
+    "Item settings",
+    "項目の設定",
+    "项目设置"
+  ],
+  "저장 위치": [
+    "Save to",
+    "保存先",
+    "保存位置"
+  ],
+  "시작일부터 시험 전날까지 주말에도 반복합니다.": [
+    "Every day from the start date through the day before the exam, including weekends.",
+    "開始日から試験前日まで、週末も毎日繰り返します。",
+    "从开始日到考试前一天每天重复，包括周末。"
+  ],
+  "선택한 요일에 챕터를 나눠 공부합니다.": [
+    "Chapters are split across your selected weekdays.",
+    "選んだ曜日に章を振り分けます。",
+    "章节将分配到选定的学习日。"
+  ],
+  "+ 매일 공부 추가": [
+    "+ Add daily activity",
+    "+ 毎日の学習を追加",
+    "+ 添加每日学习"
   ]
 }

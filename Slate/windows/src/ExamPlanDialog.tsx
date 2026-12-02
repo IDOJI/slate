@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {bridge} from './bridge';
 import {dateKey} from './domain';
-import {chooseDailyBook,examPreviewRows,newExamEntry,newExamStep,previewExam,previewStageAssignment,validateExamDestination,
+import {chooseDailyBook,examPreviewRows,isStudyRepeat,newExamEntry,newExamStep,previewExam,previewStageAssignment,validateExamDestination,
   type DailyBook,type DailyMaterial,type ExamDraft,type ExamEntry,type ExamPreview,type StageAssignment,type StudyDetail,type StudyDestination} from './examPlan';
 import {t as tr,weekdayLabels} from './i18n';
 import {studyGroups,studyProjects,type SavedStudyPlan} from './studyPlan';
@@ -16,7 +16,7 @@ function DestinationFields({value,change,categories,sections}:{value:StudyDestin
     <label>{tr("프로젝트")}<select aria-label={tr('프로젝트')} value={value.categoryId} onChange={event=>change({categoryId:event.target.value,sectionId:null})}>
       {studyProjects(categories).map(project=><option key={project.id} value={project.id}>{project.id==='inbox'?tr('수집함'):project.name}</option>)}
     </select></label>
-    <label>{tr("그룹")}<select aria-label={tr('그룹')} value={value.sectionId??''} onChange={event=>change({...value,sectionId:event.target.value||null})}>
+    <label>{tr("그룹")}<select aria-label={tr('그룹')} value={value.sectionId??''} onChange={event=>change({categoryId:value.categoryId,sectionId:event.target.value||null})}>
       <option value="">{tr("그룹 없음")}</option>
       {groups.map(group=><option key={group.id} value={group.id}>{group.name}</option>)}
     </select></label>
@@ -57,36 +57,28 @@ function ExamEntryFields({entry,book,books,canLink,categories,sections,focusTitl
   onChange:(patch:Partial<ExamEntryDraft>)=>void;onRemove:()=>void;
 }) {
   const composer=useRef<HTMLInputElement>(null);
-  const legend=entry.repeat?tr('매일 반복'):tr('교재');
+  const nameLabel=entry.repeat?tr('매일 할 공부'):tr('교재 이름');
+  const count=Number(entry.last)-Number(entry.first||1)+1;
   function addStep() {
     onChange(withPendingStep(entry,book));
     composer.current?.focus();
   }
-  return <fieldset className="study-subject exam-entry" aria-label={entry.title||legend}>
-    <legend>{legend}</legend>
+  return <div className="exam-entry" role="group" aria-label={entry.title||(entry.repeat?tr('매일 반복'):tr('교재'))}>
     <div className="exam-entry-heading">
-      <label>{entry.repeat?tr('반복 공부 이름'):tr('교재 이름')}
-        <input autoFocus={focusTitle} value={entry.title} required maxLength={350} onChange={event=>onChange({title:event.target.value})}/>
-      </label>
-      <button type="button" className="text-button" onClick={onRemove}>{tr('제거')}</button>
+      <input className="exam-entry-title" aria-label={nameLabel} placeholder={entry.repeat?tr('예: 영어 문장 낭독'):tr('교재 이름')}
+        autoFocus={focusTitle} value={entry.title} required maxLength={350} onChange={event=>onChange({title:event.target.value})}/>
+      <button type="button" className="text-button exam-remove" aria-label={tr('{0} 제거',entry.title||nameLabel)} onClick={onRemove}>×</button>
     </div>
-    {entry.repeat ? canLink&&<MaterialPicker value={entry.selectedMaterial??null} change={material=>onChange({material:material?.id??'',selectedMaterial:material})}/> : <>
-      {books.length>0&&<label>{tr('Daily Study 교재')}
-        <select value={entry.book} onChange={event=>{
-          const selected=books.find(item=>item.id===event.target.value);
-          const draft=withPendingStep(entry,book);
-          const linked=chooseDailyBook(draft,selected);
-          const title=selected&&(!entry.title.trim()||entry.title===book?.title)?selected.title:entry.title;
-          onChange({...linked,title,stageTitle:draft.stageTitle});
-        }}>
-          <option value="">{tr('직접 입력')}</option>
-          {books.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}
-        </select>
-      </label>}
-      {book?<small>{tr('{0}개 챕터',book.chapters.length)}</small>:<div className="study-inline">
-        <label>{tr('첫 챕터')}<input type="number" min="1" value={entry.first} placeholder="1" onChange={event=>onChange({first:event.target.value})}/></label>
-        <label>{tr('마지막 챕터')}<input type="number" min="1" value={entry.last} placeholder={tr('선택')} onChange={event=>onChange({last:event.target.value})}/></label>
-      </div>}
+    {!entry.repeat&&<>
+      <div className="exam-range">
+        {book?<span>{tr('{0}개 챕터',book.chapters.length)}</span>:<>
+          <span>{tr('챕터')}</span>
+          <input aria-label={tr('첫 챕터')} type="number" min="1" placeholder="1" value={entry.first} onChange={event=>onChange({first:event.target.value})}/>
+          <span aria-hidden="true">–</span>
+          <input aria-label={tr('마지막 챕터')} type="number" min={Number(entry.first)||1} required={!!entry.first} placeholder={tr('끝')} value={entry.last} onChange={event=>onChange({last:event.target.value})}/>
+          <small>{entry.last&&Number.isSafeInteger(count)&&count>0?tr('총 {0}챕터',count):!entry.last&&!entry.first?tr('나중에 배정 가능'):null}</small>
+        </>}
+      </div>
       <ul className="exam-step-list" aria-label={tr('공부 단계')}>
         {entry.steps.map((step,index)=><li key={step.id}>
           <span className="exam-step-dot" aria-hidden="true"/>
@@ -110,14 +102,27 @@ function ExamEntryFields({entry,book,books,canLink,categories,sections,focusTitl
         </li>
       </ul>
     </>}
-    <details>
-      <summary>{studyDestination(entry.categoryId,entry.sectionId,categories,sections)}</summary>
+    <details className="exam-entry-options">
+      <summary>{[tr('항목 설정'),book?.title,entry.selectedMaterial?.title,entry.customDestination&&studyDestination(entry.categoryId,entry.sectionId,categories,sections)].filter(Boolean).join(' · ')}</summary>
+      {!entry.repeat&&books.length>0&&<label>{tr('Daily Study 교재')}
+        <select value={entry.book} onChange={event=>{
+          const selected=books.find(item=>item.id===event.target.value);
+          const draft=withPendingStep(entry,book);
+          const linked=chooseDailyBook(draft,selected);
+          const title=selected&&(!entry.title.trim()||entry.title===book?.title)?selected.title:entry.title;
+          onChange({...linked,title,stageTitle:draft.stageTitle});
+        }}>
+          <option value="">{tr('직접 입력')}</option>
+          {books.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}
+        </select>
+      </label>}
+      {entry.repeat&&canLink&&<MaterialPicker value={entry.selectedMaterial??null} change={material=>onChange({material:material?.id??'',selectedMaterial:material})}/>}
       <div className="study-inline">
         <DestinationFields categories={categories} sections={sections} value={entry}
           change={destination=>onChange({...destination,customDestination:true})}/>
       </div>
     </details>
-  </fieldset>;
+  </div>;
 }
 
 export function ExamPlanDialog({date,defaultProject,plan,categories,sections,canLink,onClose,onLegacy,onSave}:{
@@ -196,10 +201,10 @@ export function ExamPlanDialog({date,defaultProject,plan,categories,sections,can
     {preview ? <section>
       <h3 ref={previewHeading} tabIndex={-1}>{tr("날짜별 미리보기")}</h3>
       <div className="study-preview-scroll" tabIndex={0} aria-label={tr("날짜별 분량")}>
-        <table><thead><tr><th>{tr("날짜")}</th><th>{tr("시간")}</th><th>{tr("공부할 일")}</th><th>{tr("챕터")}</th></tr></thead>
+        <table><thead><tr><th>{tr("날짜")}</th><th>{tr("시간")}</th><th>{tr("공부할 일")}</th><th>{tr("분량")}</th></tr></thead>
           <tbody>{examPreviewRows(preview).map(row=><tr key={row.id}>
             <td>{row.day??tr('미배정')}</td><td>{row.start===null||row.end===null?'—':minuteLabel(row.start)+'–'+minuteLabel(row.end)}</td>
-            <td>{row.title}</td><td>{row.chapters||'—'}</td>
+            <td>{row.title}</td><td>{row.chapters||(isStudyRepeat(row.id)?tr('매일'):'—')}</td>
           </tr>)}</tbody></table>
       </div>
       {error}
@@ -213,22 +218,28 @@ export function ExamPlanDialog({date,defaultProject,plan,categories,sections,can
           <label>{tr("시험 이름")}<input value={exam.name} maxLength={450} required onChange={event=>setExam({...exam,name:event.target.value})}/></label>
           <label>{tr("시험일")}<input type="date" min={exam.startDay} value={exam.day} required onChange={event=>setExam({...exam,day:event.target.value})}/></label>
         </div>
-        <div className="study-inline"><DestinationFields {...destinationFields} value={exam} change={changeDestination}/></div>
+        <details className="exam-options exam-destination"><summary>{tr('저장 위치')} · {studyDestination(exam.categoryId,exam.sectionId,categories,sections)}</summary>
+          <div className="study-inline"><DestinationFields {...destinationFields} value={exam} change={changeDestination}/></div>
+        </details>
       </>}
-      <section className="exam-entries" aria-label={tr('공부할 내용')}>
-        <h3>{tr('공부할 내용')}</h3>
-        <div className="exam-entry-list">
-          {entries.map(entry=><ExamEntryFields key={entry.id} entry={entry}
-            book={books.find(book=>book.id===entry.book)} books={books} canLink={canLink&&!catalogIssue}
-            {...destinationFields} focusTitle={entry.id===newEntryId}
-            onChange={patch=>patchEntry(entry.id,patch)}
-            onRemove={()=>{setEntries(current=>current.filter(item=>item.id!==entry.id));setIssue('');}}/>)}
-        </div>
-        <div className="exam-entry-actions">
-          <button type="button" className="secondary" onClick={()=>addEntry(false)}>{tr('+ 교재 추가')}</button>
-          <button type="button" className="secondary" onClick={()=>addEntry(true)}>{tr('+ 반복 공부 추가')}</button>
-        </div>
-      </section>
+      {[false,true].map(repeat=>{
+        const heading=repeat?tr('매일 공부'):tr('교재 공부');
+        return <section key={String(repeat)} className="exam-entries" aria-label={heading}>
+          <div className="exam-section-heading">
+            <div><h3>{heading}</h3>
+              <p>{repeat?tr('시작일부터 시험 전날까지 주말에도 반복합니다.'):tr('선택한 요일에 챕터를 나눠 공부합니다.')}</p>
+            </div>
+            <button type="button" className="exam-add" onClick={()=>addEntry(repeat)}>{repeat?tr('+ 매일 공부 추가'):tr('+ 교재 추가')}</button>
+          </div>
+          <div className="exam-entry-list">
+            {entries.filter(entry=>entry.repeat===repeat).map(entry=><ExamEntryFields key={entry.id} entry={entry}
+              book={books.find(book=>book.id===entry.book)} books={books} canLink={canLink&&!catalogIssue}
+              {...destinationFields} focusTitle={entry.id===newEntryId}
+              onChange={patch=>patchEntry(entry.id,patch)}
+              onRemove={()=>{setEntries(current=>current.filter(item=>item.id!==entry.id));setIssue('');}}/>)}
+          </div>
+        </section>;
+      })}
       {catalogIssue&&<p className="study-plan-note">{tr(catalogIssue)}</p>}
       <details className="exam-options"><summary>{tr("공부 요일·시간")}</summary>
         <ScheduleFields exam={exam} change={setExam}/>
