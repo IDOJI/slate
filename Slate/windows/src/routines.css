@@ -162,7 +162,148 @@
   border-top: 1px solid var(--line);
 }
 .routine-card-actions button { min-block-size: 30px; }
-.routine-weekdays { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
-.routine-weekdays label { display: flex; align-items: center; gap: 4px; }
-.routine-weekdays input[type=checkbox] { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--accent); }
-.routine-editor { max-height: 90vh; overflow: auto; }
+
+.v2-dialog.routine-editor {
+  width: 460px;
+  max-height: min(88vh, 780px);
+  max-height: min(88dvh, 780px);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--text);
+}
+.routine-editor .dialog-heading {
+  flex: none;
+  padding: 20px 22px 12px;
+  margin: 0;
+}
+.routine-editor .dialog-heading h2 { margin: 0; font-size: 20px; line-height: 1.35; }
+.routine-editor form { display: flex; flex-direction: column; min-height: 0; }
+.routine-editor .routine-editor-body {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 22px 18px;
+  margin: 0;
+  border: 0;
+}
+.routine-editor .routine-name, .routine-schedule > span, .routine-editor-steps h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.routine-editor label.routine-name { display: grid; gap: 7px; margin: 0; }
+.routine-editor .routine-name input {
+  min-height: 38px;
+  padding: 8px 10px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--field);
+}
+.routine-schedule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+.routine-frequency {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 8px;
+  background: var(--field);
+  border: 1px solid var(--line);
+}
+.routine-editor .routine-frequency button {
+  min-height: 28px;
+  padding: 3px 13px;
+  border-radius: 5px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.routine-editor .routine-frequency button[aria-pressed=true],
+.routine-editor .routine-weekdays button[aria-pressed=true] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 650;
+}
+.routine-editor .routine-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7,minmax(0,1fr));
+  gap: 4px;
+  margin: -4px 0 16px;
+}
+.routine-editor .routine-weekdays button {
+  min-width: 0;
+  padding: 3px 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+}
+.routine-editor .routine-weekdays button[aria-pressed=true] { border-color: currentColor; }
+.routine-editor-steps { border-top: 1px solid var(--line); padding-top: 16px; }
+.routine-editor-steps h3 { margin: 0 0 6px; }
+.routine-editor-steps ol { list-style: none; margin: 0; padding: 0; }
+.routine-editor-steps li, .routine-step-composer {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 5px;
+  min-height: 39px;
+  border-bottom: 1px solid var(--line);
+}
+.routine-position, .routine-step-composer > span {
+  color: var(--muted);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.routine-step-composer { border-bottom: 0; }
+.routine-step-composer > span { color: var(--accent); font-size: 17px; }
+.routine-editor .routine-editor-steps input {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: transparent;
+}
+.routine-editor input:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+.routine-row-actions { display: flex; }
+.routine-editor .routine-row-actions button {
+  min-width: 28px;
+  padding: 1px 4px;
+  border-radius: 5px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.routine-row-actions button:enabled:hover { color: var(--text); background: var(--hover); }
+.routine-row-actions button:disabled { opacity: .3; }
+.routine-editor .routine-step-composer button { color: var(--accent); padding: 3px 8px; font-size: 13px; }
+.routine-step-composer button:disabled { visibility: hidden; }
+.routine-editor .inline-error { margin: 0 22px 10px; }
+.routine-editor-footer {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 22px;
+  border-top: 1px solid var(--line);
+}
+.routine-editor-footer button { padding-inline: 14px; }
+@media (max-width: 480px) {
+  .routine-editor .dialog-heading, .routine-editor .routine-editor-body, .routine-editor-footer { padding-inline: 16px; }
+}

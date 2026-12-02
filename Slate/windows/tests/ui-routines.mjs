@@ -1,18 +1,120 @@
 import assert from 'node:assert/strict';
-import {nativeHarness} from './native-ui-harness.mjs';
-process.env.SLATE_UI_RELEASE=process.env.SLATE_UI_RELEASE||'release';
+import path from 'node:path';
+
+const isolated=process.argv.includes('--isolated');
+const {nativeHarness}=await import(isolated?'../../mac/tests/isolated-shared-ui-harness.mjs':'./native-ui-harness.mjs');
+process.env.SLATE_UI_RELEASE ||= 'release';
 const h=await nativeHarness('routines');
-try{
- let page=await h.boot();const nav=name=>page.getByRole('navigation',{name:'주요 화면'}).getByRole('button',{name:new RegExp(`^${name}`)}).click();
- await nav('루틴');await page.getByLabel('루틴 날짜',{exact:true}).fill('2026-09-14');
- await page.getByRole('button',{name:'+ 새 루틴',exact:true}).click();await page.getByLabel('루틴 이름',{exact:true}).fill('운동');await page.getByLabel('루틴 단계',{exact:true}).fill('몸풀기\n달리기');await page.getByRole('button',{name:'루틴 저장',exact:true}).click();await page.getByRole('dialog',{name:'루틴 편집'}).waitFor({state:'hidden'});
- await page.getByRole('checkbox',{name:'운동: 몸풀기',exact:true}).check();await h.until(d=>d.tasks.some(t=>t.completedAt&&t.title==='몸풀기'));h.check('Daily routine saves ordered steps and completion');
- await page.getByRole('button',{name:'루틴 다음 날짜',exact:true}).click();assert.equal(await page.getByRole('checkbox',{name:'운동: 몸풀기',exact:true}).isChecked(),false);await page.getByRole('button',{name:'루틴 이전 날짜',exact:true}).click();assert(await page.getByRole('checkbox',{name:'운동: 몸풀기',exact:true}).isChecked());h.check('Date navigation isolates daily check history');
- await page.getByRole('button',{name:'+ 새 루틴',exact:true}).click();await page.getByLabel('루틴 이름',{exact:true}).fill('주간 정리');await page.getByLabel('루틴 반복',{exact:true}).selectOption('weekly');await page.getByLabel('월요일 반복',{exact:true}).uncheck();await page.getByLabel('화요일 반복',{exact:true}).check();await page.getByLabel('루틴 단계',{exact:true}).fill('주간 계획\n책상 정리');await page.getByRole('button',{name:'루틴 저장',exact:true}).click();await page.getByRole('dialog',{name:'루틴 편집'}).waitFor({state:'hidden'});assert.equal(await page.getByRole('article',{name:'주간 정리 루틴',exact:true}).count(),0);
- await page.getByRole('button',{name:'루틴 다음 날짜',exact:true}).click();await page.getByRole('article',{name:'주간 정리 루틴',exact:true}).waitFor();h.check('Weekly routine appears only on selected weekday');
- const card=page.getByRole('article',{name:'운동 루틴',exact:true});await card.getByRole('button',{name:'루틴 수정',exact:true}).click();await page.getByLabel('루틴 단계',{exact:true}).fill('달리기\n몸풀기\n스트레칭');await page.getByRole('button',{name:'루틴 저장',exact:true}).click();await page.getByRole('dialog',{name:'루틴 편집'}).waitFor({state:'hidden'});await page.getByRole('button',{name:'루틴 이전 날짜',exact:true}).click();assert(await page.getByRole('checkbox',{name:'운동: 몸풀기',exact:true}).isChecked());h.check('Editing steps preserves unchanged step history');
- await card.getByRole('button',{name:'보관하기',exact:true}).click();await card.waitFor({state:'hidden'});await page.getByRole('button',{name:'보관함',exact:true}).click();await card.getByRole('button',{name:'루틴 복원',exact:true}).click();await page.getByRole('button',{name:'이 날짜의 루틴',exact:true}).click();await card.waitFor();assert(await page.getByRole('checkbox',{name:'운동: 몸풀기',exact:true}).isChecked());h.check('Archive and restore retain routine history');
- await nav('수집함');assert.equal(await page.locator('.task-row').count(),0);assert.equal(await page.getByRole('navigation',{name:'카테고리',exact:true}).getByText('Slate 루틴 저장소',{exact:true}).count(),0);await page.keyboard.press('Control+f');await page.getByLabel('할 일 검색',{exact:true}).fill('운동');assert.equal(await page.locator('.task-row').count(),0);h.check('Routines are excluded from tasks categories and search');
- await h.close();page=await h.boot();await nav('루틴');await page.getByLabel('루틴 날짜',{exact:true}).fill('2026-09-14');assert(await page.getByRole('checkbox',{name:'운동: 몸풀기',exact:true}).isChecked());h.check('Routine configuration and date history persist after restart');
- await h.screenshot('routines');assert.deepEqual(h.errors,[]);await h.close();await h.report();
-}catch(e){await h.report(e);try{await h.close();}catch{}throw e;}
+try {
+  let page=await h.boot();
+  const go=id=>page.locator('[data-global-action="'+id+'"]').click();
+  const button=(name,scope=page)=>scope.getByRole('button',{name,exact:true});
+  const editor=()=>page.locator('.routine-editor');
+  const newStep=()=>editor().getByRole('textbox',{name:'새 단계'});
+  const save=async()=>{
+    await button('루틴 저장',editor()).click();
+    await editor().waitFor({state:'hidden'});
+  };
+  const create=async title=>{
+    await button('+ 새 루틴').click();
+    await editor().getByLabel('루틴 이름').fill(title);
+  };
+  await go('routines');
+  await page.getByLabel('루틴 날짜',{exact:true}).fill('2026-09-14');
+  await create('영어 연습');
+  assert.equal(await editor().locator('textarea,select').count(),0);
+  await newStep().fill('문장 낭독');
+  await newStep().press('Enter');
+  await newStep().fill('단어 복습');
+  await save();
+  const card=()=>page.getByRole('article',{name:'영어 연습 루틴',exact:true});
+  await card().getByText('문장 낭독',{exact:true}).click();
+  await h.until(data=>data.tasks.some(task=>task.completedAt&&task.title==='문장 낭독'));
+  const history=await h.snapshot();
+  const firstId=JSON.parse(history.tasks.find(task=>task.title==='영어 연습').notes).steps[0].id;
+  await button('루틴 다음 날짜').click();
+  assert(!await page.getByRole('checkbox',{name:'영어 연습: 문장 낭독'}).isChecked());
+  h.check('Each step is editable and a pending entry saves with its own date history');
+
+  await button('루틴 수정',card()).click();
+  await editor().getByLabel('단계 1',{exact:true}).fill('영어 문장 낭독');
+  await button('단계 1 아래로 이동',editor()).click();
+  assert.equal(await editor().getByLabel('단계 2',{exact:true}).inputValue(),'영어 문장 낭독');
+  await newStep().fill('오답 확인');
+  await button('추가',editor()).click();
+  await button('단계 3 삭제',editor()).click();
+  await save();
+  const edited=(await h.snapshot()).tasks.find(task=>task.title==='영어 연습');
+  assert.equal(JSON.parse(edited.notes).steps[1].id,firstId);
+  await button('루틴 이전 날짜').click();
+  assert(await page.getByRole('checkbox',{name:'영어 연습: 영어 문장 낭독'}).isChecked());
+  await button('루틴 수정',card()).click();
+  await newStep().evaluate(el=>{
+    const clipboardData=new DataTransfer();
+    clipboardData.setData('text/plain','첫 단계\n둘째 단계');
+    el.dispatchEvent(new ClipboardEvent('paste',{clipboardData,bubbles:true,cancelable:true}));
+  });
+  assert.equal(await editor().getByLabel('단계 4',{exact:true}).inputValue(),'둘째 단계');
+  await editor().getByLabel('루틴 이름').fill('취소할 변경');
+  await page.keyboard.press('Escape');
+  assert(await card().isVisible());
+  assert(await button('루틴 수정',card()).evaluate(el=>el===document.activeElement));
+  h.check('Renaming and reordering keep checked steps on their original dates; Escape discards the draft');
+
+  await create('주간 정리');
+  await button('요일 선택',editor()).click();
+  await button('월요일 반복',editor()).click();
+  await newStep().fill('주간 계획');
+  await button('루틴 저장',editor()).click();
+  assert(await editor().getByRole('alert').isVisible());
+  await button('화요일 반복',editor()).click();
+  await save();
+  const weekly=page.getByRole('article',{name:'주간 정리 루틴',exact:true});
+  assert.equal(await weekly.count(),0);
+  await button('루틴 다음 날짜').click();
+  await weekly.waitFor();
+  await button('루틴 이전 날짜').click();
+  h.check('Weekday buttons validate and filter weekly routines by the selected dates');
+
+  await button('보관하기',card()).click();
+  await card().waitFor({state:'hidden'});
+  await button('보관함').click();
+  await button('루틴 복원',card()).click();
+  await button('이 날짜의 루틴').click();
+  assert(await page.getByRole('checkbox',{name:'영어 연습: 영어 문장 낭독'}).isChecked());
+  await go('inbox');
+  assert.equal(await page.locator('.task-row').count(),0);
+  await go('search');
+  await page.getByLabel('할 일 검색',{exact:true}).fill('영어 연습');
+  assert.equal(await page.locator('.task-row').count(),0);
+  await h.close();
+  page=await h.boot();
+  await go('routines');
+  await page.getByLabel('루틴 날짜',{exact:true}).fill('2026-09-14');
+  assert(await page.getByRole('checkbox',{name:'영어 연습: 영어 문장 낭독'}).isChecked());
+  h.check('Archive, restoration, filtering and restart preserve routine checks');
+
+  await button('루틴 수정',card()).click();
+  await editor().screenshot({path:path.join(h.run,'editor-light.png')});
+  await button('취소',editor()).click();
+  await page.locator('.myth-identity').click();
+  await button('Artemis 테마').click();
+  await button('설정 닫기').click();
+  await button('루틴 수정',card()).click();
+  await button('요일 선택',editor()).click();
+  await button('수요일 반복',editor()).click();
+  await button('금요일 반복',editor()).click();
+  await editor().screenshot({path:path.join(h.run,'editor-dark.png')});
+  await page.setViewportSize({width:360,height:530});
+  assert(await editor().evaluate(el=>el.scrollWidth===el.clientWidth));
+  await editor().screenshot({path:path.join(h.run,'editor-narrow.png')});
+  await button('취소',editor()).click();
+  h.check('Light, dark and narrow editors fit the viewport');
+  assert.deepEqual(h.errors,[]);
+  await h.close();
+  await h.report();
+} catch(error) {
+  await h.screenshot('failure').catch(()=>{});
+  await h.report(error);
+  throw error;
+}

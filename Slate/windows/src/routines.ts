@@ -10,16 +10,29 @@ export function readRoutine(task:Task):Routine|null{
 }
 export const routineRows=(data:Snapshot)=>data.tasks.filter(t=>readRoutine(t)).sort(compare);
 export const routineDue=(r:Routine,date:string)=>r.frequency==='daily'||r.weekdays.includes(new Date(`${date}T12:00:00`).getDay());
-export function saveRoutine(data:Snapshot,id:string|null,title:string,frequency:'daily'|'weekly',weekdays:number[],text:string):Change[]{
- const names=text.split('\n').map(s=>s.trim()).filter(Boolean);
- if(!title.trim()||title.trim().length>200||!names.length||names.length>50||names.some(s=>s.length>200))throw new Error('이름과 단계(한 줄에 하나, 최대 50개·각 200자)를 입력해 주세요.');
+export function saveRoutine(data:Snapshot,id:string|null,title:string,frequency:Routine['frequency'],weekdays:number[],
+ input:Routine['steps']|string,original?:Pick<Task,'notes'|'title'>):Change[]{
+ const existing=id?data.tasks.find(task=>task.id===id):null;
+ const previous=existing&&readRoutine(existing);
+ if(id&&(!previous||existing?.deletedAt))throw new Error('루틴을 찾을 수 없습니다.');
+ if(original&&(existing?.title!==original.title||existing.notes!==original.notes))throw new Error('루틴이 변경되었습니다. 다시 열어 확인해 주세요.');
+ let steps:Routine['steps'];
+ if(typeof input==='string'){
+  const available=[...(previous?.steps??[])];
+  steps=input.split('\n').map(line=>line.trim()).filter(Boolean).map(name=>{
+   const index=available.findIndex(step=>step.title===name);
+   return index<0?{id:crypto.randomUUID(),title:name}:available.splice(index,1)[0];
+  });
+ }else{
+  steps=input.map(step=>({...step,title:step.title.trim()}));
+ }
+ if(!title.trim()||title.trim().length>200)throw new Error('루틴 이름은 1~200자로 입력해 주세요.');
+ if(!steps.length||steps.length>50||steps.some(step=>!step.title||step.title.length>200)||new Set(steps.map(step=>step.id)).size!==steps.length){
+  throw new Error('단계는 1~50개, 이름은 각 1~200자로 입력해 주세요.');
+ }
  if(frequency==='weekly'&&!weekdays.length)throw new Error('반복할 요일을 선택해 주세요.');
- const existing=id?data.tasks.find(t=>t.id===id):null;
- if(id&&(!existing||!readRoutine(existing)))throw new Error('루틴을 찾을 수 없습니다.');
  const now=new Date().toISOString(),changes:Change[]=[];
  if(!data.categories.some(c=>c.id===ROUTINE_CATEGORY))changes.push({entity:'categories',value:{id:ROUTINE_CATEGORY,name:'Slate 루틴 저장소',sortKey:'000000000000000000000000000001',createdAt:now,updatedAt:now,deletedAt:null}});
- const old=existing?readRoutine(existing)!.steps:[],available=[...old];
- const steps=names.map(title=>{const i=available.findIndex(s=>s.title===title);return i<0?{id:crypto.randomUUID(),title}:available.splice(i,1)[0];});
  const routine:Routine={kind:'slate-routine',version:1,frequency,weekdays:[...new Set(weekdays)].sort(),steps};
  const task=existing??newTask(data,{categoryId:ROUTINE_CATEGORY,sectionId:null},title).task;
  // Routine records use their creation time for order, without rebalancing daily records.

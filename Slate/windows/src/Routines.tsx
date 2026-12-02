@@ -1,14 +1,15 @@
 import {useState} from 'react';
 import {addDays,dateKey} from './domain';
 import {t as tr,weekdayLabels} from './i18n';
-import {readRoutine,routineDue,routineRows,saveRoutine,stepDone,toggleRoutineStep} from './routines';
+import {readRoutine,routineDue,routineRows,stepDone,toggleRoutineStep} from './routines';
 import type {Change,Snapshot,Task} from './types';
+import {RoutineEditor} from './RoutineEditor';
 import './routines.css';
 
 export function Routines({data,mutate}:{data:Snapshot;mutate:(fn:(data:Snapshot)=>Change[])=>Promise<void>}){
  const days=weekdayLabels();
  const [date,setDate]=useState(dateKey()),[mode,setMode]=useState<'due'|'all'|'archived'>('due');
- const [editor,setEditor]=useState<{id:string|null;title:string;frequency:'daily'|'weekly';weekdays:number[];steps:string}|null>(null);
+ const [editor,setEditor]=useState<{task:Task|null}|null>(null);
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
  const rows=routineRows(data).filter(t=>mode==='archived'?!!t.deletedAt:!t.deletedAt&&(mode==='all'||routineDue(readRoutine(t)!,date)));
 
@@ -17,10 +18,6 @@ export function Routines({data,mutate}:{data:Snapshot;mutate:(fn:(data:Snapshot)
   try{await fn();}
   catch(e){setError(e instanceof Error?e.message:String(e));}
   finally{setBusy(false);}
- };
- const edit=(task:Task)=>{
-  const routine=readRoutine(task)!;
-  setEditor({id:task.id,title:task.title,frequency:routine.frequency,weekdays:routine.weekdays,steps:routine.steps.map(step=>step.title).join('\n')});
  };
  const archive=(task:Task)=>void action(()=>mutate(current=>{
   const latest=current.tasks.find(t=>t.id===task.id);
@@ -40,7 +37,7 @@ export function Routines({data,mutate}:{data:Snapshot;mutate:(fn:(data:Snapshot)
     </div>
     <button type="button" className="text-button" onClick={()=>setDate(dateKey())}>{tr('오늘')}</button>
    </div>
-   <button type="button" className="primary" onClick={()=>setEditor({id:null,title:'',frequency:'daily',weekdays:[1],steps:''})}>{tr('+ 새 루틴')}</button>
+   <button type="button" className="primary" onClick={()=>setEditor({task:null})}>{tr('+ 새 루틴')}</button>
   </div>
   <div className="routine-tabs" role="group" aria-label={tr('루틴 표시 범위')}>
    {filters.map(([id,label])=><button type="button" key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>{tr(label)}</button>)}
@@ -77,33 +74,12 @@ export function Routines({data,mutate}:{data:Snapshot;mutate:(fn:(data:Snapshot)
       </li>)}
      </ol>
      <footer className="routine-card-actions">
-      {!task.deletedAt&&<button type="button" className="text-button" disabled={busy} onClick={()=>edit(task)}>{tr('루틴 수정')}</button>}
+      {!task.deletedAt&&<button type="button" className="text-button" disabled={busy} onClick={()=>setEditor({task})}>{tr('루틴 수정')}</button>}
       <button type="button" className="text-button" disabled={busy} onClick={()=>archive(task)}>{task.deletedAt?tr('루틴 복원'):tr('보관하기')}</button>
      </footer>
     </article>;
    })}
   </div>
-  {editor&&<div className="overlay">
-   <form className="dialog routine-editor" role="dialog" aria-label={tr('루틴 편집')} onSubmit={e=>{
-    e.preventDefault();
-    void action(async()=>{await mutate(current=>saveRoutine(current,editor.id,editor.title,editor.frequency,editor.weekdays,editor.steps));setEditor(null);});
-   }}>
-    <div className="dialog-heading">
-     <h2>{editor.id?tr('루틴 수정'):tr('새 루틴')}</h2>
-     <button type="button" className="icon-button" aria-label={tr('루틴 편집 닫기')} disabled={busy} onClick={()=>setEditor(null)}>×</button>
-    </div>
-    <label>{tr('루틴 이름')}<input autoFocus aria-label={tr('루틴 이름')} maxLength={200} value={editor.title} onChange={e=>setEditor({...editor,title:e.target.value})} placeholder={tr('예: 운동')}/></label>
-    <label>{tr('반복')}<select aria-label={tr('루틴 반복')} value={editor.frequency} onChange={e=>setEditor({...editor,frequency:e.target.value as 'daily'|'weekly'})}>
-     <option value="daily">{tr('매일')}</option><option value="weekly">{tr('매주 · 요일 선택')}</option>
-    </select></label>
-    {editor.frequency==='weekly'&&<div className="routine-weekdays">{days.map((day,n)=><label key={day}>
-     <input type="checkbox" aria-label={tr('{0}요일 반복',day)} checked={editor.weekdays.includes(n)} onChange={e=>setEditor({...editor,weekdays:e.target.checked?[...editor.weekdays,n]:editor.weekdays.filter(v=>v!==n)})}/>{day}
-    </label>)}</div>}
-    <label>{tr('단계 · 한 줄에 하나씩')}<textarea aria-label={tr('루틴 단계')} rows={7} value={editor.steps} onChange={e=>setEditor({...editor,steps:e.target.value})} placeholder={tr('몸풀기\n달리기\n스트레칭')}/></label>
-    <p className="hint">{tr('단계는 위에서 아래 순서대로 표시됩니다. 체크는 날짜별로 저장됩니다.')}</p>
-    {error&&<p className="inline-error" role="alert">{tr(error)}</p>}
-    <button className="primary full" disabled={busy}>{tr('루틴 저장')}</button>
-   </form>
-  </div>}
+  {editor&&<RoutineEditor task={editor.task} mutate={mutate} onClose={()=>setEditor(null)}/>}
  </section>;
 }

@@ -28,3 +28,19 @@ test('routine templates and daily records roundtrip through existing sync format
  let d=apply(empty(),saveRoutine(empty(),null,'운동','daily',[],'몸풀기'));const row=d.tasks[0];d=apply(d,toggleRoutineStep(d,row.id,readRoutine(row)!.steps[0].id,'2026-09-14'));
  for(const task of d.tasks)assert.deepEqual(fromServerRow('tasks',toServerRow('tasks',task)).value,task);
 });
+
+test('renaming and moving equal-named steps preserves their own date records',()=>{
+ const rows=[{id:'one',title:'낭독'},{id:'two',title:'낭독'}];
+ let data=apply(empty(),saveRoutine(empty(),null,'공부','daily',[],rows));
+ const original=data.tasks[0];
+ data=apply(data,toggleRoutineStep(data,original.id,'one','2026-09-14'));
+ data=apply(data,toggleRoutineStep(data,original.id,'two','2026-09-15'));
+ const edited=[rows[1],{id:'one',title:'문장 낭독'}];
+ data=apply(data,saveRoutine(data,original.id,'공부','daily',[],edited,original));
+ assert.deepEqual(readRoutine(data.tasks[0])!.steps,edited);
+ assert(stepDone(data,original.id,'one','2026-09-14'));
+ assert(!stepDone(data,original.id,'two','2026-09-14'));
+ assert(stepDone(data,original.id,'two','2026-09-15'));
+ assert.throws(()=>saveRoutine(data,original.id,'공부','daily',[],rows,original),/루틴이 변경/);
+ assert.throws(()=>saveRoutine(data,null,'공부','daily',[],[rows[0],rows[0]]));
+});
