@@ -99,3 +99,44 @@
 @media(max-width:1160px){[data-theme] .app-shell .detail-polished{position:absolute;right:0;top:0;bottom:0;z-index:20;width:380px;max-width:calc(100vw - 72px)}}
 @media(max-width:500px){[data-theme] .app-shell .detail-polished{width:calc(100vw - 64px)}.detail-polished .detail-body{padding:18px 16px}.detail-polished .detail-fields>label,.detail-polished .detail-time-row{grid-template-columns:95px minmax(0,1fr);gap:6px}.detail-polished .detail-field-error{margin-left:101px}.detail-polished .detail-remote,.detail-polished .detail-status-separator{display:none}.detail-polished .detail-save{margin-left:0}.detail-polished .detail-bottom{padding:12px 14px}}
 @media(prefers-reduced-motion:reduce){.app-shell .subtasks-disclosure>span:first-child,.app-shell .timetable-resize>span{transition:none}}
+
+.app-shell .checklist-heading, .app-shell .checklist-tools {
+  display:flex; align-items:center; flex-wrap:wrap; gap:5px;
+}
+.app-shell .checklist-heading {justify-content:space-between; margin-bottom:5px}
+.app-shell .checklist-heading h3 {margin:0; color:var(--text-secondary); font-size:13px; font-weight:600}
+.app-shell .checklist-heading button, .app-shell .checklist-tools button {
+  padding:3px 6px; min-height:26px; border-radius:5px; color:var(--accent); font-size:12px;
+}
+.app-shell .checklist-heading button:hover, .app-shell .checklist-tools button:enabled:hover {background:var(--accent-soft)}
+.app-shell .checklist-tools {gap:2px; min-height:26px}
+.app-shell .checklist-tools span {margin-inline-end:4px; color:var(--text-secondary); font-size:12px}
+.app-shell .subtasks li[data-subtask-id] {
+  position:relative; align-items:flex-start; padding:2px 4px; gap:5px;
+  transition:background-color 120ms ease;
+}
+.app-shell .subtasks li[data-subtask-id]:hover {background:var(--hover)}
+.app-shell .subtasks li[data-picked=true] {background:var(--accent-soft)}
+.app-shell .subtasks li[data-picked=true]:hover {background:var(--accent-soft)}
+.app-shell .subtasks [data-selecting] .subtask-title-field textarea {cursor:default}
+.app-shell .subtasks [data-selecting] :is(.subtask-reorder,.subtask-remove,.subtask-edit) {display:none}
+.app-shell .subtasks .checklist-grip {
+  display:grid;place-items:center;align-self:stretch;flex:0 0 16px;padding:0;
+  min-height:30px; border-radius:4px; color:var(--muted); cursor:grab;
+}
+.checklist-grip i {width:9px;height:14px;background:radial-gradient(circle,currentColor 1px,transparent 1.5px) 0 0 / 4.5px 4.5px}
+.checklist-grip[aria-pressed=true] {color:var(--accent)}
+.checklist-grip:active {cursor:grabbing}
+.app-shell .subtasks .subtask-add {padding-inline-start:25px}
+.app-shell .subtasks li[data-edge]::after {
+  content:'';position:absolute;pointer-events:none;z-index:1;inset-inline:3px;height:2px;top:-1px;border-radius:2px;background:var(--accent);
+}
+.app-shell .subtasks li[data-edge=after]::after {top:auto;bottom:-1px}
+.app-shell .task-row.checklist-drop-target {outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}
+.v2-dialog.checklist-picker {width:420px}
+.checklist-picker input[type=search] {margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--text);font:inherit}
+.checklist-destinations {display:grid;max-height:45vh;overflow:auto;margin-top:8px}
+.checklist-destinations button {display:grid;gap:2px;padding:8px;text-align:start;border-radius:5px;color:var(--text);overflow-wrap:anywhere}
+.checklist-destinations button:hover,.checklist-destinations button:focus-visible {background:var(--accent-soft)}
+.checklist-destinations small {color:var(--muted)}
+@media (prefers-reduced-motion:reduce) {.app-shell .subtasks li[data-subtask-id] {transition:none}}

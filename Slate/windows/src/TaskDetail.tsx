@@ -1,6 +1,6 @@
 import {SearchableOrganizationField} from './SearchableOrganizationField';
 import {categoryFamilyStyle} from './categoryFamilies';
-import {useEffect,useRef,useState,type ComponentType} from 'react';
+import {useEffect,useMemo,useRef,useState,type ComponentType} from 'react';
 import {active,dDay,dayDifference} from './domain';
 import {t as tr,localeTag} from './i18n';
 import {TaskNotesEditor} from './TaskNotesEditor';
@@ -15,9 +15,19 @@ import {organizationDestination,sidebarLists} from './organizationModel';
 import {PriorityEditor} from './PriorityEditor';
 import type {PriorityValue} from './priorityValue';
 import './organization-detail.css';
+import type {ChecklistTransfer} from './checklistTransfer';
+import {timetableCandidates} from './timetable';
 
-type Props={studySlot?:boolean;onStudyMaterial?:()=>void;Icon:ComponentType<{name:string;size?:number}>;ddayOnly:boolean;onRemoveDday:()=>void;archived:boolean;task:Task;data:Snapshot;today:string;attachments:Attachment[];onAttachment:(file:File,data:string)=>void;onDeleteAttachment:(id:string)=>void;onClose:()=>void;onPatch:(patch:Partial<Task>,expectedNotes?:string,expectedOrganization?:{categoryId:string;sectionId:string|null})=>Promise<void>;onToggle:()=>void;onTrash:()=>void;onRestore:()=>void;onPriorityChange?:(value:PriorityValue,expected:PriorityValue)=>Promise<void>;onDiscardedWrite?:()=>void;remoteState?:{authenticated:boolean;busy:boolean;pendingCount:number;lastError:string|null}|null};
-export function TaskDetail({Icon,ddayOnly,onRemoveDday,archived,task,data,today,attachments,onAttachment,onDeleteAttachment,onClose,onPatch,onToggle,onTrash,onRestore,remoteState,onPriorityChange,onDiscardedWrite,studySlot,onStudyMaterial}:Props){
+type Props={onTransfer?:ChecklistTransfer;studySlot?:boolean;onStudyMaterial?:()=>void;Icon:ComponentType<{name:string;size?:number}>;ddayOnly:boolean;onRemoveDday:()=>void;archived:boolean;task:Task;data:Snapshot;today:string;attachments:Attachment[];onAttachment:(file:File,data:string)=>void;onDeleteAttachment:(id:string)=>void;onClose:()=>void;onPatch:(patch:Partial<Task>,expectedNotes?:string,expectedOrganization?:{categoryId:string;sectionId:string|null})=>Promise<void>;onToggle:()=>void;onTrash:()=>void;onRestore:()=>void;onPriorityChange?:(value:PriorityValue,expected:PriorityValue)=>Promise<void>;onDiscardedWrite?:()=>void;remoteState?:{authenticated:boolean;busy:boolean;pendingCount:number;lastError:string|null}|null};
+export function TaskDetail({onTransfer,Icon,ddayOnly,onRemoveDday,archived,task,data,today,attachments,onAttachment,onDeleteAttachment,onClose,onPatch,onToggle,onTrash,onRestore,remoteState,onPriorityChange,onDiscardedWrite,studySlot,onStudyMaterial}:Props){
+ const destinations=useMemo(()=>{
+  if(!onTransfer||archived)return [];
+  const projects=new Map(data.categories.map(row=>[row.id,row.id==='inbox'?tr('수집함'):row.name]));
+  const groups=new Map(data.sections.map(row=>[row.id,row.name]));
+  return timetableCandidates(data).filter(row=>row.id!==task.id).map(row=>({
+   id:row.id,title:row.title,location:[projects.get(row.categoryId),row.sectionId&&groups.get(row.sectionId)].filter(Boolean).join(' / '),
+  })).sort((a,b)=>a.location.localeCompare(b.location)||a.title.localeCompare(b.title));
+ },[data.categories,data.sections,data.tasks,task.id,!!onTransfer,archived,localeTag()]);
  const categories=active(data.categories).sort((a,b)=>a.name.localeCompare(b.name,'ko',{sensitivity:'base'})||a.id.localeCompare(b.id,'en'));
  const [title,setTitle]=useState(task.title),[pending,setPending]=useState(0),[saveError,setSaveError]=useState('');
  const [start,setStart]=useState(detailMinute(task.scheduledStartMinute)),[end,setEnd]=useState(detailMinute(task.scheduledEndMinute)),[timeError,setTimeError]=useState('');
@@ -75,7 +85,7 @@ export function TaskDetail({Icon,ddayOnly,onRemoveDday,archived,task,data,today,
    </section>
    {onPriorityChange&&<PriorityEditor task={task} disabled={archived} onChange={onPriorityChange}/>}
    {onStudyMaterial&&<button type="button" className="text-button study-material-open" onClick={onStudyMaterial}>{tr('Daily Study에서 자료 열기')}</button>}
-   <TaskNotesEditor value={task.notes} disabled={archived} attachments={attachments} onAttachment={onAttachment} onDeleteAttachment={onDeleteAttachment} onChange={(notes,expectedNotes)=>patch({notes},expectedNotes)}/>
+   <TaskNotesEditor destinations={destinations} onTransfer={onTransfer} value={task.notes} disabled={archived} attachments={attachments} onAttachment={onAttachment} onDeleteAttachment={onDeleteAttachment} onChange={(notes,expectedNotes)=>patch({notes},expectedNotes)}/>
   </div>
   <div className="detail-bottom"><small title={`${tr('최근 수정')} · ${new Date(task.updatedAt).toLocaleString(localeTag())}`}>{new Date(task.createdAt).toLocaleDateString(localeTag())}{tr('에 만들었어요')}</small>{archived?<button className="primary" onClick={onRestore}>{tr('복원하기')}</button>:ddayOnly?<button className="text-button subtle-danger" onClick={onRemoveDday}>{tr('D-Day에서 제외…')}</button>:<button className="text-button subtle-danger" onClick={onTrash}><Icon name="trash" size={15}/>{tr(studySlot?'날짜 배정 해제':'휴지통으로 이동')}</button>}</div>
  </aside>;

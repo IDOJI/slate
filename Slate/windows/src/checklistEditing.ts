@@ -12,3 +12,14 @@ export function moveChecklistItem(notes:TaskNotes,id:string,direction:-1|1):Task
  const index=notes.subtasks.findIndex(item=>item.id===id),target=index+direction;if(index<0||target<0||target>=notes.subtasks.length)return null;
  const subtasks=[...notes.subtasks];[subtasks[index],subtasks[target]]=[subtasks[target],subtasks[index]];return {...notes,subtasks};
 }
+
+/** Insert the selection at a boundary in the original list, retaining its displayed order. */
+export function placeChecklistItems(notes:TaskNotes, ids:readonly string[], boundary:number):TaskNotes|null {
+ const selected=new Set(ids);
+ const moving=notes.subtasks.filter(item=>selected.has(item.id));
+ if(!moving.length||moving.length!==selected.size||boundary<0||boundary>notes.subtasks.length)return null;
+ const rest=notes.subtasks.filter(item=>!selected.has(item.id));
+ const index=notes.subtasks.slice(0,boundary).filter(item=>!selected.has(item.id)).length;
+ rest.splice(index,0,...moving);
+ return rest.every((item,i)=>item===notes.subtasks[i])?null:{...notes,subtasks:rest};
+}
