@@ -1,3 +1,4 @@
+import {dayPlanCandidates,dayPlanChanges,nextPlanningMinute,remainingDayPlan,timetablePlanRows,type DayPlan,type DayPlanRequest} from './dayPlan';
 import {GlobalNavigation} from './GlobalNavigation';
 import {isProjectSidebarShortcut} from './sidebarShortcut';
 import {SidebarStatus} from './SidebarStatus';
@@ -78,7 +79,7 @@ import {ExamPlanDialog,StageAssignmentDialog} from './ExamPlanDialog';
 import {examChanges,isStudySlot,normalizeStudyChanges,patchStudySlot,stageAssignmentChanges,studyDetails,studyProjections,type ExamPreview} from './examPlan';
 import {useStudyExchange} from './studyExchange';
 import {StudyPlanView,StudyTaskList} from './StudyPlanView';
-import {timetableCandidates,planCarryOverToToday} from './timetable';
+import {timetableCandidates,planCarryOverToToday,validTimeRange} from './timetable';
 import {readTimetableScope,scopedTimetableTasks,timetableCreationCategory,timetableScopeKey,type TimetableScope} from './timetableScope';
 import {TimeBlockClassification} from './TimeBlockClassification';
 import {ProjectOverview} from './ProjectOverview';
@@ -229,6 +230,13 @@ function App(){
   const [timeTableReveal,setTimeTableReveal]=useState<{id:string;date:string}|null>(null);
   const [timeTableNowRequest,setTimeTableNowRequest]=useState(true);
   const googleCalendar=useGoogleCalendar(timeTableDay);
+  const dayCalendar={
+    day:timeTableDay,
+    ready:googleCalendar.loadedDay===timeTableDay&&!googleCalendar.busy,
+    events:googleCalendar.events.filter(event=>event.scheduledDate===timeTableDay),
+  };
+  const liveDayCalendar=useRef(dayCalendar);
+  liveDayCalendar.current=dayCalendar;
   const inlineSubmission=useRef(false),closeInline=useRef<()=>Promise<boolean>>(async()=>true);
   const [query,setQuery]=useState(''),[searchOpen,setSearchOpen]=useState(false),searchRef=useRef<HTMLInputElement>(null);
   const [categoryResultIndex,setCategoryResultIndex]=useState(0);
@@ -412,6 +420,22 @@ function App(){
   const changeTimeTableScope=(scope:TimetableScope)=>{setTimeTableScope(scope);setSelected(null);setDetailId(null);setTimeTableReveal(null);try{localStorage.setItem(timetableScopeKey,scope);return '';}catch{return tr('시간표 보기 설정을 저장하지 못했습니다. 다음 실행에는 전체가 표시됩니다.');}};
   const cancelDraft=()=>{if(draftSubmission.current)return;setDraft(null);setTimeDraft(false);};
   const beginTimeTask=(start:number,end:number)=>{setInlineEdit(null);setDetailId(null);setDraft({categoryId:timetableCreationCategory(workspaceData(regularData(dataRef.current)).categories,timeTableScope),sectionId:null,title:'',scheduledDate:timeTableDay,scheduledStartMinute:start,scheduledEndMinute:end});setTimeDraft(true);};
+  const applyDayPlan=(request:DayPlanRequest,preview:DayPlan)=>mutate(current=>{
+    const calendar=liveDayCalendar.current;
+    if(request.day!==dateKey()||calendar.day!==request.day)throw Error('날짜가 바뀌었습니다. 오늘 일정을 다시 열어 주세요.');
+    if(!calendar.ready)throw Error('오늘 캘린더를 확인하는 중…');
+    const visible=workspaceData(regularData(showConflictCopies?current:hideSyncConflictCopies(current)));
+    const all=timetablePlanRows(current,visible);
+    const candidates=dayPlanCandidates(scopedTimetableTasks(all,visible.categories,timeTableScope),request.day);
+    const now=nextPlanningMinute();
+    if(!validTimeRange(Math.max(request.start,now),request.end))throw Error('현재 시각 이후로 배치할 시간 범위를 정하세요.');
+    const next=remainingDayPlan(all,candidates,calendar.events,request,now);
+    if(JSON.stringify(next.placements)!==JSON.stringify(preview.placements)
+      ||JSON.stringify(next.overflow)!==JSON.stringify(preview.overflow)){
+      throw Error('남은 시간이나 일정이 바뀌었습니다. 새 배치 결과를 확인해 주세요.');
+    }
+    return dayPlanChanges(current,request.day,next.placements);
+  }).then(()=>inform(tr('오늘 일정이 시간표에 반영되었습니다.')));
   const placeCarryOver=(ids:string[],scope:TimetableScope)=>{if(carryPlacement.current)return carryPlacement.current;const date=dateKey();let count=0;const work=mutate(current=>{const data=workspaceData(regularData(current));
     const projected=studyProjections(current,data.tasks);
     const tasks=scopedTimetableTasks([...data.tasks,...[...projected.values()].map(item=>item.task)],data.categories,scope);
@@ -773,7 +797,7 @@ function App(){
           {view==='calendar'&&!query&&<MonthCalendar onMove={(id,kind,day)=>patchTask(id,kind==='deadline'?{deadlineDate:day}:{scheduledDate:day}).then(()=>inform(tr("날짜를 변경했습니다.")))} data={data} today={today} selected={calendarDay} month={month} onMonth={setMonth} onOpenDay={day=>{setTimeTableDay(day);navigate('timetable');setCalendarReturn({month,day});}} onSelect={day=>{setCalendarDay(day);setDraft(null);setDetailId(null);setSelected(null);setSelectedSection(null);}}/>}
           {view==='calendar'&&!query&&<div className="selected-date">{calendarDateLabel(calendarDay,dateDisplay,localeTag())}</div>}
           {view==='timetable'&&calendarReturn&&<button className="secondary" style={{marginBottom:16}} aria-label={tr("캘린더로 돌아가기")} title={tr("캘린더로 돌아가기 · Alt + ←")} onClick={returnToCalendar}>{tr("← 캘린더로 돌아가기 ")}<kbd>Alt ←</kbd></button>}
-          {view==='timetable'&&!query&&<TimeTable externalBusy={googleCalendar.busy} tasks={timetableTasks} categories={storedData.categories} sections={data.sections} date={timeTableDay} scope={timeTableScope} onScopeChange={changeTimeTableScope} revealTask={timeTableReveal} onRevealHandled={()=>setTimeTableReveal(null)} nowRequest={timeTableNowRequest} onNowRequestHandled={()=>setTimeTableNowRequest(false)} onDateChange={day=>{setTimeTableDay(day);setSelected(null);setInlineEdit(null);}} completionDisplay={completionDisplay} selectedId={selected} externalEvents={googleCalendar.events} onOpenExternal={openGoogleEvent} googleToolbar={<><GoogleCalendarToolbar calendar={googleCalendar}/>{!googleCalendar.status?.connected&&<button className="text-button" onClick={()=>openSettings('calendar')}>{tr("Google Calendar 연결 설정")}</button>}</>} onOpenTask={openTaskDetail} onCreate={beginTimeTask} onStudyPlan={()=>showStudyPlans(true)} onCarryOver={placeCarryOver} onUnplace={id=>patchTask(id,{scheduledStartMinute:null,scheduledEndMinute:null})} onReschedule={(id,start,end)=>patchTask(id,{scheduledDate:timeTableDay,scheduledStartMinute:start,scheduledEndMinute:end})} onSelect={id=>{setSelected(id);setSelectedSection(null);setDetailId(current=>current&&id?id:null);}}/>}
+          {view==='timetable'&&!query&&<TimeTable onApplyDayPlan={applyDayPlan} dayCalendarReady={dayCalendar.ready} dayCalendarError={!!googleCalendar.error} externalBusy={googleCalendar.busy} tasks={timetableTasks} categories={storedData.categories} sections={data.sections} date={timeTableDay} scope={timeTableScope} onScopeChange={changeTimeTableScope} revealTask={timeTableReveal} onRevealHandled={()=>setTimeTableReveal(null)} nowRequest={timeTableNowRequest} onNowRequestHandled={()=>setTimeTableNowRequest(false)} onDateChange={day=>{setTimeTableDay(day);setSelected(null);setInlineEdit(null);}} completionDisplay={completionDisplay} selectedId={selected} externalEvents={dayCalendar.events} onOpenExternal={openGoogleEvent} googleToolbar={<><GoogleCalendarToolbar calendar={googleCalendar}/>{!googleCalendar.status?.connected&&<button className="text-button" onClick={()=>openSettings('calendar')}>{tr("Google Calendar 연결 설정")}</button>}</>} onOpenTask={openTaskDetail} onCreate={beginTimeTask} onStudyPlan={()=>showStudyPlans(true)} onCarryOver={placeCarryOver} onUnplace={id=>patchTask(id,{scheduledStartMinute:null,scheduledEndMinute:null})} onReschedule={(id,start,end)=>patchTask(id,{scheduledDate:timeTableDay,scheduledStartMinute:start,scheduledEndMinute:end})} onSelect={id=>{setSelected(id);setSelectedSection(null);setDetailId(current=>current&&id?id:null);}}/>}
           {view==='dday'&&<div className="dday-view-tabs" role="tablist" aria-label={tr("D-Day 보기")} onKeyDown={event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();event.stopPropagation();const next=event.key==='Home'?'timeline':event.key==='End'?'calendar':ddayDisplay==='timeline'?'calendar':'timeline';document.getElementById(next==='calendar'?'dday-calendar-tab':'dday-timeline-tab')?.focus();changeDdayDisplay(next);}}><button id="dday-timeline-tab" role="tab" tabIndex={ddayDisplay==='timeline'?0:-1} className={ddayDisplay==='timeline'?'primary':'secondary'} aria-selected={ddayDisplay==='timeline'} aria-controls="dday-view-panel" onClick={()=>changeDdayDisplay('timeline')}>{tr("타임라인")}</button><button id="dday-calendar-tab" role="tab" tabIndex={ddayDisplay==='calendar'?0:-1} className={ddayDisplay==='calendar'?'primary':'secondary'} aria-selected={ddayDisplay==='calendar'} aria-controls="dday-view-panel" onClick={()=>changeDdayDisplay('calendar')}>{tr("캘린더")}</button></div>}
           {taskContent()}
           {!inboxTriage&&!(view==='dday'&&ddayDisplay==='calendar')&&view!=='recovery'&&view!=='timetable'&&view!=='routines'&&view!=='matrix'&&(view!=='study'||query)&&!studyTimelineRows.length&&!(view==='dday'&&ddayDisplay==='timeline'&&ddayRange.mode!=='all'&&unboundedShown.length>0)&&!shown.length&&!draft&&!(view==='trash'&&(data.categories.some(c=>c.deletedAt)||data.sections.some(s=>s.deletedAt)))&&!(query&&categoryMatches.length>0)&&<div className="empty-state"><div className="empty-symbol"><Icon name={view==='dday'?'flag':view==='trash'?'trash':view==='completed'?'completed':query?'search':'inbox'} size={35}/></div><h2>{query?tr("일치하는 할 일이 없어요"):view==='dday'?tr("기억하고 싶은 날을 지정해 보세요"):view==='trash'?tr("휴지통이 비어 있어요"):view==='completed'?tr("작은 성취가 쌓이는 곳"):view==='calendar'?tr("아직 비어 있는 하루"):view==='upcoming'?tr("다가올 계획을 담아 보세요"):tr("생각을 내려놓을 공간")}</h2><p>{query?tr("다른 단어로 검색해 보세요."):view==='dday'?tr("할 일 상세에서 D-Day로 사용을 켜면 여기에 표시됩니다."):view==='trash'?tr("보관한 항목은 이곳에서 복원할 수 있어요."):view==='completed'?tr("할 일을 완료하면 이곳에 기록됩니다."):view==='upcoming'?tr("할 일에 예정일을 지정하면 날짜별로 나타납니다."):tr("Ctrl + N으로 첫 번째 할 일을 추가하세요.")}</p></div>}
@@ -840,7 +864,7 @@ function Settings({hasConflictCopies,showConflictCopies,onShowConflictCopies,his
         <section className="settings-section language-settings"><label htmlFor="ui-language">{tr("언어")}</label><select id="ui-language" aria-label={tr("언어 선택")} value={language} onChange={e=>void setLanguage(e.target.value as typeof language)}>{LANGUAGES.map(item=><option key={item.id} value={item.id} lang={item.id}>{item.name}</option>)}</select><p className="hint">{tr("메뉴 언어만 바뀝니다. 작성한 내용은 그대로 유지됩니다.")}</p>{languageError&&<p className="inline-error" role="alert">{tr(languageError)}</p>}</section>
         <div className="local-card"><Icon name="completed" size={23}/><div><strong>{tr("인터넷 없이도 언제든")}</strong><p>{tr("모든 할 일은 이 기기의 SQLite에 먼저 저장됩니다.")}</p></div><span>LOCAL</span></div>
         <section className="settings-section"><h3>{tr("완료한 할 일 표시")}</h3><CompletionDisplayPicker value={completionDisplay} onChange={onCompletionDisplay}/>{completionDisplayError&&<p className="inline-error" role="alert">{tr(completionDisplayError)}</p>}<p className="hint">{tr("{0}로 이번 실행의 완료·삭제·D-Day 변경을 최근 순서대로 되돌립니다.",isMacHost?'⌘Z':'Ctrl+Z')}<br/>{tr("글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.")}</p></section>
-        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.10.44':'0.7.42')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
+        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.10.45':'0.7.43')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
       </>}
       {tab==='history'&&<><SettingsHistory counts={historyCounts} disabled={historyDisabled} onOpen={onOpenHistory} onActivity={onOpenActivity} Icon={Icon}/>{!isMacHost&&<button className="secondary settings-operations" disabled={historyDisabled} onClick={onOpenOperations}>{tr('변경 기록')} · {tr('실행 취소 / 재실행')}</button>}</>}
       {tab==='calendar'&&<><GoogleCalendarSettings calendar={googleCalendar}/><CalendarDateSettings/></>}

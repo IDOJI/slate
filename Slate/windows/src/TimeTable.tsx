@@ -17,6 +17,8 @@ import {isTimeTableTaskPanelShortcut,isTimeTableTaskFilterShortcut,isTimeTableCa
 import {scopedTimetableTasks,type TimetableScope} from './timetableScope';
 import {ExternalEventMenu} from './ExternalEventMenu';
 import {googleColorStyle} from './googleColors';
+import {dayPlanCandidates} from './dayPlan';
+import {DayPlanDialog,type ApplyDayPlan} from './DayPlanDialog';
 
 export type TimeTableExternalEvent = {id: string; title: string; startMinute: number; endMinute: number; allDay?: boolean;editable?:boolean;timeEditable?:boolean;notes?:string;recurring?:boolean;calendarName?:string;color?:string};
 export type ExternalEdit={title?:string;notes?:string;startMinute?:number;endMinute?:number};
@@ -29,6 +31,9 @@ export interface TimeTableProps {
   onDateChange: (date: string) => void;
   onCreate: (start: number, end: number) => void;
   onStudyPlan: () => void;
+  onApplyDayPlan: ApplyDayPlan;
+  dayCalendarReady:boolean;
+  dayCalendarError:boolean;
   onReschedule: (id: string, start: number, end: number) => void | Promise<void>;
   onUnplace: (id: string) => void | Promise<void>;
   onCarryOver: (ids:string[],scope:TimetableScope) => Promise<{date:string;count:number}>;
@@ -41,7 +46,7 @@ export interface TimeTableProps {
 type GesturePointer=Pick<globalThis.PointerEvent,'pointerId'|'clientX'|'clientY'|'preventDefault'|'stopPropagation'>;
 type TaskDrag={id:string;external?:TimeTableExternalEvent;pointerId:number;element:HTMLElement;originX:number;originY:number;x:number;y:number;offset:number;duration:number;active:boolean;canUnplace:boolean};
 
-export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,revealTask,onRevealHandled,nowRequest=false,onNowRequestHandled,completionDisplay='hide',selectedId,onDateChange,onCreate,onStudyPlan,onReschedule,onUnplace,onCarryOver,onSelect,onOpenTask,externalEvents=[],onOpenExternal,externalBusy=false,googleToolbar}: TimeTableProps) {
+export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,revealTask,onRevealHandled,nowRequest=false,onNowRequestHandled,completionDisplay='hide',selectedId,onDateChange,onCreate,onStudyPlan,onApplyDayPlan,dayCalendarReady,dayCalendarError,onReschedule,onUnplace,onCarryOver,onSelect,onOpenTask,externalEvents=[],onOpenExternal,externalBusy=false,googleToolbar}: TimeTableProps) {
   const dateDisplay=useCalendarDateDisplay();
   const macHost=!!window.webkit?.messageHandlers?.slate;
   const tableRef=useRef<HTMLElement>(null);
@@ -91,6 +96,11 @@ export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,re
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   const [listCollapsed,setListCollapsed]=useState(()=>{try{return localStorage.getItem('slate.timetable.listCollapsed')==='true';}catch{return false;}});
   const today=dateKey();
+  const [planDay,setPlanDay]=useState<string|null>(null);
+  const openDayPlan=()=>{
+    if(date!==today)onDateChange(today);
+    setPlanDay(today);
+  };
   const selectListFilter=(filter:'unplaced'|'carry')=>{setListFilter(filter);if(filter==='carry'&&date!==today)onDateChange(today);};
   useEffect(()=>{try{localStorage.setItem('slate.timetable.listCollapsed',String(listCollapsed));}catch{}},[listCollapsed]);
   useEffect(()=>{
@@ -111,6 +121,7 @@ export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,re
   },[listCollapsed,listFilter,date,today,onDateChange,macHost]);
   const visibleTasks=useMemo(()=>scopedTimetableTasks(tasks,categories,scope),[tasks,categories,scope]);
   const visibleEvents=externalEvents;
+  const planCandidates=useMemo(()=>planDay?dayPlanCandidates(visibleTasks,planDay):[],[visibleTasks,planDay]);
   const {placed} = useMemo(()=>tasksForTimeTable(visibleTasks,date,completionDisplay,today),[visibleTasks,date,completionDisplay,today]);
   const unplacedDay=useMemo(()=>tasksForUnplacedDay(visibleTasks,date),[visibleTasks,date]);
   const carryOver=useMemo(()=>tasksForCarryOver(visibleTasks,today),[visibleTasks,today]);
@@ -308,7 +319,7 @@ export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,re
       <div className="timetable-date-and-weekday" role="group" aria-label={tr('시간표 날짜와 요일')}><label className="timetable-date-control" title={tr('날짜 선택')}><span className="timetable-date-text" aria-hidden="true">{formatCalendarDate(date,dateDisplay.format,localeTag())}</span><input className="timetable-date-input" type="date" aria-label={tr("시간표 날짜")} aria-describedby="timetable-weekday" value={date} onClick={event=>{try{event.currentTarget.showPicker?.();}catch{}}} onChange={event=>{if(event.target.value)onDateChange(event.target.value);}}/></label><span id="timetable-weekday" className="timetable-weekday">{formatCalendarWeekday(date,dateDisplay.weekday,localeTag())}</span></div>
       <button type="button" className="secondary" aria-label={tr("시간표 다음 날짜")} onClick={()=>onDateChange(addDays(date,1))}>›</button>
       <button type="button" className="secondary" onClick={jumpToToday} title={tr("오늘 날짜와 현재 시간으로 이동")}>{tr("오늘")}</button>
-    </div><div className="timetable-toolbar-actions"><button type="button" className="secondary" onClick={onStudyPlan}>{tr('공부 계획')}</button><button type="button" className="timetable-carry-now" disabled={carryBusy||!carryPlacements.length} aria-busy={carryBusy} aria-keyshortcuts="Control+Shift+B Meta+Shift+B" title={tr('시간이 지정된 이전 할 일만 옮깁니다. 겹치는 시간은 나란히 표시됩니다.')+' · '+(window.webkit?.messageHandlers?.slate?'⌘ ⇧ B':'Ctrl + Shift + B')} onClick={()=>void placeCarryOver()}>{carryBusy?tr('배치 중…'):tr('이전 시간대로 오늘 배치')}<span>{carryPlacements.length}</span></button><button type="button" className="timetable-jump-now" onClick={scrollToNow} style={{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}} title={tr("보고 있는 날짜의 현재 시각 위치로 이동")}>{tr("◷ 현재 시간")}</button></div></div>
+    </div><div className="timetable-toolbar-actions"><button type="button" className="primary" disabled={carryBusy} onClick={openDayPlan}>{tr('오늘 일정 짜기')}</button><button type="button" className="secondary" onClick={onStudyPlan}>{tr('공부 계획')}</button><button type="button" className="timetable-carry-now" disabled={carryBusy||!carryPlacements.length} aria-busy={carryBusy} aria-keyshortcuts="Control+Shift+B Meta+Shift+B" title={tr('시간이 지정된 이전 할 일만 옮깁니다. 겹치는 시간은 나란히 표시됩니다.')+' · '+(window.webkit?.messageHandlers?.slate?'⌘ ⇧ B':'Ctrl + Shift + B')} onClick={()=>void placeCarryOver()}>{carryBusy?tr('배치 중…'):tr('이전 시간대로 오늘 배치')}<span>{carryPlacements.length}</span></button><button type="button" className="timetable-jump-now" onClick={scrollToNow} style={{background:nowColors.color,color:nowColors.ink,borderColor:nowColors.color}} title={tr("보고 있는 날짜의 현재 시각 위치로 이동")}>{tr("◷ 현재 시간")}</button></div></div>
     {carryMessage&&<p className="timetable-carry-status" role="status">{carryMessage}</p>}
     <div className="timetable-connections">{googleToolbar}</div>
     {error&&<p className="inline-error" role="alert">{tr(error)}</p>}
@@ -351,6 +362,13 @@ export function TimeTable({tasks,date,categories,sections,scope,onScopeChange,re
         </div>
       </div>
     </div></div></div>
+    {planDay&&<DayPlanDialog day={planDay} scopeLabel={scope==='all'?'':tr(scope==='work'?'업무':'업무 외')} tasks={tasks} candidates={planCandidates} events={date===planDay?externalEvents:[]}
+      calendarReady={date===planDay&&dayCalendarReady} calendarError={dayCalendarError}
+      onApply={async(request,plan)=>{
+        await onApplyDayPlan(request,plan);
+        const first=plan.placements.flatMap(row=>row.time?[row.time.start]:[]).sort((a,b)=>a-b)[0];
+        if(first!==undefined)scrollRef.current?.scrollTo({top:Math.max(0,(first-30)*MINUTE_HEIGHT)});
+      }} onClose={()=>setPlanDay(null)}/>}
     {eventMenu&&<ExternalEventMenu {...eventMenu} busy={externalBusy} onClose={()=>setEventMenu(null)} onOpen={onOpenExternal?()=>void runExternal(()=>onOpenExternal(eventMenu.event)):undefined}/>}
   </section>;
 }
