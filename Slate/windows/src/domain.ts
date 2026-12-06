@@ -46,12 +46,14 @@ export function visibleTasks(data:Snapshot,view:View,today=dateKey(),calendarDay
     if(query)return matchesQuery(t);
     if(view==='completed')return !!t.completedAt;
     if(t.completedAt&&completionDisplay!=='strike')return false;
+    if(view==='map')return true;
     if(view==='today')return taskMatchesDay(t,today,today);
     if(view==='upcoming')return !!t.scheduledDate&&t.scheduledDate>today;
     if(view==='calendar')return t.scheduledDate===calendarDay||t.deadlineDate===calendarDay;
     if(view==='timetable')return taskMatchesDay(t,calendarDay,today);
     return t.categoryId===(view==='inbox'?'inbox':view.slice(9));
   }).sort((a,b)=>{
+    if(view==='map'&&!query)return a.createdAt.localeCompare(b.createdAt)||a.id.localeCompare(b.id);
     if(view==='dday'&&a.deadlineDate!==b.deadlineDate)return a.deadlineDate!<b.deadlineDate!?-1:1;
     // Keyboard navigation consumes this same array; its order must match the
     // visible section/date groups rather than interleaving unrelated sort keys.
