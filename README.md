@@ -3,14 +3,15 @@
 Slate 전용 비공개 소스 저장소입니다. 최신 Windows 설치용 소스는 **0.6.160**이며, `main`의 통합 소스는 **0.7.23**입니다. Windows 0.6.156–0.6.160 기능과 기존 Mac 변경을 함께 보존합니다.
 
 - Windows 설치용 Sync v3 소스: [codex/windows-0.6.95](https://github.com/IDOJI/slate/tree/codex/windows-0.6.95) (브랜치 이름은 과거 버전이며 실제 소스는 0.6.160)
-- `main`: Windows 0.6.160 기능을 포함한 공유 UI 0.7.23 / Mac 소스 0.10.25. **Sync v4는 배포 전 준비 상태**이므로 [서버 마이그레이션과 검증 조건](Slate/docs/SYNC.md)을 확인한 후 빌드·설치합니다.
+- `main`: Windows 0.6.160 기능을 포함한 공유 UI 0.7.23 / Mac 소스 0.10.25. **Sync v4는 배포 전 준비 상태**이므로 [서버 마이그레이션과 검증 조건](docs/SYNC.md)을 확인한 후 빌드·설치합니다.
 
 이 문서는 기존 서버 연결 방법을 설명합니다. 소스 업로드는 설치된 앱·운영 서버·개인 데이터를 변경하지 않습니다.
 
-- [Windows 소스·빌드 방법](Slate/windows/README.md)
-- [Mac 빌드·호환성 안내](Slate/mac/README.md)
-- [기능 목록](Slate/docs/FEATURES.md) · [구조와 데이터 계약](Slate/docs/ARCHITECTURE.md)
-- [Supabase 서버 스키마](Slate/windows/supabase/schema.sql)
+- [Windows 소스·빌드 방법](windows/README.md)
+- [Mac 빌드·호환성 안내](mac/README.md)
+- [기능 목록](docs/FEATURES.md) · [구조와 데이터 계약](docs/ARCHITECTURE.md)
+- [Release notes](docs/RELEASE_NOTES.md)
+- [Supabase 서버 스키마](windows/supabase/schema.sql)
 
 ## 1. 무엇을 어디에 저장하나요?
 
@@ -66,9 +67,9 @@ Supabase 대시보드에 로그인하는 관리자 계정과 Slate 앱의 로그
 
 1. Supabase에서 대상 프로젝트를 확인합니다. 기존 데이터와 연동하려면 위의 기존 프로젝트를 사용하고, 개발 검증용이면 별도의 테스트 프로젝트를 사용합니다.
 2. Authentication에서 이메일·비밀번호 가입/로그인을 사용할 수 있는지 확인합니다.
-3. **SQL Editor → 새 쿼리**에서 [schema.sql](Slate/windows/supabase/schema.sql)의 전체 내용을 실행합니다. 운영 프로젝트를 변경하기 전에는 백업을 확보하고 SQL 내용을 검토합니다.
+3. **SQL Editor → 새 쿼리**에서 [schema.sql](windows/supabase/schema.sql)의 전체 내용을 실행합니다. 운영 프로젝트를 변경하기 전에는 백업을 확보하고 SQL 내용을 검토합니다.
 4. 이 SQL은 `categories`, `sections`, `tasks`, `slate_mutation_receipts`와 접근 규칙·저장 함수를 구성합니다. 기존 행을 유지하면서 이전 Slate 스키마를 갱신하도록 작성되어 있습니다. 앱이 자동 실행하는 SQL은 아닙니다.
-5. SQL 실행 결과의 **Success. No rows returned**는 실행 성공을 뜻할 수 있습니다. 할 일 데이터가 없다는 뜻은 아닙니다. `select public.slate_schema_version();`의 결과가 설치용 Sync v3 기준 **3**인지 확인합니다. `main`의 Sync v4 소스를 설치하려면 [별도 마이그레이션 안내](Slate/docs/SYNC.md)에 따라 서버 버전 **4**를 먼저 검증합니다.
+5. SQL 실행 결과의 **Success. No rows returned**는 실행 성공을 뜻할 수 있습니다. 할 일 데이터가 없다는 뜻은 아닙니다. `select public.slate_schema_version();`의 결과가 설치용 Sync v3 기준 **3**인지 확인합니다. `main`의 Sync v4 소스를 설치하려면 [별도 마이그레이션 안내](docs/SYNC.md)에 따라 서버 버전 **4**를 먼저 검증합니다.
 6. 앱에 해당 프로젝트 URL과 공개 키를 설정합니다. 새 테스트 프로젝트에서는 테스트 계정을 가입·인증하고, 기존 프로젝트에서는 기존 Slate 계정으로 로그인합니다.
 
 현재 구현은 주기적으로 서버를 조회하므로 **Supabase Realtime을 별도로 활성화할 필요가 없습니다.** 사용자별 접근 규칙을 해제하지 않습니다. 클라이언트 쓰기는 `slate_apply_change` 함수를 통해 처리하고, 계정별 데이터 읽기는 RLS로 제한합니다.
@@ -82,7 +83,7 @@ Supabase 대시보드에 로그인하는 관리자 계정과 Slate 앱의 로그
 ## 5. 맥에서 빌드하고 연동하는 순서
 
 1. GitHub Desktop에서 `https://github.com/IDOJI/slate.git`을 Clone합니다.
-2. 저장소 루트를 Codex에서 열고 [Mac 개발 안내](Slate/mac/README.md)를 읽도록 합니다. 저장소 이름은 slate이며 내부 소스 경로는 여전히 `Slate/windows`, `Slate/mac`, `Slate/docs`입니다.
+2. 저장소 루트를 Codex에서 열고 [Mac 개발 안내](mac/README.md)를 읽도록 합니다. `windows/`, `mac/`, `docs/`, `legacy/`는 저장소 루트에 있습니다.
 3. 기존 Mac 네이티브 구현과 공유 React/TypeScript UI를 Mac 빌드 안내에 따라 빌드합니다. 설치용 Sync v3 소스와 `main`의 준비 중인 Sync v4 소스를 구분하고, 서명·Keychain·서버 버전 조건을 확인합니다.
 4. 먼저 테스트 데이터로 검증합니다. 같은 프로젝트를 사용한다면 운영 계정과 구분되는 테스트 Slate 계정을 사용합니다.
 5. 호환성을 확인한 Mac 앱에서 **같은 서버 URL·공개 키·기존 Slate 계정**으로 로그인하고 동기화합니다.

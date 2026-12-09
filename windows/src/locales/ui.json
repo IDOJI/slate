@@ -2269,10 +2269,10 @@
     "同じサーバーとアカウントでWindowsとMacのタスク・時間割を共有できます。",
     "使用相同服务器和账号可在 Windows 与 Mac 间共享任务和时间表。"
   ],
-  "Windows에서 사용하는 프로젝트 URL과 공개 키를 입력하고 같은 계정으로 로그인하세요. 서버 준비와 연결 검증은 저장소의 Slate/docs/SYNC.md를 참고하세요. 연결 전에는 이 기기에 저장됩니다.": [
-    "Enter your Windows project URL and public key, then sign in with the same account. See Slate/docs/SYNC.md for setup. Data stays local before connection.",
-    "Windowsで使うプロジェクトURLと公開キーを入力し、同じアカウントでログインします。設定はSlate/docs/SYNC.mdを参照。接続前は端末に保存します。",
-    "输入 Windows 使用的项目地址和公开密钥，并登录同一账号。设置说明见 Slate/docs/SYNC.md。连接前数据保存在本机。"
+  "Windows에서 사용하는 프로젝트 URL과 공개 키를 입력하고 같은 계정으로 로그인하세요. 서버 준비와 연결 검증은 저장소의 docs/SYNC.md를 참고하세요. 연결 전에는 이 기기에 저장됩니다.": [
+    "Enter your Windows project URL and public key, then sign in with the same account. See docs/SYNC.md for setup. Data stays local before connection.",
+    "Windowsで使うプロジェクトURLと公開キーを入力し、同じアカウントでログインします。設定はdocs/SYNC.mdを参照。接続前は端末に保存します。",
+    "输入 Windows 使用的项目地址和公开密钥，并登录同一账号。设置说明见 docs/SYNC.md。连接前数据保存在本机。"
   ],
   "프로젝트 URL": [
     "Project URL",

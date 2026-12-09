@@ -326,7 +326,7 @@
 325|Last sync:|最終同期:|上次同步：
 326|Sign out|ログアウト|退出登录
 327|Use the same server and account to share tasks and timetables across Windows and Mac.|同じサーバーとアカウントでWindowsとMacのタスク・時間割を共有できます。|使用相同服务器和账号可在 Windows 与 Mac 间共享任务和时间表。
-328|Enter your Windows project URL and public key, then sign in with the same account. See Slate/docs/SYNC.md for setup. Data stays local before connection.|Windowsで使うプロジェクトURLと公開キーを入力し、同じアカウントでログインします。設定はSlate/docs/SYNC.mdを参照。接続前は端末に保存します。|输入 Windows 使用的项目地址和公开密钥，并登录同一账号。设置说明见 Slate/docs/SYNC.md。连接前数据保存在本机。
+328|Enter your Windows project URL and public key, then sign in with the same account. See docs/SYNC.md for setup. Data stays local before connection.|Windowsで使うプロジェクトURLと公開キーを入力し、同じアカウントでログインします。設定はdocs/SYNC.mdを参照。接続前は端末に保存します。|输入 Windows 使用的项目地址和公开密钥，并登录同一账号。设置说明见 docs/SYNC.md。连接前数据保存在本机。
 329|Project URL|プロジェクトURL|项目地址
 330|Public publishable / anon key|公開用publishable / anon key|公开 publishable／anon 密钥
 331|Supabase public key|Supabase公開キー|Supabase 公开密钥

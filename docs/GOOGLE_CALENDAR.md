@@ -138,12 +138,12 @@ Mac:
 ```sh
 SLATE_GOOGLE_OAUTH_JSON=/absolute/private/path/desktop-oauth.json \
 SLATE_SIGNING_IDENTITY=<existing-certificate-sha1> SLATE_SKIP_INSTALL=1 \
-zsh Slate/mac/build-app.sh
+zsh mac/build-app.sh
 ```
 
 Windows (C: 아래 빌드):
 ```powershell
-.\Slate\windows\build.ps1 -GoogleOAuthJson C:\Private\desktop-oauth.json
+.\windows\build.ps1 -GoogleOAuthJson C:\Private\desktop-oauth.json
 ```
 
 두 빌드는 SLATE_GOOGLE_OAUTH_JSON 환경 변수도 지원한다. Mac은 서명된 Resources/GoogleOAuth.json, Windows는 Slate.GoogleOAuth manifest resource로 포함한다. Desktop 클라이언트 구성은 설치 앱에서 추출 가능하며 서버용 비밀로 간주하지 않는다. 실제 사용자 토큰은 포함하지 않는다. 개발자 가져오기 설정이 배포 기본값보다 우선한다.

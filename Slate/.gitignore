@@ -1,3 +1,0 @@
-# Personal Google authorization downloads must remain outside source history.
-**/client_secret*.json
-**/google-oauth*.json

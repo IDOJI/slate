@@ -191,7 +191,7 @@ Google Calendar offers a read-only private iCal connection and optional bidirect
 Use a checkout in a regular folder on **C:** or **D:**. Install Node.js 22.13+ (baseline tested with Node 24), pnpm 11.19.0, .NET Framework 4.7.2+, and Microsoft Edge WebView2 Evergreen Runtime.
 
 ```powershell
-cd Slate/windows
+cd windows
 pnpm install --frozen-lockfile
 pnpm test
 pnpm run build

@@ -25,11 +25,11 @@ During actual GUI inspection, an automation click unintentionally reordered proj
 Reproduction commands, from the repository root after building the shared web resources:
 
 ```sh
-node Slate/mac/tests/control-click-details-ui.mjs
-node Slate/mac/tests/run-windows-port-ui.mjs ui-task-context-details.mjs
+node mac/tests/control-click-details-ui.mjs
+node mac/tests/run-windows-port-ui.mjs ui-task-context-details.mjs
 clang -fobjc-arc -framework Cocoa -framework WebKit \
-  Slate/mac/tests/wk-control-click-smoke.m -o /private/tmp/slate-wk-control-click-smoke
-/private/tmp/slate-wk-control-click-smoke "$PWD/Slate/windows/dist"
+  mac/tests/wk-control-click-smoke.m -o /private/tmp/slate-wk-control-click-smoke
+/private/tmp/slate-wk-control-click-smoke "$PWD/windows/dist"
 ```
 
 These UI fixtures use isolated synthetic stores. They do not verify native Windows execution or live two-device synchronization.
