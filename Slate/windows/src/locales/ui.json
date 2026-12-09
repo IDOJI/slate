@@ -5908,5 +5908,50 @@
     "{0} · Double-click or press Enter to open in Google Calendar",
     "{0} · ダブルクリックまたはEnterでGoogle Calendarを開く",
     "{0} · 双击或按Enter在Google Calendar中打开"
+  ],
+  "프로젝트 마감일": [
+    "Project deadlines",
+    "プロジェクトの期限",
+    "项目截止日期"
+  ],
+  "일치하는 프로젝트가 없어요": [
+    "No matching projects",
+    "一致するプロジェクトがありません",
+    "没有匹配的项目"
+  ],
+  "진행 중인 프로젝트가 없어요": [
+    "No projects in progress",
+    "進行中のプロジェクトはありません",
+    "没有进行中的项目"
+  ],
+  "프로젝트마다 남은 할 일의 가장 늦은 마감일을 표시합니다.": [
+    "Shows the latest deadline among each project's unfinished tasks.",
+    "各プロジェクトの未完了タスクのうち、最も遅い期限を表示します。",
+    "显示每个项目未完成任务中最晚的截止日期。"
+  ],
+  "프로젝트 마감일 비교": [
+    "Compare project deadlines",
+    "プロジェクトの期限を比較",
+    "比较项目截止日期"
+  ],
+  "오늘 기준 (일)": [
+    "Days from today",
+    "今日からの日数",
+    "距今天的天数"
+  ],
+  "남은 할 일 {0}개": [
+    "{0} remaining",
+    "残り {0} 件",
+    "剩余 {0} 项"
+  ],
+  "마감일 없음": [
+    "No deadline",
+    "期限なし",
+    "无截止日期"
+  ],
+  "{0} · {1} · 마감일 {2} 자세히": [
+    "{0} · {1} · deadline {2} · open details",
+    "{0} · {1} · 期限 {2} · 詳細を開く",
+    "{0} · {1} · 截止日期 {2} · 打开详情"
   ]
 }

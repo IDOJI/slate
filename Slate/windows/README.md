@@ -1,4 +1,6 @@
-# Slate shared Windows UI 0.7.31 — upstream 0.6.166
+# Slate shared Windows UI 0.7.32 — upstream 0.6.166
+
+**D-Day → Project deadlines** compares in-progress projects on a shared days-from-today axis. Open a project from its heading or open the source task from its deadline marker. [Feature details](../docs/FEATURES.md).
 
 Settings → Calendar now includes opt-in **Calendar sharing across devices**. After the optional server migration, start sharing on one device and enter its connection code once on another compatible device signed into the same Slate account. Connections, names, visibility and iCal display colors are encrypted before upload. Google OAuth approval remains per device; event contents and credentials are excluded. Mac 0.9.42 implements the same sharing protocol. [Setup and compatibility](../docs/CALENDAR_SHARING.md).
 

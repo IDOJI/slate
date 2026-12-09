@@ -8,16 +8,16 @@ const ast=ts.createSourceFile('main.tsx',source,ts.ScriptTarget.Latest,true,ts.S
 const nodes:ts.Node[]=[];
 const visit=(node:ts.Node)=>{nodes.push(node);ts.forEachChild(node,visit);};visit(ast);
 
-test('D-Day offers timeline and a separate D-Day-only calendar without an itemized list tab',()=>{
+test('D-Day offers timeline, project deadlines and a separate D-Day-only calendar',()=>{
  const tabs=nodes.find(node=>ts.isJsxElement(node)&&node.openingElement.attributes.properties.some(prop=>ts.isJsxAttribute(prop)&&prop.name.getText(ast)==='className'&&prop.initializer&&ts.isStringLiteral(prop.initializer)&&prop.initializer.text==='dday-view-tabs'));
  assert.ok(tabs&&ts.isJsxElement(tabs));
- const buttons=tabs.children.filter(node=>ts.isJsxElement(node)&&node.openingElement.tagName.getText(ast)==='button');
- assert.equal(buttons.length,2);
- assert.match(buttons[0].getText(ast),/tr\("타임라인"\)/);
- assert.match(buttons[0].getText(ast),/aria-selected=\{ddayDisplay==='timeline'\}/);
- assert.match(buttons[1].getText(ast),/tr\("캘린더"\)/);
- assert.match(buttons[1].getText(ast),/aria-selected=\{ddayDisplay==='calendar'\}/);
- assert.doesNotMatch(tabs.getText(ast),/tr\("목록"\)/);
+ const views=nodes.find(node=>ts.isVariableDeclaration(node)&&node.name.getText(ast)==='DDAY_VIEWS');
+ assert.ok(views);
+ assert.deepEqual([...views.getText(ast).matchAll(/id: '([^']+)', label: '([^']+)'/g)].map(match=>match.slice(1)),[
+  ['timeline','타임라인'],['projects','프로젝트 마감일'],['calendar','캘린더'],
+ ]);
+ assert.match(tabs.getText(ast),/DDAY_VIEWS\.map/);
+ assert.match(tabs.getText(ast),/aria-selected=\{ddayDisplay===id\}/);
 });
 
 test('D-Day switches only its own presentation and retains shared category filtering',()=>{

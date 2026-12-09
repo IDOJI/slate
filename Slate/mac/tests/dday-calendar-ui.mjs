@@ -37,7 +37,7 @@ try{
     },mac);
     await page.goto(`http://127.0.0.1:${server.address().port}/`);await page.locator('.sidebar').waitFor();
     const nav=page.getByRole('navigation',{name:'주요 화면'}),tabs=page.getByRole('tablist',{name:'D-Day 보기'}),calendar=page.getByRole('region',{name:'D-Day 전용 캘린더'});
-    await nav.getByRole('button',{name:/^D-Day/}).click();assert.equal(await tabs.getByRole('tab').count(),2);assert.equal(await tabs.getByRole('tab',{name:'타임라인',exact:true}).getAttribute('aria-selected'),'true');
+    await nav.getByRole('button',{name:/^D-Day/}).click();assert.deepEqual(await tabs.getByRole('tab').allTextContents(),['타임라인','프로젝트 마감일','캘린더']);assert.equal(await tabs.getByRole('tab',{name:'타임라인',exact:true}).getAttribute('aria-selected'),'true');
     await tabs.getByRole('tab',{name:'캘린더',exact:true}).click();await page.locator('.dday-calendar').waitFor();check(`${mac?'Mac light':'Windows dark'} has independent Timeline / Calendar D-Day tabs`);
     const before=await page.evaluate(()=>structuredClone(window.fixture.snapshot));assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),mac?'apollo':'artemis');
     assert.equal(await page.locator('[data-dday-bar="regular"]').count(),0);assert.equal(await page.locator('.dday-calendar .check-circle,.dday-calendar .dday-pin,.dday-calendar .month-calendar,.dday-calendar .google-calendar').count(),0);assert.equal(await page.locator('.dday-calendar-week').count(),5);check('Only D-Day references appear, with no ordinary task or Google calendar controls');

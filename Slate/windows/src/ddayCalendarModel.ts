@@ -1,14 +1,14 @@
 import {addDays,dateKey,dayDifference} from './domain';
 import type {Category,Task} from './types';
 
-export type DdayDisplay='timeline'|'calendar';
+export type DdayDisplay='timeline'|'projects'|'calendar';
 export const ddayDisplayKey='slate.dday.display.v1';
-export const parseDdayDisplay=(value:unknown):DdayDisplay=>value==='calendar'?'calendar':'timeline';
+export const parseDdayDisplay=(value:unknown):DdayDisplay=>value==='calendar'||value==='projects'?value:'timeline';
 export type DdayCalendarMode='periods'|'deadlines';
 export const ddayCalendarModeKey='slate.dday.calendar-mode.v1';
 export const parseDdayCalendarMode=(value:unknown):DdayCalendarMode=>value==='deadlines'?'deadlines':'periods';
-const validDate=(value:string|null):value is string=>!!value&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&value>='1000-01-01'&&Number.isFinite(new Date(value+'T12:00:00Z').getTime())&&new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value;
-export const validDdayItems=(tasks:Task[])=>[...new Map(tasks.filter(task=>task.ddayEnabled&&validDate(task.deadlineDate)&&!task.deletedAt).map(task=>[task.id,task])).values()];
+export const validDeadlineDate=(value:string|null):value is string=>!!value&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&value>='1000-01-01'&&Number.isFinite(new Date(value+'T12:00:00Z').getTime())&&new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value;
+export const validDdayItems=(tasks:Task[])=>[...new Map(tasks.filter(task=>task.ddayEnabled&&validDeadlineDate(task.deadlineDate)&&!task.deletedAt).map(task=>[task.id,task])).values()];
 export function ddayCalendarLabel(deadline:string,today:string){const days=dayDifference(deadline,today);return days===0?'D-Day':days>0?`D-${days}`:`D+${-days}`;}
 export function shiftDdayMonth(month:string,offset:number){const [year,number]=month.split('-').map(Number);return dateKey(new Date(year,number-1+offset,1,12)).slice(0,7);}
 
@@ -44,15 +44,15 @@ export function ddayCalendarFocusDate(tasks:Task[],today:string,selected:string|
  return dates.find(day=>day>=today)??dates.at(-1)??(month&&month!==today.slice(0,7)?`${month}-01`:today);
 }
 export function ddayCalendarLayout(tasks:Task[],month:string,today:string,selected:string|null=null,showPeriods=true):{weeks:DdayCalendarWeek[];items:Task[];lanes:number;deadlines:Map<string,Task[]>}{
- if(!/^\d{4}-\d{2}$/.test(month)||!validDate(`${month}-01`)||!validDate(today))throw new RangeError('Invalid D-Day calendar date');
+ if(!/^\d{4}-\d{2}$/.test(month)||!validDeadlineDate(`${month}-01`)||!validDeadlineDate(today))throw new RangeError('Invalid D-Day calendar date');
  const [year,number]=month.split('-').map(Number),first=new Date(year,number-1,1,12),offset=(first.getDay()+6)%7;
  const daysInMonth=new Date(year,number,0,12).getDate(),weekCount=Math.ceil((offset+daysInMonth)/7),start=addDays(`${month}-01`,-offset);
  return ddayCalendarWeekLayout(tasks,start,weekCount,today,selected,showPeriods);
 }
 /** One uninterrupted Monday-first range; month boundaries never duplicate a week. */
 export function ddayCalendarWeekLayout(tasks:Task[],start:string,weekCount:number,today:string,selected:string|null=null,showPeriods=true):{weeks:DdayCalendarWeek[];items:Task[];lanes:number;deadlines:Map<string,Task[]>}{
- if(!validDate(start)||!validDate(today)||ddayWeekStart(start)!==start||!Number.isInteger(weekCount)||weekCount<1||weekCount>5200)throw new RangeError('Invalid D-Day week range');
- const end=addDays(start,weekCount*7-1);if(!validDate(end))throw new RangeError('Invalid D-Day week range');
+ if(!validDeadlineDate(start)||!validDeadlineDate(today)||ddayWeekStart(start)!==start||!Number.isInteger(weekCount)||weekCount<1||weekCount>5200)throw new RangeError('Invalid D-Day week range');
+ const end=addDays(start,weekCount*7-1);if(!validDeadlineDate(end))throw new RangeError('Invalid D-Day week range');
  const available=validDdayItems(tasks),deadlines=ddayDeadlineGroups(available,selected);
  const range=(task:Task)=>({start:task.deadlineDate!<today?task.deadlineDate!:today,end:task.deadlineDate!>today?task.deadlineDate!:today});
  const periods=showPeriods?available.filter(task=>task.deadlineDate!>today||(task.id===selected&&task.deadlineDate!<today)):[];
