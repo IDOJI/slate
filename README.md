@@ -1,9 +1,9 @@
 # Slate
 
-Slate 전용 비공개 소스 저장소입니다. 최신 Windows 설치용 소스는 **0.6.160**이며, `main`의 통합 소스는 **0.7.23**입니다. Windows 0.6.156–0.6.160 기능과 기존 Mac 변경을 함께 보존합니다.
+Slate 전용 비공개 소스 저장소입니다. Windows와 Mac의 버전별 변경 사항, 소스 반영 범위와 설치 확인 기록은 [앱 개발 이력](docs/APP_DEVELOPMENT_HISTORY.md)에서 확인할 수 있습니다.
 
-- Windows 설치용 Sync v3 소스: [codex/windows-0.6.95](https://github.com/IDOJI/slate/tree/codex/windows-0.6.95) (브랜치 이름은 과거 버전이며 실제 소스는 0.6.160)
-- `main`: Windows 0.6.160 기능을 포함한 공유 UI 0.7.23 / Mac 소스 0.10.25. **Sync v4는 배포 전 준비 상태**이므로 [서버 마이그레이션과 검증 조건](docs/SYNC.md)을 확인한 후 빌드·설치합니다.
+- Windows Sync v3 배포 소스는 [codex/windows-0.6.95](https://github.com/IDOJI/slate/tree/codex/windows-0.6.95)에서 관리합니다.
+- 통합 소스의 Sync v4는 배포 전 준비 상태입니다. 빌드·설치 전 [서버 마이그레이션과 검증 조건](docs/SYNC.md)을 확인합니다.
 
 이 문서는 기존 서버 연결 방법을 설명합니다. 소스 업로드는 설치된 앱·운영 서버·개인 데이터를 변경하지 않습니다.
 

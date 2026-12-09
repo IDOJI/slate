@@ -1,5 +1,7 @@
 # Slate — Windows and Mac
 
+See [App development history](APP_DEVELOPMENT_HISTORY.md) for the side-by-side version and installation record.
+
 Shared UI **0.7.32** and Mac source **0.10.34** add **D-Day → Project deadlines**. Compare active projects side by side on a shared days-from-today axis. Each marker opens the unfinished task that supplies the project’s latest deadline. [Feature details](FEATURES.md).
 
 2026-11-19: Windows **0.6.162–0.6.166**의 Google 캘린더 변경을 Mac **0.9.42**와 통합 소스 **Mac 0.10.33 / 공유 UI 0.7.31**에 반영했습니다. Mac 배포용 빌드는 기존 할 일 동기화 v3를 사용합니다. 캘린더 설정 공유는 기본값이 꺼짐이며 선택형 서버 SQL이 필요합니다. [이식 검증과 플랫폼 차이](MAC_UPDATE_20261119.md).
