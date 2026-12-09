@@ -1,0 +1,10 @@
+using System.Reflection;
+using System.Runtime.InteropServices;
+[assembly: AssemblyTitle("Slate")]
+[assembly: AssemblyDescription("A local-first, keyboard-friendly personal task manager for Windows")]
+[assembly: AssemblyProduct("Slate")]
+[assembly: AssemblyCompany("Ido")]
+[assembly: AssemblyVersion("0.7.32.0")]
+[assembly: AssemblyFileVersion("0.7.32.0")]
+[assembly: AssemblyInformationalVersion("0.7.32")]
+[assembly: ComVisible(false)]

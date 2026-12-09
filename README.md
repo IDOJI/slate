@@ -5,9 +5,9 @@ Slate is a desktop task planner for Windows and macOS. It stores tasks locally i
 ## Build and release branches
 
 - The Windows release branch uses the hosted Sync v3 service. [Windows release source](https://github.com/IDOJI/slate/tree/codex/windows-0.6.95)
-- The `main` branch contains the integrated Windows and Mac source. Sync v4 is staged and requires a server migration before deployment. [Migration and verification](Slate/docs/SYNC.md)
+- The `main` branch contains the integrated Windows and Mac source. Sync v4 is staged and requires a server migration before deployment. [Migration and verification](docs/SYNC.md)
 
-[Windows build guide](Slate/windows/README.md) · [Mac build guide](Slate/mac/README.md) · [Features](Slate/docs/FEATURES.md) · [Architecture and data contract](Slate/docs/ARCHITECTURE.md)
+[Windows build guide](windows/README.md) · [Mac build guide](mac/README.md) · [Features](docs/FEATURES.md) · [Architecture and data contract](docs/ARCHITECTURE.md)
 
 ## Data and synchronization
 
@@ -36,8 +36,8 @@ The account used to manage the Supabase dashboard serves a separate role from th
 Connecting another device to a working Slate project requires no schema change. For a new test project or a schema repair, follow these steps.
 
 1. Confirm the target Supabase project and enable email/password authentication. Use a separate project for development tests when possible.
-2. Review the schema and back up production data before applying changes. Run the complete schema in **SQL Editor → New query**. It creates or upgrades the task tables, mutation receipts, access rules, and storage functions. [schema.sql](Slate/windows/supabase/schema.sql)
-3. Run `select public.slate_schema_version();`. The release clients using Sync v3 expect version **3**. Deploying the staged Sync v4 client requires the separate migration and a verified server version of **4**. [Sync migration guide](Slate/docs/SYNC.md)
+2. Review the schema and back up production data before applying changes. Run the complete schema in **SQL Editor → New query**. It creates or upgrades the task tables, mutation receipts, access rules, and storage functions. [schema.sql](windows/supabase/schema.sql)
+3. Run `select public.slate_schema_version();`. The release clients using Sync v3 expect version **3**. Deploying the staged Sync v4 client requires the separate migration and a verified server version of **4**. [Sync migration guide](docs/SYNC.md)
 4. Configure the target project's URL and publishable key in Slate. Use a verified test account for a test project or the existing Slate account for the existing project.
 
 Slate polls Supabase, so Realtime is optional. Keep row-level security (RLS) enabled. The client writes through `slate_apply_change`, and RLS limits reads to the signed-in account's data.
@@ -48,8 +48,8 @@ If an email confirmation link opens `localhost:3000`, try signing in to Slate fi
 
 ## Build and connect on macOS
 
-1. Clone this repository and open its root directory. The Mac host is under `Slate/mac/`, and the shared React and TypeScript UI is under `Slate/windows/`.
-2. Follow the build guide for the signing, Keychain, and server-version requirements of the selected release. [Mac build guide](Slate/mac/README.md)
+1. Clone this repository and open its root directory. The Mac host is under `mac/`, and the shared React and TypeScript UI is under `windows/`.
+2. Follow the build guide for the signing, Keychain, and server-version requirements of the selected release. [Mac build guide](mac/README.md)
 3. Validate the build with test data and a separate Slate test account before connecting it to existing data.
 4. Sign in with the same project URL, publishable key, and Slate account as Windows. Let each device create and maintain its own database and credentials.
 
