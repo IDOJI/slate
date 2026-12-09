@@ -8,7 +8,7 @@ Mac **0.9.40** was installed and restarted on **2026-11-12** with **Command-Shif
 
 Click a task, then press Command-Shift-C. A compact calendar appears beside the item, initially focused on its scheduled date or today when none exists. Left/Right move one day; Up/Down move one week, including across month and year boundaries. Enter saves the focused date. Escape or clicking outside cancels without a write. Clicking a date also saves it. Month arrows and Page Up/Down change months; Home/End select the week's Monday/Sunday; Today moves the focus to today.
 
-The shortcut works on ordinary task rows, selected timetable blocks and the timetable's unplaced/carry-over task chips. With multiple tasks selected, it applies only to the focused task. It edits **scheduledDate (예정일)**; deadlines, D-Day reference dates, time ranges, notes, membership and other tasks retain their current values.
+The shortcut works on ordinary task rows, selected timetable blocks and the timetable's unplaced/carry-over task chips. With multiple tasks selected, it applies only to the focused task. It edits the **scheduled date** (`scheduledDate`); deadlines, D-Day reference dates, time ranges, notes, membership and other tasks retain their current values.
 
 Text entry, drafts, inline editing, IME composition, additional modifiers, held-key repeats, Trash and other dialogs block opening. The physical C key supports Korean keyboard layouts. Windows bindings are unchanged. Settings lists the shortcut in all four interface languages.
 

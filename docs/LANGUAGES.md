@@ -1,6 +1,6 @@
 # Interface language · Windows 0.6.56
 
-Settings → General → Language supports 한국어, English, 日本語 and 简体中文. Korean remains the default on existing devices. Only UI text changes; task titles, notes, category and section names, attachments, data IDs, shortcuts and saved dates retain their original values. Myth names and sidebar captions stay English.
+Settings → General → Language supports Korean, English, Japanese, and Simplified Chinese. Korean remains the default on existing devices. Only UI text changes; task titles, notes, category and section names, attachments, data IDs, shortcuts and saved dates retain their original values. Myth names and sidebar captions stay English.
 
 `src/i18n.ts` owns a device-local `ui.language` setting, serialized writes, latest-selection protection, rollback on write failure and a close flush. `document.lang` and date/weekday formatting follow this setting. The root subscribes without remounting the app, preserving selection and edits during a language change. Settings keeps its fixed dialog geometry.
 

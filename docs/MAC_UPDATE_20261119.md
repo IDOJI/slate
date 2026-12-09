@@ -1,32 +1,23 @@
-# Slate Mac 0.9.42 · Windows 0.6.166
+# Mac 0.9.42 calendar port
 
-Windows 0.6.162–0.6.166 변경은 Windows 배포 브랜치의 `04c130f`를 기준으로 이식했다. 통합 소스는 Mac 0.10.33 / 공유 UI 0.7.31이고, Mac 0.9.42 배포 빌드는 기존 Sync v3 및 충돌 양쪽 보존 정책을 사용한다.
+Mac 0.9.42 ports Windows 0.6.162–0.6.166 from Windows source `16ba464`. The integrated source is Mac 0.10.33 / shared UI 0.7.31. The installed release uses Sync v3 with keep-both conflict handling. [Development history](APP_DEVELOPMENT_HISTORY.md)
 
-- Google 일정은 시간표의 전체·업무·업무 외에서 조회한다. 우클릭 메뉴에 캘린더 이름이 표시되고 원본은 Google Calendar에서 연다. 새 OAuth 요청은 읽기 권한을 사용하며 예전 승인도 조회에 사용할 수 있다.
-- 접힌 사이드바를 포함한 왼쪽 하단에서 모든 Google 캘린더를 새로고침한다. 표시에서 제외한 캘린더도 조회한다.
-- 비공개 iCal 주소를 여러 개 추가하고 Google 계정 캘린더와 함께 사용할 수 있다. 가시성·연결 해제·표시색을 캘린더마다 관리한다. OAuth 색상은 일정별 색상을 우선하며, iCal에는 제공된 색상 또는 안정적인 기본색을 사용한다.
-- 기기 간 선택형 공유는 Windows와 같은 암호화 형식과 연결코드를 사용한다. 선택형 서버 SQL 적용 및 같은 계정의 기기 페어링 후 사용할 수 있다. 이번 이식에서는 실서버 SQL을 실행하거나 실제 Windows↔Mac 페어링을 하지 않았다. [공유 절차와 데이터 계약](CALENDAR_SHARING.md).
+The port adds read-only events across timetable scopes, a sidebar refresh for all connected calendars, multiple private iCal feeds, per-calendar colors and visibility, and optional encrypted settings sharing. Server SQL and live Windows–Mac pairing are separate from this port. [Read-only behavior](GOOGLE_CALENDAR_READONLY.md) · [Sharing protocol](CALENDAR_SHARING.md)
 
-## Windows 배포 소스에 빠진 기존 Mac 기능
+## Platform differences at Windows 0.6.166
 
-비교 대상은 Mac 0.9.41의 설치용 소스와 Windows 0.6.166 배포 브랜치다. Windows PC에 설치된 실행 파일은 확인 범위에 포함되지 않는다.
-
-| Mac의 동작 | Windows 0.6.166 배포 소스 |
+| Mac feature | Windows 0.6.166 release source |
 | --- | --- |
-| `⌘⇧C`로 예정일 달력을 열고 방향키와 Enter로 선택 | 대응하는 날짜 선택 단축키 없음 |
-| 낮·밤 기준 시각과 테마를 지정해 자동 전환 | 수동 테마 선택 |
-| 제목·메모에서 선택한 글자를 대비가 높은 테마 색으로 표시 | 기존 옅은 선택색 |
-| 미분류·빈 섹션·접힌 섹션을 포함해 여러 할 일을 한 번에 인접 섹션으로 이동 | 키보드 일괄 이동은 같은 그룹으로 제한 |
-| 프로젝트·수집함 섹션 제목에 테마 보조색 띠 적용 | 해당 띠 없음 |
+| Command+Shift+C scheduled-date picker | No equivalent shortcut |
+| Automatic day/night themes | Manual theme selection |
+| Contrasting text selection in titles and memos | Earlier, lighter selection color |
+| Moving selected tasks across groups | Keyboard batch movement within one group |
+| Secondary theme bands for group headings | No secondary bands |
 
-Mac의 Control-클릭 상세 열기는 macOS 입력 방식에 맞춘 수정이다. Windows의 Control-클릭은 다중 선택에 쓰인다. 시간표 할 일 패널도 같은 동작에 Mac은 `⌘[` 또는 `⌥[`, Windows는 `Alt+[`를 사용한다.
+Mac Control-click opens details. Windows Ctrl-click selects multiple items. Mac Command+[ or Option+[ and Windows Alt+[ toggle the timetable panel. The [Windows 0.6.167 port](APP_DEVELOPMENT_HISTORY.md) tracks later Windows changes.
 
-## 검증
+## Verification and installation
 
-공통 TypeScript 단위 검사 492개, 타입 검사와 웹 빌드, Mac 네이티브 모의 Google 조회 검사 66개와 캘린더 연결·공유 검사 18개를 통과했다. 격리된 브라우저에서 24개 시나리오로 세 가지 시간표 범위, 읽기 전용 동작, 메뉴와 색상, 여러 소스, 전체 새로고침과 오류 후 재시도를 확인했다. 실제 일정이나 토큰은 테스트 자료로 사용하지 않았다.
+The integrated source passed 492 TypeScript tests, 66 native simulated Google read tests, 18 calendar connection/sharing tests, and 24 isolated browser scenarios. The release build passed 493 TypeScript tests and the same native calendar checks. The signed build's nonpersistent WKWebView also passed scheduled-date picker checks.
 
-설치용 빌드는 낮·밤 테마를 포함한 단위 검사 493개와 동일한 네이티브 캘린더 검사를 통과했다. 서명된 빌드의 비영구 WKWebView에서도 기존 예정일 달력 열기, 키보드 탐색, 취소 및 합성 항목 날짜 저장을 확인했다.
-
-## 설치 확인
-
-마스터 승인 후 이전 앱과 검증된 SQLite 백업, 설정을 로컬에 보관하고 0.9.42를 설치해 백그라운드에서 다시 실행했다. 기존 서명 신원과 고정 로그인 모듈, Google 연결 구성의 일치를 검증했다. 앱 교체 전후 데이터와 설정이 일치했으며, 재시작 뒤에도 할 일 내용과 outbox가 일치했다. SQLite 무결성 및 외래 키 검사가 통과했고, 새 작업 동기화가 완료되어 대기 변경은 0건이었다.
+After local backup, Mac 0.9.42 was installed and restarted. The existing signature, frozen helper, calendar configuration, task data, and outbox were preserved. SQLite integrity and foreign-key checks passed, and pending task sync changes reached zero. The Windows PC's installed executable and live calendar pairing were outside this verification.

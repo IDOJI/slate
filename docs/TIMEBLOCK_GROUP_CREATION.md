@@ -1,6 +1,6 @@
 # Create a group while planning a time block
 
-The group picker in the time-block creation dialog accepts a new group name. When there is no exact normalized match, select **새 그룹 만들기: name**. The selection stays in the draft until the time block is saved.
+The group picker in the time-block creation dialog accepts a new group name. When there is no exact normalized match, select **Create group: name**. The selection stays in the draft until the time block is saved.
 
 The group and task are submitted together through the existing native transaction and synchronization outbox. Cancelling the dialog creates neither row. A failed save preserves the draft for retry. Saving rechecks the current project/groups and reuses a matching active group, including normalized Unicode/case matches, rather than creating a duplicate. Deleted names remain reserved. Names use the existing 80-character/control-character validation.
 

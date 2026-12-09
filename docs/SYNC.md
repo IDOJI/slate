@@ -1,88 +1,38 @@
-# Windows ↔ Mac 온라인 동기화
+# Windows and Mac synchronization
 
-2026-11-18: Windows **0.6.166**에는 선택형 캘린더 설정 공유를 준비했다. 같은 Slate 계정과 기기별 1회 연결코드를 사용하며, 비공개 iCal 주소·이름·표시 여부·색상을 암호화해서 교환한다. 기존 할일 스키마 v3와 분리된 [추가 SQL](../windows/supabase/calendar-sharing.sql)이 필요하다. Mac 0.9.42도 같은 공유 계약을 지원한다. 실제 서버에 이 추가 SQL을 적용하는 작업은 별도다. [설정·호환성·검증 범위](CALENDAR_SHARING.md).
+Slate commits task edits and outbox entries together in SQLite. It keeps changes queued until Supabase acknowledges them. Startup, focus, reconnect, and a 30-second poll trigger sync. A local edit schedules a push after about 0.9 seconds. The app must be running to exchange changes.
 
-2026-11-08: the deployed Windows branch now has **0.6.161** with the same default **keep-both** Sync v3 policy as installed Mac 0.9.37. The Windows release source is `fec0986` on `codex/windows-0.6.95`; it must be rebuilt/replaced on Windows to change an existing 0.6.160 executable. Shared source is **0.7.26 / Mac 0.10.28**, with v4 still staged. [Windows policy and checks](WINDOWS_SYNC_KEEP_BOTH.md).
+Sync covers projects, groups, tasks, notes and checklists, completion, schedules, deadlines, D-Days, routines, and Trash state. Display preferences, local attachments, and Google authorization stay on each device. Optional calendar settings sharing has its own SQL and protocol. [Calendar sharing](CALENDAR_SHARING.md)
 
+## Connect to an existing project
 
-2026-11-08 deployment: Mac 0.9.37 is running with default keep-both preservation. All 31 detected conflict pairs were preserved; server originals remain unchanged, local copies are synchronized and live pending is zero. Existing account access and SQLite integrity are verified. [Deployment details](MAC_UPDATE_20261108.md).
+1. Copy the project URL and public publishable or anon key from the current Slate connection. Use the existing project and Slate account on the second device.
+2. On both devices, select **Sync now**. Check the last sync time, pending count, and errors.
+3. With test data, create an item on Windows, complete it on Mac, and verify both directions. Check offline retry with a test account. Remove the test item through Slate when finished.
 
-2026-11-08: Mac 0.9.36 introduces the default keep-both policy for detected v3 conflicts, with atomic local archives and separate synchronized copies. No hosted schema change is performed. See [policy, verification and protocol limits](SYNC_KEEP_BOTH.md).
+Slate detects changes to the account or project binding before uploading local data to another account. Keep RLS enabled and use public client keys only. Keep credentials and real task databases out of Git.
 
-## 2026-10-19 · 설치 앱 복구 상태
+## Schema and release compatibility
 
-Mac 0.9.30은 로컬 전용 차단을 해제하고 원래 서명·동일한 고정 자격 증명 helper로 기존 계정 세션을 복구했습니다. 비밀번호 재입력 없이 인증 갱신과 schema v3 조회를 확인했습니다. 기존 대기열 422개/77항목 중 충돌한 19개 할 일은 소유자의 선택대로 Mac 버전과 전체 대기 이력을 별도 로컬 보관하고 원래 ID에는 서버 버전을 연결했습니다. 이 19개에 속한 144개 이력은 명시적 선택 해결 처리했으며, 나머지 278개 이력/58항목은 실제 서버 저장 확인을 받아 전송 완료했습니다.
+| Client | Server requirement |
+| --- | --- |
+| Windows Sync v3 release branch and Mac 0.9.42 release | Version 3 from [schema.sql](../windows/supabase/schema.sql) |
+| Integrated Sync v4 source | Version 4 after applying [sync-v4.sql](../windows/supabase/sync-v4.sql) |
 
-현재 대기 변경은 0개입니다. Mac·서버 전체 행(영역 14·목록 41·할 일 317, 보관/내부/삭제 표식 포함)이 같고, 선택한 서버 버전 19개와 그 밖의 비전송 서버 행 314개가 그대로임을 확인했습니다. 정상 종료·재실행 후에도 계정·자동 동기화·내용 해시·대기 0개를 유지했습니다. Mac 원본은 앱 지원 경로의 sync-conflict-archives 아래 HTML/JSON/SQLite로 보존하며 자동 업로드하지 않습니다. 실제 Windows 앱 왕복과 Google Calendar 재연결은 이번 검증과 별개입니다.
+For a new project, configure Supabase email/password authentication and apply the base schema. Review SQL and verify a usable backup before changing an existing project. The app does not deploy SQL.
 
-V3 경로는 모든 쓰기 전에 서버를 소유자·ID 순으로 조회하고, 마지막 성공 시각 이후 바뀐 값과 다른 로컬 변경이 있으면 전송·ack·성공시각 갱신을 모두 중지합니다. 동일한 내용의 타임스탬프 정규화나 이미 수신한 행은 충돌로 보지 않습니다. 편집 전 기준값이 없는 항목을 자동 병합하지 않습니다. 이 클라이언트 사전 검사는 조회와 쓰기 사이의 경쟁을 원자적으로 막지는 못하며, 위협을 완전히 해결하는 staged V4 서버 배포와는 구분합니다. 이번 복구에서는 서버 스키마·RLS·키체인 ACL을 바꾸지 않았습니다.
+To stage v4, apply the complete additive migration in one transaction after the base schema. An existing v3 project needs only the v4 migration. Reapply it if the base schema is reapplied later. Verify `select public.slate_schema_version();` returns 4, and check owner RLS and authenticated RPC privileges. Deploy compatible clients on both platforms before relying on v4 conflict protection. Test disjoint-field merge, same-field conflict, restart and resolution, completion, deletion, and retry against test data.
 
-할 일 데이터는 Supabase로 동기화합니다. GitHub는 Windows·Mac 소스와 설계 문서를 보관하며 할 일 DB·비밀번호·로그인 토큰을 업로드하지 않습니다.
+- Sync v3 release builds with keep-both handling preserve the server original and synchronize a separate local conflict copy. The preflight read can detect a divergent edit, but the gap between the read and write is not atomic. [Keep-both policy](SYNC_KEEP_BOTH.md)
+- Sync v4 retains edit baselines, uses server-side three-way comparison, preserves non-overlapping edits, and surfaces overlapping edits or delete/edit collisions for resolution. Notes and checklists, scheduled dates and times, and deadline/D-Day each use grouped comparisons. Missing baselines require review. Durable mutation IDs make replay safe after a lost response. Incremental pulls resume from a cursor. Resolution rechecks changed rows and pulls again after pending writes clear.
+- Journal and receipt retention is unchanged. Application version, server deployment, and actual installation on each device are recorded separately. [Development history](APP_DEVELOPMENT_HISTORY.md)
 
-## 이미 Windows에서 동기화 중인 경우
+## Mac Keychain recovery
 
-1. Windows Slate의 설정 → 동기화에서 사용하는 프로젝트 URL과 공개용 publishable/anon key를 확인합니다. 새 프로젝트를 만들지 않습니다.
-2. Mac Slate의 설정 → 동기화에 같은 URL과 공개 키를 입력합니다.
-3. Windows와 같은 이메일 계정으로 로그인합니다. Windows의 암호화 토큰 파일을 복사하지 않습니다. 비밀번호는 앱에서만 입력합니다.
-4. 양쪽에서 '지금 동기화'를 실행합니다. 오류가 없고 최근 동기화 시각이 갱신되며 전송 대기 변경이 0개인지 확인합니다.
-5. 새 검증용 할 일을 Windows에서 추가하고 Mac에 표시되는지 확인합니다. Mac에서 그 항목을 완료하고 Windows에 반영되는지도 확인합니다. 확인 후 검증 항목은 앱에서 휴지통으로 이동합니다.
+Denied Keychain access pauses network sync while retaining the local database and outbox. Use **Recheck access** in sync settings for a noninteractive retry. Use **Migrate existing sync login** in the native Slate menu only for an explicit migration. The helper copies `sync.config`, `sync.binding`, `sync.installation`, `sync.lastSyncedAt`, and `sync.session`, stops on the first error or cancellation, and preserves source entries. Google OAuth is separate.
 
-같은 서버라도 다른 계정이면 서로의 항목이 보이지 않습니다. 계정·프로젝트 연결 변경이 감지되면 기존 로컬 데이터를 다른 계정으로 자동 전송하지 않습니다.
+After migration, explicitly recheck access and verify the connection, pending count, and restart. Continue using the same signed frozen helper. Do not copy tokens, delete Keychain entries, or grant all applications access. [Signing and Keychain](ARCHITECTURE.md#mac-signing-and-legacy-keychain-partitions)
 
-## 서버를 처음 준비하는 경우
+## Verification
 
-Supabase 프로젝트에서 이메일/비밀번호 로그인을 준비하고, SQL Editor에서 [schema.sql](../windows/supabase/schema.sql)을 적용합니다. 기존 프로젝트에 적용할 때는 서버 백업과 SQL을 먼저 검토합니다. 앱이 서버 스키마를 임의로 변경하지는 않습니다.
-
-Mac 0.10.1 / Windows 0.7.1의 필수 서버 스키마는 version 4입니다. [schema.sql](../windows/supabase/schema.sql) 다음에 [sync-v4.sql](../windows/supabase/sync-v4.sql)을 적용합니다. 기존 version 3 서버에는 검토한 sync-v4.sql만 추가 적용합니다. schema.sql을 나중에 재적용했다면 sync-v4.sql도 다시 적용해야 합니다. 사용자별 RLS, categories/sections/tasks, slate_schema_version 및 동기화 RPC가 필요합니다. 앱에는 공개용 publishable 또는 anon key만 사용합니다. secret/service_role 키는 사용하지 않습니다.
-
-## 자동 동작과 데이터 범위
-
-- 앱 시작·포커스 복귀·온라인 복귀 시 동기화하며, 실행 중 30초 간격으로 가져옵니다. 로컬 저장 후 약 0.9초 지연으로 전송합니다. 앱이 종료된 동안에는 동기화하지 않습니다. Mac 0.8.1에서 보안 저장소 접근이 거부되면 이 자동 동작은 접근 재시도 없이 일시 중지됩니다.
-- 카테고리, 섹션, 할 일, 메모와 하위 체크리스트, 완료 상태, 예정일·시간표, 마감일·D-Day, 루틴, 휴지통 상태를 기존 ID로 교환합니다.
-- 로컬 편집과 전송 대기열은 같은 SQLite transaction에 저장됩니다. 서버의 저장 확인 전에는 대기열을 유지하며 연결이 복구되면 재시도합니다.
-- 서버의 성공 기록만으로 Windows 설치 앱의 상태까지 검증됐다고 간주하지 않습니다. 실제 양방향 항목 확인이 완료 기준입니다.
-- 테마·화면 설정·섹션 수동 정렬 모드와 현재 첨부파일은 기기별입니다. 첨부파일은 아직 Supabase Storage에 연결되어 있지 않아 기기 간 동기화되지 않습니다. Google Calendar는 별도 연결이며 Mac은 비공개 iCal 읽기 전용 연결과 0.9.0부터 Desktop OAuth 양방향 편집을 지원합니다. 실제 Google 계정 승인은 기기별로 필요합니다.
-
-## 연결되지 않을 때
-
-- 서버 설정 또는 로그인 없음: 로컬에만 저장됩니다. 같은 프로젝트·계정으로 로그인합니다.
-- 서버 스키마 오류: 로컬 대기열을 보존하고 서버 SQL version 4를 검토·적용합니다. 새 앱은 version 3 서버에 무검증 덮어쓰기로 후퇴하지 않습니다.
-- 네트워크/인증 오류: 설정의 오류 메시지와 대기 건수를 확인합니다. 다시 로그인하거나 연결 후 재시도합니다.
-- Mac Keychain 접근 거부: 0.8.1은 인증창을 자동 요청하지 않고 ‘동기화 일시 중지’를 표시합니다. 로컬 할 일과 전송 대기열은 보존합니다. 설정 → 동기화의 ‘접근 상태 다시 확인’을 누른 경우에만 인증창 없는 재확인을 수행합니다. 해결되지 않으면 기존 항목의 접근 복구가 별도로 필요하며, 반복적인 비밀번호 입력·기존 항목 삭제·모든 앱 허용·토큰 평문 복사를 하지 않습니다. 고정 코드 서명도 과거 ad-hoc 앱의 접근 허용을 자동 승계하지 않습니다.
-- GitHub에서 소스를 받아도 설치된 앱은 자동 업데이트되지 않습니다. 각 플랫폼에서 빌드·설치해야 변경이 반영됩니다.
-
-2026-10-08 이전 전 점검: 기존 동기화 Keychain 항목 5개 모두 이전 빌드만 허용하는 partition 목록을 유지했습니다. 그중 decrypt 허용 앱 추가가 저장된 항목은 `sync.config`와 `sync.installation` 2개이며, 이 작업만으로 온라인 접근은 복구되지 않았습니다. 인증창이 사라지거나 허용 앱이 목록에 보인다는 사실은 계정 접근 복구를 뜻하지 않습니다. 0.9.1 고정 모듈의 구현·검증과 실제 계정 이전은 구분합니다. [서명·partition 경계와 고정 모듈](ARCHITECTURE.md#mac-signing-and-legacy-keychain-partitions)을 확인합니다.
-
-## Mac 0.9.1의 기존 로그인 이전
-
-일반 실행과 ‘접근 상태 다시 확인’은 비밀번호 확인창을 열지 않습니다. 기존 항목 승인이 필요한 경우에만 Slate 메뉴 → ‘기존 동기화 로그인 이관…’ → ‘이관 시작’을 직접 선택합니다. 네이티브 모듈은 `sync.config`, `sync.binding`, `sync.installation`, `sync.lastSyncedAt`, `sync.session`을 순서대로 새 Keychain 서비스에 복사합니다. macOS의 항목별 확인은 이 명시적인 작업에서만 가능하며, 비밀번호를 앱 화면·대화·로그에 입력하지 않습니다.
-
-첫 취소·오류에서 중단하고 자동 재시도하지 않습니다. 기존 항목은 삭제하지 않으며 이미 이전한 항목은 명시적 재개 때 다시 승인받지 않습니다. 완료 안내 후 설정 → 동기화 → ‘접근 상태 다시 확인’을 직접 실행하고 위의 양방향 검증을 수행합니다. 이 5개 항목 이전은 Google 로그인 이전을 포함하지 않습니다. 모듈 자체의 서명·실행 파일은 향후 메인 앱 업데이트에서도 그대로 재사용해야 하며, 모듈을 다시 빌드하거나 재서명하는 것은 별도 이전이 필요한 변경입니다.
-
-## 동기화 v4 배포와 충돌 처리
-
-2026-10-09 구현 상태: 소스와 오프라인 검증을 준비했습니다. 실제 Supabase 프로젝트 접속이 자동 승인 심사에서 거부되어 서버 적용은 대기 중입니다. 실서버 version 4나 설치 앱의 새 프로토콜 사용을 아직 확인하지 않았습니다. 기존 할일·계정·키체인은 수정하지 않았습니다.
-
-1. 관리자가 대상 프로젝트와 SQL을 검토하고 서버 백업/복구 가능 여부를 확인합니다. 기존 v3 데이터는 유지하고 `sync-v4.sql` 전체를 한 트랜잭션으로 적용합니다. 새 기록 테이블·인덱스·RPC·트리거만 추가하며 기존 항목을 삭제하지 않습니다.
-2. `select public.slate_schema_version();`가 4인지, 새 테이블 RLS와 authenticated RPC 권한이 배포 파일대로인지 확인합니다. 비밀 키를 앱에 넣거나 RLS를 끄지 않습니다.
-3. Mac·Windows를 모두 새 버전으로 빌드·설치합니다. 한쪽이 v3이면 그 기기는 기존 덮어쓰기 방식이므로 완전한 충돌 보호를 보장하지 않습니다. 구버전 변경 전 내용은 서버의 접근 제한 journal에 남지만 자동 복구 UI는 아닙니다.
-4. 앞의 실제 기기 검증에 더해 오프라인에서 서로 다른 필드를 수정한 후 자동 병합, 같은 필드 충돌 표시, 재시작 후 선택, 완료·삭제 반영을 확인합니다. 생산 할일 대신 별도의 검증 항목을 사용합니다.
-
-- 로컬 저장 → 대기열과 편집 전 값 보관 → 서버의 3-way 비교 → 성공 확인 → 변경분 조회 순서입니다. 응답 유실은 같은 변경 ID로 재시도하므로 이미 보낸 과거 내용으로 최신 수정이 덮이지 않습니다.
-- 제목과 메모처럼 다른 필드는 합칩니다. 같은 필드 또는 삭제와 편집이 겹치면 양쪽 내용을 설정 → 동기화에 보관합니다. “내 변경 적용”도 상대방의 겹치지 않는 필드는 보존합니다. 선택 중 로컬 항목이 다시 바뀌면 재동기화·재확인을 요구합니다.
-- 메모와 하위 체크리스트는 한 필드로, 예정일·시작·종료와 마감일·D-Day는 각각 묶어 비교합니다. 기존 대기열에 편집 전 값이 없으면 추측으로 덮어쓰지 않고 확인을 요구합니다.
-- 최초 조회 이후 변경분만 받습니다. 30초·시작·포커스·온라인 복귀·편집 후 전송 주기는 유지하며 별도 Realtime 연결은 추가하지 않습니다. 충돌 선택 후에는 대기 중 건너뛴 서버 값을 놓치지 않도록 한 번 다시 조회합니다.
-- Google Calendar는 별도 API 계약을 유지합니다. 동기화 v4는 OAuth·Keychain·비밀번호 확인창 정책을 변경하지 않습니다.
-- 변경 journal과 처리 영수증은 자동 삭제하지 않습니다. 향후 사용자 수·보관량이 늘면 안전한 보관/압축 정책을 별도로 설계해야 합니다.
-
-## 검증 구분
-
-2026-10-09 v4 검증: 동기화 변경만 포함한 소스 스냅샷에서 공유 테스트 239개와 타입 검사가 통과했습니다. 진행 중인 별도 Google Calendar 변경을 보존해 합친 작업 사본은 공유 테스트 246개·타입 검사·웹 빌드·서명된 Mac 자체 검사를 통과했습니다. 배포 SQL과 실제 공유 클라이언트를 PGlite로 실행한 오프라인 검사 32개, 충돌 비교/선택·오래된 선택 거부·화면 갱신 모의 UI 검사도 통과했습니다. Windows 네이티브 검사 `tests/run-sync-offline.ps1`은 준비했지만 실제 Windows에서 실행하지 않았습니다.
-
-검증된 Mac 빌드는 `mac/release/Slate-sync-v4-0.10.1-staged.app`에 별도 보관했습니다. 서버 적용 전에는 실행·설치하지 않습니다. 기존 `/Applications/Slate.app`을 교체하지 않았고, frozen 자격 증명 모듈 전체 파일 비교와 실제 값을 읽지 않는 XPC ping 검사가 통과했습니다. 실제 Supabase 데이터·로그인 정보·키체인 ACL은 이번 구현에서 변경하지 않았습니다.
-
-동기화 단위 테스트는 모의 서버로 계정 분리, 부모 우선 전송, 응답 유실 재시도, 페이지 조회, 완료·삭제와 두 기기의 교환 계약을 확인합니다. 실제 Supabase 프로젝트·Windows 기기에 대한 확인은 위의 양방향 연결 절차를 별도로 수행해야 합니다.
-
-Mac 보안 저장소 검사는 실제 Keychain을 호출하지 않는 모의 검사입니다. 접근 거부를 빈 계정으로 취급하지 않고 자동 재시도를 중단하는지 확인합니다. 공개 설정·연결 메타데이터는 허용된 키만 소유자 전용 `preferences.plist`로 이전하며, 기존 `sync.config`·`sync.binding`·`sync.installation`을 읽지 못하면 계정 연결을 중단합니다. 로그인 토큰과 비공개 캘린더 정보는 계속 Keychain에 보관하고 평문 대체 저장소를 만들지 않습니다. 0.9.1 모의 저장소 86개·클라이언트 264개 검사와 실제 서명된 ping-only XPC 정상·거부 검사 4개는 통과했습니다. 코드 해시가 다른 메인 앱 2개에서도 동일 모듈과 ping 연결을 확인했으며 이 검사에서는 실제 Keychain 값을 읽지 않았습니다. 설치 후 자동 인증창 없는 실행·화면 표시·로컬 DB 보존도 확인했습니다.
-
-별도의 설치 앱 검증에서 네이티브 메뉴의 실제 로그인 이전 완료 안내를 확인하고, ‘접근 상태 다시 확인’을 직접 실행해 기존 계정의 Supabase 재연결·최근 동기화 갱신·대기 변경 0개를 확인했습니다. 이전 중 시스템 확인창의 발생 횟수는 검증하지 않았습니다. Command+Q로 앱과 모듈이 모두 종료된 뒤 재실행해도 기존 계정 연결·자동 동기화·대기 변경 0개와 최근 동기화 갱신을 확인했으며, 재실행 중 비밀번호 확인창은 관찰되지 않았습니다. Command+, 설정 열기도 확인했습니다. Windows 설치 앱을 포함한 실제 양방향 항목 교환은 아직 검증하지 않았으며, Mac의 서버 연결 성공과 구분합니다.
+The [PGlite suites](../windows/tests/sql-runtime/README.md) exercise the schema and simulated devices offline. Native Windows tests include `tests/run-sync-offline.ps1` and isolated synthetic SQLite profiles. Mac verification separates mocked Keychain tests, signed helper checks, installation, and a live sync round trip. Offline results do not establish the state of a hosted project or installed app. See the [Mac installation record](MAC_UPDATE_20261119.md) and [Windows keep-both record](WINDOWS_SYNC_KEEP_BOTH.md).

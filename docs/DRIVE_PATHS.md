@@ -1,13 +1,7 @@
-# Windows 드라이브 경로 · 0.6.141
+# Windows drive paths
 
-Slate 프로그램과 인접한 `Slate-data` 폴더는 C: 또는 D:의 쓰기 가능한 일반 폴더에서 사용할 수 있습니다. 실행·데이터베이스·WebView 프로필·백업·활동 기록 내보내기에 같은 경로 검사를 사용합니다.
+Since Windows 0.6.141, Slate supports ordinary folders on C: and D: for the executable, database, WebView profile, backups, and activity exports. The build, package, snapshot, and optional OAuth JSON tools follow the same policy. Other drives, UNC paths, and links that bypass these limits are rejected.
 
-이전 버전은 C:만 허용해 D:로 옮긴 실행 파일이 시작 단계에서 중단되었습니다. 0.6.141은 C:/D:를 허용하면서 다른 드라이브, UNC 경로, 디렉터리 연결 및 데이터베이스 연결 파일의 기존 차단을 유지합니다. 거부 대상 드라이브/UNC의 테스트 문자열은 파일 시스템 검사 전에 거절되며 해당 위치에 접근하지 않습니다.
+Close Slate before moving it. Copy or move the program and its adjacent `Slate-data` folder together. Keep the old copy and update any shortcut to point to the executable in the new location. The move preserves the Sync v3 schema and Windows account-bound encryption.
 
-앱을 종료한 뒤 프로그램 파일과 `Slate-data`를 함께 복사하거나 이동합니다. 기존 사본은 보존하고 바로가기를 사용하는 경우 새 실행 파일을 가리키는지 확인합니다. 데이터베이스 스키마와 동기화 계약은 v3 그대로이며, 이 수정은 실제 데이터를 변환하지 않습니다. Windows 계정에 묶인 암호화 설정도 다시 쓰지 않습니다.
-
-빌드·배포 ZIP·복원용 소스 스냅샷·개발자 OAuth JSON 선택에도 C:/D: 정책을 적용했습니다. OAuth 연결 방식이나 권한은 변경하지 않습니다.
-
-검증: D: 소스에서 TypeScript·Vite·C# 빌드를 통과했습니다. 실제 데이터와 분리한 C:·D: 테스트 저장소에서 각각 네이티브 검사 174개, D: 실행 파일 및 D: UI 프로필에서 기존 UI 시나리오 8개를 통과했습니다. 실제 설치본의 DB/WAL/SHM은 변환하거나 읽어서 내보내지 않고 파일 해시 보존 여부만 검사합니다.
-
-D:의 실제 설치 경로에 교체한 실행 파일도 격리된 D: 프로필을 명시해 화면 시작을 확인했습니다. 실제 사용자 DB를 열지 않았으며 설치 전후 DB/WAL/SHM 파일은 변경되지 않았습니다.
+The 0.6.141 validation passed 174 native checks on each drive and eight UI scenarios with isolated D: data. The installed executable was also started using a synthetic profile. The real database, WAL, and SHM hashes matched before and after replacement.

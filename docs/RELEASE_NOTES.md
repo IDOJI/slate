@@ -4,7 +4,7 @@ See [App development history](APP_DEVELOPMENT_HISTORY.md) for the side-by-side v
 
 Shared UI **0.7.32** and Mac source **0.10.34** add **D-Day → Project deadlines**. Compare active projects side by side on a shared days-from-today axis. Each marker opens the unfinished task that supplies the project’s latest deadline. [Feature details](FEATURES.md).
 
-2026-11-19: Windows **0.6.162–0.6.166**의 Google 캘린더 변경을 Mac **0.9.42**와 통합 소스 **Mac 0.10.33 / 공유 UI 0.7.31**에 반영했습니다. Mac 배포용 빌드는 기존 할 일 동기화 v3를 사용합니다. 캘린더 설정 공유는 기본값이 꺼짐이며 선택형 서버 SQL이 필요합니다. [이식 검증과 플랫폼 차이](MAC_UPDATE_20261119.md).
+On November 19, 2026, Mac 0.9.42 and integrated Mac 0.10.33 / shared UI 0.7.31 received the Windows 0.6.162–0.6.166 Calendar changes. The installed Mac release uses Sync v3. Calendar settings sharing is off by default and requires optional server SQL. [Mac port and verification](MAC_UPDATE_20261119.md).
 
 Windows **0.6.166** prepares opt-in encrypted sharing of calendar connections, names, visibility and iCal display colors using the existing Slate account. Pair each device once with a connection code. The optional server SQL must be applied before enabling it; Mac 0.9.42 implements the same sharing protocol. Existing Google credentials and event contents stay on each device. [Setup, common protocol and Mac handoff](CALENDAR_SHARING.md).
 
@@ -30,15 +30,13 @@ Windows **0.6.162** makes Google Calendar read-only and displays its timed, repe
 2026-11-08: **Mac 0.9.37 is installed** with Windows **0.6.160** features: Non-work timetable scope, important D-Days in the compact sidebar, atomic group creation, and toolbar carry-over with **Command-Shift-B**. The keep-both sync policy is active; 31 conflict pairs were preserved and the live pending queue reached zero. Integrated source is Mac **0.10.27 / shared 0.7.25**. [Deployment and checks](MAC_UPDATE_20261108.md).
 
 
-2026-11-08: shared UI **0.7.23** integrates Windows **0.6.160** (`098430d`) with the existing main/Mac changes (`5621fe1`). Mac source remains **0.10.25**; Sync v4 remains staged and requires the existing deployment checks. This source update does not install an app or migrate a server.
+2026-11-08: shared UI **0.7.23** integrates Windows **0.6.160** (`3ac5e5f`) with the existing main/Mac changes (`5621fe1`). Mac source remains **0.10.25**; Sync v4 remains staged and requires the existing deployment checks. This source update does not install an app or migrate a server.
 
 Mac additions include native settings/quit shortcuts, Command-[ timetable controls, multi-task movement across sections, theme-specific section headings and WebKit PDF support. See [Mac build/features](../mac/README.md) and [branch/merge notes](MAC_WINDOWS_MERGE_20261031.md). The original Windows release notes are retained below.
 
-# Slate
+## Earlier Windows and Mac releases
 
 2026-11-08: Mac **0.9.36** is prepared with a **keep both versions** sync policy. Detected divergent edits retain the server original and a separate local conflict copy, preserving notes, schedules, completion and Trash state. Integrated source is Mac **0.10.26 / shared 0.7.24**. Hosted v3 is unchanged; v4 remains staged. See [policy and verification](SYNC_KEEP_BOTH.md).
-
-Developer: **Ido**.
 
 Windows **0.6.160** moves timetable carry-over beside Current time and adds Ctrl+Shift+B, available regardless of the task panel state.
 
@@ -48,7 +46,7 @@ Windows **0.6.158** keeps important D-Days visible in the compact Ctrl+/ project
 
 Windows **0.6.157** adds task importance stars and a left sidebar showing unfinished important D-Days. Stars use existing priority metadata and preserve urgency; Work timetable privacy applies to the sidebar.
 
-Windows **0.6.156** renames the timetable Personal view to Non-work and includes all projects outside the 업무/work family plus Inbox. Saved device preferences continue to work.
+Windows **0.6.156** renames the timetable Personal view to Non-work and includes all projects outside the `work` or `업무` family plus Inbox. Saved device preferences continue to work.
 
 Windows **0.6.155** adds searchable group selection to time-block creation. Results follow the selected project and include a no-group option.
 
@@ -168,7 +166,7 @@ Google Calendar source feature (introduced in shared UI **0.7.0** / Mac **0.10.0
 
 Installed-baseline UI: **0.6.70** · Mac **0.9.12**. D-Day has Timeline and an independent D-Day-only Calendar, with differently colored horizontal date ranges continuing by week from today to each reference date. Past dates are dashed; month navigation, Today and reference jump chips preserve tasks and filtered colors. The selected view survives restart. Calendar bars open safe details or the confirmed right-click removal menu; existing Command+Z and persistent Recovery remain available. This UI-only backport preserves the installed synchronization contract and frozen credential helper; staged Sync v4/Google extensions are not deployed by it. The compact sidebar, new Mac icon and timetable controls remain unchanged. Shared source **0.7.2** / Mac **0.10.2** also includes this view and retains the staged Sync v4 deployment gate.
 
-Shared UI source: **0.6.64**, Mac source release: **0.9.5** (initial shared UI port from GitHub `371592f`, frozen credential broker). Command+Z on Mac / Ctrl+Z on Windows undoes D-Day flag changes alongside completion and deletion in the current session. The timetable aligns its headings and body and offers a persistent draggable calendar/task divider. The sidebar keeps one Settings button and noninteractive sync status visible while navigation scrolls. Mac 0.9.0's Google OAuth features and timeline-only D-Day are preserved. Broker verification, installation and live account migration are separate stages; see the [Mac deployment note](../mac/README.md).
+Shared UI source: **0.6.64**, Mac source release: **0.9.5** (initial shared UI port from GitHub `3a3b8f5`, frozen credential broker). Command+Z on Mac / Ctrl+Z on Windows undoes D-Day flag changes alongside completion and deletion in the current session. The timetable aligns its headings and body and offers a persistent draggable calendar/task divider. The sidebar keeps one Settings button and noninteractive sync status visible while navigation scrolls. Mac 0.9.0's Google OAuth features and timeline-only D-Day are preserved. Broker verification, installation and live account migration are separate stages; see the [Mac deployment note](../mac/README.md).
 
 ```
 Repository root

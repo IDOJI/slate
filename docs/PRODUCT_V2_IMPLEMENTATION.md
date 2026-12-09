@@ -1,4 +1,6 @@
-# Product v2 implementation · Windows 0.6.120 / sidebar update 0.6.126
+# Product v2 implementation · Windows 0.6.120–0.6.126
+
+The sections below describe the original release. Windows 0.6.134 restored immediate ownership saves, and 0.6.142 expanded Legacy archiving to projects with unfinished tasks. [Current sidebar behavior](PROJECT_SIDEBAR_IMPLEMENTATION.md)
 
 **2026-10-23 sidebar specification update (0.6.126):** The supplied project-sidebar DOCX supersedes the 0.6.121 immediate ownership-save interaction: searchable project/group selections are drafts until Save; Cancel discards them. The sidebar shows projects only. Groups remain in the main workspace, group manager and task detail. Global Menu retains all hidden destinations and search/sort actions. Project color metadata composes with the existing legacy/manual-order envelope without rewriting IDs or introducing a schema migration. See [sidebar acceptance report](PROJECT_SIDEBAR_IMPLEMENTATION.md).
 
@@ -40,8 +42,8 @@ The supplied [product specification](PRODUCT_SPEC_V2.md) is the target contract.
 | Not activated | Reason and required next step |
 | --- | --- |
 | Automatic hierarchy conversion | The existing category/section model is retained. Any future grouping of prefixed category names needs a reviewed mapping including existing section preservation. |
-| List movement in a configured synchronized workspace | Supabase v3 sends separate entity updates, so a local transaction cannot promise server-atomic cross-device movement. The dialog explains this and disables confirmation. A server command/expected aggregate version and compatible clients are required first (§17.4). Mac also requires its own native operation support. |
-| List combination and individual task merging | No unsafe merge button is published. The current local attachment store cannot atomically move/pin file references with SQLite; the deployed server lacks command previews, relation versions and validated Undo. These are release requirements in §9–16 and §22, not UI polish. |
+| List movement in a configured synchronized workspace | Supabase v3 sends separate entity updates, so a local transaction cannot promise server-atomic cross-device movement. The dialog explains this and disables confirmation. A server command/expected aggregate version and compatible clients are required first. Mac also requires its own native operation support. |
+| List combination and individual task merging | No unsafe merge button is published. The current local attachment store cannot atomically move/pin file references with SQLite; the deployed server lacks command previews, relation versions and validated Undo. See the [move and merge requirements](PRODUCT_SPEC_V2.md#move-and-merge-contracts). |
 | Blob uploads, recovery pins and GC | There is no new upload or deletion path. File preservation therefore does not depend on an unverified GC implementation. A transactional reference model and authorization checks must precede merge release. |
 | New archive lifecycle and external/repeating-task merge | Existing Recovery is not relabeled as Archive. Lifecycle/recurrence/external relationship migration needs a compatible server contract. Existing routines and Calendar features are retained. |
 | Server command schema deployment / old-client write blocking | No live server, credentials, RLS policies or legacy client permissions are modified. SQL authoring is not equivalent to successful live multi-device deployment. |
