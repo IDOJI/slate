@@ -1,3 +1,5 @@
+import {ProgressBoard} from './ProgressBoard';
+import {progressStartKey} from './progressModel';
 import {GlobalNavigation} from './GlobalNavigation';
 import {isProjectSidebarShortcut} from './sidebarShortcut';
 import {SidebarStatus} from './SidebarStatus';
@@ -245,6 +247,7 @@ function App(){
   const draftSubmission=useRef(false);
   const carryPlacement=useRef<Promise<{date:string;count:number}>|null>(null);
   const writeError=useRef(false);
+  const showProgress=view==='progress'&&!query;
   const categoryId=view==='inbox'?'inbox':view.startsWith('category:')?view.slice(9):'inbox';
   const category=data.categories.find(c=>c.id===categoryId),task=data.tasks.find(t=>t.id===detailId);
   const inboxTriage=view==='inbox'&&!query&&inboxTab==='unclassified';
@@ -262,7 +265,7 @@ function App(){
   const projectTasks=timetableCandidates(data).filter(task=>task.categoryId===categoryId);
   const navigationSection=selectedSection??data.tasks.find(task=>task.id===selected&&!task.deletedAt)?.sectionId??null;
   const jumpToProjectSection=(id:string)=>{if(draft)return;void closeInline.current().then(saved=>{const target=dataRef.current.sections.find(section=>section.id===id&&!section.deletedAt);if(!saved||!target)return;navigate(target.categoryId==='inbox'?'inbox':`category:${target.categoryId}`);expandSection(id);setSelected(null);setSelectedSection(id);setListFilter(id);setDetailId(null);setSectionJump({id});});};
-  const keyboardShown=showProjectDeadlines?[]:sectionView?shown.filter(t=>!t.sectionId||!collapsedSections.has(t.sectionId)):shown;
+  const keyboardShown=showProgress||showProjectDeadlines?[]:sectionView?shown.filter(t=>!t.sectionId||!collapsedSections.has(t.sectionId)):shown;
   const unfinishedShown=shown.filter(item=>!item.completedAt);
   const selectedIds=selection.filter(id=>keyboardShown.some(t=>t.id===id));
   const completeSelected=()=>{
@@ -315,7 +318,13 @@ function App(){
     }).then(()=>{if(before&&after)completionHistory.current.recordDday(before,after);});
   },[mutate]);
   useEffect(()=>{
-    (async()=>{if(commandClient.current?.pending){await commandClient.current.resume<Snapshot>();setUncertainCommand(false);}return bridge<Snapshot>('snapshot');})().then(next=>{updateData(next);setLoading(false);void refreshSync();void sync();}).catch(e=>{setFatal(e.message);setLoading(false);});
+    (async()=>{if(commandClient.current?.pending){await commandClient.current.resume<Snapshot>();setUncertainCommand(false);}return bridge<Snapshot>('snapshot');})().then(next=>{updateData(next);
+      try {
+        const start=localStorage.getItem(progressStartKey);
+        const existing=timetableCandidates(workspaceData(regularData(next))).some(task=>!task.completedAt&&task.categoryId!=='inbox');
+        if(start==='progress'||(!start&&existing))setView(current=>current==='timetable'?'progress':current);
+      } catch {}
+      setLoading(false);void refreshSync();void sync();}).catch(e=>{setFatal(e.message);setLoading(false);});
     const timer=setInterval(()=>{setToday(dateKey());void sync();},30000);
     const resumed=()=>{setToday(dateKey());void sync();};window.addEventListener('online',resumed);window.addEventListener('focus',resumed);
     return()=>{clearInterval(timer);window.removeEventListener('online',resumed);window.removeEventListener('focus',resumed);};
@@ -325,7 +334,11 @@ function App(){
   useEffect(()=>{if(saving||syncStatus?.busy||!syncStatus?.authenticated||!syncStatus.pendingCount||syncStatus.lastError)return;const timer=setTimeout(()=>void sync(),900);return()=>clearTimeout(timer);},[saving,syncStatus?.busy,syncStatus?.authenticated,syncStatus?.pendingCount,syncStatus?.lastError,sync]);
   useEffect(()=>{if(searchOpen)searchRef.current?.focus();},[searchOpen]);
   useEffect(()=>{document.querySelector('.content-scroll')?.scrollTo({top:0});},[view]);
-  const navigate=(next:View)=>{setCalendarReturn(null);setCalendarForward(null);setListFilter(null);setView(next);setSelected(null);setSelectedSection(null);setDetailId(null);setDraft(null);setInlineEdit(null);setTimeDraft(false);setCategoryMenu(null);setSectionMenu(null);setDdayMenu(null);setRemoveDdayId(null);setQuery('');setSearchOpen(false);};
+  const navigate=(next:View)=>{
+    if(next==='progress'||next==='timetable'){
+      try{localStorage.setItem(progressStartKey,next);}catch{}
+    }
+    setCalendarReturn(null);setCalendarForward(null);setListFilter(null);setView(next);setSelected(null);setSelectedSection(null);setDetailId(null);setDraft(null);setInlineEdit(null);setTimeDraft(false);setCategoryMenu(null);setSectionMenu(null);setDdayMenu(null);setRemoveDdayId(null);setQuery('');setSearchOpen(false);};
   const changeInboxTab=(next:InboxTab)=>{if(draft)return;void closeInline.current().then(saved=>{if(!saved)return;setInboxTab(next);setSelected(null);setSelectedSection(null);setDetailId(null);});};
   const assignInboxSelection=(id:string)=>{if(!selectedIds.length||saving||draft||inlineEdit)return;const ids=[...selectedIds];void mutate(current=>dropTasks(current,ids,id,null)).then(()=>{setSelected(null);setDetailId(null);inform(tr("선택한 할 일을 이동했습니다."));}).catch(()=>{});};
   const changeCategoryOrder=(plan:(rows:Category[])=>Change[])=>mutate(current=>plan(regularData(current).categories)).then(()=>setCategoryOrderMode('manual'));
@@ -385,6 +398,7 @@ function App(){
   const placeCarryOver=(ids:string[],scope:TimetableScope)=>{if(carryPlacement.current)return carryPlacement.current;const date=dateKey();let count=0;const work=mutate(current=>{const data=workspaceData(regularData(current)),tasks=scopedTimetableTasks(data.tasks,data.categories,scope),changes=planCarryOverToToday({...data,tasks},ids,date);count=changes.length;return changes;}).then(()=>({date,count})).finally(()=>{carryPlacement.current=null;});carryPlacement.current=work;return work;};
   const beginTask=useCallback(()=>{ if(view==='dday'&&draft)return;setQuery(''); setSearchOpen(false);setInlineEdit(null);setTimeDraft(false);
     if(view==='dday'){setDdayMenu(null);setSelected(null);setSelectedSection(null);setDetailId(null);setDraft({...ddayCreationContext(dataRef.current.categories,effectiveDdayGroup,today),title:''});return;}
+    if(view==='progress'){setSelected(null);setDetailId(null);setTimeDraft(false);setDraft({categoryId:'inbox',sectionId:null,title:''});return;}
     if(view==='timetable'){const now=new Date(),start=Math.min(1410,Math.floor((now.getHours()*60+now.getMinutes())/15)*15);beginTimeTask(start,start+30);return;}
     if(inboxTriage){setDraft({categoryId:'inbox',sectionId:null,title:''});setDetailId(null);return;}
     if(view==='trash'||view==='completed'||view==='recovery'){navigate('inbox');setDraft({categoryId:'inbox',sectionId:null,title:''});return;}
@@ -402,6 +416,12 @@ function App(){
       if(view==='dday'){const error=ddayCreationError(context.title,context.deadlineDate??'',workspaceData(regularData(current)).categories,today,context.categoryId);if(error)throw Error(tr(error));}
       const result=pendingGroup?prepareTimeBlockWithGroup(current,context,context.title,pendingGroup,today):prepareQuickTask(current,context,context.title,today);
       if(isTimeBlock){const live=workspaceData(regularData(current));if(!live.categories.some(c=>c.id===result.task.categoryId&&!c.deletedAt)&&!result.changes.some(c=>c.entity==='categories'&&c.value.id===result.task.categoryId))throw Error(tr('프로젝트를 찾을 수 없습니다.'));}
+      if(view==='progress'&&!result.changes.some(change=>change.entity==='categories'&&change.value.id===result.task.categoryId)){
+        const live=workspaceData(regularData(current));
+        if(!live.categories.some(p=>p.id===result.task.categoryId&&!p.deletedAt)||
+          (result.task.sectionId&&!live.sections.some(g=>g.id===result.task.sectionId&&g.categoryId===result.task.categoryId&&!g.deletedAt)))
+          throw Error(tr('이동할 프로젝트나 그룹이 없습니다.'));
+      }
       created=result.task;return result.changes;
     });setDraft(null);setTimeDraft(false);if(created){const added=created as Task;
       if(isTimeBlock&&added.scheduledDate){
@@ -520,6 +540,12 @@ function App(){
         e.preventDefault();if(!e.repeat)toggleProjectSidebar();return;
       }
       if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='z'){e.preventDefault();if(!e.repeat){if(e.shiftKey&&!isMacHost)void applyOperation('redo').catch(()=>{});else if(!e.shiftKey)undoCompletion();}return;}
+      if(showProgress){
+        if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='n'){
+          e.preventDefault();if(!e.repeat)beginTask();
+        }
+        return;
+      }
       if(view==='routines'||view==='matrix'||view==='recovery')return;
       if(sectionView&&selectedSection&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
         e.preventDefault();setSelected(null);setDetailId(null);
@@ -602,7 +628,7 @@ function App(){
   useEffect(()=>{if(selectedSection&&!data.sections.some(s=>s.id===selectedSection&&!s.deletedAt))setSelectedSection(null);},[selectedSection,data.sections]);
   useEffect(()=>{if(sectionJump){const heading=document.querySelector<HTMLElement>(`[data-section-id="${sectionJump.id}"]`);heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'start'});}},[sectionJump]);
   const navCount=(id:View)=>id==='calendar'||id==='timetable'||id==='routines'||id==='matrix'||id==='attachments'?0:visibleTasks(data,id,today).filter(t=>id==='completed'||id==='trash'||!t.completedAt).length;
-  const title=query?tr("검색 결과"):view==='matrix'?tr('우선순위'):view.startsWith('category:')?(listFilter?data.sections.find(s=>s.id===listFilter)?.name:category?.name)??tr("카테고리"):view==='completed'?tr("완료한 일"):view==='trash'?tr("휴지통"):view==='recovery'?tr('복구함'):tr(NAV.find(n=>n.id===view)?.label??'');
+  const title=query?tr("검색 결과"):showProgress?tr('진행 현황'):view==='matrix'?tr('우선순위'):view.startsWith('category:')?(listFilter?data.sections.find(s=>s.id===listFilter)?.name:category?.name)??tr("카테고리"):view==='completed'?tr("완료한 일"):view==='trash'?tr("휴지통"):view==='recovery'?tr('복구함'):tr(NAV.find(n=>n.id===view)?.label??'');
 
   const openImportantDday=(item:Task)=>{void closeInline.current().then(saved=>{if(!saved)return;navigate('dday');if(ddayDisplay==='projects')setDdayDisplay('timeline');setDdayGroup('all');setDdayRange(current=>({...current,mode:'all'}));if(item.deadlineDate)setDdayCalendarMonth(item.deadlineDate.slice(0,7));setSelected(item.id);setDetailId(item.id);});};
   const toggleImportant=(id:string)=>{void mutate(current=>{const item=current.tasks.find(task=>task.id===id&&!task.deletedAt&&!task.completedAt);if(!item)return [];const previous=taskPriorityValue(item);return setTaskPriority(current,id,{...previous,important:previous.important===true?null:true},{expected:previous,strict:true});}).catch(()=>{});};
@@ -634,6 +660,7 @@ function App(){
     </section>;
   }
   function taskContent(){
+    if(showProgress)return null;
     if(view==='recovery')return null;
     if(inboxTriage)return <InboxUnclassified categories={data.categories} count={shown.length+(draft?1:0)} selectedCount={selectedIds.length} busy={saving>0||!!draft||!!inlineEdit} dropTarget={id=>dropTarget(id,null)} onAssign={assignInboxSelection} onAdd={()=>setNamed({kind:'category',name:''})}>{listGroup('',shown,null)}</InboxUnclassified>;
     if(showProjectDeadlines){
@@ -665,6 +692,13 @@ function App(){
     {historyProjectId&&<ProjectHistory data={storedData} projectId={historyProjectId} onClose={()=>setHistoryProjectId(null)}/>}
     <aside className={`sidebar project-sidebar-shell ${sidebarCollapsed?'is-collapsed':''}`} data-project-sidebar-scheme={themeById(themeId).scheme}>
       {!sidebarCollapsed&&<button type="button" className="sidebar-resize" role="separator" aria-label={tr('사이드바 너비')} aria-orientation="vertical" aria-valuemin={240} aria-valuemax={320} aria-valuenow={sidebarWidth} onDoubleClick={()=>setSidebarWidth(280)} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();setSidebarWidth(n=>Math.min(320,Math.max(240,n+(e.key==='ArrowLeft'?-16:16))));}}} onPointerDown={e=>{sidebarResize.current={x:e.clientX,width:sidebarWidth};e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e=>{if(sidebarResize.current)setSidebarWidth(Math.min(320,Math.max(240,sidebarResize.current.width+e.clientX-sidebarResize.current.x)));}} onPointerUp={()=>{sidebarResize.current=null;}} onPointerCancel={()=>{sidebarResize.current=null;}}/>}
+      <button className="progress-home" title={tr('진행 현황')} aria-label={tr('진행 현황')} aria-current={showProgress?'page':undefined}
+        disabled={!!draft||!!inlineEdit||historyBlocked} onClick={()=>navigate('progress')}>
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <rect x="2" y="2" width="6" height="7" rx="1.4"/><rect x="12" y="2" width="6" height="4" rx="1.4"/>
+          <rect x="2" y="13" width="6" height="5" rx="1.4"/><rect x="12" y="10" width="6" height="8" rx="1.4"/>
+        </svg><span>{tr('진행 현황')}</span>
+      </button>
       <div className="category-label project-sidebar-header"><span title={tr('프로젝트')}>{tr('프로젝트')}</span><div className="project-header-actions">
        <button type="button" className="icon-button project-sidebar-toggle" data-project-action="toggle-sidebar" aria-label={sidebarCollapsed?tr('프로젝트 사이드바 펼치기'):tr('프로젝트 사이드바 접기')} title={`${sidebarCollapsed?tr('프로젝트 사이드바 펼치기'):tr('프로젝트 사이드바 접기')} · ${isMacHost?'⌘ /':'Ctrl + /'}`} aria-keyshortcuts={isMacHost?'Meta+/':'Control+/'} aria-expanded={!sidebarCollapsed} aria-controls="project-navigation" onClick={toggleProjectSidebar}><Icon name={sidebarCollapsed?'expand-sidebar':'collapse-sidebar'} size={16}/></button>
        <button type="button" className="icon-button" data-project-action="find-project" aria-label={tr('카테고리 찾기')} title={tr('카테고리 찾기')} onClick={()=>setCategorySearch(true)}><Icon name="search" size={14}/></button>
@@ -680,7 +714,7 @@ function App(){
         <div className="sidebar-preferences"><GoogleCalendarSyncButton calendar={googleCalendar} inform={inform}/><MythThemeIdentity id={themeId} onOpen={()=>{setHistoryProjectId(null);setSettingsSurface('theme');setSettings(true);}}/><button className="icon-button sidebar-settings" aria-label={tr("설정")} title={tr("설정")+" · "+(isMacHost?"⌘ ,":"Ctrl ,")} onClick={()=>openSettings()}><Icon name="settings" size={18}/></button></div>
       </div>
     </aside>
-    <main className={`workspace ${(!['timetable','calendar','dday','routines','matrix','attachments','recovery'].includes(view)||query)?'list-workspace':''} ${view==='timetable'?'timetable-workspace':''} ${view==='dday'?'dday-timeline-workspace':''}`}>
+    <main className={`workspace ${showProgress?'progress-workspace':''} ${(!['progress','timetable','calendar','dday','routines','matrix','attachments','recovery'].includes(view)||query)?'list-workspace':''} ${view==='timetable'?'timetable-workspace':''} ${view==='dday'?'dday-timeline-workspace':''}`}>
       <GlobalNavigation blocked={historyBlocked||!!inlineEdit} onError={inform} items={[
        NAV.map(item=>({id:item.id,label:tr(item.label),icon:<Icon name={item.icon} size={20}/>,selected:view===item.id&&!query,action:()=>{if(item.id==='timetable'){setTimeTableDay(dateKey());setTimeTableNowRequest(true);}navigate(item.id);}})),
        [{id:'tags',label:tr('태그'),icon:<Icon name="tag" size={20}/>,action:()=>setTagLibrary(true)},{id:'search',label:tr('빠르게 찾기'),icon:<Icon name="search" size={20}/>,action:()=>setSearchOpen(true)}]
@@ -698,6 +732,11 @@ function App(){
         {view==='inbox'&&!query&&<InboxTabs tab={inboxTab} count={unfinishedShown.length} disabled={!!draft||saving>0} onChange={changeInboxTab}/>}
         {sectionView&&<ProjectOverview tasks={projectTasks} sections={categorySections} today={today} selectedSection={navigationSection} disabled={!!draft||saving>0} editable={view.startsWith('category:')} onJump={jumpToProjectSection} onAdd={()=>setNamed({kind:'section',name:''})} onRename={()=>setNamed({kind:'category',id:categoryId,name:category?.name??''})} onHistory={()=>setHistoryProjectId(categoryId)} onActivity={()=>setActivityArea(categoryId)} onLegacy={()=>void changeProjectLegacy(categoryId,true).catch(()=>{})} onDelete={()=>requestDeleteCategory(categoryId)}/>}
         {loading?<div className="empty-state"><p>{tr("하루를 불러오고 있어요…")}</p></div>:fatal?<div className="error-panel"><h2>{tr("데이터베이스를 열 수 없습니다")}</h2><p>{tr(fatal)}</p><button className="primary" onClick={()=>location.reload()}>{tr("다시 시도")}</button></div>:<>
+          {showProgress&&<ProgressBoard data={data} today={today} order={categoryOrderMode} busy={!!draft||saving>0}
+            onOpen={openTaskDetail} onToggle={toggle} onProject={id=>navigate(id==='inbox'?'inbox':`category:${id}`)}
+            onDeadlines={()=>{navigate('dday');setDdayDisplay('projects');}}
+            onAdd={(categoryId,sectionId)=>{setDetailId(null);setSelected(null);setTimeDraft(false);setDraft({categoryId,sectionId,title:''});}}
+            composer={draft&&<div className="work-draft">{draft.sectionId&&data.sections.find(s=>s.id===draft.sectionId)?.name}{draftRow()}</div>}/>}
           {view==='matrix'&&!query&&<EisenhowerMatrix data={storedData} mutate={mutate} onOpenTask={openTaskDetail} onToggleTask={id=>{const t=dataRef.current.tasks.find(t=>t.id===id);if(t)return toggle(t);}} onStartQuickClassification={()=>setDetailId(null)} onUndoPriority={isMacHost?undefined:async entry=>{setSaving(n=>n+1);const work=queue.current.then(async()=>{try{updateData(await commandClient.current!.execute<Snapshot>('operations.undoPriority',{taskId:entry.id,before:entry.before,after:entry.after,clientCommandId:crypto.randomUUID()}));}finally{setUncertainCommand(!!commandClient.current?.pending);}});queue.current=work.then(()=>{writeError.current=false;}).catch(e=>{writeError.current=true;inform(e instanceof Error?e.message:String(e));}).finally(()=>{setSaving(n=>n-1);void refreshSync();});await work;}}/>}
           {view==='routines'&&<Routines data={storedData} mutate={mutate}/>}
           {view==='attachments'&&<AttachmentManager items={attachments} onDelete={deleteAttachment}/>}
@@ -724,11 +763,11 @@ function App(){
               aria-selected={ddayDisplay===id} aria-controls="dday-view-panel" onClick={()=>changeDdayDisplay(id)}>{tr(label)}</button>)}
           </div>}
           {taskContent()}
-          {!inboxTriage&&!showProjectDeadlines&&!(view==='dday'&&ddayDisplay==='calendar')&&view!=='recovery'&&view!=='timetable'&&view!=='routines'&&view!=='matrix'&&!(view==='dday'&&ddayDisplay==='timeline'&&ddayRange.mode!=='all'&&unboundedShown.length>0)&&!shown.length&&!draft&&!(view==='trash'&&(data.categories.some(c=>c.deletedAt)||data.sections.some(s=>s.deletedAt)))&&!(query&&categoryMatches.length>0)&&<div className="empty-state"><div className="empty-symbol"><Icon name={view==='dday'?'flag':view==='trash'?'trash':view==='completed'?'completed':query?'search':'inbox'} size={35}/></div><h2>{query?tr("일치하는 할 일이 없어요"):view==='dday'?tr("기억하고 싶은 날을 지정해 보세요"):view==='trash'?tr("휴지통이 비어 있어요"):view==='completed'?tr("작은 성취가 쌓이는 곳"):view==='calendar'?tr("아직 비어 있는 하루"):view==='upcoming'?tr("다가올 계획을 담아 보세요"):tr("생각을 내려놓을 공간")}</h2><p>{query?tr("다른 단어로 검색해 보세요."):view==='dday'?tr("할 일 상세에서 D-Day로 사용을 켜면 여기에 표시됩니다."):view==='trash'?tr("보관한 항목은 이곳에서 복원할 수 있어요."):view==='completed'?tr("할 일을 완료하면 이곳에 기록됩니다."):view==='upcoming'?tr("할 일에 예정일을 지정하면 날짜별로 나타납니다."):tr("Ctrl + N으로 첫 번째 할 일을 추가하세요.")}</p></div>}
+          {!inboxTriage&&!showProgress&&!showProjectDeadlines&&!(view==='dday'&&ddayDisplay==='calendar')&&view!=='recovery'&&view!=='timetable'&&view!=='routines'&&view!=='matrix'&&!(view==='dday'&&ddayDisplay==='timeline'&&ddayRange.mode!=='all'&&unboundedShown.length>0)&&!shown.length&&!draft&&!(view==='trash'&&(data.categories.some(c=>c.deletedAt)||data.sections.some(s=>s.deletedAt)))&&!(query&&categoryMatches.length>0)&&<div className="empty-state"><div className="empty-symbol"><Icon name={view==='dday'?'flag':view==='trash'?'trash':view==='completed'?'completed':query?'search':'inbox'} size={35}/></div><h2>{query?tr("일치하는 할 일이 없어요"):view==='dday'?tr("기억하고 싶은 날을 지정해 보세요"):view==='trash'?tr("휴지통이 비어 있어요"):view==='completed'?tr("작은 성취가 쌓이는 곳"):view==='calendar'?tr("아직 비어 있는 하루"):view==='upcoming'?tr("다가올 계획을 담아 보세요"):tr("생각을 내려놓을 공간")}</h2><p>{query?tr("다른 단어로 검색해 보세요."):view==='dday'?tr("할 일 상세에서 D-Day로 사용을 켜면 여기에 표시됩니다."):view==='trash'?tr("보관한 항목은 이곳에서 복원할 수 있어요."):view==='completed'?tr("할 일을 완료하면 이곳에 기록됩니다."):view==='upcoming'?tr("할 일에 예정일을 지정하면 날짜별로 나타납니다."):tr("Ctrl + N으로 첫 번째 할 일을 추가하세요.")}</p></div>}
           {view==='inbox'&&!inboxTriage&&<button className="section-add" onClick={()=>setNamed({kind:'section',name:''})}><Icon name="plus" size={16}/> {tr(" 새 섹션 ")}<kbd>Ctrl Shift N</kbd></button>}
         </>}
       </div>
-      {!showProjectDeadlines&&<footer className="workspace-footer"><span><kbd>↑</kbd><kbd>↓</kbd> {tr(" 선택 ")}<span className="footer-dot">·</span> {view==='dday'?<span>{tr('우클릭 또는 ⋯ · D-Day 관리')}</span>:<><kbd>{isMacHost?'⌘ K':'Ctrl K'}</kbd> {tr(" 완료 / 해제 ")}</>}<span className="footer-dot">·</span> <kbd>{isMacHost?'⌘ Z':'Ctrl Z'}</kbd> {tr("완료·삭제·D-Day 되돌리기")}<span className="footer-dot">·</span> <kbd>Enter</kbd> {tr(view==='calendar'||view==='timetable'||(view==='dday'&&ddayDisplay==='calendar')?' 자세히 ':" 바로 수정 ")}<span className="footer-dot">·</span> <kbd>Ctrl Enter</kbd> {tr(" 자세히")}</span><span>{tr("천천히, 꾸준히.")}</span></footer>}
+      {!showProgress&&!showProjectDeadlines&&<footer className="workspace-footer"><span><kbd>↑</kbd><kbd>↓</kbd> {tr(" 선택 ")}<span className="footer-dot">·</span> {view==='dday'?<span>{tr('우클릭 또는 ⋯ · D-Day 관리')}</span>:<><kbd>{isMacHost?'⌘ K':'Ctrl K'}</kbd> {tr(" 완료 / 해제 ")}</>}<span className="footer-dot">·</span> <kbd>{isMacHost?'⌘ Z':'Ctrl Z'}</kbd> {tr("완료·삭제·D-Day 되돌리기")}<span className="footer-dot">·</span> <kbd>Enter</kbd> {tr(view==='calendar'||view==='timetable'||(view==='dday'&&ddayDisplay==='calendar')?' 자세히 ':" 바로 수정 ")}<span className="footer-dot">·</span> <kbd>Ctrl Enter</kbd> {tr(" 자세히")}</span><span>{tr("천천히, 꾸준히.")}</span></footer>}
     </main>
     {datePicker&&<TaskDatePicker key={datePicker.id} taskId={datePicker.id} title={datePicker.title} initialDate={datePicker.date} today={today} anchor={datePicker.anchor} onClose={()=>setDatePicker(null)} onSave={day=>mutate(current=>planTaskScheduledDate(current,datePicker.id,day,datePicker.date))}/>}
     {task&&<TaskDetail Icon={Icon} remoteState={syncStatus} onDiscardedWrite={()=>{if(!commandClient.current?.pending){writeError.current=false;void refreshSync();}}} ddayOnly={view==='dday'&&!showProjectDeadlines} onRemoveDday={()=>requestDdayRemoval(task.id)} archived={view==='trash'||!!task.deletedAt} key={task.id} task={task} data={data} today={today} attachments={attachments.filter(a=>a.taskId===task.id)} onAttachment={(file,data)=>addAttachment(task.id,file,data)} onDeleteAttachment={deleteAttachment} onClose={()=>setDetailId(null)} onPatch={(patch,expectedNotes,expectedOrganization)=>{if(view==='dday'&&!showProjectDeadlines&&patch.ddayEnabled===false){requestDdayRemoval(task.id);return Promise.resolve();}return patchTask(task.id,patch,expectedNotes,expectedOrganization);}} onPriorityChange={(value,expected)=>mutate(current=>setTaskPriority(current,task.id,value,{expected,strict:true}))} onToggle={()=>toggle(task)} onTrash={()=>trash(task)} onRestore={()=>void mutate(current=>restoreTask(current,task)).then(()=>setDetailId(null)).catch(()=>{})}/>}
@@ -779,7 +818,7 @@ function Settings({historyCounts,historyDisabled,onOpenHistory,onOpenOperations,
         <section className="settings-section language-settings"><label htmlFor="ui-language">{tr("언어")}</label><select id="ui-language" aria-label={tr("언어 선택")} value={language} onChange={e=>void setLanguage(e.target.value as typeof language)}>{LANGUAGES.map(item=><option key={item.id} value={item.id} lang={item.id}>{item.name}</option>)}</select><p className="hint">{tr("메뉴 언어만 바뀝니다. 작성한 내용은 그대로 유지됩니다.")}</p>{languageError&&<p className="inline-error" role="alert">{tr(languageError)}</p>}</section>
         <div className="local-card"><Icon name="completed" size={23}/><div><strong>{tr("인터넷 없이도 언제든")}</strong><p>{tr("모든 할 일은 이 기기의 SQLite에 먼저 저장됩니다.")}</p></div><span>LOCAL</span></div>
         <section className="settings-section"><h3>{tr("완료한 할 일 표시")}</h3><CompletionDisplayPicker value={completionDisplay} onChange={onCompletionDisplay}/>{completionDisplayError&&<p className="inline-error" role="alert">{tr(completionDisplayError)}</p>}<p className="hint">{tr("{0}로 이번 실행의 완료·삭제·D-Day 변경을 최근 순서대로 되돌립니다.",isMacHost?'⌘Z':'Ctrl+Z')}<br/>{tr("글자를 입력하는 중에는 텍스트 실행 취소가 유지됩니다.")}</p></section>
-        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.10.34':'0.7.32')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
+        <div className="settings-section"><h3>{tr("데이터와 백업")}</h3><p className="data-path">{metadata?.dataDirectory??tr("경로 확인 중…")}</p><button className="secondary" disabled={busy} onClick={()=>void action(async()=>{const backup=await bridge<{path:string}>('backup');inform(tr("백업 저장: {0}", backup.path));})}>{tr("SQLite 백업 만들기")}</button><p className="hint">{tr("백업은 새 파일로 저장됩니다. 원본은 유지됩니다.")}<br/>Slate {metadata?.version??(isMacHost?'0.10.35':'0.7.33')} · {isMacHost?'Mac':'Windows'}<br/><span className="developer-credit">{tr("개발자: {0}", "Ido")}</span></p></div>
       </>}
       {tab==='history'&&<><SettingsHistory counts={historyCounts} disabled={historyDisabled} onOpen={onOpenHistory} onActivity={onOpenActivity} Icon={Icon}/>{!isMacHost&&<button className="secondary settings-operations" disabled={historyDisabled} onClick={onOpenOperations}>{tr('변경 기록')} · {tr('실행 취소 / 재실행')}</button>}</>}
       {tab==='calendar'&&<><GoogleCalendarSettings calendar={googleCalendar}/><CalendarDateSettings/></>}

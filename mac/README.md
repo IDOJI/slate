@@ -2,6 +2,8 @@
 
 The AppKit/WKWebView host uses SQLite for tasks and Keychain for credentials. It bundles the React/TypeScript UI from [windows/src](../windows/src/). Project deadlines is included in integrated Mac source 0.10.34 and shared UI 0.7.32. The release record distinguishes integrated source, prepared builds, and verified installations. [Development history](../docs/APP_DEVELOPMENT_HISTORY.md)
 
+The [In progress board](../docs/FEATURES.md#in-progress) is part of Mac source 0.10.35 and shared UI 0.7.33. Mac release 0.9.57 backports the board and Project deadlines onto the 0.9.56 release line. Keep the release host, credential helper, sync implementation and existing planner views when porting.
+
 ## Build and update
 
 Install macOS 13 or later, Xcode Command Line Tools, Node.js, and pnpm 11.19.0. Use an existing stable signing identity for an installed app. Supply its certificate fingerprint in `SLATE_SIGNING_IDENTITY`, or set `SLATE_SIGNING_CERT_SHA1` separately when the signing identity is named.

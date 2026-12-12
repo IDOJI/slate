@@ -44,6 +44,7 @@ export function visibleTasks(data:Snapshot,view:View,today=dateKey(),calendarDay
     if(t.deletedAt||!availableParent)return false;
     if(view==='dday')return t.ddayEnabled&&!!t.deadlineDate&&(completionDisplay==='strike'||!t.completedAt)&&(!query||matchesQuery(t));
     if(query)return matchesQuery(t);
+    if(view==='progress')return !t.completedAt;
     if(view==='completed')return !!t.completedAt;
     if(t.completedAt&&completionDisplay!=='strike')return false;
     if(view==='today')return taskMatchesDay(t,today,today);
